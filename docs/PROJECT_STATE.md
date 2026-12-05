@@ -1,6 +1,6 @@
 # NEOGEN — Project state and handoff
 
-Last updated **2026-10-18**: **free-shipping subsidy, and the Skydropx
+Last updated **2026-12-05**: **the domain is unblocked — canonical `https://www.neogenpeptides.mx`** (§8bt). 2026-10-18: **free-shipping subsidy, and the Skydropx
 adapter verified and corrected against its official contract** (§8bs).
 2026-10-16: **D1 — Skydropx shipping built**: quoted
 rates at checkout, one label per paid order, tracking webhooks, labels and
@@ -328,7 +328,7 @@ still unpushed rather than trusting this file.
   so explicitly.
 - Before committing, every gate must pass: `npm run check` (lint → typecheck →
   catalog → media → commerce → checkout → quality → content → build → output),
-  plus Prettier. Build with `NEXT_PUBLIC_SITE_URL=https://neogen.mx` for the
+  plus Prettier. Build with `NEXT_PUBLIC_SITE_URL=https://www.neogenpeptides.mx` for the
   output check.
 - Browser QA on the touched surfaces: 0 axe A/AA violations, 44px targets, no
   horizontal overflow, at 375px and 1280px. Verify gated routes return a real
@@ -5078,3 +5078,34 @@ trigger and the token fallback.
 **Still UNVERIFIED until a real sandbox call:** the sandbox API host, the
 token request encoding, the refusal body for an expired rate, the
 `workflow_status` values, the real rate validity, webhook retry behaviour.
+
+## 8bt. B7 — the domain (2026-12-05)
+
+The NIC México / Cloudflare registration block is lifted. Checked in Vercel
+and over DNS/HTTPS, not assumed:
+
+- **The domains are `neogenpeptides.mx` and `neogenpeptides.com.mx`**, not
+  `neogen.mx` as earlier docs assumed (`neogen.mx` is not in the Vercel account and resolves to an IONOS host).
+  All four hostnames (apex and `www`) are attached to the `neogen-website`
+  project and verified; DNS is Cloudflare, DNS only, pointing at Vercel; the
+  Let's Encrypt certificate is valid to 2027-03-04.
+- **Canonical: `https://www.neogenpeptides.mx`** (owner). The two `.com.mx`
+  hostnames redirect to it with 308, set by the owner in the dashboard (the
+  Vercel MCP cannot edit a project domain) and confirmed in the project's
+  domain settings. From outside, every hostname still answers 302 to Vercel's
+  login first, so the redirect hop itself is to be checked once protection is
+  narrowed (Stage 4).
+- **`NEXT_PUBLIC_SITE_URL=https://www.neogenpeptides.mx`** set in Vercel,
+  Production scope, plain. It is read at build time, so it applies with the
+  next Production build (Stage 4 merge); the live Production is still the
+  2026-10-07 `main` build.
+- **Vercel Authentication covers the custom domains** (every URL, including
+  `/api/health`, answers 302 to Vercel's login). Right while building; before
+  launch it must be narrowed to previews, or Mercado Pago's production webhook
+  (C4), the uptime monitor (C9) and the processor's review cannot reach the
+  site.
+- **No mail DNS on either domain** (no MX, SPF or DMARC). Sending needs the
+  Resend domain records (B6); receiving a support address needs a mailbox or
+  forwarding (Cloudflare Email Routing is the free option).
+- Test fixtures in `scripts/check-*.mjs` keep `https://neogen.mx/...` as
+  request hosts; they are fixture URLs, not configuration, and were left.
