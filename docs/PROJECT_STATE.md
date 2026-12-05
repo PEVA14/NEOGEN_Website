@@ -1,6 +1,6 @@
 # NEOGEN — Project state and handoff
 
-Last updated **2026-12-05**: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview** (§8bt, §8bu). 2026-10-18: **free-shipping subsidy, and the Skydropx
+Last updated **2026-12-05**: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview; Skydropx sandbox token and quotation verified live** (§8bt–§8bv). 2026-10-18: **free-shipping subsidy, and the Skydropx
 adapter verified and corrected against its official contract** (§8bs).
 2026-10-16: **D1 — Skydropx shipping built**: quoted
 rates at checkout, one label per paid order, tracking webhooks, labels and
@@ -5137,3 +5137,53 @@ and over DNS/HTTPS, not assumed:
   sender would overlap). Owner, 2026-12-05: stay on Resend.
 - **Left:** Production gets its own Resend key and the same variables
   without `EMAIL_REDIRECT_TO` (C2).
+
+## 8bv. Skydropx sandbox — first live calls (2026-12-05)
+
+From the `/ops` diagnostics on the `staging` Preview (owner-run):
+
+- **Token:** `authenticated`, HTTP 200, host `sb-pro.skydropx.com`, **form**
+  encoding accepted, Bearer, 7200 s. Closes two UNVERIFIED rows in
+  `OPERATIONS.md` §6b (sandbox host, token encoding).
+- **One quotation, "hasta completar":** `COMPLETED` after 14.8 s and 15
+  polls; 45 rates, 9 selectable, cheapest selectable MX$114 (MX$177 at 3.9 s,
+  so the price falls while rates arrive). `quotationRequiresOriginVerification:
+true` — UPS and J&T rates need a verified origin and are excluded, as built.
+  Selectable carriers seen include Paquetexpress and DHL.
+- **Readiness:** `readyToBuyLabels: false`, blocked only by
+  `SKYDROPX_CONSIGNMENT_NOTE` and `SKYDROPX_PACKAGE_TYPE`. Origin fields pass
+  their checks; parcel 24×15×6 cm, 0.15 kg (sent as 1 kg, Skydropx's minimum,
+  `Math.max(1, …)` in the adapter); auto-advance and the tracking webhook not
+  configured.
+- **Carta Porte search:** the product catalogue has no entry that names a
+  peptide as a substance — "péptido" matches lab equipment (41105906, 41105909) and two specific medicines (51131510, 51241002). The code is the
+  owner's declaration and turns on the product's classification (A1).
+  **Owner, 2026-12-05, after checking: `12352202` "Proteínas"**, set as
+  `SKYDROPX_CONSIGNMENT_NOTE` on Preview (Production takes the same value at
+  C2), with `SKYDROPX_SANDBOX_AUTO_ADVANCE=true`. **Packaging, owner 2026-12-05:
+  the boxed vial ships inside a metallized bubble mailer, so the declared
+  packaging is the outer bag, `5H4` (plastic-film bag)**, set as
+  `SKYDROPX_PACKAGE_TYPE`. The parcel stays 24×15×6 cm, 0.15 kg — the owner
+  confirms those figures already describe the packed mailer. Preview
+  redeployed (`dpl_Bw58m7myV9U441aMGxMGhw2AQz1n`).
+- **First sandbox shipment: done.** Order `NG-MXAZXMJ3-NHU` (APRO card),
+  DHL Standard (label: "DOM ECONOMY SELECT"), Durango → Zapopan. Skydropx
+  created the shipment and the DHL sample label (`DO NOT PRINT — SAMPLE
+ONLY`): content "Proteínas", 1.0 kg, piece 1/1; tracking number recorded;
+  `/ops` shows the guide "Comprada", provider status `success / created`.
+- **The first booking attempt failed — not a code fault.** The payment was
+  made on an older deployment URL (`dpl_AqVBBd9k…`, built before the Carta
+  Porte codes existed), so booking refused with `shipping.provider_error`
+  `unconfigured` (logged, order stayed paid, as designed). The operator's
+  retry in `/ops` ran on the current build and booked it (`shipping.booked`).
+  Lesson: test on the branch alias
+  (`neogen-website-git-staging-…vercel.app`), never a single deployment URL.
+  On Production the daily reconcile also retries a failed booking; on Preview
+  only the order page does.
+- **Price vs cost:** the customer was charged the quoted MX$244 (DHL's
+  243.97, rounded up); Skydropx's shipment answered MX$241, recorded as the
+  booking cost. The customer price comes only from the stored quote, by
+  design; the difference stays with NEOGEN.
+- **Tracking:** with `SKYDROPX_SANDBOX_AUTO_ADVANCE=true` and no webhook,
+  "Actualizar desde la paquetería" showed the parcel moving through its
+  states (owner-checked). The tracking webhook is not yet tested.
