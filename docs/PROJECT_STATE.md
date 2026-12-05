@@ -1,6 +1,6 @@
 # NEOGEN — Project state and handoff
 
-Last updated **2026-12-05**: **the domain is unblocked — canonical `https://www.neogenpeptides.mx`** (§8bt). 2026-10-18: **free-shipping subsidy, and the Skydropx
+Last updated **2026-12-05**: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview** (§8bt, §8bu). 2026-10-18: **free-shipping subsidy, and the Skydropx
 adapter verified and corrected against its official contract** (§8bs).
 2026-10-16: **D1 — Skydropx shipping built**: quoted
 rates at checkout, one label per paid order, tracking webhooks, labels and
@@ -5109,3 +5109,31 @@ and over DNS/HTTPS, not assumed:
   forwarding (Cloudflare Email Routing is the free option).
 - Test fixtures in `scripts/check-*.mjs` keep `https://neogen.mx/...` as
   request hosts; they are fixture URLs, not configuration, and were left.
+
+## 8bu. B6 — Resend live on Preview (2026-12-05)
+
+- **Sending domain: `neogenpeptides.mx` itself**, not the `mail.` subdomain
+  first suggested: the owner used Resend's automatic Cloudflare setup, which
+  published DKIM (`resend._domainkey` TXT) and two CNAMEs, `send` and `rsend`,
+  that delegate SPF and bounce MX to Resend. Checked over public DNS; Resend
+  shows the domain verified. No DMARC record yet (optional: `_dmarc` TXT
+  `v=DMARC1; p=none;`).
+- **Preview variables:** `RESEND_API_KEY` (sensitive, the owner's
+  `neogen-preview` key, sending access), `EMAIL_FROM=NEOGEN
+<pedidos@neogenpeptides.mx>`, `EMAIL_OPERATIONS_TO` and `EMAIL_REDIRECT_TO`
+  = the owner's inbox, `EMAIL_SENDING=enabled`. `staging` Preview redeployed
+  (`dpl_AqVBBd9kKM2sL79aLXcTphDmreg7`, same commit `0fce525`).
+- **Verified:** a sandbox order on Preview delivered the customer confirmation
+  and the "new paid order" alert, both `[TEST]`-tagged, to the owner's inbox.
+- **Receiving:** `soporte@neogenpeptides.mx` forwards to the owner's inbox
+  through Cloudflare Email Routing (apex MX `route1/2/3.mx.cloudflare.net`,
+  its own SPF and DKIM; no overlap with Resend's `send`/`rsend`/DKIM names).
+  Tested from an outside account. `EMAIL_REPLY_TO=soporte@neogenpeptides.mx`
+  set on Preview and redeployed (`dpl_FQeQs8SqPvTsfh43ocwvStFqPP4j`).
+  Forwarding is receive-only: replies from Gmail leave as the Gmail address
+  unless Gmail's "Send mail as" is set up later.
+- **Cloudflare's own email sending (beta)** was raised by the owner;
+  recommendation: stay on Resend (integrated, tested, verified; a second
+  sender would overlap). Owner, 2026-12-05: stay on Resend.
+- **Left:** Production gets its own Resend key and the same variables
+  without `EMAIL_REDIRECT_TO` (C2).
