@@ -5186,4 +5186,17 @@ ONLY`): content "Proteínas", 1.0 kg, piece 1/1; tracking number recorded;
   design; the difference stays with NEOGEN.
 - **Tracking:** with `SKYDROPX_SANDBOX_AUTO_ADVANCE=true` and no webhook,
   "Actualizar desde la paquetería" showed the parcel moving through its
-  states (owner-checked). The tracking webhook is not yet tested.
+  states (owner-checked).
+- **Tracking webhook: verified.** Skydropx sandbox → Conexiones > Webhooks:
+  the `staging` branch alias `/api/shipping/webhook` with a dedicated Vercel
+  automation-bypass secret (note "Skydropx sandbox webhook"; revoke it on its
+  own when done), HMAC, header `Authorization`, the shipment events. The
+  sandbox form does not generate a key: the owner generated one locally
+  (`openssl rand -hex 32`) and entered it in Skydropx and in Preview's
+  `SKYDROPX_WEBHOOK_SECRET` (sensitive). Redeployed
+  (`dpl_HgBzzkkt1p1A2sbkLufoZeaDgWEg`). Second order `NG-MXB1WPS2-3XE`: the
+  label was booked at payment on the first attempt (`shipping.booked`), and
+  the order's tracking advanced by itself with no "Actualizar"; Skydropx's
+  webhook log showed 200s. No `shipping.webhook_unauthenticated` or
+  `shipping.webhook_unknown` in the logs. D1 is verified end to end on the
+  sandbox; Production repeats the setup with its own key and no bypass (C2).

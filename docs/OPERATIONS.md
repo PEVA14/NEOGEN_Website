@@ -411,7 +411,9 @@ configuration; UNVERIFIED = needs a real sandbox call.
    `https://<host>/api/shipping/webhook` (on a protected Preview add
    `?x-vercel-protection-bypass=<secret>`), **HMAC** authentication, header
    `Authorization` (or set `SKYDROPX_WEBHOOK_HEADER`), the shipment
-   ("Envíos") events. The HMAC key goes in `SKYDROPX_WEBHOOK_SECRET`.
+   ("Envíos") events. The HMAC key goes in `SKYDROPX_WEBHOOK_SECRET`. The
+   sandbox form does not generate the key: create one (`openssl rand -hex
+32`) and enter the same value in both places (verified 2026-12-05).
 4. Production: the same with production credentials, `SKYDROPX_MODE=live`,
    no `SKYDROPX_API_URL` (defaults to `https://api-pro.skydropx.com`), and —
    only when ready to buy real labels — `SKYDROPX_LIVE_LABELS=enabled`. Live
