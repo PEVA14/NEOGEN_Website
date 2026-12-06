@@ -5200,3 +5200,22 @@ ONLY`): content "Proteínas", 1.0 kg, piece 1/1; tracking number recorded;
   webhook log showed 200s. No `shipping.webhook_unauthenticated` or
   `shipping.webhook_unknown` in the logs. D1 is verified end to end on the
   sandbox; Production repeats the setup with its own key and no bypass (C2).
+
+## 8bw. D8 — Mercado Pago quality evaluation passed (2026-12-05)
+
+Run through the Mercado Pago MCP (`quality_evaluation`, application
+`2107697494236035`, site MLM, Checkout API) on the sandbox order of the
+webhook test, `ORDTST01M9491PP949KXMXJJ4DAA40SG` (processed, accredited).
+**Score 100, minimum 73, `homologationApprove: true`.** Mandatory items, all
+complete: statement descriptor (`NEOGEN`), `payer.email`, Order
+notifications. Every optional item also reported complete (external
+reference unique and without PII, idempotency key, notification backup
+logic, refunds, cancellation via API, TLS). The owner's decision to send no
+items, names, phone, address or device id (§8bl) did not cost the
+evaluation anything. The call registers a homologation record in Mercado
+Pago's panel; it changes nothing in the integration.
+
+Also confirmed from Mercado Pago's documentation (Checkout API / Checkout Pro
+with Orders): activating production is a self-service form — sector, website
+URL, acceptance of terms — with no site review before the keys are issued.
+The catalogue question (A2) is separate: credentials are not acceptance.
