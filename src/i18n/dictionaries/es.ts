@@ -1953,6 +1953,19 @@ const es = {
     label: "Documentos",
     qualifier: "Políticas",
     approvedLabel: "Vigente desde",
+    /* Solo se muestra fuera de Producción, mientras el texto está en revisión. */
+    draft: {
+      label: "Borrador en revisión",
+      note: "Este texto no se publica en Producción hasta que se apruebe. Los datos entre corchetes todavía faltan.",
+      blank: "[Falta: {fact}]",
+      facts: {
+        sellerName: "nombre legal del vendedor",
+        sellerAddress: "domicilio del vendedor",
+        returnsTerms:
+          "regla de cancelaciones y devoluciones: si se puede cancelar antes del envío, qué se puede devolver, en qué plazo y quién paga el envío de regreso",
+        venue: "ciudad y estado de los tribunales",
+      },
+    },
     description: "{title} — NEOGEN.",
     titles: {
       terms: "Términos y condiciones",
@@ -2263,6 +2276,8 @@ const es = {
         acknowledgements: {
           title: "Declaraciones",
           requiredNote: "Las declaraciones marcadas son obligatorias.",
+          read: "Leer {title}",
+          newTab: "(se abre en otra pestaña)",
           /*
            * EL TEXTO EXACTO QUE SE ACEPTA, por id de declaración.
            *
@@ -2271,6 +2286,7 @@ const es = {
            * y un texto nuevo no hereda el consentimiento del anterior.
            */
           declarations: {
+            terms: "Tengo 18 años o más, y leí y acepto los Términos y condiciones de NEOGEN.",
             "research-use":
               "Confirmo que adquiero estos materiales para uso exclusivo en investigación y que no los destinaré a consumo ni a uso humano o veterinario.",
           },
@@ -2650,8 +2666,7 @@ const es = {
           "La paquetería intentó entregar tu pedido y no pudo. Consulta el rastreo de la paquetería o llama al teléfono de NEOGEN para coordinar la entrega.",
         at_branch:
           "Tu pedido está en una sucursal de la paquetería, esperando a que lo recojas. Consulta el rastreo de la paquetería para los detalles.",
-        returning:
-          "Tu pedido va de regreso a NEOGEN. Llama al teléfono de NEOGEN para resolverlo.",
+        returning: "Tu pedido va de regreso a NEOGEN. Llama al teléfono de NEOGEN para resolverlo.",
         carrier:
           "La paquetería reportó una incidencia con tu envío. Consulta el rastreo o llama al teléfono de NEOGEN.",
       },
@@ -3223,6 +3238,7 @@ const es = {
       submit: "Ver estado",
       pending: "Buscando…",
       errors: {
+        terms_required: "Para ver tu pedido, primero acepta los Términos y condiciones.",
         invalid: "Revisa el número de pedido (empieza con NG-) y el correo.",
         no_match:
           "No encontramos un pedido con ese número y ese correo. Revisa los dos datos e inténtalo de nuevo.",

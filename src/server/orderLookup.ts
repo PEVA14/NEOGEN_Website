@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { routes } from "@/config/routes";
+import { accept, lookupAcknowledgements } from "@/domain/acknowledgements";
 import { isLocale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { isOrderId, normaliseOrderNumber } from "@/payments/instrument";
@@ -29,13 +30,20 @@ import { clientAddress, consume, RULES } from "@/server/security/rateLimit";
  * (`RULES.trackAddress`, `RULES.trackOrder`). The comparison is of hashes,
  * in constant time.
  *
+ * THE TERMS COME FIRST (owner, 2026-12-21). This is the only place a customer
+ * signs in to anything, so the Terms must be ticked before a lookup runs. The
+ * checkbox is the visible half; this is the gate. Nothing is stored: the
+ * acceptance that counts is the one kept on the order when it was placed.
+ *
  * Values are returned to the form so a typo can be fixed without retyping;
  * nothing is put in a URL.
  */
 export interface LookupState {
-  status: "idle" | "invalid" | "no_match" | "rate_limited";
+  status: "idle" | "terms_required" | "invalid" | "no_match" | "rate_limited";
   order: string;
   email: string;
+  /** The Terms were ticked in this attempt, so the form keeps the tick. */
+  accepted: boolean;
 }
 
 function normaliseEmail(value: unknown): string {
@@ -53,7 +61,15 @@ export async function lookupOrder(_previous: LookupState, form: FormData): Promi
   const order = normaliseOrderNumber(form.get("order"));
   const email = normaliseEmail(form.get("email"));
   const typed = form.get("order");
-  const echo = { order: typeof typed === "string" ? typed.slice(0, 40) : "", email };
+  const ticked = new Set(
+    accept(form.getAll("acknowledge").filter((v): v is string => typeof v === "string")).map(
+      (a) => a.id,
+    ),
+  );
+  const accepted = lookupAcknowledgements().every((a) => ticked.has(a.id));
+  const echo = { order: typeof typed === "string" ? typed.slice(0, 40) : "", email, accepted };
+
+  if (!accepted) return { status: "terms_required", ...echo };
 
   if (!isOrderId(order) || !email.includes("@")) return { status: "invalid", ...echo };
 

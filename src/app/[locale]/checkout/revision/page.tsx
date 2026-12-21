@@ -5,6 +5,7 @@ import {
   ReviewPanel,
   StepActions,
 } from "@/components/checkout";
+import { acknowledgementItems } from "@/components/checkout/acknowledgementItems";
 import { routes } from "@/config/routes";
 import { publicAcknowledgements } from "@/domain/acknowledgements";
 import {
@@ -20,7 +21,6 @@ import { placeOrder } from "@/server/checkout/actions";
 import { CheckoutShell, StepHead, loadStep, stepMetadata } from "../shared";
 import styles from "../page.module.css";
 
-import type { AcknowledgementItem } from "@/components/checkout";
 import type { Metadata } from "next";
 
 /**
@@ -64,12 +64,12 @@ export async function generateMetadata({
  * it. A disabled primary action with no stated reason is the single most
  * frustrating thing a checkout can do.
  *
- * ONE DECLARATION RENDERS: the research-use condition, and it is required.
- * `placeOrder` refuses to create an order without it — the checkbox is the
- * visible half of a server-side gate, not the gate itself, and posting the
- * form with the box removed lands back here rather than in an order. Every
- * other declaration (Terms, 18+) is still unpublishable because its policy
- * does not exist; see `domain/acknowledgements`.
+ * THE DECLARATIONS ARE REQUIRED: the Terms, and the research-use condition.
+ * `placeOrder` refuses to create an order without them — the checkboxes are
+ * the visible half of a server-side gate, not the gate itself, and posting the
+ * form with a box removed lands back here rather than in an order. While the
+ * Terms are under review their box shows only on Preview and in development;
+ * see `domain/acknowledgements`.
  */
 export default async function ReviewStep({
   params,
@@ -110,36 +110,15 @@ export default async function ReviewStep({
    */
   const payable = paymentAvailable();
 
-  /*
-   * The declaration text comes from the dictionary, keyed by id — never from
-   * the domain, which holds no copy, and never from the id itself, which is
-   * not a sentence. A published declaration with no wording for this locale
-   * would be a checkbox with no statement on it, so it is dropped rather than
-   * labelled with its own id.
-   *
-   * `check:checkout` asserts that every publishable declaration HAS wording in
-   * both dictionaries, which is what keeps that filter from ever mattering: a
-   * required declaration dropped here would disable the button with no box to
-   * tick, so the condition is caught at build time rather than survived.
-   */
-  const declarations = copy.acknowledgements.declarations;
-  const acknowledgements: readonly AcknowledgementItem[] = publicAcknowledgements()
-    .map((ack) => ({
-      id: ack.id,
-      version: ack.version,
-      label: declarations[ack.id as keyof typeof declarations] ?? "",
-      required: ack.required,
-      policy: null,
-    }))
-    .filter((item) => item.label !== "");
+  const acknowledgements = acknowledgementItems(publicAcknowledgements(), dict, ctx.locale);
 
   return (
     <CheckoutShell ctx={ctx} step="review">
       {/*
        * `noValidate` is the convention on every other step, where the server
        * owns validation and native bubbles would duplicate it in a different
-       * voice. THIS form is the exception: its only input is the declaration
-       * checkbox, and the browser's own `required` handling is the one thing
+       * voice. THIS form is the exception: its only inputs are the declaration
+       * checkboxes, and the browser's own `required` handling is the one thing
        * that stops an accidental submit with no JavaScript at all. The server
        * still refuses the order either way.
        */}
@@ -220,7 +199,7 @@ export default async function ReviewStep({
          * stays dead after the box is ticked is a dead end, because this form
          * is server-rendered and nothing re-renders on a click.
          *
-         * The checkbox is `required`, so the browser refuses the submit on its
+         * The checkboxes are `required`, so the browser refuses the submit on its
          * own — no JavaScript involved — and `placeOrder` re-checks regardless.
          * The disabled state is a courtesy; the gate is the server.
          */}

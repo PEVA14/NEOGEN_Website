@@ -1,7 +1,9 @@
 # NEOGEN — Project state and handoff
 
-Last updated **2026-12-19**: **the operations panel redesigned for a first-day
-operator, same actions** (§8bx). 2026-12-05: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview; Skydropx sandbox token and quotation verified live** (§8bt–§8bv). 2026-10-18: **free-shipping subsidy, and the Skydropx
+Last updated **2026-12-21**: **Terms and conditions written and required at
+purchase and at "Rastrear mi pedido"; live on Preview, waiting on the owner's
+facts and approval for Production** (§8by). 2026-12-19: **the operations panel
+redesigned for a first-day operator, same actions** (§8bx). 2026-12-05: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview; Skydropx sandbox token and quotation verified live** (§8bt–§8bv). 2026-10-18: **free-shipping subsidy, and the Skydropx
 adapter verified and corrected against its official contract** (§8bs).
 2026-10-16: **D1 — Skydropx shipping built**: quoted
 rates at checkout, one label per paid order, tracking webhooks, labels and
@@ -477,8 +479,9 @@ Since this list was written: Neon is provisioned and isolated per environment
    checkout refuses to quote rather than guess.
 5. **Cold chain:** the owner's answer was "shouldn't need it, unsure", which is
    not a determination.
-6. **Legal policies:** Terms, Privacy, returns (with the 18+ line). None are
-   approved, so none render.
+6. **Legal policies:** the Terms are written, with the 18+ line, and wait on
+   four facts and approval (§8by). Privacy and returns do not exist. None are
+   approved, so none render in Production.
    6a. **Draft label artwork on a served model.** `reta-v7.glb` (the V4
    crimp-top) carries a mock-up strip reading "70 MG · INJECTABLE PEPTIDE •
    99% PURITY · SUBCUTANEOUS USE", with a lot number, an expiry, a storage
@@ -5257,3 +5260,37 @@ same. Fixed: only an order's FIRST label is bought automatically
 (`owesFirstBooking`); a replacement is the operator's "Comprar la guía", and
 always on a fresh quote. Covered in `check:shipping` §6, which failed before
 the fix. The panel's `<html>` also gained `data-scroll-behavior="smooth"`.
+
+## 8by. Terms and conditions (2026-12-21)
+
+Owner request: create the Terms, ticked before a purchase and when logging in.
+
+- **The text** (`content/legal/terms.ts`, 13 sections, ES/EN) states what the
+  site does and what the owner has confirmed. Claude wrote it; counsel has not
+  read it. Page: `/politicas/terminos`, linked from the footer's legal bar.
+- **At purchase:** a required box on the review step, beside the research-use
+  one. It also declares 18 or older. `placeOrder` refuses without it, and the
+  order keeps `terms@version`.
+- **"Logging in":** there are no customer accounts, so this is "Rastrear mi
+  pedido", the one place a customer signs in to see something. `lookupOrder`
+  refuses without the box; nothing extra is stored. The operators' `/ops`
+  sign-in and the signed links in order emails do not ask.
+- **Where it is live:** Preview and `next dev`, marked as a draft. Production
+  shows neither the page nor the boxes until approval (CONVENTIONS §12).
+
+**To approve:** fill `siteConfig.legal` (seller's legal name, address, returns
+rule, courts); set the policy to `approved` with its date; set the `terms`
+declaration to `approved`, version "1"; then update the assertions that no
+policy is published in `check:checkout` and `check:output`.
+
+**Clauses proposed by Claude, accepted by the owner (2026-12-21):** refusing
+orders that point to another use, a full refund when an order cannot be
+supplied, the limit on liability, and Spanish prevailing over English. The four
+facts are still to come from the owner; the text as a whole is not approved.
+
+**Still missing:** the Aviso de Privacidad. Checkout collects a name, address,
+phone and email, and the Terms do not replace that notice.
+
+Checked in a browser on a simulated Preview build: each form refused without
+the box even with the browser's own check removed, an order created with both,
+the acceptance on its receipt, the lookup opening it, 375 px, ES and EN.

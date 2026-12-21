@@ -1,10 +1,10 @@
-import { isApproved, policyById } from "@/content/policies";
+import { draftsVisible, isApproved, isReadable, policyById, underReview } from "@/content/policies";
 
 import type { PolicyId } from "@/content/policies";
 import type { AcceptedAcknowledgement } from "@/domain/checkout/types";
 
 /**
- * ACKNOWLEDGEMENTS — a data-driven declaration framework that renders nothing.
+ * ACKNOWLEDGEMENTS — the data-driven declaration framework.
  *
  * The architecture the Commercial Architecture Plan called for: declarations
  * are DATA, the checkout iterates them, and adding an age gate or a terms
@@ -17,8 +17,9 @@ import type { AcceptedAcknowledgement } from "@/domain/checkout/types";
  * is approved. A checkbox reading "I accept the Terms" beside a link that 404s
  * collects a consent to a document the customer could not read and NEOGEN
  * cannot produce — worse than no checkbox, both as an experience and as
- * evidence. No policy is approved (see `content/policies.ts`), so every
- * agreement here still renders nothing.
+ * evidence. The Terms are under review, so their checkbox shows only where
+ * the draft itself can be read: `next dev` and Vercel Preview, never
+ * Production (`draftsVisible` in `content/policies.ts`).
  *
  * A CONDITION OF SALE is different in kind. It is not consent to NEOGEN's
  * text; it is the customer stating what they are doing. "I am acquiring this
@@ -71,34 +72,27 @@ export interface AcknowledgementDefinition {
 }
 
 /**
- * THE DECLARATIONS UNDER CONSIDERATION — all drafts.
- *
- * Listed so the framework has something real to be tested against and so the
- * owner can see exactly what is proposed, not because any of it is ready. The
- * wording of each is deliberately absent: copy is localized and would live in
- * the dictionaries, and writing it here would be writing legal text.
+ * THE DECLARATIONS. No wording here: copy is localized and lives in the
+ * dictionaries (`checkout.steps.review.acknowledgements.declarations`).
  */
 const ACKNOWLEDGEMENTS: readonly AcknowledgementDefinition[] = [
-  /*
-   * Age. The owner asked for "a simple one, +18 for now, maybe in the ToS".
-   * That is a decision to make one, not an approved declaration — and if it
-   * lands inside the Terms it may not need to be a separate checkbox at all.
-   */
   {
-    id: "age-18",
-    kind: "agreement",
-    version: "0",
-    required: true,
-    policy: "terms",
-    status: "draft",
-  },
-  {
+    /*
+     * THE TERMS, required before a purchase and before opening an order from
+     * "Rastrear mi pedido" (owner, 2026-12-21).
+     *
+     * One box covers both the Terms and being 18 or older: the owner wanted a
+     * simple age line inside the Terms, so it is not a separate declaration.
+     *
+     * Version "0" is the draft, ticked only on Preview. The first approved
+     * text is version "1", set together with the policy's approval.
+     */
     id: "terms",
     kind: "agreement",
     version: "0",
     required: true,
     policy: "terms",
-    status: "draft",
+    status: "owner-review",
   },
   {
     /*
@@ -149,13 +143,39 @@ export function isPublishable(ack: AcknowledgementDefinition): boolean {
   return policy !== undefined && isApproved(policy);
 }
 
-/** What the checkout renders: the research-use condition, today. */
-export function publicAcknowledgements(): readonly AcknowledgementDefinition[] {
-  return ACKNOWLEDGEMENTS.filter(isPublishable);
+/**
+ * Shown here: publishable, or an agreement under review whose draft document
+ * can be read on this deployment. A condition of sale has no draft view.
+ */
+function isShown(ack: AcknowledgementDefinition, drafts: boolean): boolean {
+  if (isPublishable(ack)) return true;
+  if (!drafts || !underReview(ack.status) || ack.policy === null) return false;
+  const policy = policyById(ack.policy);
+  return policy !== undefined && isReadable(policy, drafts);
 }
 
-export function requiredAcknowledgements(): readonly AcknowledgementDefinition[] {
-  return publicAcknowledgements().filter((a) => a.required);
+/** What the checkout renders and enforces on this deployment. */
+export function publicAcknowledgements(
+  drafts: boolean = draftsVisible(),
+): readonly AcknowledgementDefinition[] {
+  return ACKNOWLEDGEMENTS.filter((ack) => isShown(ack, drafts));
+}
+
+export function requiredAcknowledgements(
+  drafts: boolean = draftsVisible(),
+): readonly AcknowledgementDefinition[] {
+  return publicAcknowledgements(drafts).filter((a) => a.required);
+}
+
+/**
+ * What opening an order from "Rastrear mi pedido" requires: the Terms.
+ *
+ * The research-use condition is about a purchase, so it is not asked again.
+ */
+export function lookupAcknowledgements(
+  drafts: boolean = draftsVisible(),
+): readonly AcknowledgementDefinition[] {
+  return requiredAcknowledgements(drafts).filter((a) => a.policy === "terms");
 }
 
 /**

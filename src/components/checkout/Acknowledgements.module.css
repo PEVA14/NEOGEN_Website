@@ -1,10 +1,6 @@
 /*
  * DECLARATIONS.
  *
- * Renders nothing today — see the component. The styling exists so that the
- * first approved declaration lands in a designed control rather than a
- * default browser checkbox next to unstyled text.
- *
  * The box is a 1px square with no radius, matching the system, and the whole
  * row is a 44px label so the text is part of the target.
  */

@@ -92,6 +92,27 @@ export const siteConfig = {
   },
 
   /**
+   * WHO SELLS, for the legal texts (`content/legal`).
+   *
+   * All null: nobody has stated them. While one is null, a document that uses
+   * it cannot be approved, so the Terms cannot go to Production with a blank.
+   */
+  legal: {
+    /** Razón social, or the person's full name: whoever is on the invoice. */
+    sellerName: null as string | null,
+    /** Physical address of the seller, as it should be printed. */
+    sellerAddress: null as string | null,
+    /**
+     * The cancellation and returns rule, one paragraph per locale: whether an
+     * order can be cancelled before dispatch, whether a sealed vial can come
+     * back, within how many days, and who pays the return shipping.
+     */
+    returnsTerms: null as Readonly<Record<"es" | "en", string>> | null,
+    /** City and state whose courts have jurisdiction. */
+    venue: null as string | null,
+  },
+
+  /**
    * CONTACT — the only channel that currently exists.
    *
    * A Mexican mobile number, given by the owner. Rendered as a `tel:` link and

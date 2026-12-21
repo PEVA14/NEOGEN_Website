@@ -138,8 +138,7 @@ export const routes = {
   /**
    * A policy document.
    *
-   * The route exists; the documents do not. `publicPolicyBySlug` returns
-   * nothing for an unapproved policy, so every one of these 404s today — see
+   * Only documents this deployment can open resolve; the rest are a 404. See
    * `content/policies.ts` for why an empty policy page is worse than none.
    */
   policy: (slug: string) => `/politicas/${slug}`,

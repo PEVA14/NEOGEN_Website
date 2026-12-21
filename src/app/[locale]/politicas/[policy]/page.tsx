@@ -1,10 +1,12 @@
+import { Fragment } from "react";
+
 import { notFound } from "next/navigation";
 
 import { SectionHeader } from "@/components/layout";
 import { Container, Section } from "@/components/primitives";
 import { Mono, Prose } from "@/components/typography";
 import { routes } from "@/config/routes";
-import { publicPolicies, publicPolicyBySlug } from "@/content";
+import { isPolicyApproved, policyText, publicPolicies, publicPolicyBySlug } from "@/content";
 import { isLocale, locales, localeTags } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { alternates } from "@/lib/alternates";
@@ -13,32 +15,19 @@ import { socialMetadata } from "@/lib/meta";
 import type { Metadata } from "next";
 
 /**
- * A POLICY DOCUMENT — and today, none of them.
+ * A POLICY DOCUMENT.
  *
- * `publicPolicies()` returns only what is `approved` WITH text WITH an
- * approval date, and nothing satisfies all three: NEOGEN has no reviewed
- * Terms, Privacy notice, shipping policy, returns policy, quality statement,
- * research-use notice or medical disclaimer. So `generateStaticParams`
- * produces zero pages and every one of these URLs 404s.
+ * In Production, `publicPolicies()` returns only what is approved, dated and
+ * has no missing facts, and every other policy URL is a 404. In development
+ * and on Vercel Preview it also returns a text under review, which renders
+ * here marked as a draft, with its missing facts in brackets and `noindex`.
  *
  * WHY A 404 RATHER THAN A "COMING SOON" PAGE. A customer who opens a Terms
- * link and finds a page has been told those are the terms. An empty policy
- * page, a placeholder, or a heading with a pending note under it are all
- * worse than the page not existing — the first two are misleading and the
- * third publishes an internal to-do to a customer on a legal surface.
- *
- * WHAT THIS ROUTE BUYS BEFORE THE TEXT EXISTS. The URL shape is settled, the
- * approval gate is enforced in code rather than by a reviewer's memory, and
- * the acknowledgement framework can already point at a policy id and be
- * refused if it is not approved. When counsel supplies text it lands in
- * `content/policies.ts` with a status change, and the page appears.
- *
- * NOTHING LINKS HERE YET, deliberately: the footer's Legal column is still
- * absent, because a heading with links to seven 404s reads as a broken build
- * rather than as candour.
+ * link and finds a page has been told those are the terms, so a placeholder
+ * on a legal URL is worse than the page not existing.
  */
 /**
- * ONLY THE APPROVED SLUGS EXIST — enforced at the ROUTING layer.
+ * ONLY THE READABLE SLUGS EXIST — enforced at the ROUTING layer.
  *
  * `dynamicParams = false` means a segment not returned by
  * `generateStaticParams` is a 404 before this module runs at all. That is a
@@ -79,6 +68,7 @@ export async function generateMetadata({
     description,
     ...socialMetadata({ locale, path: routes.policy(policy.slug), title, description }),
     alternates: alternates(locale, routes.policy(policy.slug)),
+    ...(isPolicyApproved(policy) ? {} : { robots: { index: false, follow: false } }),
   };
 }
 
@@ -97,6 +87,10 @@ export default async function PolicyPage({
 
   const dict = await getDictionary(locale);
   const copy = dict.policies;
+  const facts: Readonly<Record<string, string>> = copy.draft.facts;
+  const sections = policyText(policy, locale, (key) =>
+    copy.draft.blank.replace("{fact}", facts[key] ?? key),
+  );
   const approved = policy.approvedOn
     ? new Intl.DateTimeFormat(localeTags[locale], { dateStyle: "long" }).format(
         new Date(policy.approvedOn),
@@ -122,9 +116,25 @@ export default async function PolicyPage({
           </Mono>
         ) : null}
 
+        {!isPolicyApproved(policy) ? (
+          <aside
+            aria-label={copy.draft.label}
+            className="mb-(--space-lg) border-l-2 border-(--border-strong) pl-(--space-sm) text-(length:--text-sm) text-(--ink-secondary)"
+          >
+            <strong className="text-(--ink-primary)">{copy.draft.label}.</strong> {copy.draft.note}
+          </aside>
+        ) : null}
+
         <Prose>
-          {policy.body[locale].map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
+          {sections.map((section, index) => (
+            <Fragment key={section.heading}>
+              <h2 id={`s${index + 1}`}>
+                {index + 1}. {section.heading}
+              </h2>
+              {section.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </Fragment>
           ))}
         </Prose>
       </Container>

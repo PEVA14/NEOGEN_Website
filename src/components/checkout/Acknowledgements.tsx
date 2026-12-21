@@ -15,28 +15,28 @@ export interface AcknowledgementItem {
 }
 
 /**
- * DECLARATIONS — and today, nothing.
+ * DECLARATIONS — the required checkboxes, at review and on "Rastrear mi
+ * pedido".
  *
- * `items` is empty because no declaration is approved and no policy behind one
- * is approved (`domain/acknowledgements`, `content/policies`). So this renders
- * null, and the review screen has no checkboxes.
+ * Which ones show is decided by `domain/acknowledgements`: an agreement never
+ * appears without a document the customer can open. Each is an unchecked box
+ * carrying the declaration and a link to its policy; at checkout, the id AND
+ * VERSION accepted are kept on the order.
  *
- * THAT IS THE FEATURE. A checkbox reading "I accept the Terms & Conditions"
- * beside a link that 404s collects a consent to a document the customer could
- * not read and NEOGEN cannot produce — which is worse than no checkbox, both
- * as an experience and as evidence. So the framework is complete, iterates
- * data, and shows the honest zero.
+ * Nothing is pre-ticked — a pre-ticked consent is not a consent. `ticked` is
+ * for a form that comes back with an error: it restores what this customer
+ * just ticked, like the other fields.
  *
- * WHEN THEY ARRIVE: each is an unchecked box carrying the declaration text and
- * a link to its policy, and the id AND VERSION accepted are persisted on the
- * order. Nothing is pre-ticked — a pre-ticked consent is not a consent.
+ * The document opens in a new tab, so reading it does not lose the form.
  */
 export function Acknowledgements({
   items,
   copy,
+  ticked = false,
 }: {
   items: readonly AcknowledgementItem[];
-  copy: { title: string; requiredNote: string };
+  copy: { title: string; requiredNote: string; newTab: string };
+  ticked?: boolean;
 }) {
   if (items.length === 0) return null;
 
@@ -56,6 +56,7 @@ export function Acknowledgements({
               name="acknowledge"
               value={item.id}
               required={item.required}
+              defaultChecked={ticked}
               className={styles.checkbox}
             />
             <span className={styles.text}>
@@ -63,7 +64,13 @@ export function Acknowledgements({
               {item.policy ? (
                 <>
                   {" "}
-                  <Link href={item.policy.href} className={styles.policy}>
+                  <Link
+                    href={item.policy.href}
+                    className={styles.policy}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={`${item.policy.label} ${copy.newTab}`}
+                  >
                     {item.policy.label}
                   </Link>
                 </>

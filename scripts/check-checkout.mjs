@@ -57,16 +57,22 @@ import { memoryOrderRepository, __resetOrderStore } from "../src/domain/order/ad
 import {
   accept,
   acknowledgements,
+  lookupAcknowledgements,
   isPublishable,
   publicAcknowledgements,
   requiredAcknowledgements,
 } from "../src/domain/acknowledgements/index.ts";
 import {
   isApproved,
+  draftsVisible,
+  missingFacts,
   policies,
+  policyById,
+  policyText,
   publicPolicies,
   publicPolicyBySlug,
 } from "../src/content/policies.ts";
+import { forbiddenTermIn } from "../src/content/lifecycle.ts";
 import { DOCUMENTS, INTERNAL_ONLY_TYPES } from "../src/content/documents.ts";
 import { resolveEvidence } from "../src/domain/quality/index.ts";
 import { publishedProducts } from "../src/data/catalog/index.ts";
@@ -638,7 +644,7 @@ eq(await memoryDraftStore.get(ready.id), null, "a deleted draft is gone");
 deepEq(
   publicAcknowledgements().map((a) => a.id),
   ["research-use"],
-  "exactly one declaration is publishable: the research-use condition",
+  "outside Preview, exactly one declaration shows: the research-use condition",
 );
 deepEq(
   requiredAcknowledgements().map((a) => `${a.id}@${a.version}`),
@@ -650,7 +656,32 @@ eq(
   "condition-of-sale",
   "it publishes as a CONDITION OF SALE — a statement about the buyer, not consent to a document",
 );
-ok(acknowledgements.length > 1, "the framework still declares the candidates that are not ready");
+
+/*
+ * THE TERMS, WHERE THE DRAFT CAN BE READ (Preview and `next dev`). Required at
+ * purchase and before a lookup, and nowhere while the document is unreadable.
+ */
+deepEq(
+  requiredAcknowledgements(true).map((a) => a.id),
+  ["terms", "research-use"],
+  "with drafts visible, a purchase requires the Terms and the research-use condition",
+);
+deepEq(
+  lookupAcknowledgements(true).map((a) => a.id),
+  ["terms"],
+  "with drafts visible, opening an order requires the Terms",
+);
+eq(lookupAcknowledgements(false).length, 0, "without a readable document, a lookup asks nothing");
+eq(draftsVisible({ VERCEL_ENV: "preview", NODE_ENV: "production" }), true, "Preview shows drafts");
+eq(draftsVisible({ NODE_ENV: "development" }), true, "`next dev` shows drafts");
+for (const env of [
+  { VERCEL_ENV: "production", NODE_ENV: "production" },
+  { VERCEL_ENV: "production", NODE_ENV: "development" },
+  { NODE_ENV: "production" },
+  {},
+]) {
+  eq(draftsVisible(env), false, `drafts never show with ${JSON.stringify(env)}`);
+}
 
 /*
  * THE WORDING MUST EXIST IN EVERY LOCALE.
@@ -662,9 +693,9 @@ ok(acknowledgements.length > 1, "the framework still declares the candidates tha
  */
 for (const locale of ["es", "en"]) {
   const source = readFileSync(`src/i18n/dictionaries/${locale}.ts`, "utf8");
-  for (const ack of publicAcknowledgements()) {
+  for (const ack of publicAcknowledgements(true)) {
     ok(
-      new RegExp(`"${ack.id}":\\s*\n?\\s*"[^"]{40,}"`).test(source),
+      new RegExp(`"?${ack.id}"?:\\s*\n?\\s*"[^"]{40,}"`).test(source),
       `the ${locale} dictionary carries the wording for \`${ack.id}\``,
     );
   }
@@ -676,7 +707,7 @@ deepEq(
   ["research-use"],
   "posting every id records only the publishable one",
 );
-eq(accept(["age-18", "made-up-id"]).length, 0, "an unknown or unapproved id records nothing");
+eq(accept(["terms", "made-up-id"]).length, 0, "an unknown or unapproved id records nothing");
 eq(accept(["research-use"])[0].version, "1", "what is recorded is the id AND the version");
 for (const ack of acknowledgements) {
   if (ack.kind === "agreement") {
@@ -733,12 +764,47 @@ ok(
 
 /* ---- policies ---------------------------------------------------------- */
 
-eq(publicPolicies().length, 0, "NO policy is publishable — none is approved");
+eq(publicPolicies().length, 0, "NO policy is published outside Preview — none is approved");
 ok(policies.length === 7, "all seven policy slots are declared");
 for (const policy of policies) {
-  eq(policy.body, null, `\`${policy.id}\` carries no text — legal copy is not written here`);
   eq(publicPolicyBySlug(policy.slug), undefined, `\`${policy.slug}\` does not resolve publicly`);
   ok(!isApproved(policy), `\`${policy.id}\` is not approved`);
+  if (policy.id !== "terms") eq(policy.body, null, `\`${policy.id}\` has no text yet`);
+}
+deepEq(
+  publicPolicies(true).map((p) => p.id),
+  ["terms"],
+  "with drafts visible, only the written text can be read",
+);
+
+/* THE TERMS THEMSELVES. */
+const terms = policyById("terms");
+eq(terms.body.es.length, terms.body.en.length, "both languages have the same sections");
+terms.body.es.forEach((section, i) =>
+  eq(
+    section.paragraphs.length,
+    terms.body.en[i].paragraphs.length,
+    `section ${i + 1} has the same paragraphs in both languages`,
+  ),
+);
+const OWNER_FACTS = ["sellerName", "sellerAddress", "returnsTerms", "venue"];
+ok(
+  missingFacts(terms).every((key) => OWNER_FACTS.includes(key)),
+  "the only blanks are the facts the owner has to supply",
+);
+if (missingFacts(terms).length > 0) {
+  ok(
+    !isApproved({ ...terms, status: "approved", approvedOn: "2026-12-21" }),
+    "a text with a blank in it cannot be approved, whatever its status says",
+  );
+}
+for (const locale of ["es", "en"]) {
+  const text = policyText(terms, locale, () => "")
+    .flatMap((s) => [s.heading, ...s.paragraphs])
+    .join(" ");
+  ok(!/[{}]/.test(text), `the ${locale} Terms leave no raw token`);
+  eq(forbiddenTermIn(text), null, `the ${locale} Terms carry no forbidden vocabulary`);
+  ok(/\b18\b/.test(text), `the ${locale} Terms state the 18+ rule`);
 }
 /* Slugs are unique, or two policies would share a URL. */
 eq(new Set(policies.map((p) => p.slug)).size, policies.length, "policy slugs are unique");

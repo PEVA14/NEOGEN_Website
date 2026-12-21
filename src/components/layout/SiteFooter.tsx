@@ -7,6 +7,7 @@ import { Body, Mono } from "@/components/typography";
 import { features } from "@/config/features";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { publicPolicies } from "@/content/policies";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { bagEnabled } from "@/payments";
@@ -40,8 +41,9 @@ interface SiteFooterProps {
  * candour. A field nobody can act on is removed; when the values are
  * confirmed, the field returns with them.
  *
- * SERVICE AREA HAS NOW RETURNED, because it was confirmed: national. The Legal
- * column has not, because Terms, Privacy and returns still do not exist.
+ * SERVICE AREA HAS NOW RETURNED, because it was confirmed: national. The legal
+ * documents are linked from the legal bar rather than a column, and only those
+ * this deployment can open (`publicPolicies`), so no link here is a 404.
  */
 export function SiteFooter({ locale, dict }: SiteFooterProps) {
   const columns = [
@@ -177,6 +179,15 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
           <Mono size="2xs" className={styles.condition}>
             {dict.researchUse.label} — {dict.researchUse.statement}
           </Mono>
+          {publicPolicies().map((policy) => (
+            <Link
+              key={policy.id}
+              href={localizePath(routes.policy(policy.slug), locale)}
+              className={styles.link}
+            >
+              {dict.policies.titles[policy.id]}
+            </Link>
+          ))}
           <Mono size="2xs" className={styles.pending}>
             © {new Date().getFullYear()} {dict.meta.siteName}
           </Mono>

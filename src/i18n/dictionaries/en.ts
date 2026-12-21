@@ -1811,6 +1811,19 @@ const en: Dictionary = {
     label: "Documents",
     qualifier: "Policies",
     approvedLabel: "In effect since",
+    /* Shown only outside Production, while the text is under review. */
+    draft: {
+      label: "Draft under review",
+      note: "This text is not published in Production until it is approved. The facts in brackets are still missing.",
+      blank: "[Missing: {fact}]",
+      facts: {
+        sellerName: "the seller's legal name",
+        sellerAddress: "the seller's address",
+        returnsTerms:
+          "the cancellation and returns rule: whether an order can be cancelled before dispatch, what can be returned, within how long, and who pays the return shipping",
+        venue: "the city and state of the courts",
+      },
+    },
     description: "{title} — NEOGEN.",
     titles: {
       terms: "Terms & Conditions",
@@ -2088,7 +2101,10 @@ const en: Dictionary = {
         acknowledgements: {
           title: "Declarations",
           requiredNote: "Marked declarations are required.",
+          read: "Read {title}",
+          newTab: "(opens in a new tab)",
           declarations: {
+            terms: "I am 18 or older, and I have read and accept NEOGEN's Terms & Conditions.",
             "research-use":
               "I confirm that I am acquiring these materials for research use only, and that I will not direct them to consumption or to human or veterinary use.",
           },
@@ -2448,7 +2464,8 @@ const en: Dictionary = {
           "The carrier tried to deliver your order and could not. Check the carrier's tracking or call NEOGEN's phone line to arrange delivery.",
         at_branch:
           "Your order is at a carrier branch, waiting for you to collect it. Check the carrier's tracking for the details.",
-        returning: "Your order is on its way back to NEOGEN. Call NEOGEN's phone line to sort it out.",
+        returning:
+          "Your order is on its way back to NEOGEN. Call NEOGEN's phone line to sort it out.",
         carrier:
           "The carrier reported an issue with your shipment. Check the tracking or call NEOGEN's phone line.",
       },
@@ -2937,6 +2954,7 @@ const en: Dictionary = {
       submit: "See status",
       pending: "Looking…",
       errors: {
+        terms_required: "To see your order, first accept the Terms & Conditions.",
         invalid: "Check the order number (it starts with NG-) and the email.",
         no_match:
           "We could not find an order with that number and that email. Check both and try again.",

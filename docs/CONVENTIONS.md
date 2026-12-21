@@ -745,13 +745,20 @@ special-cases it.
 and a customer action genuinely collide.
 
 **Nothing unapproved renders.** `content/policies.ts` gates on `approved` **and**
-present text **and** an approval date; the policy route declares
+present text **and** an approval date **and** no missing fact (`{tokens}`
+filled from `siteConfig.legal`); the policy route declares
 `dynamicParams = false` so an unlisted slug is a hard 404 at the routing layer.
 Without it the route rendered on demand, hit `notFound()`, and Next cached that
 as a **200 OK** — a soft 404 on a legal URL. An acknowledgement is publishable
 only when its own copy **and** its linked policy are approved, so a consent to
-an unreadable document is structurally impossible. Today: zero policies, zero
-declarations, and that is the correct output.
+an unreadable document is structurally impossible.
+
+**A legal text under review shows on Preview only.** `draftsVisible()` is true in
+`next dev` and when `VERCEL_ENV` is `preview`, and false everywhere else. There,
+a text in `owner-review` or `counsel-review` renders marked as a draft and
+`noindex`, and its checkbox is enforced. Never widen it to Production. Texts live
+in `content/legal/`; changing an approved one needs a new `approvedOn` and a new
+declaration `version`.
 
 **Checkout is `force-dynamic`.** Declared explicitly, not inferred from
 `cookies()` having been read — the flag-off branch returns before touching a

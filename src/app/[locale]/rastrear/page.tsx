@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 
 import { OrderLookupForm } from "@/components/checkout/OrderLookupForm";
+import { acknowledgementItems } from "@/components/checkout/acknowledgementItems";
 import { SectionHeader } from "@/components/layout";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { lookupAcknowledgements } from "@/domain/acknowledgements";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { alternates } from "@/lib/alternates";
@@ -58,7 +60,12 @@ export default async function TrackOrderPage({ params }: { params: Promise<{ loc
         <div className={styles.layout}>
           <div className={styles.main}>
             <p className={styles.intro}>{copy.intro}</p>
-            <OrderLookupForm locale={locale} copy={copy.form} />
+            <OrderLookupForm
+              locale={locale}
+              copy={copy.form}
+              acknowledgements={acknowledgementItems(lookupAcknowledgements(), dict, locale)}
+              acknowledgementCopy={dict.checkout.steps.review.acknowledgements}
+            />
           </div>
           <aside className={styles.notes} aria-label={copy.notesLabel}>
             <p>{copy.where}</p>

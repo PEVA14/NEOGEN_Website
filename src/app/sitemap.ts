@@ -49,11 +49,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...publicAreas().map((area) => routes.area(area.slug)),
     ...publishedProducts.map((product) => routes.product(product.slug)),
     /*
-     * Only APPROVED policies, which is none today — so nothing is added here
-     * yet. Listed from the same accessor the route serves from, so the
-     * sitemap cannot advertise a policy URL that 404s.
+     * Only APPROVED policies: a draft shown on Preview is `noindex`, so it is
+     * left out here too.
      */
-    ...publicPolicies().map((policy) => routes.policy(policy.slug)),
+    ...publicPolicies(false).map((policy) => routes.policy(policy.slug)),
     /* The documentation explorer exists only once a public document does. */
     ...(publicEvidenceIndex(publishedProducts).length > 0 ? [routes.qualityExplorer] : []),
     /* The reference index exists only once a public reference is cited. */

@@ -23,6 +23,7 @@ export {
   policies,
   policyById,
   policyStatus,
+  policyText,
   publicPolicies,
   publicPolicyBySlug,
   type Policy,
