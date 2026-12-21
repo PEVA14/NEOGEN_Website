@@ -1788,6 +1788,56 @@ const packageEvent = (shipmentId, status, extra = {}) => ({
   ok(!attentionReasons(done).includes("carrier_cancel_pending"), "and clears the flag");
 }
 
+{
+  /*
+   * THE LABEL FIRST, THEN THE ORDER (owner, Preview, 2026-12-21). An operator
+   * who cancels a label on a live order has decided something: nothing may
+   * undo it by itself. It used to come straight back, on the same rate, which
+   * Skydropx answers with the shipment just cancelled.
+   */
+  const ana = { source: "operator", name: "ana" };
+  const o = await order("paid");
+  await afterOrderChange(o);
+  const first = (await load(o.id)).shipments[0];
+  ok(first?.providerRef, "the payment bought the label");
+  /* This order's requests only: the reconcile also serves the other fixtures. */
+  const asked = () => sky.creates.filter((c) => c.rate_id === first.booking.rateId).length;
+  const creates = asked();
+  const cancels = sky.cancels.length;
+
+  eq(await cancelLabel(o.id, first.id, ana), "cancelled", "the label alone can be cancelled");
+  await afterOrderChange(await load(o.id));
+  await reconcileShipments();
+  const between = await load(o.id);
+  eq(asked(), creates, "no label is bought again by itself, now or by the reconcile");
+  eq(between.shipments.length, 1, "and no second shipment is recorded");
+  ok(needsBooking(between), "the console still offers to buy one");
+  ok(
+    attentionReasons(between, new Date(Date.now() + 86_400_000).toISOString()).includes(
+      "shipping_unbooked",
+    ),
+    "and still says the order has no label",
+  );
+
+  const cancelled = cancelOrder(between, "customer_request", ana, new Date().toISOString());
+  ok(cancelled.ok, "the order can then be cancelled");
+  eq(cancelled.order.shipments[0].cancelRequestedAt ?? null, null, "with no label left to cancel");
+  ok(
+    !attentionReasons(cancelled.order).includes("carrier_cancel_pending"),
+    "so the console does not ask for it twice",
+  );
+  eq(sky.cancels.length - cancels, 1, "Skydropx was asked to cancel once");
+
+  /* Kept instead: an operator buys a replacement, and it is a NEW label. */
+  eq(await bookShipment(o.id, { afterChange: afterOrderChange }), "booked", "an operator can");
+  const again = await load(o.id);
+  eq(again.shipments.length, 2, "buy a replacement label");
+  ok(again.shipments[1].providerRef !== first.providerRef, "never the cancelled one replayed");
+  ok(again.shipments[1].booking.rateId !== first.booking.rateId, "on a fresh rate");
+  eq(await bookShipment(o.id), "booked", "and asking twice");
+  eq((await load(o.id)).shipments.length, 2, "still buys only one");
+}
+
 /* ======================================================================== */
 /* 7. CUSTOMER WORDS — both languages                                        */
 /* ======================================================================== */

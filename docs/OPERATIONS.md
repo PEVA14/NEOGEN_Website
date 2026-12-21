@@ -320,6 +320,12 @@ shipment locally: the shipment is marked, "Cancelar guía" is flagged, and an
 operator cancels it at Skydropx. A refusal (already collected) is recorded
 and the flag stays. The refund never waits for the carrier.
 
+The label can also be cancelled first, on an order that goes on. Nothing then
+buys another by itself — not the next change to the order, not the scheduled
+job. "Comprar la guía" stays in Envío, and the order is flagged "Falta la
+guía" 30 minutes after payment. A replacement is always quoted again: on the
+old rate, Skydropx would answer with the label that was cancelled.
+
 **Customers** see carrier, tracking number and the carrier's tracking link
 on their order page, and an explanation of a delivery problem in their
 language. Emails: shipped, tracking, delivered, and one "delivery problem"
@@ -729,7 +735,7 @@ Context never carries a customer's name, email, address, token or secret.
 | `payment.provider_error`                                              | warn/error | Mercado Pago did not answer or refused a request                                             | If repeated: Mercado Pago's status page; check credentials                                                                     |
 | `payment.webhook_unauthenticated`                                     | warn       | A notification failed its signature (answered 401)                                           | Many in a row: the webhook secret in Vercel does not match the account that charges (see LAUNCH_PLAN 1.3 for the test account) |
 | `payment.webhook_rejected`                                            | warn       | A payment answer was refused: wrong amount, another order's reference, or an earlier attempt | The order is in "Requiere atención"; reconcile in Mercado Pago's panel                                                         |
-| `payment.webhook_unsettled`                                           | warn       | A verified notification could not be applied yet (`provider_unreachable`)                    | Mercado Pago retries; if it persists, use "Consultar a Mercado Pago"                                                          |
+| `payment.webhook_unsettled`                                           | warn       | A verified notification could not be applied yet (`provider_unreachable`)                    | Mercado Pago retries; if it persists, use "Consultar a Mercado Pago"                                                           |
 | `payment.not_persisted`                                               | error      | A payment answer could not be saved                                                          | Check the database (`/api/health`); the reconcile repairs it once it is back                                                   |
 | `payment.expired` / `payment.expiry_refused`                          | info/warn  | D12: an hour-old payment was cancelled / Mercado Pago refused to cancel                      | Refused: the order stays in "Requiere atención"; reconcile in Mercado Pago's panel                                             |
 | `inventory.short` / `inventory.hold_failed` / `inventory.sync_failed` | warn       | Stock could not be held, or the store could not be read                                      | The order is flagged "Faltaron existencias"; recount in `/ops/inventario`                                                      |

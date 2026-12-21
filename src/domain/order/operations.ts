@@ -587,6 +587,16 @@ export function needsBooking(order: Order): boolean {
 }
 
 /**
+ * MAY A LABEL BE BOUGHT WITHOUT ANYONE ASKING? Only the first one. Once an
+ * order has had a booking, a missing label means someone (an operator, or the
+ * carrier) cancelled it, and buying another is a decision: the console offers
+ * it and flags the order, and nothing buys it on its own.
+ */
+export function owesFirstBooking(order: Order): boolean {
+  return needsBooking(order) && !order.shipments.some((s) => s.booking);
+}
+
+/**
  * REQUEST A LABEL — written under the order's version lock BEFORE the
  * provider is called. Two processes racing for one paid order both read "no
  * shipment"; only one save wins, and the loser re-reads a shipment that

@@ -633,8 +633,8 @@ export default async function OrderPage({
                   <Hidden order={order} />
                   <input type="hidden" name="shipmentId" value={s.id} />
                   <p className={styles.hint}>
-                    No cancela el pedido ni mueve dinero. La paquetería puede negarse si ya recogió
-                    el paquete.
+                    No cancela el pedido ni mueve dinero, y no se compra otra guía sola. La
+                    paquetería puede negarse si ya recogió el paquete.
                   </p>
                   <label className={styles.check}>
                     <input type="checkbox" name="confirm" value="yes" required />

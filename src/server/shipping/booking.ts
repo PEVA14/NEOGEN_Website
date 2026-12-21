@@ -112,11 +112,20 @@ export async function bookShipment(
    */
   if (order.cancellation || order.state !== "paid") return "skipped";
 
-  /* 2. The provider, under the booking's rate. */
+  /*
+   * 2. The provider, under the booking's rate. A rate an earlier shipment of
+   * this order already used is spent: the provider would replay that shipment
+   * (a cancelled label, looking valid), so it goes straight to a re-quote.
+   */
   const rateId = shipment.booking.rateId;
-  let result = await provider.createShipment(order, parcel, rateId, shipment.id);
+  const spent = order.shipments.some(
+    (s) => s.id !== shipment.id && s.booking?.rateId === rateId && s.providerRef,
+  );
+  let result: Awaited<ReturnType<ShippingProvider["createShipment"]>> = spent
+    ? { ok: false, error: { code: "refused", detail: "rate_not_found" } }
+    : await provider.createShipment(order, parcel, rateId, shipment.id);
 
-  /* 3. One re-quote if the rate itself was refused (expired, or withdrawn). */
+  /* 3. One re-quote if the rate itself was refused (expired, withdrawn or spent). */
   if (
     !result.ok &&
     result.error.code === "refused" &&

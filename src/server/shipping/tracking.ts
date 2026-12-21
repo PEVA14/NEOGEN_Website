@@ -7,7 +7,7 @@ import {
   carrierCancelled,
   failBooking,
   mutate,
-  needsBooking,
+  owesFirstBooking,
   SYSTEM,
 } from "@/domain/order";
 import { afterOrderChange } from "@/server/orders";
@@ -123,8 +123,9 @@ export function refreshOrderShipment(orderId: string) {
 
 /**
  * THE SHIPPING RECONCILE (D1) — run by the scheduled job with the payment
- * reconcile. Paid orders still without a label get their booking (again —
- * the same idempotent path); booked parcels not yet delivered are refreshed
+ * reconcile. Paid orders still without their first label get their booking
+ * (again — the same idempotent path; a cancelled label is never replaced
+ * here); booked parcels not yet delivered are refreshed
  * from the provider, which also covers a webhook that never arrived or
  * arrived before NEOGEN knew the shipment's id. Bounded by count and time;
  * counts only in its answer.
@@ -145,7 +146,7 @@ export async function reconcileShipments(
       seen.add(order.id);
       const booking = activeBooking(order);
       if (
-        needsBooking(order) ||
+        owesFirstBooking(order) ||
         (booking?.booking?.status === "requested" && !booking.providerRef)
       ) {
         summary.checked += 1;

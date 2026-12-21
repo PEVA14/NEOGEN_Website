@@ -5245,3 +5245,15 @@ field, option and link of the old pages was compared with the new ones. The
 actions were then clicked through in a browser on temporary data. Mercado Pago,
 Skydropx and Resend were not configured there: their buttons were only checked
 up to the panel's own "not configured" answer.
+
+**Preview round, owner, 2026-12-21.** Everything worked except one thing: after
+cancelling a label and then the order, the label had to be cancelled again.
+Not the new panel — a D1 fault (since `27d5e19`). `cancelLabelAction` runs
+`afterOrderChange`, which saw a paid order with no label and booked again, on
+the same rate, which Skydropx's `unique_shipment` answers with the shipment
+just cancelled. So the order showed a dead label as valid, and cancelling it
+asked for that label a second time. The daily reconcile would have done the
+same. Fixed: only an order's FIRST label is bought automatically
+(`owesFirstBooking`); a replacement is the operator's "Comprar la guía", and
+always on a fresh quote. Covered in `check:shipping` §6, which failed before
+the fix. The panel's `<html>` also gained `data-scroll-behavior="smooth"`.

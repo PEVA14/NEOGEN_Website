@@ -36,7 +36,12 @@ export const metadata: Metadata = {
 
 export default function OpsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-MX" className={`${instrumentSans.variable} ${ibmPlexMono.variable}`}>
+    <html
+      lang="es-MX"
+      /* Lets Next.js jump to the top between pages instead of gliding there. */
+      data-scroll-behavior="smooth"
+      className={`${instrumentSans.variable} ${ibmPlexMono.variable}`}
+    >
       <body suppressHydrationWarning className="min-h-dvh bg-(--surface-base) text-(--ink-primary)">
         {children}
       </body>
