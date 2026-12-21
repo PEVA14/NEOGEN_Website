@@ -1,17 +1,27 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { activeProvider } from "@/payments";
 import { logoutAction } from "@/server/ops/actions";
 import { orderRepository, storageKind } from "@/server/persistence";
 
+import { RevealTarget } from "./client";
 import { OPS } from "./copy";
 import styles from "./ops.module.css";
 
-import type { FulfilmentState, PaymentState, ShipmentState, ShipmentSummary } from "@/domain/order";
+type Section = "home" | "orders" | "inventory" | "messages" | "content";
 
-type Section = "orders" | "inventory" | "messages" | "content";
+/* Plain line icons, drawn here: five shapes do not need an icon library. */
+const ICON: Record<Section, React.ReactNode> = {
+  home: <path d="M3 9.5 10 4l7 5.5V16H3zM8 16v-4h4v4" />,
+  orders: <path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5zM3 6.5l7 3.5 7-3.5M10 10v7" />,
+  inventory: <path d="M3 4h14v12H3zM3 8h14M3 12h14M8 4v4M12 8v4M7 12v4" />,
+  messages: <path d="M3 5h14v10H3zM3 5l7 6 7-6" />,
+  content: <path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h2" />,
+};
 
 const LINKS: readonly { id: Section; href: string }[] = [
+  { id: "home", href: "/ops" },
   { id: "orders", href: "/ops/pedidos" },
   { id: "inventory", href: "/ops/inventario" },
   { id: "messages", href: "/ops/mensajes" },
@@ -19,7 +29,7 @@ const LINKS: readonly { id: Section; href: string }[] = [
 ];
 
 /**
- * The console frame: four sections, who is signed in, and — always visible —
+ * The console frame: five places, who is signed in, and — always visible —
  * what kind of environment this is. An operator must never have to wonder
  * whether a payment here is real money, or whether an order here will last.
  * "Pedidos" carries the number of orders that need a person, from the same
@@ -42,23 +52,27 @@ export async function Shell({
     /* The bar must render even if the store is unreachable; the page says why. */
   }
   const provider = activeProvider();
-  const notices: { text: string; tone: "warn" | "quiet" }[] = [];
+  const notices: string[] = [];
   if (!provider.isConfigured()) {
-    notices.push({ text: "Pagos sin configurar", tone: "quiet" });
+    notices.push("Los pagos no están configurados.");
   } else if (provider.mode() === "test") {
-    notices.push({ text: "Pagos en modo de prueba", tone: "warn" });
+    notices.push("Modo de prueba: los pagos no son dinero real.");
   }
   if (storageKind() === "memory") {
-    notices.push({ text: "Datos en memoria: se pierden al reiniciar", tone: "warn" });
+    notices.push("Datos temporales: se borran al reiniciar.");
   }
 
   return (
     <div className={styles.shell}>
+      <a href="#main-content" className={styles.skip}>
+        Ir al contenido
+      </a>
       <header className={styles.bar}>
-        <Link href="/ops/pedidos" className={styles.brand}>
-          {OPS.brand}
+        <Link href="/ops" className={styles.brand}>
+          NEOGEN
+          <span className={styles.brandSub}>Panel</span>
         </Link>
-        <nav aria-label="Operaciones" className={styles.nav}>
+        <nav aria-label="Secciones del panel" className={styles.nav}>
           {LINKS.map((l) => (
             <Link
               key={l.id}
@@ -66,99 +80,40 @@ export async function Shell({
               className={styles.navLink}
               aria-current={l.id === current ? "page" : undefined}
             >
-              {OPS.nav[l.id]}
+              <svg viewBox="0 0 20 20" className={styles.navIcon} aria-hidden="true">
+                {ICON[l.id]}
+              </svg>
+              <span>{OPS.nav[l.id]}</span>
               {l.id === "orders" && attention > 0 ? (
                 <span className={styles.navAlert}>
                   {attention}
-                  <span className="sr-only"> requieren atención</span>
+                  <span className="sr-only"> necesitan tu ayuda</span>
                 </span>
               ) : null}
             </Link>
           ))}
         </nav>
-        <div className={styles.barEnd}>
-          {notices.map((n) => (
-            <span key={n.text} className={styles.envNotice} data-tone={n.tone}>
-              {n.text}
-            </span>
-          ))}
-          <form action={logoutAction} className={styles.session}>
-            <span>
-              {OPS.signedInAs}: {operator}
-            </span>
-            <button type="submit" className={styles.signOut}>
-              {OPS.signOut}
-            </button>
-          </form>
-        </div>
+        <form action={logoutAction} className={styles.session}>
+          <span className={styles.sessionName}>
+            {OPS.signedInAs} <strong>{operator}</strong>
+          </span>
+          <button type="submit" className={styles.signOut}>
+            {OPS.signOut}
+          </button>
+        </form>
       </header>
-      <main id="main-content" className={styles.main}>
-        {children}
-      </main>
+      <div className={styles.stage}>
+        {notices.length > 0 ? (
+          <p className={`${styles.envNotice} ${styles.noPrint}`}>{notices.join(" ")}</p>
+        ) : null}
+        <main id="main-content" className={styles.main}>
+          {children}
+        </main>
+      </div>
+      <Suspense fallback={null}>
+        <RevealTarget />
+      </Suspense>
     </div>
-  );
-}
-
-type Tone = "good" | "bad" | "wait" | "quiet";
-
-const PAYMENT_TONE: Record<PaymentState, Tone> = {
-  created: "quiet",
-  pending_payment: "wait",
-  payment_processing: "wait",
-  paid: "good",
-  payment_failed: "bad",
-  cancelled: "quiet",
-  refunded: "quiet",
-  disputed: "bad",
-};
-
-const FULFILMENT_TONE: Record<FulfilmentState, Tone> = {
-  unfulfilled: "quiet",
-  queued: "wait",
-  preparing: "wait",
-  ready_to_ship: "wait",
-  fulfilled: "good",
-  on_hold: "bad",
-  cancelled: "quiet",
-};
-
-const SHIPMENT_TONE: Record<ShipmentSummary, Tone> = {
-  not_shipped: "quiet",
-  pending: "wait",
-  in_transit: "wait",
-  exception: "bad",
-  delivered: "good",
-  returned: "quiet",
-  cancelled: "quiet",
-};
-
-/** One chip per axis, labelled so a screen reader hears which axis it is. */
-export function AxisChip({
-  axis,
-  state,
-}:
-  | { axis: "payment"; state: PaymentState }
-  | { axis: "fulfilment"; state: FulfilmentState }
-  | { axis: "shipment"; state: ShipmentSummary | ShipmentState }) {
-  const [label, tone, prefix] =
-    axis === "payment"
-      ? [OPS.payment[state as PaymentState], PAYMENT_TONE[state as PaymentState], "Pago"]
-      : axis === "fulfilment"
-        ? [
-            OPS.fulfilment[state as FulfilmentState],
-            FULFILMENT_TONE[state as FulfilmentState],
-            "Preparación",
-          ]
-        : [
-            OPS.shipment[state as ShipmentSummary],
-            SHIPMENT_TONE[state as ShipmentSummary],
-            "Envío",
-          ];
-  return (
-    <span className={styles.chip} data-tone={tone}>
-      <span className="sr-only">{prefix}: </span>
-      {label}
-    </span>
   );
 }
 

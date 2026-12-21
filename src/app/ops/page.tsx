@@ -1,11 +1,211 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";
 
+import { available } from "@/domain/inventory";
+import { activeChannel } from "@/server/notifications";
 import { requireOperator } from "@/server/ops/auth";
+import { skuLabel } from "@/server/ops/data";
+import { inventoryStore, notificationOutbox, orderRepository } from "@/server/persistence";
+
+import { OPS } from "./copy";
+import styles from "./ops.module.css";
+import { OrderRows } from "./OrderRows";
+import { Shell } from "./Shell";
+import { EmptyState, Fold, PageHeader, Section } from "./ui";
+
+import type { OrderView } from "@/domain/order";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Inicio" };
 
-/** `/ops` → the order list, for a signed-in operator; a 404 when the console is off. */
-export default async function OpsIndex() {
-  await requireOperator();
-  redirect("/ops/pedidos");
+/* The work, in the order an order moves through it. */
+const WORK: readonly { view: OrderView; todo: string; empty: string }[] = [
+  { view: "to_fulfil", todo: "Ábrelos y empieza a prepararlos", empty: "Nada por preparar" },
+  { view: "preparing", todo: "Termina de empacarlos", empty: "Nada a medias" },
+  { view: "ready_to_ship", todo: "Entrégalos a la paquetería", empty: "Nada por entregar" },
+  { view: "in_transit", todo: "Con guía o en camino", empty: "Ningún envío en curso" },
+];
+
+/**
+ * INICIO — what there is to do today, for someone who has never used this.
+ *
+ * Reads only what the other pages already read: the order counts and lists,
+ * the stock levels and the outbox. It decides nothing and changes nothing.
+ */
+export default async function OpsHome() {
+  const operator = await requireOperator();
+  const now = new Date().toISOString();
+  const orders = orderRepository();
+  const [counts, levels, outbox] = await Promise.all([
+    orders.counts(now),
+    inventoryStore().levels(),
+    notificationOutbox().recent(100),
+  ]);
+
+  /* One short list to start from: what is stuck, or else the work nearest the door. */
+  const first: OrderView | null =
+    counts.attention > 0
+      ? "attention"
+      : ((["ready_to_ship", "preparing", "to_fulfil"] as const).find((v) => counts[v] > 0) ?? null);
+  const list = first ? (await orders.list({ view: first, limit: 5, now })).orders : [];
+
+  const soldOut = levels.filter((l) => available(l) <= 0);
+  const failed = outbox.filter((e) => e.status === "failed").length;
+  const pending = outbox.filter((e) => e.status === "pending").length;
+  const emailOff = !activeChannel().isConfigured();
+  const name = operator.charAt(0).toUpperCase() + operator.slice(1);
+
+  const notices: { key: string; text: string; href: string; link: string }[] = [];
+  if (soldOut.length > 0) {
+    const names = soldOut.slice(0, 3).map((l) => skuLabel(l.variantId));
+    const more = soldOut.length - names.length;
+    notices.push({
+      key: "stock",
+      text: `${soldOut.length === 1 ? "Un producto se agotó" : `${soldOut.length} productos se agotaron`}: ${names.join(", ")}${more > 0 ? ` y ${more} más` : ""}. La tienda no los vende hasta que sumes unidades.`,
+      href: "/ops/inventario?ver=agotados",
+      link: "Ver agotados",
+    });
+  }
+  if (failed > 0) {
+    notices.push({
+      key: "failed",
+      text: `${failed === 1 ? "Un correo no se pudo enviar" : `${failed} correos no se pudieron enviar`}.`,
+      href: "/ops/mensajes",
+      link: "Ver correos",
+    });
+  }
+  if (emailOff && pending > 0) {
+    notices.push({
+      key: "email",
+      text: `El envío de correos está apagado: ${pending === 1 ? "hay un correo" : `hay ${pending} correos`} sin enviar.`,
+      href: "/ops/mensajes",
+      link: "Ver correos",
+    });
+  }
+
+  const summary =
+    counts.attention > 0
+      ? `${counts.attention === 1 ? "Un pedido necesita" : `${counts.attention} pedidos necesitan`} tu ayuda. Empieza por ahí.`
+      : first
+        ? "Todo va en orden. Esto es lo que sigue."
+        : "Todo está al día. No hay pedidos por trabajar.";
+
+  return (
+    <Shell current="home" operator={operator}>
+      <PageHeader title={`Hola, ${name}`} description={summary} />
+
+      <ol className={styles.work} aria-label="Pedidos por etapa">
+        {WORK.map((w, i) => (
+          <li key={w.view}>
+            <Link href={`/ops/pedidos?vista=${w.view}`} className={styles.workCard}>
+              <span className={styles.workStep}>
+                {i + 1}. {OPS.views[w.view]}
+              </span>
+              <span className={styles.workCount} data-zero={counts[w.view] === 0 || undefined}>
+                {counts[w.view]}
+              </span>
+              <span className={styles.workTodo}>{counts[w.view] > 0 ? w.todo : w.empty}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+
+      <div className={styles.column}>
+        {first ? (
+          <section aria-labelledby="first-title">
+            <div className={styles.listHead}>
+              <div>
+                <h2 id="first-title" className={styles.listTitle}>
+                  {OPS.views[first]}
+                </h2>
+                <p className={styles.listHelp}>{OPS.viewHelp[first]}</p>
+              </div>
+              {counts[first] > list.length ? (
+                <Link
+                  href={`/ops/pedidos?vista=${first}`}
+                  className={styles.button}
+                  data-variant="quiet"
+                >
+                  Ver los {counts[first]}
+                </Link>
+              ) : null}
+            </div>
+            <OrderRows orders={list} now={now} caption={OPS.views[first]} />
+          </section>
+        ) : (
+          <EmptyState
+            title="No hay pedidos por trabajar."
+            action={
+              <Link href="/ops/pedidos?vista=all" className={styles.button} data-variant="quiet">
+                Ver todos los pedidos
+              </Link>
+            }
+          >
+            Cuando un cliente pague, su pedido aparecerá aquí.
+          </EmptyState>
+        )}
+
+        {notices.length > 0 ? (
+          <Section id="avisos" title="También conviene revisar">
+            <ul className={styles.notices}>
+              {notices.map((n) => (
+                <li key={n.key}>
+                  <span>{n.text}</span>
+                  <Link href={n.href} className={styles.textLink}>
+                    {n.link}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
+
+        <div className={styles.folds}>
+          <Fold
+            id="como-funciona"
+            title="¿Cómo funciona un pedido?"
+            hint="Los cuatro pasos, de la compra a la entrega."
+          >
+            <ol className={styles.guide}>
+              <li>
+                <strong>Pago.</strong> El cliente paga en la tienda. Mercado Pago lo confirma y el
+                pedido pasa solo a «Por preparar». Si no está pagado, no lo prepares.
+              </li>
+              <li>
+                <strong>Preparación.</strong> Abre el pedido, pulsa «Empezar a preparar», imprime la
+                hoja de empaque y junta los productos. Al terminar, pulsa «Ya está empacado».
+              </li>
+              <li>
+                <strong>Envío.</strong> Pega la guía y entrega el paquete a la paquetería. Cuando ya
+                lo tenga, confírmalo: el cliente recibe un aviso.
+              </li>
+              <li>
+                <strong>Entrega.</strong> El rastreo avisa cuando llega, o lo confirmas tú.
+              </li>
+            </ol>
+          </Fold>
+          <Fold id="palabras" title="Palabras que verás" hint="Qué significa cada término.">
+            <dl className={styles.glossary}>
+              <dt>Guía</dt>
+              <dd>
+                La etiqueta de la paquetería, con el número de rastreo. Se pega en el paquete.
+              </dd>
+              <dt>Apartado</dt>
+              <dd>Unidades que ya pertenecen a un pedido y aún no salen. No se pueden vender.</dd>
+              <dt>Disponible</dt>
+              <dd>Lo que la tienda todavía puede vender: lo que hay menos lo apartado.</dd>
+              <dt>Sin contar</dt>
+              <dd>Un producto que nadie ha contado. La tienda lo vende sin límite.</dd>
+              <dt>Lote</dt>
+              <dd>El grupo de fabricación del que salió un producto. Es opcional.</dd>
+              <dt>Disputa o contracargo</dt>
+              <dd>El cliente le reclamó el cargo a su banco. Se resuelve en Mercado Pago.</dd>
+              <dt>Reembolso</dt>
+              <dd>Devolver el dinero. Son dos pasos: registrarlo y enviarlo a Mercado Pago.</dd>
+            </dl>
+          </Fold>
+        </div>
+      </div>
+    </Shell>
+  );
 }

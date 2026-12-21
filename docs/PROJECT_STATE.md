@@ -1,6 +1,7 @@
 # NEOGEN — Project state and handoff
 
-Last updated **2026-12-05**: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview; Skydropx sandbox token and quotation verified live** (§8bt–§8bv). 2026-10-18: **free-shipping subsidy, and the Skydropx
+Last updated **2026-12-19**: **the operations panel redesigned for a first-day
+operator, same actions** (§8bx). 2026-12-05: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview; Skydropx sandbox token and quotation verified live** (§8bt–§8bv). 2026-10-18: **free-shipping subsidy, and the Skydropx
 adapter verified and corrected against its official contract** (§8bs).
 2026-10-16: **D1 — Skydropx shipping built**: quoted
 rates at checkout, one label per paid order, tracking webhooks, labels and
@@ -5219,3 +5220,28 @@ Also confirmed from Mercado Pago's documentation (Checkout API / Checkout Pro
 with Orders): activating production is a self-service form — sector, website
 URL, acceptance of terms — with no site review before the keys are issued.
 The catalogue question (A2) is separate: credentials are not acceptance.
+
+## 8bx. The operations panel, for a first day (2026-12-19)
+
+Owner request before production: `/ops` was too complicated; make it intuitive
+for someone new, lose nothing, break nothing. Presentation only. Domain,
+payments, shipping, inventory and auth are untouched; the one server change is
+that sign-in lands on `/ops` instead of `/ops/pedidos`.
+
+- **Inicio** (`/ops`, formerly a redirect): the day's work by stage, where to
+  start, what else needs a look, a four-step guide and a glossary.
+- **An order has one thing to do.** The progress and the next step share the
+  first card. Each action appears once; rare ones wait in folds.
+- **Inventory starts from the product**, asks what happened in plain words and
+  shows the result before saving. The full form is kept in a fold.
+- **Words.** "Procesador" → Mercado Pago, "Mensajes" → Correos, "Reservado" →
+  Apartadas, "SKU sin conteo" → Sin contar. A shipment whose label was not
+  bought reads "Sin guía", not "Por recoger".
+- **Search looks in every order**; before, it searched only the open view.
+
+How it was checked: `OPERATIONS.md` §3 describes the result. The old and the new
+panel ran side by side on the same 33 seeded order states, and every form,
+field, option and link of the old pages was compared with the new ones. The
+actions were then clicked through in a browser on temporary data. Mercado Pago,
+Skydropx and Resend were not configured there: their buttons were only checked
+up to the panel's own "not configured" answer.

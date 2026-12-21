@@ -12,6 +12,7 @@ import { saveEffectAction } from "@/server/ops/effectsActions";
 import { dateTime, EFFECTS } from "../../../copy";
 import styles from "../../../ops.module.css";
 import { Flash, Shell } from "../../../Shell";
+import { PageHeader } from "../../../ui";
 import local from "../effects.module.css";
 import { EffectEditor, type PreviewCard } from "./EffectEditor";
 
@@ -19,7 +20,7 @@ import type { Locale } from "@/i18n/config";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Simple Effects · ficha" };
+export const metadata: Metadata = { title: "Texto de producto" };
 
 /**
  * ONE PRODUCT'S SIMPLE EFFECTS — edit, check, preview, save.
@@ -89,43 +90,40 @@ export default async function EffectEditPage({
 
   return (
     <Shell current="content" operator={operator}>
-      <div className={styles.head}>
-        <div>
-          <p className={styles.eyebrow}>
-            <Link href="/ops/contenido/efectos" className={styles.rowLink}>
-              {EFFECTS.title}
-            </Link>{" "}
-            / {at + 1} de {order.length}
-          </p>
-          <h1 className={styles.title}>{product.name}</h1>
-          <p className={`${styles.mono} ${styles.muted}`}>
-            {slug}
+      <PageHeader
+        back={{ href: "/ops/contenido/efectos", label: EFFECTS.title }}
+        title={product.name}
+        description={
+          <span className={styles.muted}>
+            Producto {at + 1} de {order.length}
             {entry.updatedAt
-              ? ` · rev. ${entry.revision} · ${dateTime.format(new Date(entry.updatedAt))} · ${entry.updatedBy} · ${EFFECTS.source[entry.source]}`
-              : " · sin contenido todavía"}
-          </p>
-        </div>
-        <nav aria-label="Producto anterior y siguiente" className={local.pager}>
-          {prev ? (
-            <Link
-              href={`/ops/contenido/efectos/${prev}`}
-              className={styles.button}
-              data-variant="quiet"
-            >
-              ← Anterior
-            </Link>
-          ) : null}
-          {next ? (
-            <Link
-              href={`/ops/contenido/efectos/${next}`}
-              className={styles.button}
-              data-variant="quiet"
-            >
-              Siguiente →
-            </Link>
-          ) : null}
-        </nav>
-      </div>
+              ? ` · editado ${dateTime.format(new Date(entry.updatedAt))} por ${entry.updatedBy} (versión ${entry.revision}) · ${EFFECTS.source[entry.source]}`
+              : " · todavía sin texto"}
+          </span>
+        }
+        actions={
+          <nav aria-label="Producto anterior y siguiente" className={local.pager}>
+            {prev ? (
+              <Link
+                href={`/ops/contenido/efectos/${prev}`}
+                className={styles.button}
+                data-variant="quiet"
+              >
+                ← Anterior
+              </Link>
+            ) : null}
+            {next ? (
+              <Link
+                href={`/ops/contenido/efectos/${next}`}
+                className={styles.button}
+                data-variant="quiet"
+              >
+                Siguiente →
+              </Link>
+            ) : null}
+          </nav>
+        }
+      />
       <Flash ok={ok} error={error} />
       {blockers.length ? (
         <ul className={styles.flash} data-tone="error">

@@ -65,14 +65,14 @@ export function BulkBar({
           disabled={total === 0}
           onChange={(e) => toggleAll(e.target.checked)}
         />
-        Seleccionar todas las de esta vista ({total})
+        Seleccionar todos los de esta vista ({total})
       </label>
       <span className={styles.muted} role="status">
-        {selected} seleccionada{selected === 1 ? "" : "s"}
+        {selected} seleccionado{selected === 1 ? "" : "s"}
       </span>
       <span className={local.bulkActions}>
         <button type="submit" name="status" value="approved" className={styles.button}>
-          Aprobar seleccionadas
+          Aprobar seleccionados
         </button>
         <button
           type="submit"

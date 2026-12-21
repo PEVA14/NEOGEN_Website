@@ -6,6 +6,7 @@ import { isOrderId } from "@/payments/instrument";
 import { requireOperator } from "@/server/ops/auth";
 import { orderRepository } from "@/server/persistence";
 
+import { PrintButton } from "../../../client";
 import { dateTime, OPS } from "../../../copy";
 import styles from "../../../ops.module.css";
 import slip from "./slip.module.css";
@@ -36,9 +37,9 @@ export default async function PackingSlip({ params }: { params: Promise<{ id: st
     <main id="main-content" className={slip.page}>
       <p className={`${slip.tools} ${styles.noPrint}`}>
         <Link href={`/ops/pedidos/${order.id}`} className={styles.rowLink}>
-          ← {order.id}
+          ← Volver al pedido
         </Link>
-        <span className={styles.hint}>Imprime con Ctrl/Cmd + P.</span>
+        <PrintButton className={styles.button} />
       </p>
 
       <header className={slip.head}>

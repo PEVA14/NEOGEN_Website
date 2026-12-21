@@ -94,15 +94,28 @@ Events never carry tokens, payloads or addresses.
 
 ## 3. The console (`/ops`)
 
-A separate root layout: Spanish, no storefront chrome, Quiet Mode.
+A separate root layout: Spanish, no storefront chrome, Quiet Mode. Written for
+someone on their first day (2026-12-19): five sections, plain words, one main
+button per order, and everything rarely needed in a closed fold named by the
+question a person would ask.
 
-| Page                        | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/ops/pedidos`              | Views with counts, grouped: Atención; Preparar y enviar (Por preparar, En preparación, Listos para envío); En camino; Completados; then Pagos y cierres (Pendientes de pago, En disputa, Reembolsados, Cancelados) and Todos. A selector on a phone. Each row shows the order number, customer, destination, items, age, the three states, and why it needs attention or its next step. Search takes an order-number prefix or an exact email.                                        |
-| `/ops/pedidos/[id]`         | The lifecycle (payment, preparation, shipping, delivery) and one "Qué sigue" block with the attention reasons ("mark reviewed" for event reasons) and the main action. Then items with lots, preparation, shipments, payment and refunds (raw provider detail folded away), history by day, customer, summary, stock holds, messages, notes, external references and cancellation. Every action states whether it can be undone, moves money, notifies the customer or changes stock. |
-| `/ops/pedidos/[id]/empaque` | A printable packing slip: order number, recipient, and per line SKU, product, presentation, quantity and lots, with a tick box. It has no prices and no invented warehouse bins.                                                                                                                                                                                                                                                                                                      |
-| `/ops/inventario`           | A status band (SKUs counted, sold out, units reserved), tracked stock levels, uncounted SKUs, a count/adjust form (idempotent per form), the ledger in words with links to orders, and the lot registry.                                                                                                                                                                                                                                                                              |
-| `/ops/mensajes`             | Provider and tracking-link status, the outbox with honest per-message status (why messages are pending is said once), and a sandboxed preview of the exact email.                                                                                                                                                                                                                                                                                                                     |
+| Page                        | What it does                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/ops`                      | Inicio: how many orders are at each stage, the first ones to work on, what else needs a look (sold-out products, unsent emails), how an order works in four steps, and a short glossary. Reads only. Sign-in lands here.                                                                                                                                                                                   |
+| `/ops/pedidos`              | Six daily views with counts (Necesitan tu ayuda, Por preparar, En preparación, Listos para enviar, Envíos en curso, Entregados); the other five under "Más". A selector on a phone. Each row: customer, items, number, age, destination, how far along it is and what to do. Search takes an order-number prefix or an exact email, and looks in every order.                                              |
+| `/ops/pedidos/[id]`         | The four steps and one "Qué hacer ahora" block with the main button. Then items (lots optional), shipping, payment, customer, summary and notes. Under "¿Necesitas hacer otra cosa?": step back, pause, refund without cancelling, cancel, external reference. Under "Registro": history, emails, held stock, technical payment detail. Every action states what it does to money, the customer and stock. |
+| `/ops/pedidos/[id]/empaque` | A printable packing slip: order number, recipient, and per line SKU, product, presentation, quantity and lots, with a tick box. It has no prices and no invented warehouse bins.                                                                                                                                                                                                                           |
+| `/ops/inventario`           | Every product: in the warehouse, held for orders, available to sell. "Actualizar" asks what happened (counted, arrived, damaged, expired, returned, correction) and shows the result before saving. Folds: the last 50 changes, the lot registry, and the full form with every type and reason.                                                                                                            |
+| `/ops/mensajes`             | Correos: whether emails are going out, send pending ones now, the last 100 with their status, and a sandboxed preview of the exact email. Provider detail folded.                                                                                                                                                                                                                                          |
+| `/ops/contenido/efectos`    | Textos: the product texts (§3.1).                                                                                                                                                                                                                                                                                                                                                                          |
+
+**Anchors are a contract.** Server actions return to `#preparacion`, `#envio`,
+`#pago`, `#articulos`, `#notas` and `#cancelar`; keep those ids on the order
+page. `RevealTarget` (`src/app/ops/client.tsx`) opens a fold an anchor points at.
+
+**The simple stock form is a translation, not a second path.** Each choice in
+`inventario/StockForm.tsx` posts the same `mode`, `reason` and signed `quantity`
+that `stockAction` reads; the server validates them as before.
 
 ### Access
 
@@ -133,6 +146,9 @@ then every route is a 404.
 
 ### 3.1 Content: Simple Effects (`/ops/contenido/efectos`)
 
+Shown in the panel as "Textos de producto". Import and export are in the fold
+at the foot of the list.
+
 The console's one content tool, not an order tool: the owner-authored tags
 and one-sentence descriptions per product (CONVENTIONS §20.14). Same
 sign-in, same 404-when-closed.
@@ -140,8 +156,8 @@ sign-in, same 404-when-closed.
 - **List**: all 85 products, with tabs (all · no content · drafts · in
   review · approved · flagged), search by name or slug, and each row's
   status, warnings and last edit.
-- **Bulk status** (on the list): tick rows, or "Seleccionar todas las de
-  esta vista", then "Aprobar seleccionadas" or "Pasar a borrador". Only
+- **Bulk status** (on the list): tick rows, or "Seleccionar todos los de
+  esta vista", then "Aprobar seleccionados" or "Pasar a borrador". Only
   the status changes. Each entry passes the same gate as a single save;
   one missing a language or using an unknown tag is left as it was and
   named in the summary. Warnings never skip an entry.
@@ -597,7 +613,7 @@ arrives (wrong or protected notification URL, an outage, a provider that never
 sends one), nothing asks again: the order sits in "Procesando" with its stock
 held until someone opens its page. Two things ask on purpose:
 
-- **The console's "Revisar con el procesador"** (order page, Pago panel,
+- **The console's "Consultar a Mercado Pago"** (order page, Pago panel,
   shown only while a payment is in flight). One order, on demand. This is the
   way to settle a stuck order on a Preview deployment, where scheduled jobs do
   not run.
@@ -699,7 +715,7 @@ record is the console:
 | Vercel → project → **Logs**          | The signals below, for diagnosing something happening now.                                                                                                                                                                                    | 1 hour (Hobby)                                  |
 
 **Daily routine (5 minutes):** open `/ops` → **Requiere atención** and clear
-or acknowledge each row; open **Mensajes** and check nothing is `failed`;
+or acknowledge each row; open **Correos** and check nothing is `failed`;
 glance at the uptime monitor. When something looks wrong, reproduce or wait
 for it to recur and read Vercel's logs within the hour.
 
@@ -713,7 +729,7 @@ Context never carries a customer's name, email, address, token or secret.
 | `payment.provider_error`                                              | warn/error | Mercado Pago did not answer or refused a request                                             | If repeated: Mercado Pago's status page; check credentials                                                                     |
 | `payment.webhook_unauthenticated`                                     | warn       | A notification failed its signature (answered 401)                                           | Many in a row: the webhook secret in Vercel does not match the account that charges (see LAUNCH_PLAN 1.3 for the test account) |
 | `payment.webhook_rejected`                                            | warn       | A payment answer was refused: wrong amount, another order's reference, or an earlier attempt | The order is in "Requiere atención"; reconcile in Mercado Pago's panel                                                         |
-| `payment.webhook_unsettled`                                           | warn       | A verified notification could not be applied yet (`provider_unreachable`)                    | Mercado Pago retries; if it persists, use "Revisar con el procesador"                                                          |
+| `payment.webhook_unsettled`                                           | warn       | A verified notification could not be applied yet (`provider_unreachable`)                    | Mercado Pago retries; if it persists, use "Consultar a Mercado Pago"                                                          |
 | `payment.not_persisted`                                               | error      | A payment answer could not be saved                                                          | Check the database (`/api/health`); the reconcile repairs it once it is back                                                   |
 | `payment.expired` / `payment.expiry_refused`                          | info/warn  | D12: an hour-old payment was cancelled / Mercado Pago refused to cancel                      | Refused: the order stays in "Requiere atención"; reconcile in Mercado Pago's panel                                             |
 | `inventory.short` / `inventory.hold_failed` / `inventory.sync_failed` | warn       | Stock could not be held, or the store could not be read                                      | The order is flagged "Faltaron existencias"; recount in `/ops/inventario`                                                      |

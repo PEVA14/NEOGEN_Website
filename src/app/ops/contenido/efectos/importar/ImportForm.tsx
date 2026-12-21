@@ -34,7 +34,7 @@ export function ImportForm({
     <div className={styles.column}>
       {state.applied ? (
         <p className={styles.flash} data-tone="ok" role="status">
-          Importado: {state.applied.new} nuevas y {state.applied.changed} cambiadas, todas como
+          Importado: {state.applied.new} nuevos y {state.applied.changed} cambiados, todos como
           borrador. <Link href="/ops/contenido/efectos?vista=draft">Ver borradores</Link>
         </p>
       ) : null}

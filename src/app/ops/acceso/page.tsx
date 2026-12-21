@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { loginAction } from "@/server/ops/actions";
 import { currentOperator, opsConfigured } from "@/server/ops/auth";
 
+import { Submit } from "../client";
 import { OPS } from "../copy";
 import styles from "../ops.module.css";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Acceso" };
 const ERRORS: Record<string, string> = {
   invalid: "Usuario o contraseña incorrectos.",
   locked: "Demasiados intentos. Espera 15 minutos.",
-  disabled: "La consola no está configurada.",
+  disabled: "El panel no está configurado.",
 };
 
 /**
@@ -27,7 +28,7 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   if (!opsConfigured()) notFound();
-  if (await currentOperator()) redirect("/ops/pedidos");
+  if (await currentOperator()) redirect("/ops");
   const { error } = await searchParams;
 
   return (
@@ -35,9 +36,9 @@ export default async function LoginPage({
       <form action={loginAction} className={styles.loginCard}>
         <div>
           <p className={styles.eyebrow}>{OPS.brand}</p>
-          <h1 className={styles.title}>Acceso</h1>
+          <h1 className={styles.title}>Entrar al panel</h1>
         </div>
-        <p className={styles.hint}>Consola de operaciones. Solo para el equipo de NEOGEN.</p>
+        <p className={styles.hint}>Pedidos, inventario y envíos. Solo para el equipo de NEOGEN.</p>
         {error && ERRORS[error] ? (
           <p className={styles.flash} data-tone="error" role="alert">
             {ERRORS[error]}
@@ -66,9 +67,7 @@ export default async function LoginPage({
             maxLength={256}
           />
         </label>
-        <button type="submit" className={styles.button}>
-          Entrar
-        </button>
+        <Submit className={styles.button}>Entrar</Submit>
       </form>
     </main>
   );

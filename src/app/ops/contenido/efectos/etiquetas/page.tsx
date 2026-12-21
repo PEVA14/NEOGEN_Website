@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { EffectsStoreError, readEffects } from "@/server/effects/store";
 import { requireOperator } from "@/server/ops/auth";
 import { addTagAction, deleteTagAction, updateTagAction } from "@/server/ops/effectsActions";
@@ -7,11 +5,12 @@ import { addTagAction, deleteTagAction, updateTagAction } from "@/server/ops/eff
 import { EFFECTS } from "../../../copy";
 import styles from "../../../ops.module.css";
 import { Flash, Shell } from "../../../Shell";
+import { PageHeader } from "../../../ui";
 
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Simple Effects · etiquetas" };
+export const metadata: Metadata = { title: "Etiquetas" };
 
 /**
  * THE TAG VOCABULARY — the only tags an entry may use. Comprehension words,
@@ -41,21 +40,11 @@ export default async function EffectTagsPage({
 
   return (
     <Shell current="content" operator={operator}>
-      <div className={styles.head}>
-        <div>
-          <p className={styles.eyebrow}>
-            <Link href="/ops/contenido/efectos" className={styles.rowLink}>
-              {EFFECTS.title}
-            </Link>{" "}
-            / etiquetas
-          </p>
-          <h1 className={styles.title}>Vocabulario de etiquetas</h1>
-          <p className={styles.muted}>
-            Palabras para entender un producto de un vistazo. No filtran, no recomiendan y no tocan
-            las áreas ni las líneas de investigación.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        back={{ href: "/ops/contenido/efectos", label: EFFECTS.title }}
+        title="Etiquetas"
+        description="Las palabras que puedes poner a un producto. Cambiar una la cambia en todos los productos; una etiqueta en uso no se puede eliminar."
+      />
       <Flash ok={ok} error={error} />
 
       <div className={styles.column}>

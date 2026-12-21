@@ -101,7 +101,7 @@ async function run(
 
 export async function loginAction(form: FormData): Promise<void> {
   const result = await login(field(form, "name"), String(form.get("password") ?? ""));
-  if (result === "ok") redirect(`${OPS_PATH}/pedidos`);
+  if (result === "ok") redirect(OPS_PATH);
   redirect(`${OPS_PATH}/acceso?error=${result}`);
 }
 

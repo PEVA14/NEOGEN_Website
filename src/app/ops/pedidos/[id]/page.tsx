@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 
 import { formatAddress, formatPhoneDisplay } from "@/domain/checkout";
 import {
@@ -11,7 +12,6 @@ import {
   openRefund,
   needsBooking,
   SHIPMENT_TRANSITIONS,
-  shipmentSummary,
 } from "@/domain/order";
 import { isOrderId } from "@/payments/instrument";
 import { providerById } from "@/payments";
@@ -42,20 +42,27 @@ import { inventoryStore, notificationOutbox, orderRepository } from "@/server/pe
 import { age, dateTime, money, OPS } from "../../copy";
 import {
   exceptionLabel,
-  FULFILMENT_TONE,
   lifecycle,
-  NEXT_TONE,
   nextStep,
   noteText,
   PAYMENT_TONE,
   SHIPMENT_TONE,
+  shippingState,
 } from "../../lifecycle";
 import styles from "../../ops.module.css";
 import { Flash, Shell } from "../../Shell";
-import { Effects, EmptyState, PageHeader, Section, State } from "../../ui";
+import { Submit } from "../../client";
+import { Effects, Fold, PageHeader, Progress, Section, State } from "../../ui";
 
 import type { NextAction } from "../../lifecycle";
-import type { EventState, Order, OrderEvent, Shipment, ShipmentState } from "@/domain/order";
+import type {
+  AttentionReason,
+  EventState,
+  Order,
+  OrderEvent,
+  Shipment,
+  ShipmentState,
+} from "@/domain/order";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -80,48 +87,54 @@ const E = OPS.effects;
 function shipmentMove(
   from: ShipmentState,
   to: ShipmentState,
-): { label: string; effects: Parameters<typeof Effects>[0]["items"]; danger?: boolean } {
+): { label: string; effects: Parameters<typeof Effects>[0]["items"] } {
   if (to === "in_transit" && from === "pending") {
     return {
-      label: "Despachar",
-      effects: [
-        { text: E.irreversible, strong: true },
-        E.notifies,
-        E.stockOut,
-        "Úsalo cuando la paquetería ya tenga el paquete",
-      ],
+      label: "La paquetería ya lo tiene",
+      effects: [{ text: E.irreversible, strong: true }, E.notifies, E.stockOut],
     };
   }
   if (to === "in_transit") {
     return {
-      label: "Volver a «En tránsito»",
-      effects: [E.noNotice, "La incidencia queda resuelta"],
+      label: "Ya se resolvió: sigue en camino",
+      effects: [E.noNotice],
     };
   }
   if (to === "exception") {
     return {
-      label: "Registrar incidencia",
-      effects: ["Marca el pedido para revisión", E.reversible, E.noNotice],
+      label: "Hubo un problema con la entrega",
+      effects: ["Marca el pedido para que alguien lo revise", E.reversible, E.noNotice],
     };
   }
   if (to === "delivered") {
-    return { label: "Marcar entregado", effects: [E.notifies, "Cierra el envío"] };
+    return { label: "Ya se entregó", effects: [E.notifies, "Termina el envío"] };
   }
   if (to === "returned") {
     return {
-      label: "Devuelto a NEOGEN",
+      label: "El paquete regresó a NEOGEN",
       effects: [
         { text: E.irreversible, strong: true },
-        "No reintegra el inventario: regístralo en Inventario",
+        "No suma el producto al inventario: hazlo en Inventario",
         E.noNotice,
       ],
     };
   }
   return {
-    label: "Cancelar la reserva del envío",
-    effects: ["El pedido sigue listo para envío", E.noNotice],
+    label: "Anular este envío",
+    effects: ["El pedido no se cancela: podrás registrar otro envío", E.noNotice],
   };
 }
+
+/** Where on the page a flagged problem is dealt with. */
+const FIX: Partial<Record<AttentionReason, { href: string; label: string }>> = {
+  payment_stalled: { href: "#pago", label: "Ir al pago" },
+  refund_open: { href: "#pago", label: "Ir al reembolso" },
+  shipping_failed: { href: "#envio", label: "Ir a la guía" },
+  shipping_unbooked: { href: "#envio", label: "Ir a la guía" },
+  shipment_exception: { href: "#envio", label: "Ir al envío" },
+  carrier_cancel_pending: { href: "#envio", label: "Ir a la guía" },
+  stock_short: { href: "/ops/inventario", label: "Ver inventario" },
+};
 
 /** The moment the order reached its CURRENT payment state (refunded → when refunded). */
 function paymentDate(order: Order): string | null {
@@ -200,13 +213,9 @@ function ActionRow({
       {Object.entries(fields).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <button
-        type="submit"
-        className={styles.button}
-        data-variant={variant === "primary" ? undefined : variant}
-      >
+      <Submit className={styles.button} variant={variant === "primary" ? undefined : variant}>
         {label}
-      </button>
+      </Submit>
       <Effects items={effects} />
     </form>
   );
@@ -216,7 +225,7 @@ function ActionRow({
 function NextButton({ order, action }: { order: Order; action: NextAction }) {
   if (action.type === "jump") {
     return (
-      <a href={action.href} className={styles.button}>
+      <a href={action.href} className={styles.mainButton}>
         {action.label}
       </a>
     );
@@ -235,21 +244,24 @@ function NextButton({ order, action }: { order: Order; action: NextAction }) {
       {Object.entries(fields).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <button type="submit" className={styles.button}>
-        {action.label}
-      </button>
+      <Submit className={styles.mainButton}>{action.label}</Submit>
     </form>
   );
 }
 
 /**
- * ONE ORDER — where it is, what it needs, and everything that happened.
+ * ONE ORDER — what to do now, then everything else.
  *
- * Top to bottom: the lifecycle (payment → preparation → shipping →
- * delivery), what needs a person and the one most likely next step, then the
- * work sections, then the record. Every section offers only the actions that
- * are legal from where the order is now, each saying what it does — and the
- * server refuses anything else regardless (`server/ops/actions.ts`).
+ * Top to bottom: how far along it is, the ONE next step with its button, then
+ * what is in it, its shipping and its payment. What is rarely needed —
+ * pausing, stepping back, refunding, cancelling, the history and the
+ * technical record — waits in folds named by the question a person would
+ * ask. Every form offers only what is legal from where the order is now, and
+ * the server refuses anything else regardless (`server/ops/actions.ts`).
+ *
+ * ANCHORS ARE A CONTRACT: actions return to `#preparacion`, `#envio`,
+ * `#pago`, `#articulos`, `#notas` and `#cancelar`. `#preparacion` is the
+ * next-step block itself, so after a step the page shows the one that follows.
  */
 export default async function OrderPage({
   params,
@@ -271,11 +283,11 @@ export default async function OrderPage({
     inventoryStore().holds(order.id),
     notificationOutbox().forOrder(order.id),
   ]);
-  const reasons = attentionReasons(order, now);
   const f = order.fulfilment.state;
   const paid = order.state === "paid";
   const active = activeShipment(order);
   const refund = openRefund(order);
+  const refundToSend = refund && (refund.status === "requested" || refund.status === "failed");
   const provider = providerById(order.provider);
   const decline = lastDecline(order);
   const dispatched =
@@ -285,11 +297,61 @@ export default async function OrderPage({
     f !== "cancelled" && !order.cancellation && !dispatched && order.state !== "payment_processing";
   const units = order.lines.reduce((n, l) => n + l.quantity, 0);
   const step = nextStep(order, now);
-  const steps = lifecycle(order, now);
   const exception = exceptionLabel(order);
-  const ship = shipmentSummary(order);
+  const parcel = shippingState(order);
   const inFlight = order.state === "payment_processing" || order.state === "pending_payment";
-  const whenPaid = paymentDate(order);
+  const paymentAt = paymentDate(order);
+  /* " el 19 dic 2026, 1:07 p.m" — the sentence brings its own full stop. */
+  const whenPaid = paymentAt
+    ? ` el ${dateTime.format(new Date(paymentAt)).replace(/\.$/, "")}`
+    : "";
+  const canAssign = paid && ["queued", "preparing", "ready_to_ship"].includes(f);
+  const registryEmpty = order.lines.every((l) => lotsFor(l.variantId).length === 0);
+
+  /* What is flagged and not already said by the next step. */
+  const reasons = attentionReasons(order, now).filter((r) => !step.covers?.includes(r));
+
+  /*
+   * The preparation moves that are legal now, minus the one the next step
+   * already offers: each action appears once on the page.
+   */
+  const nextTo = step.action?.type === "advance" ? step.action.to : null;
+  const moves: { to: string; title: string; label: string; effects: string[] }[] = [];
+  if (paid && f !== "on_hold" && FULFILMENT_TRANSITIONS[f].includes("preparing")) {
+    if (nextTo !== "preparing") {
+      moves.push(
+        f === "ready_to_ship"
+          ? {
+              to: "preparing",
+              title: "Todavía no está empacado",
+              label: "Regresar a «En preparación»",
+              effects: [E.reversible, E.noNotice],
+            }
+          : {
+              to: "preparing",
+              title: "Empezar a prepararlo",
+              label: "Empezar a preparar",
+              effects: [E.reversible, E.noNotice],
+            },
+      );
+    }
+  }
+  if (paid && f === "preparing") {
+    if (nextTo !== "ready_to_ship") {
+      moves.push({
+        to: "ready_to_ship",
+        title: "Ya terminé de empacarlo",
+        label: "Ya está empacado",
+        effects: [E.reversible, E.noNotice],
+      });
+    }
+    moves.push({
+      to: "queued",
+      title: "Todavía no lo voy a preparar",
+      label: "Regresar a «Por preparar»",
+      effects: [E.reversible, E.noNotice],
+    });
+  }
 
   /* History, newest first, grouped by day in Mexico City. */
   const days: { day: string; events: OrderEvent[] }[] = [];
@@ -304,13 +366,16 @@ export default async function OrderPage({
     <Shell current="orders" operator={operator}>
       <PageHeader
         back={{ href: "/ops/pedidos", label: "Pedidos" }}
-        eyebrow={
+        title={`Pedido de ${order.contact.name}`}
+        description={
           <>
-            Recibido {dateTime.format(new Date(order.createdAt))} · {age(order.createdAt, nowMs)}
+            <span className={styles.reference}>{order.id}</span> · {units}{" "}
+            {units === 1 ? "unidad" : "unidades"} · {money(order.totals.total.amount)} · recibido{" "}
+            <span title={dateTime.format(new Date(order.createdAt))}>
+              {age(order.createdAt, nowMs)}
+            </span>
           </>
         }
-        title={order.id}
-        reference
         actions={
           <Link
             href={`/ops/pedidos/${order.id}/empaque`}
@@ -324,103 +389,32 @@ export default async function OrderPage({
 
       <Flash ok={ok} error={error} />
 
-      {/* ---- where the order is ------------------------------------------- */}
-      <section className={styles.overview} aria-label="Estado del pedido">
-        <div className={styles.overviewMain}>
-          <div className={styles.overviewTop}>
-            <p className={styles.overviewCustomer}>
-              {order.contact.name}
-              <span className={styles.muted}>
-                {" "}
-                · {order.shipping.city}, {order.shipping.state}
-              </span>
-            </p>
-            {exception ? (
-              <State tone={exception.tone} strong>
-                {exception.label}
-              </State>
-            ) : null}
-          </div>
-          <ol className={styles.lifecycle} aria-label="Avance del pedido">
-            {steps.map((s) => (
-              <li key={s.key} className={styles.lifeStep} data-status={s.status}>
-                <span className={styles.lifeMarker} aria-hidden="true" />
-                <span className={styles.lifeLabel}>{s.label}</span>
-                <span className={styles.lifeCaption}>
-                  <span className="sr-only">
-                    {
-                      {
-                        done: "hecho",
-                        current: "en curso",
-                        upcoming: "pendiente",
-                        problem: "con problema",
-                        stopped: "detenido",
-                      }[s.status]
-                    }
-                    :{" "}
-                  </span>
-                  {s.caption}
-                </span>
-                {s.at ? (
-                  <span className={styles.lifeDate}>{dateTime.format(new Date(s.at))}</span>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </div>
-        <dl className={styles.overviewTotal}>
-          <dt>Total</dt>
-          <dd className={styles.overviewAmount}>{money(order.totals.total.amount)}</dd>
-          <dd className={styles.muted}>
-            {units} {units === 1 ? "unidad" : "unidades"} · {order.lines.length}{" "}
-            {order.lines.length === 1 ? "presentación" : "presentaciones"}
-          </dd>
-        </dl>
-      </section>
-
-      {/* ---- what it needs ------------------------------------------------- */}
+      {/* ---- where it is, and the one thing to do ------------------------- */}
       <section
-        className={`${styles.nextBlock} ${styles.noPrint}`}
+        id="preparacion"
+        className={styles.nextBlock}
         data-kind={step.kind}
         aria-labelledby="next-title"
       >
-        {reasons.length > 0 ? (
-          <div className={styles.attentionBox}>
-            <p className={styles.attentionTitle}>
-              <span className={styles.stateDot} data-tone="bad" aria-hidden="true" />
-              Requiere atención
-            </p>
-            <ul className={styles.attentionList}>
-              {reasons.map((r) => (
-                <li key={r}>
-                  <span>{OPS.attention[r]}</span>
-                  {ACKNOWLEDGEABLE.includes(r) ? (
-                    <form action={ackAction} className={styles.inlineForm}>
-                      <Hidden order={order} />
-                      <input type="hidden" name="reason" value={r} />
-                      <button type="submit" className={styles.button} data-variant="quiet">
-                        Marcar revisado
-                      </button>
-                      <span className={styles.hint}>
-                        Oculta este aviso hasta que vuelva a ocurrir.
-                      </span>
-                    </form>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        <div className={styles.nextRow}>
+        <div className={styles.nextProgress}>
+          {exception ? (
+            <State tone={exception.tone} strong>
+              {exception.label}
+            </State>
+          ) : null}
+          <Progress steps={lifecycle(order, now)} date={(iso) => dateTime.format(new Date(iso))} />
+        </div>
+        <div className={`${styles.nextRow} ${styles.noPrint}`}>
           <div className={styles.nextText}>
-            <span className={styles.nextLabel}>
-              <span
-                className={styles.stateDot}
-                data-tone={NEXT_TONE[step.kind]}
-                aria-hidden="true"
-              />
-              {step.kind === "done" ? "Estado" : "Qué sigue"}
-            </span>
+            <p className={styles.nextLabel}>
+              {step.kind === "act"
+                ? "Qué hacer ahora"
+                : step.kind === "problem"
+                  ? "Necesita tu ayuda"
+                  : step.kind === "wait"
+                    ? "Por ahora, nada"
+                    : "Terminado"}
+            </p>
             <h2 id="next-title" className={styles.nextTitle}>
               {step.title}
             </h2>
@@ -428,29 +422,50 @@ export default async function OrderPage({
           </div>
           {step.action ? <NextButton order={order} action={step.action} /> : null}
         </div>
+        {reasons.length > 0 ? (
+          <ul className={`${styles.attentionList} ${styles.noPrint}`} aria-label="Avisos">
+            {reasons.map((r) => {
+              const fix = FIX[r];
+              return (
+                <li key={r}>
+                  <State tone="bad" strong>
+                    {OPS.attention[r]}
+                  </State>
+                  <span className={styles.actions}>
+                    {fix ? (
+                      <a href={fix.href} className={styles.textLink}>
+                        {fix.label}
+                      </a>
+                    ) : null}
+                    {ACKNOWLEDGEABLE.includes(r) ? (
+                      <form action={ackAction}>
+                        <Hidden order={order} />
+                        <input type="hidden" name="reason" value={r} />
+                        <Submit className={styles.button} variant="quiet" size="small">
+                          Ya lo revisé
+                        </Submit>
+                      </form>
+                    ) : null}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
       </section>
 
       <div className={styles.detail}>
         <div className={styles.column}>
           {/* ---------------------------------------------------- items */}
-          <Section
-            id="articulos"
-            title="Artículos"
-            aside={
-              <span className={styles.sectionMeta}>
-                {units} {units === 1 ? "unidad" : "unidades"}
-              </span>
-            }
-          >
+          <Section id="articulos" title="Qué lleva">
             <ul className={styles.items}>
               {order.lines.map((line, index) => {
                 const assigned = order.fulfilment.lots.filter((a) => a.line === index);
                 const available = lotsFor(line.variantId);
-                const canAssign = paid && ["queued", "preparing", "ready_to_ship"].includes(f);
                 return (
                   <li key={index} className={styles.item}>
                     <div className={styles.itemMain}>
-                      <span className={styles.itemQty}>{line.quantity}×</span>
+                      <span className={styles.itemQty}>{line.quantity}</span>
                       <span>
                         <span className={styles.itemName}>
                           {line.name} · {line.presentation}
@@ -464,179 +479,80 @@ export default async function OrderPage({
                         ) : null}
                       </span>
                     </div>
-                    <div className={styles.itemLots}>
-                      <span className={styles.labelText}>Lote</span>
-                      {assigned.length > 0 ? (
-                        <ul className={styles.chips}>
-                          {assigned.map((a) => (
-                            <li key={a.lotId} className={styles.chips}>
-                              <span className={styles.chip}>
-                                {a.lotId} ×{a.quantity}
-                              </span>
-                              {canAssign ? (
-                                <form action={unassignLotAction}>
-                                  <Hidden order={order} />
-                                  <input type="hidden" name="line" value={index} />
-                                  <input type="hidden" name="lotId" value={a.lotId} />
-                                  <button
-                                    type="submit"
-                                    className={styles.button}
-                                    data-variant="quiet"
-                                    data-size="small"
-                                    aria-label={`Retirar lote ${a.lotId}`}
-                                  >
-                                    Retirar
-                                  </button>
-                                </form>
-                              ) : null}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <span className={styles.muted}>
-                          {available.length === 0
-                            ? "Sin lotes registrados para esta presentación. No impide prepararlo ni enviarlo."
-                            : "Sin asignar."}
-                        </span>
-                      )}
-                      {canAssign && available.length > 0 ? (
-                        <form action={assignLotAction} className={styles.inlineForm}>
-                          <Hidden order={order} />
-                          <input type="hidden" name="line" value={index} />
-                          <label className="sr-only" htmlFor={`lot-${index}`}>
-                            Lote para {line.variantId}
-                          </label>
-                          <select id={`lot-${index}`} name="lotId" className={styles.select}>
-                            {available.map((lot) => (
-                              <option key={lot.id} value={lot.id}>
-                                {lot.id} · {lot.status}
-                                {lot.expiresOn ? ` · cad. ${lot.expiresOn}` : ""}
-                              </option>
-                            ))}
-                          </select>
-                          <label className="sr-only" htmlFor={`lotq-${index}`}>
-                            Cantidad
-                          </label>
-                          <input
-                            id={`lotq-${index}`}
-                            name="quantity"
-                            type="number"
-                            min={1}
-                            max={line.quantity}
-                            defaultValue={line.quantity}
-                            className={`${styles.input} ${styles.inputNarrow}`}
-                          />
-                          <button type="submit" className={styles.button} data-variant="quiet">
-                            Asignar lote
-                          </button>
-                        </form>
-                      ) : null}
-                    </div>
+                    {assigned.length > 0 || available.length > 0 ? (
+                      <div className={styles.itemLots}>
+                        {assigned.map((a) => (
+                          <span key={a.lotId} className={styles.lot}>
+                            Lote <span className={styles.mono}>{a.lotId}</span> × {a.quantity}
+                            {canAssign ? (
+                              <form action={unassignLotAction}>
+                                <Hidden order={order} />
+                                <input type="hidden" name="line" value={index} />
+                                <input type="hidden" name="lotId" value={a.lotId} />
+                                <Submit
+                                  className={styles.button}
+                                  variant="quiet"
+                                  size="small"
+                                  label={`Quitar lote ${a.lotId}`}
+                                >
+                                  Quitar
+                                </Submit>
+                              </form>
+                            ) : null}
+                          </span>
+                        ))}
+                        {canAssign && available.length > 0 ? (
+                          <details className={`${styles.inlineFold} ${styles.noPrint}`}>
+                            <summary>
+                              {assigned.length > 0
+                                ? "Añadir otro lote"
+                                : "Indicar el lote (opcional)"}
+                            </summary>
+                            <form action={assignLotAction} className={styles.inlineForm}>
+                              <Hidden order={order} />
+                              <input type="hidden" name="line" value={index} />
+                              <label className={styles.label}>
+                                <span className={styles.labelText}>Lote</span>
+                                <select name="lotId" className={styles.select}>
+                                  {available.map((lot) => (
+                                    <option key={lot.id} value={lot.id}>
+                                      {lot.id}
+                                      {lot.status === "in-stock" ? "" : ` · ${lot.status}`}
+                                      {lot.expiresOn ? ` · caduca ${lot.expiresOn}` : ""}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label className={styles.label}>
+                                <span className={styles.labelText}>Unidades</span>
+                                <input
+                                  name="quantity"
+                                  type="number"
+                                  min={1}
+                                  max={line.quantity}
+                                  defaultValue={line.quantity}
+                                  className={`${styles.input} ${styles.inputNarrow}`}
+                                />
+                              </label>
+                              <Submit className={styles.button} variant="quiet">
+                                Guardar lote
+                              </Submit>
+                            </form>
+                          </details>
+                        ) : null}
+                        {assigned.length === 0 && !canAssign ? (
+                          <span className={styles.muted}>Sin lote asignado.</span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
-          </Section>
-
-          {/* ------------------------------------------------ fulfilment */}
-          <Section
-            id="preparacion"
-            title="Preparación"
-            aside={
-              <State tone={FULFILMENT_TONE[f]} label="Preparación" strong>
-                {OPS.fulfilment[f]}
-              </State>
-            }
-          >
-            {!paid && f === "unfulfilled" ? (
-              <EmptyState compact>
-                Un pedido entra a la cola de preparación solo cuando el procesador confirma su pago.
-              </EmptyState>
-            ) : null}
-            {f === "fulfilled" ? (
-              <p className={styles.hint}>Despachado: la paquetería tiene el paquete.</p>
-            ) : null}
-            {f === "cancelled" ? (
-              <p className={styles.hint}>Cancelado: este pedido no se preparará.</p>
-            ) : null}
-            {f === "on_hold" && order.fulfilment.hold ? (
+            {registryEmpty ? (
               <p className={styles.hint}>
-                En espera por «{OPS.holdReasons[order.fulfilment.hold.reason]}» desde{" "}
-                {dateTime.format(new Date(order.fulfilment.hold.at))}. Al reanudar vuelve a «
-                {OPS.fulfilment[order.fulfilment.hold.from]}».
+                No hay lotes registrados de estos productos. No impide prepararlos ni enviarlos.
               </p>
-            ) : null}
-            <div className={styles.actionList}>
-              {paid && FULFILMENT_TRANSITIONS[f].includes("preparing") && f !== "on_hold" ? (
-                <ActionRow
-                  action={advanceAction}
-                  order={order}
-                  fields={{ to: "preparing" }}
-                  label={f === "ready_to_ship" ? "Reabrir preparación" : "Iniciar preparación"}
-                  effects={
-                    f === "ready_to_ship"
-                      ? ["Vuelve a «En preparación»", E.reversible, E.noNotice]
-                      : ["Pasa a «En preparación»", E.reversible, E.noNotice]
-                  }
-                />
-              ) : null}
-              {paid && f === "preparing" ? (
-                <>
-                  <ActionRow
-                    action={advanceAction}
-                    order={order}
-                    fields={{ to: "ready_to_ship" }}
-                    label="Listo para envío"
-                    effects={["Ya está empacado", E.reversible, E.noNotice]}
-                  />
-                  <ActionRow
-                    action={advanceAction}
-                    order={order}
-                    fields={{ to: "queued" }}
-                    label="Regresar a la cola"
-                    effects={["Vuelve a «En cola» sin perder nada", E.noNotice]}
-                  />
-                </>
-              ) : null}
-              {f === "on_hold" && paid ? (
-                <ActionRow
-                  action={resumeAction}
-                  order={order}
-                  label="Reanudar"
-                  effects={[
-                    order.fulfilment.hold
-                      ? `Vuelve a «${OPS.fulfilment[order.fulfilment.hold.from]}»`
-                      : "Retoma la preparación",
-                    E.noNotice,
-                  ]}
-                />
-              ) : null}
-            </div>
-            {FULFILMENT_TRANSITIONS[f].includes("on_hold") ? (
-              <details className={`${styles.details} ${styles.noPrint}`}>
-                <summary>Poner en espera…</summary>
-                <form action={holdAction} className={styles.form}>
-                  <Hidden order={order} />
-                  <p className={styles.hint}>
-                    Detiene la preparación hasta que alguien la reanude, y marca el pedido para
-                    revisión. No cambia el pago.
-                  </p>
-                  <label className={styles.label}>
-                    <span className={styles.labelText}>Motivo</span>
-                    <select name="reason" className={styles.select}>
-                      <option value="operator">{OPS.holdReasons.operator}</option>
-                      <option value="address_check">{OPS.holdReasons.address_check}</option>
-                      <option value="stock_short">{OPS.holdReasons.stock_short}</option>
-                    </select>
-                  </label>
-                  <div className={styles.actionRow}>
-                    <button type="submit" className={styles.button} data-variant="quiet">
-                      Poner en espera
-                    </button>
-                    <Effects items={[E.reversible, E.noNotice, E.noMoney]} />
-                  </div>
-                </form>
-              </details>
             ) : null}
           </Section>
 
@@ -645,280 +561,334 @@ export default async function OrderPage({
             id="envio"
             title="Envío"
             aside={
-              <State tone={SHIPMENT_TONE[ship]} label="Envío" strong>
-                {OPS.shipment[ship]}
+              <State tone={parcel.tone} label="Envío" strong>
+                {parcel.label}
               </State>
             }
           >
+            <div className={styles.address}>
+              <strong>{order.shipping.recipient}</strong>
+              <span>{formatAddress(order.shipping)}</span>
+              {order.shipping.notes ? (
+                <span className={styles.muted}>Indicaciones: {order.shipping.notes}</span>
+              ) : null}
+            </div>
+
             {order.shipments.length === 0 && !(paid && f === "ready_to_ship") ? (
-              <EmptyState compact>
+              <p className={styles.hint}>
                 {f === "cancelled"
                   ? "No se envió: el pedido está cancelado."
                   : order.delivery.quote
-                    ? `Paquetería elegida en el checkout: ${order.delivery.quote.carrier} · ${order.delivery.quote.service}. La guía se compra sola al confirmarse el pago.`
-                    : "El envío aún no empieza. Se registra cuando el pedido esté «Listo para envío»."}
-              </EmptyState>
+                    ? `El cliente eligió ${order.delivery.quote.carrier} · ${order.delivery.quote.service}. La guía se compra sola al confirmarse el pago.`
+                    : "Aquí registrarás el envío cuando el pedido esté empacado."}
+              </p>
             ) : null}
+
             {needsBooking(order) ? (
-              <div className={`${styles.actionList} ${styles.noPrint}`}>
+              <div className={styles.noPrint}>
                 <ActionRow
                   action={bookLabelAction}
                   order={order}
-                  label="Comprar la guía ahora"
+                  label="Comprar la guía"
+                  variant="primary"
                   effects={[
-                    "Compra la guía en la paquetería con la tarifa elegida",
-                    "Nunca compra una segunda guía para este pedido",
+                    "Con la paquetería que eligió el cliente",
+                    "Nunca compra dos guías para un pedido",
                     E.noNotice,
                   ]}
                 />
               </div>
             ) : null}
-            {order.shipments.map((s: Shipment) => (
-              <article key={s.id} className={styles.shipment} data-state={s.state}>
-                <header className={styles.shipmentHead}>
-                  <State tone={SHIPMENT_TONE[s.state]} label="Estado del envío" strong>
-                    {OPS.shipment[s.state]}
-                  </State>
-                  <span className={styles.sectionMeta}>
-                    {s.carrier ?? "Paquetería sin indicar"}
-                    {s.service ? ` · ${s.service}` : ""}
-                  </span>
-                </header>
-                <dl className={styles.facts}>
-                  <dt>Rastreo</dt>
-                  <dd>
-                    {s.trackingNumber ? (
-                      <span className={styles.mono}>{s.trackingNumber}</span>
-                    ) : (
-                      <span className={styles.muted}>Sin número de rastreo</span>
-                    )}
-                    {s.trackingUrl ? (
+
+            {order.shipments.map((s: Shipment) => {
+              const nextMove = step.action?.type === "shipment" ? step.action : null;
+              const others = SHIPMENT_TRANSITIONS[s.state].filter(
+                (to) => !(nextMove?.shipmentId === s.id && nextMove.to === to),
+              );
+              const canRetry =
+                s.booking &&
+                s.booking.status !== "created" &&
+                !s.providerRef &&
+                paid &&
+                !order.cancellation;
+              const canCancelLabel = Boolean(s.providerRef) && s.state === "pending";
+              /* After a problem, or a cancelled order, these ARE the work: show them. */
+              const movesOpen = s.state === "exception";
+              const cancelOpen = canCancelLabel && Boolean(s.cancelRequestedAt);
+              const moveRows = others.map((to) => {
+                const move = shipmentMove(s.state, to);
+                return (
+                  <ActionRow
+                    key={to}
+                    action={shipmentStateAction}
+                    order={order}
+                    fields={{ shipmentId: s.id, to }}
+                    label={move.label}
+                    effects={move.effects}
+                  />
+                );
+              });
+              const cancelLabelForm = (
+                <form action={cancelLabelAction} className={styles.form}>
+                  <Hidden order={order} />
+                  <input type="hidden" name="shipmentId" value={s.id} />
+                  <p className={styles.hint}>
+                    No cancela el pedido ni mueve dinero. La paquetería puede negarse si ya recogió
+                    el paquete.
+                  </p>
+                  <label className={styles.check}>
+                    <input type="checkbox" name="confirm" value="yes" required />
+                    Sí, quiero cancelar esta guía
+                  </label>
+                  <div>
+                    <Submit className={styles.button} variant="danger">
+                      Cancelar la guía
+                    </Submit>
+                  </div>
+                </form>
+              );
+              return (
+                <article key={s.id} className={styles.shipment}>
+                  <dl className={styles.facts}>
+                    <dt>Paquetería</dt>
+                    <dd>
+                      {s.carrier ?? "Sin indicar"}
+                      {s.service ? ` · ${s.service}` : ""}
+                      {order.shipments.length > 1 ? (
+                        <>
+                          {" · "}
+                          <State tone={SHIPMENT_TONE[s.state]} label="Estado de este envío">
+                            {OPS.shipment[s.state]}
+                          </State>
+                        </>
+                      ) : null}
+                    </dd>
+                    {s.booking && s.booking.status !== "created" ? (
                       <>
-                        {" · "}
-                        <a href={s.trackingUrl} rel="noopener noreferrer" target="_blank">
-                          Abrir página de rastreo
-                        </a>
-                      </>
-                    ) : null}
-                  </dd>
-                  <dt>Despachado</dt>
-                  <dd>{s.shippedAt ? dateTime.format(new Date(s.shippedAt)) : "Todavía no"}</dd>
-                  {s.deliveredAt ? (
-                    <>
-                      <dt>Entregado</dt>
-                      <dd>{dateTime.format(new Date(s.deliveredAt))}</dd>
-                    </>
-                  ) : null}
-                  <dt>Registro</dt>
-                  <dd className={styles.muted}>
-                    {s.provider === "manual" ? "Registrado a mano" : s.provider} ·{" "}
-                    <span className={styles.mono}>{s.id}</span>
-                    {s.providerRef ? (
-                      <>
-                        {" · "}
-                        <span className={styles.mono}>{s.providerRef}</span>
-                      </>
-                    ) : null}
-                  </dd>
-                  {s.booking ? (
-                    <>
-                      <dt>Guía</dt>
-                      <dd>
-                        <State
-                          tone={
-                            s.booking.status === "created"
-                              ? "good"
-                              : s.booking.status === "failed"
-                                ? "bad"
-                                : "warn"
-                          }
-                          label="Guía"
-                        >
-                          {s.booking.status === "created"
-                            ? "Comprada"
-                            : s.booking.status === "failed"
+                        <dt>Guía</dt>
+                        <dd>
+                          <State
+                            tone={
+                              s.booking.status === "failed" || s.booking.lastError ? "bad" : "warn"
+                            }
+                            strong
+                          >
+                            {s.booking.status === "failed"
                               ? "No se pudo comprar"
-                              : "En proceso"}
-                        </State>
-                        {s.booking.lastError ? (
-                          <span className={styles.muted}>
-                            {" "}
-                            · último error:{" "}
-                            <span className={styles.mono}>{s.booking.lastError}</span> (
-                            {s.booking.attempts} intento{s.booking.attempts === 1 ? "" : "s"})
-                          </span>
-                        ) : null}
-                      </dd>
-                      <dt>Costo de paquetería</dt>
-                      <dd>
-                        {money(s.booking.cost.amount)}{" "}
-                        <span className={styles.muted}>
-                          · subsidio de envío gratis{" "}
-                          {money(order.delivery.quote?.subsidy.amount ?? 0)} · cobrado al cliente{" "}
-                          {money(order.totals.shipping.amount)}
-                        </span>
-                      </dd>
-                    </>
-                  ) : null}
-                  {s.providerStatus ? (
-                    <>
-                      <dt>Estado en la paquetería</dt>
-                      <dd className={styles.mono}>
-                        {s.providerStatus}
-                        {s.exception ? ` · ${OPS.shipmentException[s.exception]}` : ""}
-                      </dd>
-                    </>
-                  ) : null}
-                </dl>
-                {s.booking ? (
-                  <div className={`${styles.actionList} ${styles.noPrint}`}>
-                    {s.providerRef && s.labelRef ? (
-                      <a
-                        className={styles.button}
-                        data-variant="quiet"
-                        href={`/ops/pedidos/${encodeURIComponent(order.id)}/guia?envio=${encodeURIComponent(s.id)}`}
-                        target="_blank"
-                        rel="noopener"
-                      >
-                        Descargar guía (PDF)
-                      </a>
+                              : s.booking.lastError
+                                ? "Todavía no se pudo comprar"
+                                : "La paquetería la está generando"}
+                          </State>
+                          {s.booking.lastError ? (
+                            <span className={styles.muted}>
+                              {" "}
+                              Motivo: <span className={styles.mono}>{s.booking.lastError}</span> (
+                              {s.booking.attempts}{" "}
+                              {s.booking.attempts === 1 ? "intento" : "intentos"})
+                            </span>
+                          ) : null}
+                        </dd>
+                      </>
                     ) : null}
-                    {s.booking.status !== "created" &&
-                    !s.providerRef &&
-                    paid &&
-                    !order.cancellation ? (
+                    <dt>Rastreo</dt>
+                    <dd>
+                      {s.trackingNumber ? (
+                        <span className={styles.mono}>{s.trackingNumber}</span>
+                      ) : (
+                        <span className={styles.muted}>Sin número todavía</span>
+                      )}
+                      {s.trackingUrl ? (
+                        <>
+                          {" · "}
+                          <a href={s.trackingUrl} rel="noopener noreferrer" target="_blank">
+                            Ver dónde está
+                          </a>
+                        </>
+                      ) : null}
+                    </dd>
+                    {s.shippedAt ? (
+                      <>
+                        <dt>Salió</dt>
+                        <dd>{dateTime.format(new Date(s.shippedAt))}</dd>
+                      </>
+                    ) : null}
+                    {s.deliveredAt ? (
+                      <>
+                        <dt>Entregado</dt>
+                        <dd>{dateTime.format(new Date(s.deliveredAt))}</dd>
+                      </>
+                    ) : null}
+                    {s.exception ? (
+                      <>
+                        <dt>Problema</dt>
+                        <dd>{OPS.shipmentException[s.exception]}</dd>
+                      </>
+                    ) : null}
+                  </dl>
+
+                  <div className={`${styles.actionList} ${styles.noPrint}`}>
+                    {canRetry ? (
                       <ActionRow
                         action={bookLabelAction}
                         order={order}
                         fields={{ shipmentId: s.id }}
                         label={
-                          s.booking.status === "failed"
-                            ? "Reintentar la compra de la guía"
+                          s.booking!.status === "failed"
+                            ? "Intentar comprar la guía otra vez"
                             : "Volver a pedir la guía"
                         }
+                        variant={s.booking!.status === "failed" ? "primary" : "quiet"}
                         effects={[
-                          "Repite la solicitud con la misma tarifa: la paquetería no crea una segunda guía",
-                          "Si la tarifa venció, cotiza la misma paquetería otra vez",
+                          "Nunca compra dos guías para un pedido",
+                          "Si el precio venció, se cotiza de nuevo",
                         ]}
                       />
                     ) : null}
-                    {s.providerRef ? (
+                    {s.booking && s.providerRef && s.labelRef ? (
+                      <div>
+                        <a
+                          className={styles.button}
+                          data-variant={s.state === "pending" ? undefined : "quiet"}
+                          href={`/ops/pedidos/${encodeURIComponent(order.id)}/guia?envio=${encodeURIComponent(s.id)}`}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          Descargar la guía (PDF)
+                        </a>
+                      </div>
+                    ) : null}
+                    {s.booking && s.providerRef ? (
                       <ActionRow
                         action={refreshShipmentAction}
                         order={order}
-                        label="Actualizar desde la paquetería"
-                        effects={[
-                          "Consulta la guía y el rastreo",
-                          "Solo aplica lo que responda la paquetería",
-                        ]}
+                        label="Actualizar el rastreo"
+                        effects={["Le pregunta a la paquetería dónde va el paquete"]}
                       />
                     ) : null}
+                    {movesOpen ? moveRows : null}
                   </div>
-                ) : null}
-                {s.providerRef && s.state === "pending" ? (
-                  <details
-                    className={`${styles.details} ${styles.noPrint}`}
-                    open={Boolean(s.cancelRequestedAt)}
-                  >
-                    <summary>Cancelar la guía en la paquetería…</summary>
-                    <form action={cancelLabelAction} className={styles.form}>
-                      <Hidden order={order} />
-                      <input type="hidden" name="shipmentId" value={s.id} />
-                      <p className={styles.muted}>
-                        Cancelar la guía no cancela el pedido ni mueve dinero. Úsalo si el pedido se
-                        canceló o si la guía no se va a usar. La paquetería puede negarse si ya
-                        recolectó el paquete.
-                      </p>
-                      <label className={styles.check}>
-                        <input type="checkbox" name="confirm" value="yes" required />
-                        Confirmo cancelar esta guía en la paquetería
-                      </label>
-                      <div>
-                        <button type="submit" className={styles.button} data-variant="danger">
-                          Cancelar guía
-                        </button>
-                      </div>
-                    </form>
-                  </details>
-                ) : null}
-                {SHIPMENT_TRANSITIONS[s.state].length > 0 ? (
-                  <div className={`${styles.actionList} ${styles.noPrint}`}>
-                    {SHIPMENT_TRANSITIONS[s.state].map((to) => {
-                      const move = shipmentMove(s.state, to);
-                      return (
-                        <ActionRow
-                          key={to}
-                          action={shipmentStateAction}
-                          order={order}
-                          fields={{ shipmentId: s.id, to }}
-                          label={move.label}
-                          effects={move.effects}
-                        />
-                      );
-                    })}
+
+                  {cancelOpen ? (
+                    <div className={`${styles.callout} ${styles.noPrint}`}>
+                      <h3 className={styles.formTitle}>Cancela la guía de este pedido</h3>
+                      {cancelLabelForm}
+                    </div>
+                  ) : null}
+
+                  <div className={styles.folds}>
+                    {(!movesOpen && others.length > 0) || (canCancelLabel && !cancelOpen) ? (
+                      <Fold title="¿Pasó otra cosa con este envío?">
+                        {movesOpen ? null : <div className={styles.actionList}>{moveRows}</div>}
+                        {canCancelLabel && !cancelOpen ? (
+                          <div className={styles.subsection}>
+                            <h3 className={styles.formTitle}>Cancelar la guía en la paquetería</h3>
+                            {cancelLabelForm}
+                          </div>
+                        ) : null}
+                      </Fold>
+                    ) : null}
+                    {s.state !== "cancelled" && s.state !== "returned" ? (
+                      <Fold
+                        title={
+                          s.trackingNumber
+                            ? "Corregir el número de rastreo"
+                            : "Añadir el número de rastreo"
+                        }
+                      >
+                        <form action={trackingAction} className={styles.form}>
+                          <Hidden order={order} />
+                          <input type="hidden" name="shipmentId" value={s.id} />
+                          <div className={styles.formRow}>
+                            <label className={styles.label}>
+                              <span className={styles.labelText}>Paquetería</span>
+                              <input
+                                name="carrier"
+                                defaultValue={s.carrier ?? ""}
+                                className={styles.input}
+                                maxLength={80}
+                              />
+                            </label>
+                            <label className={styles.label}>
+                              <span className={styles.labelText}>Número de rastreo</span>
+                              <input
+                                name="trackingNumber"
+                                defaultValue={s.trackingNumber ?? ""}
+                                className={styles.input}
+                                maxLength={80}
+                              />
+                            </label>
+                            <label className={styles.label}>
+                              <span className={styles.labelText}>Enlace de rastreo (opcional)</span>
+                              <input
+                                name="trackingUrl"
+                                type="url"
+                                defaultValue={s.trackingUrl ?? ""}
+                                className={styles.input}
+                                placeholder="https://"
+                              />
+                            </label>
+                          </div>
+                          <div className={styles.actionRow}>
+                            <Submit className={styles.button}>Guardar rastreo</Submit>
+                            <Effects
+                              items={[
+                                s.shippedAt && !s.trackingNumber
+                                  ? "Avisa al cliente con el número de rastreo"
+                                  : E.noNotice,
+                              ]}
+                            />
+                          </div>
+                        </form>
+                      </Fold>
+                    ) : null}
+                    <Fold title="Costos y datos técnicos del envío">
+                      <dl className={styles.facts}>
+                        {s.booking ? (
+                          <>
+                            <dt>Costo de la guía</dt>
+                            <dd>{money(s.booking.cost.amount)}</dd>
+                            <dt>Pagó el cliente</dt>
+                            <dd>{money(order.totals.shipping.amount)}</dd>
+                            <dt>Pagó NEOGEN (envío gratis)</dt>
+                            <dd>{money(order.delivery.quote?.subsidy.amount ?? 0)}</dd>
+                            <dt>Guía</dt>
+                            <dd>
+                              {s.booking.status === "created"
+                                ? "Comprada"
+                                : s.booking.status === "failed"
+                                  ? "No se pudo comprar"
+                                  : "En proceso"}
+                            </dd>
+                          </>
+                        ) : null}
+                        <dt>Registrado</dt>
+                        <dd>{s.provider === "manual" ? "A mano" : s.provider}</dd>
+                        <dt>Identificador</dt>
+                        <dd className={styles.mono}>
+                          {s.id}
+                          {s.providerRef ? ` · ${s.providerRef}` : ""}
+                        </dd>
+                        {s.providerStatus ? (
+                          <>
+                            <dt>Estado según la paquetería</dt>
+                            <dd className={styles.mono}>{s.providerStatus}</dd>
+                          </>
+                        ) : null}
+                      </dl>
+                    </Fold>
                   </div>
-                ) : null}
-                {s.state !== "cancelled" && s.state !== "returned" ? (
-                  <details className={`${styles.details} ${styles.noPrint}`}>
-                    <summary>{s.trackingNumber ? "Corregir rastreo" : "Añadir rastreo"}</summary>
-                    <form action={trackingAction} className={styles.form}>
-                      <Hidden order={order} />
-                      <input type="hidden" name="shipmentId" value={s.id} />
-                      <div className={styles.formRow}>
-                        <label className={styles.label}>
-                          <span className={styles.labelText}>Paquetería</span>
-                          <input
-                            name="carrier"
-                            defaultValue={s.carrier ?? ""}
-                            className={styles.input}
-                            maxLength={80}
-                          />
-                        </label>
-                        <label className={styles.label}>
-                          <span className={styles.labelText}>Número de rastreo</span>
-                          <input
-                            name="trackingNumber"
-                            defaultValue={s.trackingNumber ?? ""}
-                            className={styles.input}
-                            maxLength={80}
-                          />
-                        </label>
-                        <label className={styles.label}>
-                          <span className={styles.labelText}>Página de rastreo (https://…)</span>
-                          <input
-                            name="trackingUrl"
-                            type="url"
-                            defaultValue={s.trackingUrl ?? ""}
-                            className={styles.input}
-                            placeholder="https://"
-                          />
-                        </label>
-                      </div>
-                      <div className={styles.actionRow}>
-                        <button type="submit" className={styles.button} data-variant="quiet">
-                          Guardar rastreo
-                        </button>
-                        <Effects
-                          items={[
-                            s.shippedAt && !s.trackingNumber
-                              ? "Avisa al cliente con el número de rastreo"
-                              : E.noNotice,
-                          ]}
-                        />
-                      </div>
-                    </form>
-                  </details>
-                ) : null}
-              </article>
-            ))}
+                </article>
+              );
+            })}
+
             {paid && f === "ready_to_ship" && (!active || active.state === "returned") ? (
               <form action={recordShipmentAction} className={`${styles.form} ${styles.noPrint}`}>
                 <Hidden order={order} />
-                <h3 className={styles.formTitle}>Registrar el envío</h3>
-                <p className={styles.hint}>
-                  No hay paquetería integrada: registra aquí el envío que contrataste. Nada se
-                  cotiza ni se genera automáticamente.
-                </p>
+                <h3 className={styles.formTitle}>
+                  {needsBooking(order)
+                    ? "¿Lo enviaste por tu cuenta? Regístralo aquí"
+                    : "Registra el envío que contrataste"}
+                </h3>
                 <div className={styles.formRow}>
                   <label className={styles.label}>
                     <span className={styles.labelText}>Paquetería</span>
@@ -930,7 +900,11 @@ export default async function OrderPage({
                     />
                   </label>
                   <label className={styles.label}>
-                    <span className={styles.labelText}>Servicio</span>
+                    <span className={styles.labelText}>Número de rastreo</span>
+                    <input name="trackingNumber" className={styles.input} maxLength={80} />
+                  </label>
+                  <label className={styles.label}>
+                    <span className={styles.labelText}>Servicio (opcional)</span>
                     <input
                       name="service"
                       className={styles.input}
@@ -939,11 +913,7 @@ export default async function OrderPage({
                     />
                   </label>
                   <label className={styles.label}>
-                    <span className={styles.labelText}>Número de rastreo</span>
-                    <input name="trackingNumber" className={styles.input} maxLength={80} />
-                  </label>
-                  <label className={styles.label}>
-                    <span className={styles.labelText}>Página de rastreo (https://…)</span>
+                    <span className={styles.labelText}>Enlace de rastreo (opcional)</span>
                     <input
                       name="trackingUrl"
                       type="url"
@@ -954,16 +924,19 @@ export default async function OrderPage({
                 </div>
                 <label className={styles.check}>
                   <input type="checkbox" name="dispatched" value="yes" />
-                  La paquetería ya recogió el paquete (despachar ahora)
+                  La paquetería ya recogió el paquete
                 </label>
                 <p className={styles.hint}>
-                  Sin marcar: el envío queda reservado y lo despachas después. Marcado: el paquete
-                  sale del almacén, se avisa al cliente y no se puede deshacer.
+                  Si marcas la casilla, se avisa al cliente y no se puede deshacer. Si no, podrás
+                  confirmarlo después.
                 </p>
                 <div>
-                  <button type="submit" className={styles.button}>
-                    Registrar envío
-                  </button>
+                  <Submit
+                    className={styles.button}
+                    variant={needsBooking(order) ? "quiet" : undefined}
+                  >
+                    Registrar el envío
+                  </Submit>
                 </div>
               </form>
             ) : null}
@@ -979,123 +952,156 @@ export default async function OrderPage({
               </State>
             }
           >
-            <dl className={styles.facts}>
-              <dt>Estado</dt>
-              <dd>
-                {order.state === "paid"
-                  ? `Cobrado ${money(order.totals.total.amount)}${whenPaid ? ` el ${dateTime.format(new Date(whenPaid))}` : ""}`
-                  : order.state === "refunded"
-                    ? `Reembolsado${whenPaid ? ` el ${dateTime.format(new Date(whenPaid))}` : ""}`
-                    : order.state === "disputed"
-                      ? `En disputa${whenPaid ? ` desde el ${dateTime.format(new Date(whenPaid))}` : ""}: el banco del cliente abrió un contracargo.`
-                      : inFlight
-                        ? "El procesador todavía no confirma ni rechaza el pago."
-                        : order.state === "payment_failed"
-                          ? "El último intento de pago no se completó."
-                          : order.state === "cancelled"
-                            ? "Cancelado sin cobro."
-                            : "Todavía no hay un intento de pago."}
-              </dd>
-              {decline && order.state !== "paid" ? (
-                <>
-                  <dt>Motivo</dt>
-                  <dd>{OPS.declines[decline] ?? decline}</dd>
-                </>
-              ) : null}
-              <dt>Procesador</dt>
-              <dd>
-                {order.provider === "mercadopago" ? "Mercado Pago" : (order.provider ?? "—")}
-                {provider
-                  ? ` · ${provider.mode() === "test" ? "modo de prueba (sin dinero real)" : "producción"}`
-                  : ""}
-              </dd>
-            </dl>
+            <p className={styles.sentence}>
+              {order.state === "paid"
+                ? `El cliente pagó ${money(order.totals.total.amount)}${whenPaid}.`
+                : order.state === "refunded"
+                  ? `Se devolvió el dinero${whenPaid}.`
+                  : order.state === "disputed"
+                    ? `El banco del cliente reclamó el cargo${whenPaid}.`
+                    : inFlight
+                      ? "Mercado Pago todavía no confirma ni rechaza el pago."
+                      : order.state === "payment_failed"
+                        ? "El último intento de pago no se completó."
+                        : order.state === "cancelled"
+                          ? "Se canceló sin cobrar nada."
+                          : "El cliente todavía no intenta pagar."}
+              {decline && order.state !== "paid"
+                ? ` Motivo: ${(OPS.declines[decline] ?? decline).toLowerCase()}.`
+                : ""}
+              {provider?.mode() === "test" ? " Es un pago de prueba, sin dinero real." : ""}
+            </p>
 
-            {inFlight ? (
-              <div className={styles.actionList}>
-                <ActionRow
-                  action={reconcileAction}
-                  order={order}
-                  label="Revisar con el procesador"
-                  effects={[
-                    "Pregunta cómo va el pago",
-                    "Solo aplica lo que responda el procesador",
-                    "Si lo confirma, se avisa al cliente como con cualquier pago",
-                  ]}
-                />
-              </div>
+            {inFlight && step.action?.type !== "reconcile" ? (
+              <ActionRow
+                action={reconcileAction}
+                order={order}
+                label="Consultar a Mercado Pago"
+                effects={["Solo aplica lo que responda Mercado Pago"]}
+              />
             ) : null}
 
-            <div className={styles.subsection}>
-              <h3 className={styles.subTitle}>Reembolsos</h3>
-              {order.refunds.length === 0 ? (
-                <p className={styles.hint}>Ningún reembolso registrado para este pedido.</p>
-              ) : (
-                <ul className={styles.refunds}>
-                  {order.refunds.map((r) => (
-                    <li key={r.id} className={styles.refund}>
-                      <span className={styles.refundAmount}>{money(r.amount.amount)}</span>
-                      <State
-                        tone={
-                          r.status === "confirmed" ? "good" : r.status === "failed" ? "bad" : "warn"
-                        }
-                      >
-                        {OPS.refund[r.status]}
-                      </State>
-                      <span className={styles.muted}>
-                        {OPS.refundReasons[r.reason]} · solicitado{" "}
-                        {dateTime.format(new Date(r.requestedAt))}
-                        {r.requestedBy ? ` por ${r.requestedBy}` : ""}
-                        {r.error ? ` · error ${r.error}` : ""}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {refund && (refund.status === "requested" || refund.status === "failed") ? (
-                <form
-                  action={submitRefundAction}
-                  className={`${styles.form} ${styles.dangerForm} ${styles.noPrint}`}
-                >
-                  <Hidden order={order} />
-                  <input type="hidden" name="refundId" value={refund.id} />
-                  <h4 className={styles.formTitle}>
-                    Enviar el reembolso de {money(refund.amount.amount)}
-                  </h4>
-                  <p className={styles.hint}>
-                    El procesador devuelve el total al medio de pago del cliente. NEOGEN lo marca
-                    como confirmado solo cuando el procesador informa el pago como reembolsado.
-                  </p>
-                  <Effects
-                    items={[
-                      { text: E.moneyMoves, strong: true },
-                      { text: E.irreversible, strong: true },
-                      "Avisa al cliente cuando el procesador lo confirme",
+            {order.refunds.length > 0 ? (
+              <ul className={styles.refunds}>
+                {order.refunds.map((r) => (
+                  <li key={r.id} className={styles.refund}>
+                    <span className={styles.refundAmount}>
+                      Reembolso de {money(r.amount.amount)}
+                    </span>
+                    <State
+                      tone={
+                        r.status === "confirmed" ? "good" : r.status === "failed" ? "bad" : "warn"
+                      }
+                    >
+                      {OPS.refund[r.status]}
+                    </State>
+                    <span className={styles.muted}>
+                      {OPS.refundReasons[r.reason]} · {dateTime.format(new Date(r.requestedAt))}
+                      {r.requestedBy ? ` · ${r.requestedBy}` : ""}
+                      {r.error ? ` · error ${r.error}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {refundToSend ? (
+              <form
+                action={submitRefundAction}
+                className={`${styles.form} ${styles.callout} ${styles.noPrint}`}
+              >
+                <Hidden order={order} />
+                <input type="hidden" name="refundId" value={refund.id} />
+                <h3 className={styles.formTitle}>
+                  Paso 2 de 2: devolver {money(refund.amount.amount)}
+                </h3>
+                <Effects
+                  items={[
+                    { text: E.moneyMoves, strong: true },
+                    { text: E.irreversible, strong: true },
+                    "Avisa al cliente cuando Mercado Pago lo confirme",
+                  ]}
+                />
+                <label className={styles.check}>
+                  <input type="checkbox" name="confirm" value="yes" required />
+                  Sí, quiero devolver el total al cliente
+                </label>
+                <div>
+                  <Submit className={styles.button} variant="danger">
+                    Enviar el reembolso
+                  </Submit>
+                </div>
+              </form>
+            ) : null}
+          </Section>
+
+          {/* ---------------------------------------------- rare actions */}
+          <section aria-labelledby="otras-title" className={styles.noPrint}>
+            <h2 id="otras-title" className={styles.groupTitle}>
+              ¿Necesitas hacer otra cosa?
+            </h2>
+            <div className={styles.folds}>
+              {moves.map((m) => (
+                <Fold key={m.to} title={m.title}>
+                  <ActionRow
+                    action={advanceAction}
+                    order={order}
+                    fields={{ to: m.to }}
+                    label={m.label}
+                    effects={m.effects}
+                  />
+                </Fold>
+              ))}
+              {f === "on_hold" && paid && step.action?.type !== "resume" ? (
+                <Fold title="Reanudar el pedido" hint="Está en pausa.">
+                  <ActionRow
+                    action={resumeAction}
+                    order={order}
+                    label="Reanudar el pedido"
+                    effects={[
+                      order.fulfilment.hold
+                        ? `Vuelve a «${OPS.fulfilment[order.fulfilment.hold.from]}»`
+                        : "Continúa donde se quedó",
+                      E.noNotice,
                     ]}
                   />
-                  <label className={styles.check}>
-                    <input type="checkbox" name="confirm" value="yes" required />
-                    Confirmo enviar el reembolso total al procesador
-                  </label>
-                  <div>
-                    <button type="submit" className={styles.button} data-variant="danger">
-                      Enviar reembolso
-                    </button>
-                  </div>
-                </form>
+                </Fold>
+              ) : null}
+              {FULFILMENT_TRANSITIONS[f].includes("on_hold") ? (
+                <Fold
+                  title="Ponerlo en pausa"
+                  hint="Para revisar la dirección o esperar producto. Nadie lo prepara mientras tanto."
+                >
+                  <form action={holdAction} className={styles.form}>
+                    <Hidden order={order} />
+                    <label className={styles.label}>
+                      <span className={styles.labelText}>¿Por qué?</span>
+                      <select name="reason" className={styles.select}>
+                        <option value="operator">{OPS.holdReasons.operator}</option>
+                        <option value="address_check">{OPS.holdReasons.address_check}</option>
+                        <option value="stock_short">{OPS.holdReasons.stock_short}</option>
+                      </select>
+                    </label>
+                    <div className={styles.actionRow}>
+                      <Submit className={styles.button}>Poner en pausa</Submit>
+                      <Effects items={[E.reversible, E.noNotice, E.noMoney]} />
+                    </div>
+                  </form>
+                </Fold>
               ) : null}
               {paid && !refund ? (
-                <details className={`${styles.details} ${styles.noPrint}`}>
-                  <summary>Registrar un reembolso sin cancelar…</summary>
+                <Fold
+                  title="Devolver el dinero sin cancelar"
+                  hint="Para una devolución, un paquete perdido o un cobro doble."
+                >
                   <form action={requestRefundAction} className={styles.form}>
                     <Hidden order={order} />
                     <p className={styles.hint}>
-                      Para una devolución, un paquete perdido o un cargo duplicado. Solo registra la
-                      solicitud: el dinero se mueve después, al enviarla al procesador. El pedido no
-                      se cancela.
+                      Son dos pasos: aquí lo registras y después lo envías desde Pago. El dinero no
+                      se mueve hasta el segundo paso.
                     </p>
                     <label className={styles.label}>
-                      <span className={styles.labelText}>Motivo</span>
+                      <span className={styles.labelText}>¿Por qué?</span>
                       <select name="reason" className={styles.select}>
                         {(
                           [
@@ -1113,132 +1119,307 @@ export default async function OrderPage({
                       </select>
                     </label>
                     <div className={styles.actionRow}>
-                      <button type="submit" className={styles.button} data-variant="quiet">
-                        Registrar solicitud de reembolso
-                      </button>
-                      <Effects items={[E.noMoney, E.noNotice, "Queda pendiente de enviar"]} />
+                      <Submit className={styles.button}>Paso 1: registrar el reembolso</Submit>
+                      <Effects items={[E.noMoney, E.noNotice]} />
                     </div>
                   </form>
-                </details>
+                </Fold>
               ) : null}
-            </div>
-
-            <details className={styles.details}>
-              <summary>Detalle técnico del pago</summary>
-              <div className={styles.form}>
-                <dl className={styles.facts}>
-                  <dt>Referencia</dt>
-                  <dd className={styles.mono}>{order.providerRef ?? "—"}</dd>
-                  {decline ? (
-                    <>
-                      <dt>Código</dt>
-                      <dd className={styles.mono}>{decline}</dd>
-                    </>
-                  ) : null}
-                </dl>
-                {order.attempts.length > 0 ? (
-                  <div
-                    className={styles.tableWrap}
-                    tabIndex={0}
-                    role="region"
-                    aria-label="Intentos de pago"
-                  >
-                    <table className={styles.table}>
-                      <caption className="sr-only">Intentos de pago</caption>
-                      <thead>
-                        <tr>
-                          <th scope="col">Intento</th>
-                          <th scope="col">Enviado</th>
-                          <th scope="col">Resultado</th>
-                          <th scope="col">Referencia</th>
-                          <th scope="col">Código</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {order.attempts.map((a) => (
-                          <tr key={a.seq}>
-                            <td className={styles.mono}>{a.seq}</td>
-                            <td>{dateTime.format(new Date(a.at))}</td>
-                            <td>
-                              {OPS.attemptOutcomes[a.outcome] ?? a.outcome}{" "}
-                              <span className={`${styles.mono} ${styles.muted}`}>
-                                ({a.outcome})
-                              </span>
-                            </td>
-                            <td className={styles.mono}>{a.providerRef ?? "—"}</td>
-                            <td className={styles.mono}>{a.errorCode ?? "—"}</td>
-                          </tr>
+              {cancellable ? (
+                <Fold
+                  id="cancelar"
+                  title="Cancelar el pedido"
+                  hint={paid ? "Se detiene y se registra el reembolso." : "Se cierra sin cobrar."}
+                >
+                  <form action={cancelAction} className={styles.form}>
+                    <Hidden order={order} />
+                    <p className={styles.hint}>
+                      {paid
+                        ? `Se registra un reembolso de ${money(order.totals.total.amount)}. El dinero se devuelve en un segundo paso, cuando lo envíes desde Pago.`
+                        : order.state === "disputed"
+                          ? "No se registra un reembolso: la disputa ya está moviendo el dinero."
+                          : "El cliente no ha pagado, así que no hay nada que devolver."}
+                    </p>
+                    <Effects
+                      items={
+                        paid
+                          ? [{ text: E.irreversible, strong: true }, E.notifies, E.stockReleased]
+                          : order.state === "disputed"
+                            ? [
+                                { text: E.irreversible, strong: true },
+                                E.noMoney,
+                                E.notifies,
+                                E.stockReleased,
+                              ]
+                            : [{ text: E.irreversible, strong: true }, E.noMoney, E.noNotice]
+                      }
+                    />
+                    <label className={styles.label}>
+                      <span className={styles.labelText}>¿Por qué?</span>
+                      <select name="reason" className={styles.select}>
+                        {(
+                          [
+                            "customer_request",
+                            "payment_not_completed",
+                            "stock_unavailable",
+                            "fraud_suspected",
+                            "address_undeliverable",
+                            "operator_other",
+                          ] as const
+                        ).map((r) => (
+                          <option key={r} value={r}>
+                            {OPS.cancelReasons[r]}
+                          </option>
                         ))}
-                      </tbody>
-                    </table>
+                      </select>
+                    </label>
+                    <label className={styles.check}>
+                      <input type="checkbox" name="confirm" value="yes" required />
+                      Sí, quiero cancelar este pedido
+                    </label>
+                    <div>
+                      <Submit className={styles.button} variant="danger">
+                        Cancelar el pedido
+                      </Submit>
+                    </div>
+                  </form>
+                </Fold>
+              ) : f !== "cancelled" && !order.cancellation ? (
+                <Fold id="cancelar" title="Cancelar el pedido" hint="Ahora no es posible.">
+                  <p className={styles.hint}>
+                    {order.state === "payment_processing"
+                      ? "El pago se está procesando. Espera la respuesta de Mercado Pago."
+                      : "El paquete ya salió. Si regresa, márcalo como devuelto en Envío y, si corresponde, devuelve el dinero."}
+                  </p>
+                </Fold>
+              ) : null}
+              <Fold
+                title="Anotar el número de otro sistema"
+                hint="Por ejemplo, de facturación o contabilidad."
+              >
+                <form action={externalRefAction} className={styles.form}>
+                  <Hidden order={order} />
+                  <div className={styles.formRow}>
+                    <label className={styles.label}>
+                      <span className={styles.labelText}>
+                        Sistema (en minúsculas, sin espacios)
+                      </span>
+                      <input
+                        name="system"
+                        className={styles.input}
+                        pattern="[a-z][a-z0-9_\-]*"
+                        maxLength={40}
+                        placeholder="p. ej. facturacion"
+                        required
+                      />
+                    </label>
+                    <label className={styles.label}>
+                      <span className={styles.labelText}>Número o referencia</span>
+                      <input name="ref" className={styles.input} maxLength={120} required />
+                    </label>
                   </div>
-                ) : (
-                  <p className={styles.hint}>Sin intentos de pago.</p>
-                )}
-              </div>
-            </details>
-          </Section>
+                  <div>
+                    <Submit className={styles.button}>Guardar</Submit>
+                  </div>
+                </form>
+              </Fold>
+            </div>
+          </section>
 
-          {/* --------------------------------------------------- history */}
-          <Section
-            id="historial"
-            title="Historial"
-            aside={
-              <span className={styles.sectionMeta}>
-                {order.events.length} eventos · más reciente primero
-              </span>
-            }
-          >
-            {days.map((d) => (
-              <div key={d.day} className={styles.historyDay}>
-                <h3 className={styles.historyDate}>{d.day}</h3>
-                <ol className={styles.timeline}>
-                  {d.events.map((e) => {
-                    const from = stateLabel(e, e.from);
-                    const to = stateLabel(e, e.to);
-                    const note = noteText(e.note);
-                    const meta = e.meta
-                      ? Object.entries(e.meta)
-                          .filter(([, v]) => v !== null && v !== "")
-                          .map(([k, v]) => `${k}=${v}`)
-                          .join(" ")
-                      : "";
-                    const technical = [e.note && !note ? e.note : null, e.ref, meta || null]
-                      .filter(Boolean)
-                      .join(" · ");
-                    return (
-                      <li
-                        key={e.seq}
-                        className={styles.event}
-                        data-source={sourceOf(e)}
-                        data-rejected={e.kind === "payment_event_rejected" ? "true" : undefined}
-                      >
-                        <span className={styles.eventTime}>
-                          {timeFormat.format(new Date(e.at))}
-                        </span>
-                        <span className={styles.eventHead}>
-                          <strong>{eventLabel(e)}</strong>
-                          {from || to ? (
-                            <span className={styles.eventChange}>
-                              {from}
-                              {from && to ? " → " : ""}
-                              {to}
+          {/* ----------------------------------------------- the record */}
+          <section aria-labelledby="registro-title">
+            <h2 id="registro-title" className={styles.groupTitle}>
+              Registro
+            </h2>
+            <div className={styles.folds}>
+              <Fold
+                id="historial"
+                title="Historial"
+                hint={`Todo lo que pasó y quién lo hizo (${order.events.length}).`}
+              >
+                {days.map((d) => (
+                  <div key={d.day} className={styles.historyDay}>
+                    <h3 className={styles.historyDate}>{d.day}</h3>
+                    <ol className={styles.timeline}>
+                      {d.events.map((e) => {
+                        const from = stateLabel(e, e.from);
+                        const to = stateLabel(e, e.to);
+                        const note = noteText(e.note);
+                        const meta = e.meta
+                          ? Object.entries(e.meta)
+                              .filter(([, v]) => v !== null && v !== "")
+                              .map(([k, v]) => `${k}=${v}`)
+                              .join(" ")
+                          : "";
+                        const technical = [e.note && !note ? e.note : null, e.ref, meta || null]
+                          .filter(Boolean)
+                          .join(" · ");
+                        return (
+                          <li
+                            key={e.seq}
+                            className={styles.event}
+                            data-source={sourceOf(e)}
+                            data-rejected={e.kind === "payment_event_rejected" ? "true" : undefined}
+                          >
+                            <span className={styles.eventTime}>
+                              {timeFormat.format(new Date(e.at))}
                             </span>
-                          ) : null}
-                          {note ? <span className={styles.muted}>({note})</span> : null}
-                        </span>
-                        <span className={styles.eventMeta}>
-                          {OPS.sources[sourceOf(e)]}
-                          {e.actor ? ` · ${e.actor}` : ""}
-                        </span>
-                        {technical ? <span className={styles.eventTech}>{technical}</span> : null}
+                            <span className={styles.eventHead}>
+                              <strong>{eventLabel(e)}</strong>
+                              {from || to ? (
+                                <span className={styles.eventChange}>
+                                  {from}
+                                  {from && to ? " → " : ""}
+                                  {to}
+                                </span>
+                              ) : null}
+                              {note ? <span className={styles.muted}>({note})</span> : null}
+                            </span>
+                            <span className={styles.eventMeta}>
+                              {OPS.sources[sourceOf(e)]}
+                              {e.actor ? ` · ${e.actor}` : ""}
+                            </span>
+                            {technical ? (
+                              <span className={styles.eventTech}>{technical}</span>
+                            ) : null}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+                ))}
+              </Fold>
+              <Fold
+                id="mensajes"
+                title="Correos de este pedido"
+                hint={
+                  messages.length === 0
+                    ? "Todavía no hay ninguno."
+                    : `${messages.filter((m) => m.status === "sent").length} de ${messages.length} enviados.`
+                }
+              >
+                {messages.length === 0 ? (
+                  <p className={styles.hint}>
+                    Se crean solos cuando se confirma el pago, sale el paquete, se entrega, se
+                    cancela o se reembolsa.
+                  </p>
+                ) : (
+                  <ul className={styles.plainList}>
+                    {messages.map((m) => (
+                      <li key={m.message.id} className={styles.spreadRow}>
+                        <Link href={`/ops/mensajes?id=${encodeURIComponent(m.message.id)}`}>
+                          {OPS.messages[m.message.kind]}
+                        </Link>
+                        <State
+                          tone={
+                            m.status === "sent" ? "good" : m.status === "failed" ? "bad" : "warn"
+                          }
+                        >
+                          {OPS.outboxShort[m.status]}
+                        </State>
                       </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            ))}
-          </Section>
+                    ))}
+                  </ul>
+                )}
+              </Fold>
+              <Fold
+                id="existencias"
+                title="Producto apartado"
+                hint={
+                  holds.length === 0
+                    ? "Nada apartado en inventario."
+                    : "Lo que este pedido tomó del inventario."
+                }
+              >
+                {holds.length === 0 ? (
+                  <p className={styles.hint}>
+                    Estos productos no se han contado en Inventario, así que se venden sin límite y
+                    no se apartan.
+                  </p>
+                ) : (
+                  <ul className={styles.plainList}>
+                    {holds.map((h) => (
+                      <li key={h.variantId} className={styles.spreadRow}>
+                        <span>
+                          {h.quantity} × <span className={styles.mono}>{h.variantId}</span>
+                        </span>
+                        <span className={styles.muted}>
+                          {dateTime.format(new Date(h.updatedAt))}
+                        </span>
+                        <State
+                          tone={
+                            h.status === "held"
+                              ? "active"
+                              : h.status === "consumed"
+                                ? "good"
+                                : "quiet"
+                          }
+                        >
+                          {OPS.holdStatus[h.status] ?? h.status}
+                        </State>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Fold>
+              <Fold
+                title="Datos técnicos del pago"
+                hint="Referencias e intentos, por si te los pide Mercado Pago."
+              >
+                <div className={styles.form}>
+                  <dl className={styles.facts}>
+                    <dt>Referencia</dt>
+                    <dd className={styles.mono}>{order.providerRef ?? "—"}</dd>
+                    {decline ? (
+                      <>
+                        <dt>Código</dt>
+                        <dd className={styles.mono}>{decline}</dd>
+                      </>
+                    ) : null}
+                  </dl>
+                  {order.attempts.length > 0 ? (
+                    <div
+                      className={styles.tableWrap}
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Intentos de pago"
+                    >
+                      <table className={styles.table}>
+                        <caption className="sr-only">Intentos de pago</caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Intento</th>
+                            <th scope="col">Enviado</th>
+                            <th scope="col">Resultado</th>
+                            <th scope="col">Referencia</th>
+                            <th scope="col">Código</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {order.attempts.map((a) => (
+                            <tr key={a.seq}>
+                              <td className={styles.mono}>{a.seq}</td>
+                              <td>{dateTime.format(new Date(a.at))}</td>
+                              <td>
+                                {OPS.attemptOutcomes[a.outcome] ?? a.outcome}{" "}
+                                <span className={`${styles.mono} ${styles.muted}`}>
+                                  ({a.outcome})
+                                </span>
+                              </td>
+                              <td className={styles.mono}>{a.providerRef ?? "—"}</td>
+                              <td className={styles.mono}>{a.errorCode ?? "—"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className={styles.hint}>Sin intentos de pago.</p>
+                  )}
+                </div>
+              </Fold>
+            </div>
+          </section>
         </div>
 
         <div className={styles.column}>
@@ -1247,35 +1428,25 @@ export default async function OrderPage({
             <dl className={styles.facts}>
               <dt>Nombre</dt>
               <dd>{order.contact.name}</dd>
-              <dt>Correo</dt>
-              <dd>
-                <a href={`mailto:${order.contact.email}`}>{order.contact.email}</a>
-              </dd>
               <dt>Teléfono</dt>
               <dd>
                 <a href={`tel:+${order.contact.phone}`}>
                   {formatPhoneDisplay(order.contact.phone)}
                 </a>
               </dd>
-              <dt>Recibe</dt>
-              <dd>{order.shipping.recipient}</dd>
-              <dt>Dirección</dt>
-              <dd>{formatAddress(order.shipping)}</dd>
-              {order.shipping.notes ? (
-                <>
-                  <dt>Indicaciones</dt>
-                  <dd>{order.shipping.notes}</dd>
-                </>
-              ) : null}
+              <dt>Correo</dt>
+              <dd>
+                <a href={`mailto:${order.contact.email}`}>{order.contact.email}</a>
+              </dd>
               <dt>Idioma</dt>
               <dd>{order.locale === "es" ? "Español" : "Inglés"}</dd>
             </dl>
           </Section>
 
           {/* ----------------------------------------------------- order */}
-          <Section id="pedido" title="Resumen del pedido">
+          <Section id="pedido" title="Resumen">
             <dl className={styles.facts}>
-              <dt>Subtotal</dt>
+              <dt>Productos</dt>
               <dd>{money(order.totals.subtotal.amount)}</dd>
               <dt>Envío</dt>
               <dd>
@@ -1287,42 +1458,42 @@ export default async function OrderPage({
               <dd>
                 <strong>{money(order.totals.total.amount)}</strong>
               </dd>
-              <dt>Ruta</dt>
+              <dt>Entrega</dt>
               <dd>
                 {order.delivery.quote
                   ? `${order.delivery.quote.carrier} · ${order.delivery.quote.service}`
                   : order.route === "priority"
-                    ? "Prioritaria"
-                    : "Nacional"}
+                    ? "Ruta prioritaria"
+                    : "Ruta nacional"}
                 {order.delivery.estimateDays !== null
-                  ? ` · entrega estimada en ${order.delivery.estimateDays} ${
+                  ? ` · ${order.delivery.estimateDays} ${
                       order.delivery.quote
                         ? order.delivery.estimateDays === 1
-                          ? "día (paquetería)"
-                          : "días (paquetería)"
+                          ? "día"
+                          : "días"
                         : order.delivery.estimateDays === 1
                           ? "día hábil"
                           : "días hábiles"
-                    }`
+                    } (estimado)`
                   : ""}
               </dd>
-              <dt>Declaraciones</dt>
-              <dd>
-                {order.acknowledged.length ? (
-                  <ul className={styles.plainList}>
-                    {order.acknowledged.map((a) => (
-                      <li key={a.id}>
-                        {OPS.acknowledgements[a.id] ?? a.id}{" "}
-                        <span className={`${styles.mono} ${styles.muted}`}>
-                          v{a.version} · aceptada {dateTime.format(new Date(a.acceptedAt))}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  "—"
-                )}
-              </dd>
+              {order.acknowledged.length ? (
+                <>
+                  <dt>Aceptó</dt>
+                  <dd>
+                    <ul className={styles.plainList}>
+                      {order.acknowledged.map((a) => (
+                        <li key={a.id}>
+                          {OPS.acknowledgements[a.id] ?? a.id}{" "}
+                          <span className={styles.muted}>
+                            (v{a.version}, {dateTime.format(new Date(a.acceptedAt))})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </>
+              ) : null}
               {order.cancellation ? (
                 <>
                   <dt>Cancelado</dt>
@@ -1333,71 +1504,21 @@ export default async function OrderPage({
                   </dd>
                 </>
               ) : null}
+              {order.externalRefs.map((r) => (
+                <Fragment key={`${r.system}:${r.ref}`}>
+                  <dt>{r.system}</dt>
+                  <dd className={styles.mono}>{r.ref}</dd>
+                </Fragment>
+              ))}
             </dl>
-          </Section>
-
-          {/* ------------------------------------------------- inventory */}
-          <Section id="existencias" title="Inventario">
-            {holds.length === 0 ? (
-              <p className={styles.hint}>
-                Este pedido no tiene unidades reservadas: sus presentaciones no tienen conteo de
-                inventario, así que se venden sin límite.
-              </p>
-            ) : (
-              <ul className={styles.plainList}>
-                {holds.map((h) => (
-                  <li key={h.variantId} className={styles.holdRow}>
-                    <span>
-                      {h.quantity} × <span className={styles.mono}>{h.variantId}</span>
-                    </span>
-                    <State
-                      tone={
-                        h.status === "held" ? "active" : h.status === "consumed" ? "good" : "quiet"
-                      }
-                    >
-                      {OPS.holdStatus[h.status] ?? h.status}
-                    </State>
-                    <span className={styles.eventMeta}>
-                      {dateTime.format(new Date(h.updatedAt))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
-
-          {/* -------------------------------------------------- messages */}
-          <Section id="mensajes" title="Mensajes">
-            {messages.length === 0 ? (
-              <p className={styles.hint}>
-                Este pedido aún no debe ningún mensaje. Se generan al confirmarse el pago, al
-                despachar, al entregar, y si se cancela o se reembolsa.
-              </p>
-            ) : (
-              <ul className={styles.plainList}>
-                {messages.map((m) => (
-                  <li key={m.message.id} className={styles.messageRow}>
-                    <Link href={`/ops/mensajes?id=${encodeURIComponent(m.message.id)}`}>
-                      {OPS.messages[m.message.kind]}
-                    </Link>
-                    <State
-                      tone={m.status === "sent" ? "good" : m.status === "failed" ? "bad" : "warn"}
-                    >
-                      {OPS.outboxShort[m.status]}
-                    </State>
-                  </li>
-                ))}
-              </ul>
-            )}
           </Section>
 
           {/* ----------------------------------------------------- notes */}
           <Section
             id="notas"
-            title="Notas internas"
-            description="Solo las ve el equipo, nunca el cliente."
+            title="Notas del equipo"
+            description="El cliente nunca las ve. No se pueden borrar."
           >
-            {order.notes.length === 0 ? <p className={styles.hint}>Sin notas.</p> : null}
             {order.notes.map((n, i) => (
               <div key={i}>
                 <p className={styles.note}>{n.text}</p>
@@ -1409,129 +1530,22 @@ export default async function OrderPage({
             <form action={noteAction} className={`${styles.form} ${styles.noPrint}`}>
               <Hidden order={order} />
               <label className={styles.label}>
-                <span className={styles.labelText}>Nueva nota</span>
-                <textarea name="text" className={styles.textarea} maxLength={1000} required />
+                <span className="sr-only">Nueva nota</span>
+                <textarea
+                  name="text"
+                  className={styles.textarea}
+                  maxLength={1000}
+                  placeholder="Escribe una nota…"
+                  required
+                />
               </label>
-              <div className={styles.actionRow}>
-                <button type="submit" className={styles.button} data-variant="quiet">
-                  Añadir nota
-                </button>
-                <Effects items={["Queda en el historial", "No se puede borrar"]} />
+              <div>
+                <Submit className={styles.button} variant="quiet">
+                  Guardar nota
+                </Submit>
               </div>
             </form>
-            {order.externalRefs.length > 0 ? (
-              <dl className={styles.facts}>
-                {order.externalRefs.map((r) => (
-                  <div key={`${r.system}:${r.ref}`} style={{ display: "contents" }}>
-                    <dt>{r.system}</dt>
-                    <dd className={styles.mono}>{r.ref}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-            <details className={`${styles.details} ${styles.noPrint}`}>
-              <summary>Añadir referencia externa…</summary>
-              <form action={externalRefAction} className={styles.form}>
-                <Hidden order={order} />
-                <p className={styles.hint}>
-                  El número de pedido sigue siendo el de NEOGEN; esto solo anota cómo lo conoce otro
-                  sistema (p. ej. <span className={styles.mono}>erp</span>).
-                </p>
-                <div className={styles.formRow}>
-                  <label className={styles.label}>
-                    <span className={styles.labelText}>Sistema</span>
-                    <input
-                      name="system"
-                      className={styles.input}
-                      pattern="[a-z][a-z0-9_\-]*"
-                      maxLength={40}
-                      required
-                    />
-                  </label>
-                  <label className={styles.label}>
-                    <span className={styles.labelText}>Referencia</span>
-                    <input name="ref" className={styles.input} maxLength={120} required />
-                  </label>
-                </div>
-                <div>
-                  <button type="submit" className={styles.button} data-variant="quiet">
-                    Añadir
-                  </button>
-                </div>
-              </form>
-            </details>
           </Section>
-
-          {/* ---------------------------------------------------- cancel */}
-          {cancellable ? (
-            <Section id="cancelar" title="Cancelar pedido" tone="danger">
-              <form action={cancelAction} className={styles.form} data-flush="true">
-                <Hidden order={order} />
-                <p className={styles.hint}>
-                  {paid
-                    ? `Detiene la preparación y registra un reembolso total de ${money(order.totals.total.amount)}. El dinero no se mueve hasta que envíes el reembolso desde Pago.`
-                    : order.state === "disputed"
-                      ? "Detiene la preparación. No se registra reembolso: la disputa ya está moviendo el dinero."
-                      : "El pedido no está pagado: se cancela sin cobro y sin reembolso."}
-                </p>
-                <Effects
-                  items={
-                    paid
-                      ? [
-                          { text: E.irreversible, strong: true },
-                          E.notifies,
-                          E.stockReleased,
-                          "El dinero se devuelve en un segundo paso",
-                        ]
-                      : order.state === "disputed"
-                        ? [
-                            { text: E.irreversible, strong: true },
-                            E.noMoney,
-                            E.notifies,
-                            E.stockReleased,
-                          ]
-                        : [{ text: E.irreversible, strong: true }, E.noMoney, E.noNotice]
-                  }
-                />
-                <label className={styles.label}>
-                  <span className={styles.labelText}>Motivo</span>
-                  <select name="reason" className={styles.select}>
-                    {(
-                      [
-                        "customer_request",
-                        "payment_not_completed",
-                        "stock_unavailable",
-                        "fraud_suspected",
-                        "address_undeliverable",
-                        "operator_other",
-                      ] as const
-                    ).map((r) => (
-                      <option key={r} value={r}>
-                        {OPS.cancelReasons[r]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className={styles.check}>
-                  <input type="checkbox" name="confirm" value="yes" required />
-                  Confirmo cancelar el pedido
-                </label>
-                <div>
-                  <button type="submit" className={styles.button} data-variant="danger">
-                    Cancelar pedido
-                  </button>
-                </div>
-              </form>
-            </Section>
-          ) : f !== "cancelled" && !order.cancellation ? (
-            <Section id="cancelar" title="Cancelar pedido">
-              <p className={styles.hint}>
-                {order.state === "payment_processing"
-                  ? "No se puede cancelar mientras el procesador resuelve el pago. Espera su respuesta."
-                  : "No se puede cancelar: el paquete ya salió. Si vuelve, regístralo como devuelto en Envío y, si corresponde, registra un reembolso en Pago."}
-              </p>
-            </Section>
-          ) : null}
         </div>
       </div>
     </Shell>

@@ -1,29 +1,9 @@
 /*
- * SIMPLE EFFECTS — the editor's own layout. Everything else comes from the
+ * PRODUCT TEXTS ("Simple Effects") — the editor's own layout. Everything else comes from the
  * console's stylesheet (`ops.module.css`); this file only arranges.
  */
-.intro {
-  max-inline-size: 46rem;
-  margin-block-start: var(--space-2xs);
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
-  align-items: flex-start;
-}
-
-.tagsCell {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  max-inline-size: 12rem;
-}
-
 .textCell {
-  max-inline-size: 26rem;
+  max-inline-size: 34rem;
   font-size: var(--text-sm);
 }
 
@@ -68,8 +48,7 @@
 }
 
 .foot {
-  margin-block-start: var(--space-md);
-  font-size: var(--text-xs);
+  margin-block: var(--space-sm) var(--space-md);
 }
 
 /* --- the editor ---------------------------------------------------------- */
@@ -103,11 +82,9 @@
 .tagOption {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  gap: 0.5em;
+  min-block-size: 2.25rem;
+  font-size: var(--text-sm);
 }
 
 .textarea {
@@ -172,10 +149,7 @@
 
 .surfaceLabel {
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-sm);
 }
 
 .surfaceName {

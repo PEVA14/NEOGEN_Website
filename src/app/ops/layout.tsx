@@ -29,7 +29,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Operaciones — NEOGEN", template: "%s — Operaciones NEOGEN" },
+  title: { default: "Panel — NEOGEN", template: "%s — Panel NEOGEN" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
 };

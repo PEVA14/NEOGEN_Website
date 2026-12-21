@@ -191,8 +191,8 @@ export function EffectEditor({
             </div>
             {status === "approved" && findings.some((f) => f.level === "warning") ? (
               <p className={styles.hint} role="status">
-                ⚠ Vas a aprobar una ficha con {findings.filter((f) => f.level === "warning").length}{" "}
-                aviso(s). Se publicará igual en la próxima compilación.
+                ⚠ Vas a aprobar un texto con {findings.filter((f) => f.level === "warning").length}{" "}
+                aviso(s). Se mostrará igual cuando la tienda se vuelva a publicar.
               </p>
             ) : null}
             {status === "approved" && blockers.length ? (
@@ -239,7 +239,7 @@ export function EffectEditor({
         <div className={`${styles.panelBody} ${local.preview}`}>
           <p className={`${styles.muted} ${local.previewNote}`}>
             Lo que el formulario dice ahora, con los componentes públicos. No se publica: un cliente
-            solo ve una ficha aprobada, después de volver a compilar el sitio.
+            solo ve un texto aprobado, después de volver a publicar la tienda.
           </p>
 
           <div className={local.frame}>

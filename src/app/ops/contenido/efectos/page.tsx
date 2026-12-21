@@ -15,17 +15,17 @@ import { EffectsStoreError, readEffects } from "@/server/effects/store";
 import { requireOperator } from "@/server/ops/auth";
 import { bulkStatusAction } from "@/server/ops/effectsActions";
 
-import { dateTime, EFFECTS, OPS } from "../../copy";
+import { dateTime, EFFECTS } from "../../copy";
 import styles from "../../ops.module.css";
 import { Flash, Shell } from "../../Shell";
-import { EmptyState, PageHeader, State } from "../../ui";
+import { EmptyState, Fold, PageHeader, State } from "../../ui";
 import { BulkBar } from "./BulkBar";
 import local from "./effects.module.css";
 
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Simple Effects" };
+export const metadata: Metadata = { title: "Textos de producto" };
 
 /**
  * SIMPLE EFFECTS — every published product, what it says, and its status.
@@ -81,40 +81,16 @@ export default async function EffectsListPage({
   return (
     <Shell current="content" operator={operator}>
       <PageHeader
-        eyebrow={EFFECTS.eyebrow}
         title={EFFECTS.title}
         description={EFFECTS.intro}
         actions={
-          <>
-            <Link href="/ops/contenido/efectos/importar" className={styles.button}>
-              Importar
-            </Link>
-            {/* A file download, not a page: a plain link, so the browser saves it. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a
-              href="/ops/contenido/efectos/exportar?formato=csv"
-              className={styles.button}
-              data-variant="quiet"
-            >
-              Exportar CSV
-            </a>
-            {/* A file download, not a page: a plain link, so the browser saves it. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a
-              href="/ops/contenido/efectos/exportar?formato=json"
-              className={styles.button}
-              data-variant="quiet"
-            >
-              Exportar JSON
-            </a>
-            <Link
-              href="/ops/contenido/efectos/etiquetas"
-              className={styles.button}
-              data-variant="quiet"
-            >
-              Etiquetas ({file.vocabulary.length})
-            </Link>
-          </>
+          <Link
+            href="/ops/contenido/efectos/etiquetas"
+            className={styles.button}
+            data-variant="quiet"
+          >
+            Etiquetas ({file.vocabulary.length})
+          </Link>
         }
       />
       {ok === "effects_bulk_approved" || ok === "effects_bulk_draft" ? (
@@ -163,11 +139,11 @@ export default async function EffectsListPage({
           name="q"
           defaultValue={q}
           className={styles.input}
-          placeholder="Nombre o slug"
+          placeholder="Nombre del producto"
           autoComplete="off"
           spellCheck={false}
         />
-        <button type="submit" className={styles.button}>
+        <button type="submit" className={styles.button} data-variant="quiet">
           Buscar
         </button>
         {q ? (
@@ -183,7 +159,7 @@ export default async function EffectsListPage({
         <EmptyState
           title={q ? `Ningún producto coincide con «${q}».` : "Ningún producto en esta vista."}
         >
-          {q ? "La búsqueda acepta el nombre o el slug del producto." : null}
+          {q ? "Busca por el nombre del producto." : null}
         </EmptyState>
       ) : (
         <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Productos">
@@ -198,10 +174,7 @@ export default async function EffectsListPage({
                 </th>
                 <th scope="col">Producto</th>
                 <th scope="col">Estado</th>
-                <th scope="col">Etiquetas</th>
-                <th scope="col">Descripción (ES)</th>
-                <th scope="col">EN</th>
-                <th scope="col">Avisos</th>
+                <th scope="col">Lo que dice</th>
                 <th scope="col">Editado</th>
               </tr>
             </thead>
@@ -243,15 +216,21 @@ export default async function EffectsListPage({
                         <span className={styles.muted}>—</span>
                       )}
                     </td>
-                    <td className={local.tagsCell}>
-                      {entry?.tags.map((id) => labels.get(id) ?? id).join(" · ") || "—"}
-                    </td>
                     <td className={local.textCell}>
-                      {entry?.description.es || <span className={styles.muted}>—</span>}
-                    </td>
-                    <td>{entry?.description.en ? "✓" : <span className={styles.muted}>—</span>}</td>
-                    <td>
+                      {entry?.description.es || (
+                        <span className={styles.muted}>Todavía sin texto</span>
+                      )}
+                      {entry?.tags.length ? (
+                        <span className={styles.rowMeta}>
+                          Etiquetas: {entry.tags.map((id) => labels.get(id) ?? id).join(", ")}
+                        </span>
+                      ) : null}
                       <span className={styles.chips}>
+                        {entry && !entry.description.en ? (
+                          <span className={styles.chip} data-tone="quiet">
+                            Falta en inglés
+                          </span>
+                        ) : null}
                         {errors > 0 ? (
                           <span className={styles.chip} data-tone="bad">
                             {errors} etiqueta{errors > 1 ? "s" : ""} desconocida
@@ -288,10 +267,44 @@ export default async function EffectsListPage({
           </table>
         </div>
       )}
-      <p className={`${styles.muted} ${local.foot}`}>
-        {OPS.brand} · El sitio público solo muestra fichas aprobadas, y solo después de volver a
-        compilarlo con el archivo actualizado.
+      <p className={`${styles.hint} ${local.foot}`}>
+        La tienda solo muestra textos aprobados, y solo después de volver a publicarla con el
+        archivo actualizado.
       </p>
+      <div className={styles.folds}>
+        <Fold
+          id="archivo"
+          title="Importar o exportar todos los textos"
+          hint="Para editarlos en una hoja de cálculo."
+        >
+          <div className={styles.actions}>
+            <Link
+              href="/ops/contenido/efectos/importar"
+              className={styles.button}
+              data-variant="quiet"
+            >
+              Importar
+            </Link>
+            {/* A file download, not a page: a plain link, so the browser saves it. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/ops/contenido/efectos/exportar?formato=csv"
+              className={styles.button}
+              data-variant="quiet"
+            >
+              Exportar CSV
+            </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/ops/contenido/efectos/exportar?formato=json"
+              className={styles.button}
+              data-variant="quiet"
+            >
+              Exportar JSON
+            </a>
+          </div>
+        </Fold>
+      </div>
     </Shell>
   );
 }
@@ -311,18 +324,18 @@ function BulkSummary({
   const one = changed === 1;
   const verb = approved
     ? one
-      ? "aprobada"
-      : "aprobadas"
+      ? "aprobado"
+      : "aprobados"
     : one
-      ? "pasada a borrador"
-      : "pasadas a borrador";
+      ? "pasado a borrador"
+      : "pasados a borrador";
   return (
     <div className={styles.flash} data-tone={skipped.length ? "error" : "ok"} role="status">
       <p className={local.bulkLine}>
-        {changed} ficha{one ? "" : "s"} {verb}.
+        {changed} texto{one ? "" : "s"} {verb}.
         {unchanged ? ` ${unchanged} ya lo estaba${unchanged === 1 ? "" : "n"}.` : ""}
         {approved && changed
-          ? " Se publican en el sitio cuando vuelvas a compilarlo con este archivo."
+          ? " La tienda los muestra cuando se vuelva a publicar con este archivo."
           : ""}
       </p>
       {skipped.length ? (

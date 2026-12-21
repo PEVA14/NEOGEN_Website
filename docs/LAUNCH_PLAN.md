@@ -24,17 +24,17 @@ Built, committed, and validated by the owner on Vercel Preview (`staging`
 branch, Neon `staging` database, Mercado Pago **sandbox**) unless marked
 otherwise.
 
-| Area                   | State                                                                                                                                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Storefront V1          | Frozen since 2026-10-06 (`CONVENTIONS.md` §20): catalogue, product pages, 3D flagships, Research, editorial, FAQ, bag.                                                                                    |
-| Checkout               | Six steps, server repricing, the required research-use declaration saved with each order.                                                                                                                 |
-| Mercado Pago (sandbox) | Approved, declined-then-retried, pending, refund and stock-hold paths walked on Preview and matched against Mercado Pago's own records (§8bf).                                                            |
-| Database               | Neon: `staging` for Preview, `main` for Production, isolated. Migrations 001–003 applied to `staging` (003 on 2026-10-11).                                                                                |
-| Operations console     | `/ops` deployed on Preview with operator accounts; redesigned 2026-10-09 (§8bg). Orders, fulfilment, manual shipments, inventory, refunds, notes, messages preview.                                       |
-| Stuck payments         | Operator "Revisar con el procesador" button and a scheduled reconcile route (§8bf).                                                                                                                       |
-| Security               | Shared rate limits (sign-in, card attempts, order placement, lookups, Atlas, reports), security headers, Content-Security-Policy **enforced** and reporting, verified with a Preview card payment (§8bh). |
-| Customer order access  | Signed email links; signed ownership cookies (the forgeable cookie was fixed); "Rastrear mi pedido" by order number and email (§8bi).                                                                     |
-| Secrets hygiene        | Repository and full history scanned 2026-10-07: no real credentials ever committed; `.env*` ignored, `.env.example` tracked (§8bj).                                                                       |
+| Area                   | State                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storefront V1          | Frozen since 2026-10-06 (`CONVENTIONS.md` §20): catalogue, product pages, 3D flagships, Research, editorial, FAQ, bag.                                                                                                 |
+| Checkout               | Six steps, server repricing, the required research-use declaration saved with each order.                                                                                                                              |
+| Mercado Pago (sandbox) | Approved, declined-then-retried, pending, refund and stock-hold paths walked on Preview and matched against Mercado Pago's own records (§8bf).                                                                         |
+| Database               | Neon: `staging` for Preview, `main` for Production, isolated. Migrations 001–003 applied to `staging` (003 on 2026-10-11).                                                                                             |
+| Operations console     | `/ops` deployed on Preview with operator accounts; redesigned 2026-10-09 (§8bg) and simplified for new operators 2026-12-19 (§8bx). Orders, fulfilment, manual shipments, inventory, refunds, notes, messages preview. |
+| Stuck payments         | Operator "Consultar a Mercado Pago" button and a scheduled reconcile route (§8bf).                                                                                                                                     |
+| Security               | Shared rate limits (sign-in, card attempts, order placement, lookups, Atlas, reports), security headers, Content-Security-Policy **enforced** and reporting, verified with a Preview card payment (§8bh).              |
+| Customer order access  | Signed email links; signed ownership cookies (the forgeable cookie was fixed); "Rastrear mi pedido" by order number and email (§8bi).                                                                                  |
+| Secrets hygiene        | Repository and full history scanned 2026-10-07: no real credentials ever committed; `.env*` ignored, `.env.example` tracked (§8bj).                                                                                    |
 
 ---
 

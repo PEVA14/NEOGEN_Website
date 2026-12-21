@@ -1,0 +1,90 @@
+import Link from "next/link";
+
+import { age, dateTime, money, OPS } from "./copy";
+import { firstAttention, itemsSummary, lifecycle, nextStep, stageOf } from "./lifecycle";
+import styles from "./ops.module.css";
+import { MiniProgress, State } from "./ui";
+
+import type { Order } from "@/domain/order";
+
+/**
+ * ORDERS AS ROWS — who it is for, how far along it is, and what to do.
+ *
+ * One phrase and one bar replace three state columns; the full detail of
+ * payment, preparation and shipping is one click away on the order itself.
+ * Used by the order list and by Inicio, so an order reads the same in both.
+ */
+export function OrderRows({
+  orders,
+  now,
+  caption,
+}: {
+  orders: readonly Order[];
+  now: string;
+  caption: string;
+}) {
+  const nowMs = Date.parse(now);
+  return (
+    <div className={styles.tableWrap}>
+      <table className={`${styles.table} ${styles.orderTable}`}>
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Pedido</th>
+            <th scope="col">Cómo va</th>
+            <th scope="col">Qué hacer</th>
+            <th scope="col" className={styles.num}>
+              Total
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {orders.map((o) => {
+            const reason = firstAttention(o, now);
+            const step = nextStep(o, now);
+            const stage = stageOf(o, now);
+            return (
+              <tr key={o.id} data-attention={reason ? "true" : undefined}>
+                <td data-cell="id">
+                  <Link href={`/ops/pedidos/${o.id}`} className={styles.orderLink}>
+                    {o.contact.name}
+                  </Link>
+                  <span className={styles.rowMeta}>{itemsSummary(o)}</span>
+                  <span className={styles.rowMeta}>
+                    <span className={styles.mono}>{o.id}</span> ·{" "}
+                    <span title={dateTime.format(new Date(o.createdAt))}>
+                      {age(o.createdAt, nowMs)}
+                    </span>{" "}
+                    · {o.shipping.city}, {o.shipping.state}
+                  </span>
+                </td>
+                <td data-cell="stage">
+                  <MiniProgress steps={lifecycle(o, now)} />
+                  <span className={styles.stageLabel} data-tone={stage.tone}>
+                    {stage.label}
+                  </span>
+                </td>
+                <td data-cell="next">
+                  {reason ? (
+                    <State tone="bad" strong>
+                      {OPS.attentionShort[reason]}
+                    </State>
+                  ) : step.kind === "act" ? (
+                    <span className={styles.nextCell}>
+                      {step.short} <span aria-hidden="true">→</span>
+                    </span>
+                  ) : (
+                    <span className={styles.muted}>{step.short}</span>
+                  )}
+                </td>
+                <td data-cell="total" className={styles.num}>
+                  {money(o.totals.total.amount)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

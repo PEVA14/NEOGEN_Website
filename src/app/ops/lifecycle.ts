@@ -1,4 +1,10 @@
-import { activeShipment, attentionReasons, openRefund, shipmentSummary } from "@/domain/order";
+import {
+  activeShipment,
+  attentionReasons,
+  needsBooking,
+  openRefund,
+  shipmentSummary,
+} from "@/domain/order";
 
 import { money, OPS } from "./copy";
 
@@ -36,6 +42,11 @@ export interface NextStep {
   /** Why, and what happens next. */
   detail: string;
   action: NextAction | null;
+  /**
+   * The attention reasons this step already explains, so the page says each
+   * thing once instead of repeating it as a separate warning.
+   */
+  covers?: readonly AttentionReason[];
 }
 
 /**
@@ -53,33 +64,35 @@ export function nextStep(order: Order, now: string): NextStep {
   if (refund && (refund.status === "requested" || refund.status === "failed")) {
     return {
       kind: "problem",
-      short: "Enviar reembolso",
-      title: `Envía el reembolso de ${money(refund.amount.amount)} al procesador.`,
+      short: "Enviar el reembolso",
+      title: `Falta devolver ${money(refund.amount.amount)} al cliente`,
       detail:
         refund.status === "failed"
-          ? "El procesador rechazó el intento anterior. Revísalo y vuelve a enviarlo desde Pago."
-          : "El reembolso está registrado, pero el dinero aún no se devuelve: se mueve solo al enviarlo desde Pago.",
+          ? "Mercado Pago rechazó el intento anterior. Puedes enviarlo otra vez."
+          : "El reembolso está registrado, pero el dinero no se mueve hasta que lo envíes a Mercado Pago.",
       action: { type: "jump", href: "#pago", label: "Ir al reembolso" },
+      covers: ["refund_open"],
     };
   }
   if (refund && refund.status === "submitted") {
     return {
       kind: "wait",
-      short: "Esperando confirmación del reembolso",
-      title: "Esperando que el procesador confirme el reembolso.",
-      detail:
-        "La solicitud ya se envió. Se marcará como reembolsado cuando el procesador lo informe.",
+      short: "Reembolso por confirmarse",
+      title: "No tienes que hacer nada: el reembolso va en camino",
+      detail: "Ya se envió a Mercado Pago. Se marcará como reembolsado cuando lo confirme.",
       action: null,
+      covers: ["refund_unconfirmed"],
     };
   }
   if (order.state === "disputed") {
     return {
       kind: "problem",
-      short: "Disputa: no preparar",
-      title: "Cargo en disputa. No prepares ni envíes este pedido.",
+      short: "En disputa: no enviar",
+      title: "No prepares ni envíes este pedido",
       detail:
-        "El banco del cliente abrió un contracargo y la preparación se detuvo. La disputa se resuelve con el procesador, no aquí.",
+        "El banco del cliente reclamó el cargo (contracargo), así que todo se detuvo. La disputa se resuelve en Mercado Pago, no aquí.",
       action: null,
+      covers: ["payment_disputed"],
     };
   }
   if (!paid && f !== "cancelled") {
@@ -89,27 +102,28 @@ export function nextStep(order: Order, now: string): NextStep {
         kind: stalled ? "problem" : "wait",
         short: stalled ? "Revisar el pago" : "Esperando pago",
         title: stalled
-          ? "El pago lleva demasiado tiempo sin resolverse."
-          : "Esperando la respuesta del procesador.",
+          ? "El pago lleva demasiado tiempo sin resolverse"
+          : "Espera: el pago se está procesando",
         detail:
-          "No prepares nada todavía. Puedes preguntarle al procesador cómo va; solo se aplica lo que él responda.",
-        action: { type: "reconcile", label: "Revisar con el procesador" },
+          "No prepares nada todavía. Puedes preguntarle a Mercado Pago cómo va; solo se aplica lo que responda.",
+        action: { type: "reconcile", label: "Consultar a Mercado Pago" },
+        covers: ["payment_stalled"],
       };
     }
     if (order.state === "payment_failed") {
       return {
         kind: "wait",
         short: "Pago fallido",
-        title: "El pago no se completó.",
-        detail: "El cliente puede volver a intentarlo. No hay nada que preparar.",
+        title: "No prepares nada: el pago falló",
+        detail: "El cliente puede volver a intentarlo desde su pedido.",
         action: null,
       };
     }
     return {
       kind: "wait",
-      short: "Sin pago",
-      title: "El cliente aún no paga.",
-      detail: "El pedido existe, pero no se ha cobrado nada. No hay nada que preparar.",
+      short: "Sin pagar",
+      title: "No prepares nada: el cliente aún no paga",
+      detail: "Si paga, el pedido pasará solo a «Por preparar».",
       action: null,
     };
   }
@@ -117,73 +131,88 @@ export function nextStep(order: Order, now: string): NextStep {
     const hold = order.fulfilment.hold;
     return {
       kind: "problem",
-      short: "En espera",
-      title: `En espera${hold ? `: ${OPS.holdReasons[hold.reason].toLowerCase()}` : ""}.`,
+      short: "En pausa",
+      title: `El pedido está en pausa${hold ? `: ${OPS.holdReasons[hold.reason].toLowerCase()}` : ""}`,
       detail: hold
-        ? `Nada avanza hasta reanudarlo. Al reanudar vuelve a «${OPS.fulfilment[hold.from]}».`
-        : "Nada avanza hasta reanudarlo.",
-      action: { type: "resume", label: "Reanudar" },
+        ? `Cuando esté resuelto, reanúdalo. Vuelve a «${OPS.fulfilment[hold.from]}».`
+        : "Cuando esté resuelto, reanúdalo.",
+      action: { type: "resume", label: "Reanudar el pedido" },
+      covers: ["fulfilment_on_hold"],
     };
   }
   if (f === "queued") {
     return {
       kind: "act",
-      short: "Iniciar preparación",
-      title: "Pagado y en cola. Empieza a prepararlo.",
-      detail: "Pasa a «En preparación». Se puede regresar a la cola. No avisa al cliente.",
-      action: { type: "advance", to: "preparing", label: "Iniciar preparación" },
+      short: "Empezar a preparar",
+      title: "Ya está pagado. Empieza a prepararlo",
+      detail:
+        "Imprime la hoja de empaque y junta los productos. El cliente no recibe ningún aviso y puedes regresarlo.",
+      action: { type: "advance", to: "preparing", label: "Empezar a preparar" },
     };
   }
   if (f === "preparing") {
     return {
       kind: "act",
-      short: "Marcar listo para envío",
-      title: "En preparación. Márcalo cuando esté empacado.",
-      detail: "Pasa a «Listo para envío». Se puede reabrir. No avisa al cliente.",
-      action: { type: "advance", to: "ready_to_ship", label: "Listo para envío" },
+      short: "Terminar de empacar",
+      title: "Empaca los productos y avisa cuando termines",
+      detail: "El cliente no recibe ningún aviso y puedes regresarlo.",
+      action: { type: "advance", to: "ready_to_ship", label: "Ya está empacado" },
     };
   }
   if (f === "ready_to_ship" && (!active || active.state === "returned")) {
+    /* A quoted order whose label was never bought has two ways forward; the
+       shipping section offers both. The words follow which one applies. */
+    const label = needsBooking(order);
     return {
       kind: "act",
-      short: "Registrar envío",
-      title: "Empacado. Registra el envío que contrataste.",
-      detail:
-        "Anota la paquetería y el rastreo. Si ya recogieron el paquete, se despacha al registrarlo y se avisa al cliente.",
-      action: { type: "jump", href: "#envio", label: "Registrar envío" },
+      short: label ? "Comprar la guía" : "Registrar el envío",
+      title: label ? "Ya está empacado. Falta su guía" : "Ya está empacado. Registra el envío",
+      detail: label
+        ? "Compra la guía con la paquetería que eligió el cliente, o registra un envío que contrataste por tu cuenta."
+        : "Anota la paquetería y el número de rastreo.",
+      action: {
+        type: "jump",
+        href: "#envio",
+        label: label ? "Ir a la guía" : "Registrar el envío",
+      },
     };
   }
   if (active?.state === "pending") {
     return {
       kind: "act",
-      short: "Despachar",
-      title: "Envío reservado. Despáchalo cuando la paquetería lo recoja.",
+      short: "Entregar a la paquetería",
+      title: "Entrega el paquete a la paquetería",
       detail:
-        "Al despachar, el paquete sale del almacén y se avisa al cliente. No se puede deshacer.",
-      action: { type: "shipment", shipmentId: active.id, to: "in_transit", label: "Despachar" },
+        "Confírmalo solo cuando ya lo tenga: se avisa al cliente, se descuenta del inventario y no se puede deshacer.",
+      action: {
+        type: "shipment",
+        shipmentId: active.id,
+        to: "in_transit",
+        label: "La paquetería ya lo tiene",
+      },
     };
   }
   if (active?.state === "exception") {
     return {
       kind: "problem",
-      short: "Resolver incidencia",
-      title: "La paquetería reportó una incidencia.",
-      detail:
-        "Resuélvela con la paquetería. Después márcalo de nuevo en tránsito, entregado o devuelto en Envío.",
-      action: { type: "jump", href: "#envio", label: "Ver envío" },
+      short: "Resolver la entrega",
+      title: "Hay un problema con la entrega",
+      detail: "Llama a la paquetería. Cuando sepas qué pasó, dinos cómo quedó en Envío.",
+      action: { type: "jump", href: "#envio", label: "Ir al envío" },
+      covers: ["shipment_exception"],
     };
   }
   if (active?.state === "in_transit") {
     return {
       kind: "act",
-      short: "Confirmar entrega",
-      title: "En camino. Márcalo entregado cuando la paquetería lo confirme.",
-      detail: "Al marcarlo entregado se avisa al cliente.",
+      short: "Confirmar la entrega",
+      title: "Va en camino. Confirma cuando llegue",
+      detail: "Revisa el rastreo. Al marcarlo como entregado se avisa al cliente.",
       action: {
         type: "shipment",
         shipmentId: active.id,
         to: "delivered",
-        label: "Marcar entregado",
+        label: "Ya se entregó",
       },
     };
   }
@@ -192,17 +221,17 @@ export function nextStep(order: Order, now: string): NextStep {
     short: "Nada pendiente",
     title:
       active?.state === "delivered"
-        ? "Entregado. Nada pendiente."
+        ? "Listo: el cliente ya lo recibió"
         : f === "cancelled"
           ? order.state === "refunded"
-            ? "Cancelado y reembolsado. Nada pendiente."
-            : "Cancelado. Nada pendiente."
+            ? "Cancelado y reembolsado. No hay nada pendiente"
+            : "Cancelado. No hay nada pendiente"
           : active?.state === "returned"
-            ? "El paquete volvió a NEOGEN."
-            : "Nada pendiente.",
+            ? "El paquete regresó a NEOGEN"
+            : "No hay nada pendiente",
     detail:
       active?.state === "returned"
-        ? "Si el producto vuelve a venderse, regístralo en Inventario como «Devolución reintegrada»."
+        ? "Si el producto se puede vender otra vez, súmalo en Inventario como «Regresó de un cliente»."
         : "",
     action: null,
   };
@@ -225,6 +254,7 @@ export interface LifecycleStep {
  * they happened. Read from the three axes and the milestones; nothing new.
  */
 export function lifecycle(order: Order, now: string): LifecycleStep[] {
+  const parcel = shippingState(order);
   const m = order.milestones;
   const f = order.fulfilment.state;
   const ship = shipmentSummary(order);
@@ -259,7 +289,7 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
       key: "preparation",
       label: "Preparación",
       status: "problem",
-      caption: "En espera",
+      caption: "En pausa",
       at: null,
     };
   } else if (f === "preparing" || f === "queued") {
@@ -291,7 +321,7 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
       key: "preparation",
       label: "Preparación",
       status: "upcoming",
-      caption: paidOnce ? "En cola" : "Espera el pago",
+      caption: paidOnce ? "Por preparar" : "Espera el pago",
       at: null,
     };
   }
@@ -303,7 +333,7 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
       key: "shipping",
       label: "Envío",
       status: "done",
-      caption: "Despachado",
+      caption: "Enviado",
       at: m.shipped ?? null,
     };
     delivery = {
@@ -318,14 +348,14 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
       key: "shipping",
       label: "Envío",
       status: "done",
-      caption: "Despachado",
+      caption: "Enviado",
       at: m.shipped ?? null,
     };
     delivery = {
       key: "delivery",
       label: "Entrega",
       status: ship === "exception" ? "problem" : "current",
-      caption: ship === "exception" ? "Incidencia" : "En camino",
+      caption: ship === "exception" ? "Con un problema" : "En camino",
       at: null,
     };
   } else if (ship === "returned") {
@@ -333,7 +363,7 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
       key: "shipping",
       label: "Envío",
       status: "done",
-      caption: "Despachado",
+      caption: "Enviado",
       at: m.shipped ?? null,
     };
     delivery = {
@@ -347,8 +377,8 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
     shipping = {
       key: "shipping",
       label: "Envío",
-      status: "current",
-      caption: "Reservado, sin recoger",
+      status: parcel.tone === "bad" ? "problem" : "current",
+      caption: parcel.label,
       at: null,
     };
     delivery = { key: "delivery", label: "Entrega", status: "upcoming", caption: "—", at: null };
@@ -366,13 +396,31 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
       key: "shipping",
       label: "Envío",
       status: f === "ready_to_ship" ? "current" : "upcoming",
-      caption: f === "ready_to_ship" ? "Por registrar" : "—",
+      caption: f === "ready_to_ship" ? "Por enviar" : "—",
       at: null,
     };
     delivery = { key: "delivery", label: "Entrega", status: "upcoming", caption: "—", at: null };
   }
 
   return [payment, preparation, shipping, delivery];
+}
+
+/**
+ * The shipping state in words. A recorded shipment is "ready to collect" only
+ * once its label exists: while the carrier is still answering, or after it
+ * refused, saying so would send someone to a counter with no label.
+ */
+export function shippingState(order: Order): { label: string; tone: Tone } {
+  const summary = shipmentSummary(order);
+  const booking = activeShipment(order)?.booking;
+  if (summary === "pending" && booking && booking.status !== "created") {
+    /* The same test as the attention list: a refused try is a problem even
+       while the next one is already requested. */
+    return booking.status === "failed" || booking.lastError !== null
+      ? { label: "Sin guía", tone: "bad" }
+      : { label: "Guía en proceso", tone: "warn" };
+  }
+  return { label: OPS.shipment[summary], tone: SHIPMENT_TONE[summary] };
 }
 
 /** The exception that frames the whole order, if any — said once, above the lifecycle. */
@@ -431,6 +479,26 @@ export const NEXT_TONE: Record<NextStep["kind"], Tone> = {
 /** The first reason that needs a person, short, for a list row. */
 export function firstAttention(order: Order, now: string): AttentionReason | null {
   return attentionReasons(order, now)[0] ?? null;
+}
+
+/**
+ * WHERE AN ORDER IS, IN ONE PHRASE — what a list row shows in place of three
+ * separate states. An exception that frames the whole order wins; otherwise it
+ * is the step in progress, or the last one finished.
+ */
+export function stageOf(order: Order, now: string): { label: string; tone: Tone } {
+  const exception = exceptionLabel(order);
+  if (exception) return exception;
+  const steps = lifecycle(order, now);
+  const at =
+    steps.find((s) => s.status === "problem") ??
+    steps.find((s) => s.status === "current") ??
+    steps.findLast((s) => s.status !== "upcoming") ??
+    steps[0];
+  return {
+    label: at.caption,
+    tone: at.status === "problem" ? "bad" : at.status === "done" ? "good" : "active",
+  };
 }
 
 /** "Semaglutide 30 mg ×1, GLOW 70 mg ×1" — products in words, for scanning. */
