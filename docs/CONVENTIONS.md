@@ -111,6 +111,10 @@ concept. The rules:
    stays rare (the archive map, the flight, the worlds).
 8. **3D has a budget**: a stage draws off screen only until revealed, at most
    72 fps on desktop and 30 on phones, with a half-resolution glass pass.
+   A homepage stage with a photograph keeps it until the scroll slows
+   (`scrollQuiet.ts`); only a device that is falling behind draws the vial less
+   while scrolling (`FrameBudget`). Code and model are both ready before a
+   canvas mounts (`vialReady`), so React never shows a gap.
 
 ## 4b. Colour is navigation (permanent since 2026-10-05)
 

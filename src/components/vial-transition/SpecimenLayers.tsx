@@ -163,23 +163,16 @@ export function StageSpecimen({
   slug,
   stage,
   live,
-  onShare,
 }: {
   slug: string;
   stage: StageStandIn;
   live: boolean;
-  onShare?: (instance: unknown) => void;
 }) {
   const { crop, centre, upright, lean } = stage;
   const left = centre.x - upright.w / 2;
   const top = centre.y - upright.h / 2;
   return (
-    <ViewTransition
-      name={names.specimen(slug)}
-      share="vt-specimen"
-      default="none"
-      onShare={onShare}
-    >
+    <ViewTransition name={names.specimen(slug)} share="vt-specimen" default="none">
       <span
         className={styles.stageSpecimen}
         /* The stage's canvas layer is already the object's accessible image

@@ -3,13 +3,10 @@
 import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } from "react";
 
 import { incomingOrigin, isIncoming } from "./incoming";
+import { names } from "./specimens";
 
 /** If no flight is observed after all, stop holding the 3D anyway. */
 const HOLD_LIMIT_MS = 1400;
-
-interface PseudoElementHandle {
-  getAnimations(): Animation[];
-}
 
 /**
  * THE PRODUCT PAGE'S SIDE OF THE HANDOFF — three phases.
@@ -28,6 +25,29 @@ export function useStageHandoff(slug: string) {
   const [holding, setHolding] = useState(() => isIncoming(slug));
   const [live, setLive] = useState(false);
 
+  /*
+   * THE REAL LANDING: release the hold when the flight's own animations finish,
+   * not after a duration copied from the stylesheet. Read off the document:
+   * React reports a shared transition (`onShare`) to the boundary that LEFT,
+   * the card's, so this page was never told and always waited for the backstop
+   * below, some 600 ms after the vial had landed (2026-12-22).
+   */
+  useEffect(() => {
+    if (!holding) return;
+    let wanted = true;
+    const flight = `::view-transition-group(${names.specimen(slug)})`;
+    const animations = document
+      .getAnimations()
+      .filter(({ effect }) => (effect as KeyframeEffect | null)?.pseudoElement === flight);
+    if (animations.length === 0) return;
+    void Promise.allSettled(animations.map((a) => a.finished)).then(() => {
+      if (wanted) setHolding(false);
+    });
+    return () => {
+      wanted = false;
+    };
+  }, [holding, slug]);
+
   // A backstop: the mark was set but no transition paired (the destination
   // suspended into a fallback, the card was off-screen, the browser declined).
   useEffect(() => {
@@ -36,26 +56,9 @@ export function useStageHandoff(slug: string) {
     return () => window.clearTimeout(timer);
   }, [holding]);
 
-  /**
-   * `onShare` on the product page's specimen: the flight has begun. Release
-   * the hold when the group's own animations finish — the real landing, not a
-   * duration copied from the stylesheet.
-   */
-  const onShare = useCallback((instance: unknown) => {
-    const group = (instance as { group?: PseudoElementHandle }).group;
-    const animations = group?.getAnimations() ?? [];
-    if (animations.length === 0) {
-      setHolding(false);
-      return;
-    }
-    void Promise.all(animations.map((a) => a.finished.catch(() => undefined))).then(() =>
-      setHolding(false),
-    );
-  }, []);
-
   const onFirstFrame = useCallback(() => setLive(true), []);
 
-  return { holding, live, onShare, onFirstFrame };
+  return { holding, live, onFirstFrame };
 }
 
 const VARS = ["x0", "y0", "r0", "x1", "y1", "r1"] as const;

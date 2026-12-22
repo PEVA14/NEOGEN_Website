@@ -54,6 +54,13 @@ import sharp from "sharp";
 import { MEDIA } from "../src/content/media/registry.ts";
 import { LIVE_FRAME_MARGIN } from "../src/components/product/liveFrame.ts";
 
+/* The machine's own GPU. The glass traces light through its liquid
+   (`studio/liquid.ts`), which software WebGL is too slow to finish. */
+const GPU_ARGS =
+  process.platform === "darwin"
+    ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
+    : ["--enable-gpu", "--ignore-gpu-blocklist"];
+
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
@@ -90,7 +97,7 @@ const decode = (dataUrl) => Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1),
 const browser = await chromium.launch({
   channel: "chrome",
   headless: true,
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  args: GPU_ARGS,
 });
 
 const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};

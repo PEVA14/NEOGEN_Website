@@ -163,7 +163,12 @@ function Softboxes({ rig }: { rig: StudioRig }) {
 
 /* ---- the object ----------------------------------------------------------- */
 
-function useStudioModel(modelPath: string, rig: StudioRig, label: StudioLabel | null) {
+function useStudioModel(
+  modelPath: string,
+  rig: StudioRig,
+  label: StudioLabel | null,
+  bare: boolean,
+) {
   const gltf = useLoader(GLTFLoader, modelPath);
   const gl = useThree((state) => state.gl);
 
@@ -177,6 +182,15 @@ function useStudioModel(modelPath: string, rig: StudioRig, label: StudioLabel | 
     const scale = 1 / (size.y || 1);
     root.scale.setScalar(scale);
     root.position.set(-centre.x * scale, -centre.y * scale, -centre.z * scale);
+
+    if (bare) {
+      const paper: Object3D[] = [];
+      root.traverse((child) => {
+        if (!(child instanceof Mesh) || !(child.material instanceof MeshStandardMaterial)) return;
+        if (/label|backing/i.test(child.material.name)) paper.push(child);
+      });
+      paper.forEach((part) => part.removeFromParent());
+    }
 
     const materials: MeshStandardMaterial[] = [];
     /* The label sheet this render drew, if it drew one. */
@@ -227,7 +241,7 @@ function useStudioModel(modelPath: string, rig: StudioRig, label: StudioLabel | 
     });
 
     return { root, materials, sheet };
-  }, [gltf, gl, rig, label, modelPath]);
+  }, [gltf, gl, rig, label, modelPath, bare]);
 }
 
 /**
@@ -302,15 +316,17 @@ function Subject({
   modelPath,
   rig,
   label,
+  bare,
   onSheet,
 }: {
   modelPath: string;
   rig: StudioRig;
   label: StudioLabel | null;
+  bare: boolean;
   /** Hands the drawn label sheet up, so `window.__studio.label()` can export it. */
   onSheet?: (sheet: HTMLCanvasElement | null) => void;
 }) {
-  const { root, materials, sheet } = useStudioModel(modelPath, rig, label);
+  const { root, materials, sheet } = useStudioModel(modelPath, rig, label, bare);
   useEffect(() => {
     onSheet?.(sheet);
   }, [onSheet, sheet]);
@@ -511,12 +527,15 @@ export default function StudioScene({
   modelPath,
   rig,
   label = null,
+  bare = false,
   dpr = 2,
 }: {
   modelPath: string;
   rig: StudioRig;
   /** Registry label data; null keeps the model's own printed label. */
   label?: StudioLabel | null;
+  /** The container alone: no label, printed or drawn. */
+  bare?: boolean;
   dpr?: number;
 }) {
   const [sheet, setSheet] = useState<HTMLCanvasElement | null>(null);
@@ -543,7 +562,7 @@ export default function StudioScene({
           they were put when the product is turned. */}
       <RefractionFlags rig={rig} />
       <RefractionBacklight rig={rig} />
-      <Subject modelPath={modelPath} rig={rig} label={label} onSheet={onSheet} />
+      <Subject modelPath={modelPath} rig={rig} label={label} bare={bare} onSheet={onSheet} />
       <Capture sheet={sheet} />
     </Canvas>
   );

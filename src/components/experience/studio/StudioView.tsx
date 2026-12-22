@@ -85,11 +85,13 @@ export function StudioView({
   /* `printed` keeps whatever the GLB prints, even on a product that would
      normally wear a label drawn from its own registry data. */
   const printedLabel = labelMode === "printed";
+  /* `none` strips the label: the bare container the spec ribbon winds round. */
+  const bare = labelMode === "none";
   const entry = {
     model: modelOverride ?? model ?? CONTAINER,
     rig: flagship ?? NEUTRAL_RIG,
     // A flagship's model carries its own printed label, unless asked otherwise.
-    label: printedLabel || (flagship && !drawnLabel) ? null : label,
+    label: bare || printedLabel || (flagship && !drawnLabel) ? null : label,
   };
   /*
    * The label is drawn — in the site's face, over the brand artwork — so both
@@ -134,6 +136,7 @@ export function StudioView({
           modelPath={entry.model}
           rig={rig}
           label={entry.label}
+          bare={bare}
           dpr={Number(params.get("dpr") ?? 2)}
         />
       </div>

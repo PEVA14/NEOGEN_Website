@@ -14,15 +14,24 @@ const QUIET_MS = 200;
 let lastScroll = -Infinity;
 /** The reader's last pointer movement, press or key. */
 let lastInput = -Infinity;
+/** How fast the page last moved, in CSS pixels a millisecond, and from where. */
+let pace = 0;
+let lastY = 0;
 let listening = false;
 
 function listen(): void {
   if (listening) return;
   listening = true;
+  lastY = window.scrollY;
   window.addEventListener(
     "scroll",
     () => {
-      lastScroll = performance.now();
+      const now = performance.now();
+      const y = window.scrollY;
+      // After a pause the gap says nothing about speed: count it as one frame.
+      pace = Math.abs(y - lastY) / Math.min(Math.max(now - lastScroll, 4), 50);
+      lastY = y;
+      lastScroll = now;
     },
     { passive: true, capture: true },
   );
@@ -76,6 +85,41 @@ export function whenStill(callback: () => void, ms = 1000): () => void {
       return;
     }
     handle = window.setTimeout(check, ms - since + 16);
+  };
+  handle = window.setTimeout(check, 0);
+  return () => {
+    if (handle) window.clearTimeout(handle);
+  };
+}
+
+/** No scroll event for this long, and the page has stopped. */
+const STOPPED_MS = 120;
+/** Reading pace and below, in pixels a millisecond. */
+const CALM_PACE = 0.6;
+/** Too fast to look at anything in particular. */
+const FAST_PACE = 2;
+
+/** How the page is moving now. Cheap enough to ask every frame. */
+export function scrollPace(): "still" | "calm" | "moving" | "fast" {
+  listen();
+  if (performance.now() - lastScroll > STOPPED_MS) return "still";
+  return pace >= FAST_PACE ? "fast" : pace > CALM_PACE ? "moving" : "calm";
+}
+
+/**
+ * Calls `callback` once the page is stopped or moving at a reading pace.
+ * Returns a cancel function.
+ */
+export function whenScrollCalm(callback: () => void): () => void {
+  let handle = 0;
+  const check = () => {
+    const now = scrollPace();
+    if (now === "still" || now === "calm") {
+      handle = 0;
+      callback();
+      return;
+    }
+    handle = window.setTimeout(check, 50);
   };
   handle = window.setTimeout(check, 0);
   return () => {

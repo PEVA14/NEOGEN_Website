@@ -19,6 +19,26 @@ import type { StageTier } from "@/hooks/useStageTier";
 import { BACKDROP_Z, CAMERA_Z } from "./choreography";
 import type { WorldPalette } from "./worldPalette";
 
+/*
+ * One texture per renderer and look, kept for the renderer's life, like the
+ * reflection maps (`environmentFor` in RetaCanvas). The homepage's one canvas
+ * shows each world many times; drawing and uploading its light again at every
+ * visit dropped a frame mid-scroll (owner, 2026-12-22).
+ */
+const kept = new WeakMap<WebGLRenderer, Map<string, CanvasTexture | null>>();
+
+function textureFor(
+  gl: WebGLRenderer,
+  look: string,
+  draw: () => CanvasTexture | null,
+): CanvasTexture | null {
+  let looks = kept.get(gl);
+  if (!looks) kept.set(gl, (looks = new Map()));
+  let texture = looks.get(look);
+  if (texture === undefined) looks.set(look, (texture = draw()));
+  return texture;
+}
+
 /** Falloff radius, as a fraction of the plane's height. */
 /*
  * Wide enough that the lit area still sits behind the vial in the MATERIAL
@@ -102,83 +122,87 @@ export function Backdrop({
       ? viewport.height * depthScale
       : Math.min(4.4, viewport.height * frameAtDepth * 0.96);
 
+  const gl = useThree((state) => state.gl);
   const texture = useMemo(() => {
-    const size = 1024;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
+    const look = [scope, tier, palette.void, palette.accent, palette.light].join("|");
+    return textureFor(gl, look, draw);
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
+    function draw() {
+      const size = 1024;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
 
-    const base = new Color(palette.void);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
 
-    /*
-     * NEUTRAL CORE, TINTED SURROUND.
-     *
-     * Transmission refracts whatever is directly behind the subject, so an
-     * accent-tinted centre is seen THROUGH the glass and the vial reads as blue
-     * glass — the exact failure this scene keeps drifting back into. The pool
-     * immediately behind the vial is therefore near-neutral (the world's light
-     * tone, barely lifted), and the accent lives in the falloff AROUND it where
-     * it colours the environment without passing through the object.
-     */
-    /*
-     * Lifted clear of the void (0.2 → 0.32, 2026-09-25). Clear glass
-     * shows what is behind it; at 0.2 that was so near black that the body
-     * read as black glass, not as glass in a dark room.
-     */
-    const centre = new Color(palette.void).lerp(refractionLight(palette), 0.32);
-    const mid = new Color(palette.void).lerp(new Color(palette.accent), 0.16);
+      const base = new Color(palette.void);
 
-    const rgba = (colour: Color, alpha: number) =>
-      `rgba(${Math.round(colour.r * 255)}, ${Math.round(colour.g * 255)}, ${Math.round(
-        colour.b * 255,
-      )}, ${alpha})`;
+      /*
+       * NEUTRAL CORE, TINTED SURROUND.
+       *
+       * Transmission refracts whatever is directly behind the subject, so an
+       * accent-tinted centre is seen THROUGH the glass and the vial reads as blue
+       * glass — the exact failure this scene keeps drifting back into. The pool
+       * immediately behind the vial is therefore near-neutral (the world's light
+       * tone, barely lifted), and the accent lives in the falloff AROUND it where
+       * it colours the environment without passing through the object.
+       */
+      /*
+       * Lifted clear of the void (0.2 → 0.32, 2026-09-25). Clear glass
+       * shows what is behind it; at 0.2 that was so near black that the body
+       * read as black glass, not as glass in a dark room.
+       */
+      const centre = new Color(palette.void).lerp(refractionLight(palette), 0.32);
+      const mid = new Color(palette.void).lerp(new Color(palette.accent), 0.16);
 
-    if (scope === "full") {
-      const { x, y } = GLOW_CENTRE[tier];
-      const cx = size * x;
-      const cy = size * y;
+      const rgba = (colour: Color, alpha: number) =>
+        `rgba(${Math.round(colour.r * 255)}, ${Math.round(colour.g * 255)}, ${Math.round(
+          colour.b * 255,
+        )}, ${alpha})`;
 
-      ctx.fillStyle = `#${base.getHexString()}`;
-      ctx.fillRect(0, 0, size, size);
+      if (scope === "full") {
+        const { x, y } = GLOW_CENTRE[tier];
+        const cx = size * x;
+        const cy = size * y;
 
-      const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * GLOW_RADIUS);
-      gradient.addColorStop(0, `#${centre.getHexString()}`);
-      gradient.addColorStop(0.55, `#${mid.getHexString()}`);
-      gradient.addColorStop(1, `#${base.getHexString()}`);
+        ctx.fillStyle = `#${base.getHexString()}`;
+        ctx.fillRect(0, 0, size, size);
 
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, size, size);
-    } else {
-      // LOCAL: a light card behind the subject that dissolves to full
-      // transparency, so the hero's wordmark — which sits in HTML behind the
-      // canvas — stays visible everywhere the vial is not.
-      const cx = size / 2;
-      const cy = size / 2;
+        const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * GLOW_RADIUS);
+        gradient.addColorStop(0, `#${centre.getHexString()}`);
+        gradient.addColorStop(0.55, `#${mid.getHexString()}`);
+        gradient.addColorStop(1, `#${base.getHexString()}`);
 
-      /* Light only, to nothing: a darker tint in its falloff (it used the
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+      } else {
+        // LOCAL: a light card behind the subject that dissolves to full
+        // transparency, so the hero's wordmark — which sits in HTML behind the
+        // canvas — stays visible everywhere the vial is not.
+        const cx = size / 2;
+        const cy = size / 2;
+
+        /* Light only, to nothing: a darker tint in its falloff (it used the
          world's `mid`) shaded a page brighter than the void behind it — GHK-Cu's
          copper bands — so the card read as a panel, darker in places. */
-      const light = new Color(palette.light);
-      const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, size / 2);
-      gradient.addColorStop(0, rgba(light, 0.13));
-      gradient.addColorStop(0.42, rgba(light, 0.05));
-      gradient.addColorStop(1, rgba(light, 0));
+        const light = new Color(palette.light);
+        const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, size / 2);
+        gradient.addColorStop(0, rgba(light, 0.13));
+        gradient.addColorStop(0.42, rgba(light, 0.05));
+        gradient.addColorStop(1, rgba(light, 0));
 
-      ctx.clearRect(0, 0, size, size);
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, size, size);
+        ctx.clearRect(0, 0, size, size);
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      const created = new CanvasTexture(canvas);
+      // Authored in sRGB; say so or three double-converts it.
+      created.colorSpace = SRGBColorSpace;
+      return created;
     }
-
-    const created = new CanvasTexture(canvas);
-    // Authored in sRGB; say so or three double-converts it.
-    created.colorSpace = SRGBColorSpace;
-    return created;
-  }, [palette, tier, scope]);
-
-  useEffect(() => () => texture?.dispose(), [texture]);
+  }, [gl, palette, tier, scope]);
 
   if (!texture) return null;
 
@@ -242,42 +266,45 @@ export function RefractionGround({ palette }: { palette: WorldPalette }) {
   // refraction can look well past the silhouette.
   const scale = ((CAMERA_Z - z) / CAMERA_Z) * 1.6;
 
+  const gl = useThree((state) => state.gl);
   const material = useMemo(() => {
-    const size = 512;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    const base = new Color(palette.void);
-    if (!ctx) return new MeshBasicMaterial({ color: base, toneMapped: false });
+    const look = ["ground", palette.void, palette.light].join("|");
+    const map = textureFor(gl, look, draw);
+    return new MeshBasicMaterial(
+      map ? { map, toneMapped: false } : { color: new Color(palette.void), toneMapped: false },
+    );
 
-    /* About as bright as the page's own glow behind the vial, a little over:
+    function draw() {
+      const size = 512;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const base = new Color(palette.void);
+      if (!ctx) return null;
+
+      /* About as bright as the page's own glow behind the vial, a little over:
        brighter than its surroundings, the body read as frosted, not clear. */
-    const centre = base.clone().lerp(refractionLight(palette), 0.32);
-    const mid = base.clone().lerp(refractionLight(palette), 0.13);
-    const c = size / 2;
-    /* The plane is 1.6× the frame; a radius of a third of it reaches just
+      const centre = base.clone().lerp(refractionLight(palette), 0.32);
+      const mid = base.clone().lerp(refractionLight(palette), 0.13);
+      const c = size / 2;
+      /* The plane is 1.6× the frame; a radius of a third of it reaches just
        past the frame's edge, so the whole vial stands in the pool. */
-    const gradient = ctx.createRadialGradient(c, c, 0, c, c, size / 3);
-    gradient.addColorStop(0, `#${centre.getHexString()}`);
-    gradient.addColorStop(0.5, `#${mid.getHexString()}`);
-    gradient.addColorStop(1, `#${base.getHexString()}`);
-    ctx.fillStyle = `#${base.getHexString()}`;
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, size, size);
+      const gradient = ctx.createRadialGradient(c, c, 0, c, c, size / 3);
+      gradient.addColorStop(0, `#${centre.getHexString()}`);
+      gradient.addColorStop(0.5, `#${mid.getHexString()}`);
+      gradient.addColorStop(1, `#${base.getHexString()}`);
+      ctx.fillStyle = `#${base.getHexString()}`;
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
 
-    const map = new CanvasTexture(canvas);
-    map.colorSpace = SRGBColorSpace;
-    return new MeshBasicMaterial({ map, toneMapped: false });
-  }, [palette]);
-  useEffect(
-    () => () => {
-      material.map?.dispose();
-      material.dispose();
-    },
-    [material],
-  );
+      const created = new CanvasTexture(canvas);
+      created.colorSpace = SRGBColorSpace;
+      return created;
+    }
+  }, [gl, palette]);
+  useEffect(() => () => material.dispose(), [material]);
 
   /*
    * Toggles the material three is about to draw with — the one it hands to

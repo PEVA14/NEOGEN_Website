@@ -42,6 +42,13 @@ import path from "node:path";
 
 import { chromium } from "playwright-core";
 
+/* The machine's own GPU. The glass traces light through its liquid
+   (`studio/liquid.ts`), which software WebGL is too slow to finish. */
+const GPU_ARGS =
+  process.platform === "darwin"
+    ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
+    : ["--enable-gpu", "--ignore-gpu-blocklist"];
+
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
@@ -92,9 +99,7 @@ if (!probe?.ok) {
 const browser = await chromium.launch({
   channel: "chrome",
   headless: true,
-  /* Software WebGL: headless Chrome has no GPU, and the studio scene needs a
-     real context for transmission and the PMREM environment. */
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  args: GPU_ARGS,
 });
 
 const scratch = mkdtempSync(path.join(tmpdir(), "neogen-studio-"));

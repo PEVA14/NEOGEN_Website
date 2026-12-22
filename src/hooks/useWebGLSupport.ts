@@ -11,14 +11,22 @@ import { useSyncExternalStore } from "react";
  */
 let cached: boolean | null = null;
 
+/** Renderers that draw on the CPU: Chrome's, Mesa's and Windows' own. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
 function detect(): boolean {
   try {
     // A throwaway context: created, probed, then immediately released so we
     // never hold a second GL context alongside the real Canvas.
     const probe = document.createElement("canvas");
-    const gl = probe.getContext("webgl2");
+    // Software rendering counts as none: the vial's glass traces light per pixel
+    // (`studio/liquid.ts`), which a CPU cannot do at any usable rate.
+    const gl = probe.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    // …and Chrome does not always report it through that flag, so ask by name.
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const renderer = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return gl !== null;
+    return gl !== null && !SOFTWARE.test(renderer);
   } catch {
     // Some privacy modes throw rather than returning null.
     return false;

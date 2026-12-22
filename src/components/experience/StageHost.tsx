@@ -1,14 +1,27 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, type ComponentType } from "react";
 
-import { whenScrollQuiet } from "./scrollQuiet";
-import { hasShown, setHostMounted, useActiveRequest, useDrawnStage } from "./stageHostStore";
+import { whenScrollCalm, whenScrollQuiet } from "./scrollQuiet";
+import {
+  hasShown,
+  setHostMounted,
+  useActiveRequest,
+  useDrawnStage,
+  type HostRequest,
+} from "./stageHostStore";
+import type { SharedCanvasProps } from "./SharedCanvas";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
 /* three.js arrives only with the canvas, never in the page's initial payload. */
-const SharedCanvas = dynamic(() => import("./SharedCanvas"), { ssr: false });
+async function loadCanvas(modelPath: string): Promise<ComponentType<SharedCanvasProps>> {
+  const [canvas] = await Promise.all([
+    import("./SharedCanvas"),
+    // Ready first, or React shows a gap and holds the canvas back (`vialReady`).
+    import("./preloadVial").then((m) => m.vialReady(modelPath)),
+  ]);
+  return canvas.default;
+}
 
 /**
  * ONE CANVAS FOR THE WHOLE HOMEPAGE (owner, 2026-09-30).
@@ -36,19 +49,30 @@ const SharedCanvas = dynamic(() => import("./SharedCanvas"), { ssr: false });
  */
 export function StageHost() {
   const container = typeof document === "undefined" ? null : hostContainer();
-  const active = useActiveRequest();
+  const active = useOnceCalm(useActiveRequest());
   const drawn = useDrawnStage();
   /*
    * The WebGL context is made when a stage first asks — and the page is not
    * scrolling (`whenScrollQuiet`): its start is the heaviest thing the page
    * does, and the stage's photograph covers the wait — then kept for the page.
    */
-  const [started, setStarted] = useState(false);
-  const asking = active !== null;
+  const [SharedCanvas, setSharedCanvas] = useState<ComponentType<SharedCanvasProps> | null>(null);
+  const started = SharedCanvas !== null;
+  const firstModel = active?.scene.modelPath ?? null;
   useEffect(() => {
-    if (!asking || started) return;
-    return whenScrollQuiet(() => setStarted(true));
-  }, [asking, started]);
+    if (!firstModel || started) return;
+    let wanted = true;
+    const cancel = whenScrollQuiet(() => {
+      void loadCanvas(firstModel)
+        .then((component) => wanted && setSharedCanvas(() => component))
+        // A chunk that cannot be fetched: every stage keeps its photograph.
+        .catch(() => undefined);
+    });
+    return () => {
+      wanted = false;
+      cancel();
+    };
+  }, [firstModel, started]);
 
   useEffect(() => {
     setHostMounted(true);
@@ -84,8 +108,35 @@ export function StageHost() {
     element.style.opacity = "1";
   }, [active, drawn]);
 
-  if (!container || !started) return null;
+  if (!container || !SharedCanvas) return null;
   return <SharedCanvas container={container} active={active} />;
+}
+
+/**
+ * A STAGE'S FIRST ARRIVAL WAITS FOR THE SCROLL TO SLOW (owner, 2026-12-22: "it
+ * stutters a little when scrolling down fast"). Scrolled to quickly, a stage is
+ * reached before it could be prepared (`SharedCanvas` prepares only while the
+ * reader is still), and its lighting, programs and textures were made
+ * mid-scroll: dropped frames at GLOW and again at GHK-Cu. Its photograph is
+ * already standing there, and nobody tells the two apart at that speed.
+ *
+ * Not for a stage with no photograph to wait behind: one coming back
+ * (`StageStandIn` is for the first arrival only), whose work is done anyway,
+ * and the wide RETA scene, which paints its whole frame.
+ */
+function useOnceCalm(asked: HostRequest | null): HostRequest | null {
+  const [calm, setCalm] = useState<number | null>(null);
+  const order = asked?.order ?? null;
+  const covered =
+    asked !== null &&
+    !hasShown(asked.id) &&
+    !(asked.scene.variant === "sequence" && asked.scene.tier !== "compact");
+  const waiting = covered && calm !== order;
+  useEffect(() => {
+    if (!waiting) return;
+    return whenScrollCalm(() => setCalm(order));
+  }, [waiting, order]);
+  return waiting ? null : asked;
 }
 
 /*

@@ -23,3 +23,21 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 export function preloadVial(modelPath: string): void {
   useLoader.preload(GLTFLoader, modelPath);
 }
+
+/* `useLoader` is a cache read, not a stateful hook: outside React it returns
+   the model, or throws the promise it is waiting for. */
+const readCache = useLoader;
+
+/**
+ * Resolves once the vial is loaded and parsed, so a canvas mounted then never
+ * suspends. That matters beyond the wait itself: once React has shown a
+ * fallback it holds the real thing back for 300 ms. A model that fails to load
+ * resolves too, and the canvas's own error boundary deals with it.
+ */
+export async function vialReady(modelPath: string): Promise<void> {
+  try {
+    readCache(GLTFLoader, modelPath);
+  } catch (pending) {
+    await Promise.resolve(pending).catch(() => undefined);
+  }
+}

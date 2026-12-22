@@ -1,6 +1,12 @@
 # NEOGEN — Project state and handoff
 
-Last updated **2026-12-21**: **Terms and conditions written and required at
+Last updated **2026-12-21**: **a brand-new 3D vial (V5), built from photographs
+of the real product by `scripts/build-vial.py`, on RETA, GLOW, GHK-Cu and
+Semaglutide; it holds liquid — blue in GHK-Cu, clear in the rest — and the
+glass's shader traces light through it and sloshes its surface as the vial
+moves, after the owner found a tinted version fake (`studio/liquid.ts`); every still re-rendered;
+the owner found it smooth on 2026-12-22 (§8bz). The photographed vial holds powder:
+confirm what customers receive before launch** (`public/models/README.md`). The same day: **Terms and conditions written and required at
 purchase and at "Rastrear mi pedido"; live on Preview, waiting on the owner's
 facts and approval for Production** (§8by). 2026-12-19: **the operations panel
 redesigned for a first-day operator, same actions** (§8bx). 2026-12-05: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview; Skydropx sandbox token and quotation verified live** (§8bt–§8bv). 2026-10-18: **free-shipping subsidy, and the Skydropx
@@ -5294,3 +5300,40 @@ phone and email, and the Terms do not replace that notice.
 Checked in a browser on a simulated Preview build: each form refused without
 the box even with the browser's own check removed, an order created with both,
 the acceptance on its receipt, the lookup opening it, 375 px, ES and EN.
+
+## 8bz. The vials make way for the scroll (2026-12-22)
+
+Owner: "it stutters a little when scrolling down fast". Measured on the
+production build at 3,500 px/s on a Mac: the homepage dropped 11 frames with the
+vials and 1 without. GLOW and GHK-Cu were reached before they could be
+prepared, so lighting, programs and textures were made mid-scroll.
+
+- **First arrivals wait** for the scroll to slow, behind their photograph
+  (`useOnceCalm`, `StageHost`). Not returns, nor the wide RETA scene: neither has
+  a photograph to wait behind.
+- **Half the lamps' cost removed** from glass and metal (`skipMatteLight`): light
+  three worked out and then multiplied by zero. The picture is the same.
+- **Backdrop light kept per renderer**, not redrawn at every visit.
+
+After: 6 dropped frames in the same test (two passes), about 20% less time per
+drawn frame. One frame still drops as RETA's scene comes in. Not measured on a
+real phone.
+
+**Later the same day** (owner: "it still stutters"; the vial "takes some time to
+load"). Resting the vial in every scroll made the page smooth and the VIAL
+stutter, so it now rests only on a device that is falling behind; a narrow window
+on a computer is no longer held to a phone's 30 fps.
+
+- **The landing was never heard.** `onShare` fires on the card that leaves, not on
+  the product page, which waited for a 1,400 ms backstop. It now watches the
+  flight's own animations (`useStageHandoff`).
+- The 3D starts 250 ms after the landing, not at the very end of the arrival, and
+  skips the idle wait after a card tap (`eager`).
+- The model is preloaded with the page; code and model are ready before the
+  canvas mounts, which avoids React's 300 ms hold after a fallback.
+
+Card tap to live vial: 2.5–3.1 s before, about 1.5 s after. Direct visit: 1.2 s
+to 0.7 s at 40 Mb/s, 2.25 s to 1.85 s on simulated 4G. Homepage at 120 Hz, three
+runs each: about 16 late frames of 940 with the vials, 11 without.
+
+**When measuring:** Chrome holds every page to 30 fps on battery at 20% or less.

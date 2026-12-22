@@ -59,7 +59,10 @@ if (!probe?.ok) {
 const browser = await chromium.launch({
   channel: "chrome",
   headless: true,
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  // The GPU, as in `capture-studio.mjs`: software WebGL cannot finish the glass.
+  args: ["--enable-gpu", "--ignore-gpu-blocklist"].concat(
+    process.platform === "darwin" ? ["--use-angle=metal"] : [],
+  ),
 });
 
 try {

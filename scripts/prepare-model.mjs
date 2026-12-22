@@ -33,7 +33,17 @@
  *
  * Usage:
  *   node scripts/prepare-model.mjs <source.glb> <destination.glb> \
- *     [--drop "Node name"]... [--scale-node "Node name" 0.92] [--jpeg 92] [--dry]
+ *     [--drop "Node name"]... [--scale-node "Node name" 0.92] [--jpeg 92] [--webp 90] [--quantize] [--dry]
+ *
+ * --webp    label textures as WebP (EXT_texture_webp; three.js reads it natively).
+ * --glass-depth  how much glass a ray crosses, in the file's own metres
+ *           (KHR_materials_volume). The web layer then keeps it instead of
+ *           applying the rig's (`studio/optics.ts`).
+ * --tint    repaint one material, e.g. a product whose contents are coloured.
+ * --keep-uvs  keep UVs no texture uses YET: the cap's spun finish is applied
+ *           by the page (`capFinish.ts`), so pruning sees its unwrap as waste.
+ * --quantize  16-bit positions, 8-bit normals (KHR_mesh_quantization): under
+ *           half the geometry, and no decoder to download, unlike Draco.
  *
  * Requires macOS `sips` for --jpeg (it is what the owner's machine has;
  * without it the script says so and leaves textures untouched).
@@ -43,19 +53,25 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, statSync 
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { NodeIO, PropertyType } from "@gltf-transform/core";
+import { ColorUtils, NodeIO, PropertyType } from "@gltf-transform/core";
 import {
+  EXTTextureWebP,
   KHRONOS_EXTENSIONS,
   KHRMaterialsIOR,
   KHRMaterialsTransmission,
+  KHRMaterialsVolume,
 } from "@gltf-transform/extensions";
-import { dedup, prune } from "@gltf-transform/functions";
+import { dedup, prune, quantize } from "@gltf-transform/functions";
+import sharp from "sharp";
 
 const args = process.argv.slice(2);
 const positional = args.filter((a) => !a.startsWith("--") && !isFlagValue(a));
 const drops = [];
 const scales = [];
 let jpegQuality = null;
+let webpQuality = null;
+let glassDepth = null;
+const tints = [];
 let labelArt = null;
 let force = false;
 const retags = [];
@@ -69,6 +85,9 @@ function isFlagValue(arg) {
   return (
     args[i - 1] === "--drop" ||
     args[i - 1] === "--jpeg" ||
+    args[i - 1] === "--webp" ||
+    args[i - 1] === "--glass-depth" ||
+    args[i - 1] === "--tint" ||
     args[i - 1] === "--label" ||
     args[i - 1] === "--retag"
   );
@@ -77,6 +96,16 @@ for (let i = 0; i < args.length; i += 1) {
   if (args[i] === "--drop") drops.push(args[i + 1]);
   if (args[i] === "--scale-node") scales.push({ name: args[i + 1], factor: Number(args[i + 2]) });
   if (args[i] === "--jpeg") jpegQuality = Number(args[i + 1] ?? 92);
+  if (args[i] === "--webp") webpQuality = Number(args[i + 1] ?? 90);
+  if (args[i] === "--glass-depth") glassDepth = Number(args[i + 1]);
+  if (args[i] === "--tint") {
+    const [material, hex] = (args[i + 1] ?? "").split("=");
+    if (!material || !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex ?? "")) {
+      console.error('  ! --tint expects "<material name>=#rrggbb[aa]"');
+      process.exit(1);
+    }
+    tints.push({ material, hex });
+  }
   if (args[i] === "--label") labelArt = args[i + 1] ?? null;
   if (args[i] === "--force") force = true;
   if (args[i] === "--retag") {
@@ -95,7 +124,7 @@ if (!source || !destination) {
   console.error(
     "usage: node scripts/prepare-model.mjs <source.glb> <dest.glb> [--drop NAME]... " +
       "[--scale-node NAME 0.92] [--label sheet.png] [--retag MATERIAL=glass] " +
-      "[--jpeg 92] [--force] [--dry]",
+      "[--jpeg 92] [--webp 90] [--glass-depth 0.0024] [--tint MATERIAL=#rrggbb] [--quantize] [--keep-uvs] [--force] [--dry]",
   );
   process.exit(1);
 }
@@ -132,7 +161,7 @@ const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
  * _specular and _ior, and an unregistered extension is not preserved — the
  * glass would come out of this script as an opaque white cylinder.
  */
-const io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS);
+const io = new NodeIO().registerExtensions([...KHRONOS_EXTENSIONS, EXTTextureWebP]);
 const document = await io.read(source);
 const root = document.getRoot();
 
@@ -387,6 +416,45 @@ if (jpegQuality !== null) {
   }
 }
 
+for (const { material: name, hex } of tints) {
+  const material = root.listMaterials().find((m) => m.getName() === name);
+  if (!material) {
+    console.error(`  ! --tint: no material named "${name}"`);
+    process.exit(1);
+  }
+  const rgb = ColorUtils.hexToFactor(Number.parseInt(hex.slice(1, 7), 16), [0, 0, 0]);
+  material.setBaseColorFactor([...rgb, material.getAlpha()]);
+  if (hex.length === 9) material.setAlpha(Number.parseInt(hex.slice(7), 16) / 255);
+  console.log(`  tinted "${name}" ${hex}`);
+}
+
+if (glassDepth !== null) {
+  const volume = document.createExtension(KHRMaterialsVolume);
+  for (const material of root.listMaterials()) {
+    if (!material.getExtension("KHR_materials_transmission")) continue;
+    material.setExtension(
+      "KHR_materials_volume",
+      volume.createVolume().setThicknessFactor(glassDepth),
+    );
+  }
+}
+
+if (webpQuality !== null) {
+  document.createExtension(EXTTextureWebP).setRequired(true);
+  for (const texture of root.listTextures()) {
+    const image = texture.getImage();
+    if (!image) continue;
+    const encoded = await sharp(Buffer.from(image))
+      .flatten({ background: "#ffffff" })
+      .webp({ quality: webpQuality, effort: 6, smartSubsample: true })
+      .toBuffer();
+    console.log(
+      `  texture "${texture.getName()}": ${kb(image.byteLength)} → ${kb(encoded.length)} WebP`,
+    );
+    texture.setImage(new Uint8Array(encoded)).setMimeType("image/webp");
+  }
+}
+
 /* ---- 4. prune ------------------------------------------------------------ */
 
 /*
@@ -407,7 +475,16 @@ const DEDUP_TYPES = [
   PropertyType.SKIN,
 ];
 
-await document.transform(dedup({ propertyTypes: DEDUP_TYPES }), prune());
+await document.transform(
+  dedup({ propertyTypes: DEDUP_TYPES }),
+  prune({ keepAttributes: args.includes("--keep-uvs") }),
+);
+/* One grid for the whole vial, so parts that touch still touch. */
+if (args.includes("--quantize")) {
+  await document.transform(
+    quantize({ quantizePosition: 16, quantizeNormal: 10, quantizationVolume: "scene" }),
+  );
+}
 
 /* ---- report and write ---------------------------------------------------- */
 

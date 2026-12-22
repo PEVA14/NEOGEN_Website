@@ -17,7 +17,7 @@ import path from "node:path";
 import { products } from "../src/data/catalog/index.ts";
 import { DEMO_ARTWORK, MEDIA } from "../src/content/media/registry.ts";
 import { LIVE_FRAME_MARGIN } from "../src/components/product/liveFrame.ts";
-import { BENCH } from "../src/components/spec-ribbon/benches.ts";
+import { BENCH, benchFor } from "../src/components/spec-ribbon/benches.ts";
 
 const PUBLIC = "public";
 const IMAGE_TYPES = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
@@ -274,13 +274,14 @@ if (!existsSync(path.join(PUBLIC, BENCH.vial.src))) {
   // Decorative (alt=""): the panel beside it says everything.
   fail("ribbon bench still is missing", BENCH.vial.src);
 }
-const benchContainer = containerOf(BENCH.vial.model);
 for (const [slug, entry] of Object.entries(MEDIA)) {
   if (!entry.model || !existsSync(path.join(PUBLIC, entry.model))) continue;
-  if (containerOf(entry.model) !== benchContainer) {
+  const { vial } = benchFor(slug);
+  if (!existsSync(path.join(PUBLIC, vial.src))) fail("ribbon bench still is missing", vial.src);
+  if (containerOf(entry.model) !== containerOf(vial.model)) {
     fail(
       "ribbon bench still is of another container",
-      `${slug} loads ${entry.model}, which differs from ${BENCH.vial.model} (the still's) ` +
+      `${slug} loads ${entry.model}, which differs from ${vial.model} (the still's) ` +
         "beyond its label; re-render the still (components/spec-ribbon/README.md)",
     );
   }

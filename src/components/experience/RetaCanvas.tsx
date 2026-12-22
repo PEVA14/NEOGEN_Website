@@ -26,6 +26,7 @@ import {
   sampleTrack,
   type StageVariant,
 } from "./choreography";
+import { scrollPace } from "./scrollQuiet";
 import { studioEnvironment } from "./studio/optics";
 import { WORLD_RIGS, type StudioRig } from "./studio/rig";
 import type { SpecimenProbe } from "./specimenProbe";
@@ -357,7 +358,10 @@ export function stageFrameloop(compiled: boolean, reducedMotion: boolean): "neve
  * (owner, 2026-10-01: the homepage "feels kinda stuttery").
  */
 function budgeted(tier: StageTier): { fps: number } {
-  return { fps: tier === "compact" ? PHONE_FPS : DESKTOP_FPS };
+  // A narrow window on a computer is not a phone.
+  const phone =
+    tier === "compact" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  return { fps: phone ? PHONE_FPS : DESKTOP_FPS };
 }
 
 /**
@@ -600,6 +604,17 @@ const PHONE_FPS = 30;
  */
 const DESKTOP_FPS = 72;
 
+/** Milliseconds between frames while a struggling page is scrolled: 30 a second. */
+const SCROLLING_INTERVAL = 1000 / 30;
+
+/*
+ * A device is behind when its frames average longer than this AND well over the
+ * shortest it manages. A browser saving battery holds every page to a steady
+ * 30 a second: long, but even, and not the vial's doing.
+ */
+const STRUGGLING_MS = 21;
+const STRUGGLING_RATIO = 1.35;
+
 /**
  * THE PHONE'S FRAME BUDGET (owner, 2026-09-29: "it stutters just a tiny bit").
  *
@@ -643,6 +658,9 @@ function FrameBudget({ fps, pauseOffscreen }: { fps: number | null; pauseOffscre
     const interval = fps === null ? 0 : 1000 / fps;
     let raf = 0;
     let last = -Infinity;
+    let seen = -Infinity;
+    let pageFrame = 0;
+    let shortest = Infinity;
     /*
      * FROM THE CANVAS'S OWN CLOCK, NEVER FROM ZERO (owner, 2026-10-01: in
      * Safari, the vial came back "glitchy", overexposed and "going from side to
@@ -658,8 +676,28 @@ function FrameBudget({ fps, pauseOffscreen }: { fps: number | null; pauseOffscre
       raf = requestAnimationFrame(tick);
       // A couple of milliseconds of slack, or a 60 Hz display whose frames
       // land a hair early would skip two frames instead of one.
-      if (!visible || now - last < interval - 2) {
-        if (!visible) last = -Infinity;
+      /*
+       * A DEVICE THAT IS BEHIND PUTS THE SCROLL FIRST: flying past, the vial
+       * holds its last frame, and at an ordinary scroll it is drawn half as
+       * often. ONLY then (owner, 2026-12-22: "it still stutters"): done
+       * everywhere, the page was smooth and the vial itself was what
+       * stuttered. Not before the stage has been revealed, either: that frame
+       * is being waited for.
+       */
+      const gap = now - seen;
+      seen = now;
+      // A hidden tab's gap says nothing about the device.
+      if (gap < 250) {
+        pageFrame += (gap - pageFrame) * 0.08;
+        // Forgotten slowly, so a change of display or power mode is noticed.
+        shortest = gap < shortest ? gap : shortest + (gap - shortest) * 0.01;
+      }
+      const behind = pageFrame > STRUGGLING_MS && pageFrame > shortest * STRUGGLING_RATIO;
+      const pace = pauseOffscreen && behind ? scrollPace() : "still";
+      const resting = !visible || pace === "fast";
+      const wait = pace === "moving" ? Math.max(interval, SCROLLING_INTERVAL) : interval;
+      if (resting || now - last < wait - 2) {
+        if (resting) last = -Infinity;
         return;
       }
       clock += last === -Infinity ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.1));

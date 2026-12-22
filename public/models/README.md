@@ -13,6 +13,34 @@ non-flagship product is rendered on, and the one `studio/label.ts` is measured
 against. `ghk-cu.glb` and `glow.glb` are the earlier jar exports and are no
 longer served.
 
+## The V5 vial (2026-12-21) — what the site serves now
+
+`reta-v11.glb`, `glow-v8.glb`, `ghk-cu-v9.glb`, and `semaglutide-v5.glb` for its
+studio still: one new container, modelled in code from photographs of the real
+product, each with the label sheet it already wore. The sections below describe
+the V4 files it replaced; those stay on disk, unserved.
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
+  -P scripts/build-vial.py -- "3d assets/reta-v4-label.png" \
+  "3d assets/NEOGEN_VIAL_V5.glb" "3d assets/NEOGEN_VIAL_V5.blend"
+node scripts/prepare-model.mjs "3d assets/NEOGEN_VIAL_V5.glb" \
+  public/models/<slug>-v<N>.glb --label "3d assets/<slug>-label.png" \
+  --webp 92 --glass-depth 0.0024 --keep-uvs --quantize
+```
+
+Then re-take what is cut from it: `capture-studio`, `capture:specimen` (and
+`--stage`), `capture:home`, `capture-container`. `check:media` names any missed.
+
+Dimensions are read off photographs, not measured. The vials hold
+liquid, clear except GHK-Cu's, which is blue (owner, 2026-12-21; the
+photographed vial holds powder). GHK-Cu's recipe adds
+`--tint "NEOGEN - Liquid=#5a90f6"`. The liquid mesh is never drawn: it states the
+space the liquid stands in, how full it is (`fill`) and what white light keeps
+after crossing it. The glass's shader traces light through that, and moves its
+surface as the vial moves (`src/components/experience/studio/liquid.ts`).
+The exact shade is a judgement.
+
 ## Where they come from
 
 Blender exports land in `3d assets/`, which is **gitignored working storage**.

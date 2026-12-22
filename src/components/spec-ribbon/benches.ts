@@ -30,7 +30,7 @@ export interface Bench {
 }
 
 /*
- * EVERY PRODUCT SHIPS IN ONE CONTAINER — the V4 crimp-top — under one label
+ * EVERY PRODUCT SHIPS IN ONE CONTAINER — the V5 vial — under one label
  * design, re-lettered per product (`content/media/registry.ts`). The flagships'
  * models differ only in the label's picture, and every other product is shot
  * on RETA's container wearing its own name. So one still of the bare
@@ -38,20 +38,35 @@ export interface Bench {
  * product's band; the name and range on the vial are drawn per product at run
  * time (`RibbonOverlay`, `drawWords`).
  */
-const V4_BARE: BenchVial = {
-  src: "/images/containers/v4-bare.webp",
-  width: 1312,
-  height: 2865,
-  model: "/models/reta-v7.glb",
-  bodyTop: 0.3326,
-  bodyBottom: 0.9466,
-  radius: 0.2265,
+const V5_BARE: BenchVial = {
+  src: "/images/containers/v5-traced.webp",
+  width: 960,
+  height: 2404,
+  model: "/models/reta-v11.glb",
+  bodyTop: 0.35,
+  bodyBottom: 0.955,
+  radius: 0.1997,
 };
 
-/** The bench every product page sets section 02 on. */
+/** The bench product pages set section 02 on, unless `benchFor` says otherwise. */
 export const BENCH: Bench = {
-  vial: V4_BARE,
+  vial: V5_BARE,
   // The label's stripe, ink to navy, and its navy.
   stripe: ["#010104", "#1b1a67", "#3432c8"],
   ink: "#00167a",
 };
+
+/* The one product whose contents look different: blue liquid, seen below the
+   band. The same vial from the same camera, so the measurements hold. */
+const GHK_BENCH: Bench = {
+  ...BENCH,
+  vial: {
+    ...V5_BARE,
+    src: "/images/containers/v5-traced-ghk-cu.webp",
+    model: "/models/ghk-cu-v9.glb",
+  },
+};
+
+export function benchFor(slug: string): Bench {
+  return slug === "ghk-cu" ? GHK_BENCH : BENCH;
+}

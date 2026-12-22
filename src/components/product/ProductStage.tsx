@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import {
   Suspense,
   useCallback,
@@ -8,10 +7,13 @@ import {
   useRef,
   useState,
   ViewTransition,
+  type ComponentType,
   type ReactNode,
 } from "react";
+import { preload } from "react-dom";
 
 import { CanvasErrorBoundary } from "@/components/experience/CanvasErrorBoundary";
+import type { RetaCanvasProps } from "@/components/experience/RetaCanvas";
 import { useVialStage } from "@/components/experience/useVialStage";
 import { VialFallback } from "@/components/experience/VialFallback";
 import type { PointerState, StageAnchor } from "@/components/experience/VialModel";
@@ -33,7 +35,14 @@ import { LIVE_FRAME_MARGIN } from "./liveFrame";
 import { SpecimenInspection } from "./SpecimenInspection";
 import styles from "./ProductStage.module.css";
 
-const RetaCanvas = dynamic(() => import("@/components/experience/RetaCanvas"), { ssr: false });
+/* three.js arrives only with the canvas, never in the page's initial payload. */
+async function loadViewer(modelPath: string): Promise<ComponentType<RetaCanvasProps>> {
+  const [canvas] = await Promise.all([
+    import("@/components/experience/RetaCanvas"),
+    import("@/components/experience/preloadVial").then((m) => m.vialReady(modelPath)),
+  ]);
+  return canvas.default;
+}
 
 /**
  * The presenter's pose track has a single stop, so the rig has no progress to
@@ -101,6 +110,19 @@ interface ProductStageProps {
   slug?: string;
 }
 
+/** From the specimen's landing to the 3D's start, while its world still forms. */
+const NEARLY_FORMED_MS = 250;
+
+function useNearlyFormed(landed: boolean): boolean {
+  const [nearly, setNearly] = useState(false);
+  useEffect(() => {
+    if (!landed) return;
+    const timer = window.setTimeout(() => setNearly(true), NEARLY_FORMED_MS);
+    return () => window.clearTimeout(timer);
+  }, [landed]);
+  return nearly;
+}
+
 /**
  * THE PRODUCT PAGE'S OPENING COMPOSITION.
  *
@@ -162,9 +184,13 @@ export function ProductStage({
     return () => observer.disconnect();
   }, []);
 
-  const { tier, reducedMotion, palette, canRender3D } = useVialStage(stage, {
+  const handoff = useStageHandoff(slug ?? "");
+  // A card's specimen was in flight here when the page was made.
+  const [flown] = useState(handoff.holding);
+  const { tier, reducedMotion, palette, canRender3D, noWebGL } = useVialStage(stage, {
     modelPath,
     keep: true,
+    eager: flown,
   });
   const finePointer = useFinePointer();
 
@@ -184,7 +210,6 @@ export function ProductStage({
    * the specimen, which stands in until the canvas has drawn.
    */
   const standIn = slug ? (specimenFor(slug)?.stage ?? null) : null;
-  const handoff = useStageHandoff(slug ?? "");
   /*
    * THE WORLD FORMING AROUND IT (flagship idea #3, RETA first): the world's
    * light and the instrument's lines, timed with the flight — `formation.ts`.
@@ -205,12 +230,41 @@ export function ProductStage({
    */
   const burnishing = worldFormation === "burnish";
   const burnish = useBurnishArrival(slug ?? "", burnishing);
-  const held =
-    standIn !== null && (handoff.holding || formed.forming || glow.forming || burnish.forming);
+  /*
+   * THE 3D STARTS AS THE WORLD SETTLES, NOT AFTER (owner, 2026-12-22: the vial
+   * "takes some time to load, sometimes a little too long"). Held to the very
+   * end of the arrival, the live vial came 2.5–3.1 s after the tap. The last
+   * stretch of every arrival is an ease-out that has all but stopped moving.
+   */
+  const nearlyFormed = useNearlyFormed(!handoff.holding);
+  const forming = formed.forming || glow.forming || burnish.forming;
+  const held = standIn !== null && (handoff.holding || (forming && !nearlyFormed));
+
+  // The model downloads with the page, not once the 3D's code has arrived…
+  if (modelPath) {
+    preload(modelPath, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
+  }
+  // …and is unpacked, and the code readied, as soon as the specimen has landed.
+  const [RetaCanvas, setRetaCanvas] = useState<ComponentType<RetaCanvasProps> | null>(null);
+  const readying = canRender3D || (flown && !handoff.holding && !noWebGL);
+  useEffect(() => {
+    if (!readying || !modelPath) return;
+    let wanted = true;
+    void loadViewer(modelPath)
+      .then((component) => wanted && setRetaCanvas(() => component))
+      // The still stays: a chunk that cannot be fetched is not an error page.
+      .catch(() => undefined);
+    return () => {
+      wanted = false;
+    };
+  }, [readying, modelPath]);
   // The world's opening circle, for the worlds that have no formation yet.
   useWorldOrigin(slug ?? "", standIn !== null && !worldFormation && handoff.holding, stage, panel);
 
-  const viewer = canRender3D && modelPath && palette && !held ? { modelPath, palette } : null;
+  const viewer =
+    canRender3D && modelPath && palette && !held && RetaCanvas
+      ? { modelPath, palette, RetaCanvas }
+      : null;
 
   /*
    * Where the object sits: the centre of its canvas, at the media frame's
@@ -408,7 +462,7 @@ export function ProductStage({
               {/* The live box: the media frame, grown on every side. */}
               <div className={styles.mediaWell}>
                 <div className={styles.liveFrame} style={{ inset: LIVE_FRAME_INSET }}>
-                  <RetaCanvas
+                  <viewer.RetaCanvas
                     fill
                     modelPath={viewer.modelPath}
                     world={world}
@@ -445,12 +499,7 @@ export function ProductStage({
          */}
         <div ref={panel} className={styles.media} data-stage-frame="">
           {standIn && slug ? (
-            <StageSpecimen
-              slug={slug}
-              stage={standIn}
-              live={handoff.live}
-              onShare={handoff.onShare}
-            />
+            <StageSpecimen slug={slug} stage={standIn} live={handoff.live} />
           ) : null}
           {formation ? (
             /* The frame's four edges, drawn as lines so each can be

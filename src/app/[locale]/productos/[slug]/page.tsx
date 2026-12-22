@@ -26,7 +26,7 @@ import { Body, Mono } from "@/components/typography";
 import { TextLink } from "@/components/ui";
 import { AreaTag } from "@/components/ui/AreaSignet";
 import { PageTransition } from "@/components/vial-transition/PageTransition";
-import { BENCH } from "@/components/spec-ribbon/benches";
+import { benchFor } from "@/components/spec-ribbon/benches";
 import { RibbonBench } from "@/components/spec-ribbon/RibbonBench";
 import { FlagshipShop } from "@/components/storefront";
 import { routes } from "@/config/routes";
@@ -762,7 +762,7 @@ export default async function ProductPage({
                section as it is, under its heading. */
             return (
               <RibbonBench
-                bench={BENCH}
+                bench={benchFor(product.slug)}
                 heading={header}
                 name={product.name}
                 range={presentationRange(product)}

@@ -91,6 +91,7 @@ export function useVialStage(
   {
     modelPath,
     keep = false,
+    eager = false,
   }: {
     modelPath: string | null;
     /**
@@ -103,6 +104,12 @@ export function useVialStage(
      * (`FrameBudget`), so keeping it costs memory, not frames.
      */
     keep?: boolean;
+    /**
+     * Do not wait for the browser to be idle: the caller already decides when.
+     * After a card tap the page is not hydrating, and its arrival keeps the
+     * browser busy — the wait only added a second to the vial (2026-12-22).
+     */
+    eager?: boolean;
   },
 ): VialStage {
   const tier = useStageTier();
@@ -180,7 +187,7 @@ export function useVialStage(
     palette,
     // `webgl` is false on the server and on the first client paint, so the
     // static fallback is always what paints first.
-    canRender3D: modelPath !== null && webgl && palette !== null && granted && idle,
+    canRender3D: modelPath !== null && webgl && palette !== null && granted && (idle || eager),
     noWebGL: hydrated && !webgl,
   };
 }

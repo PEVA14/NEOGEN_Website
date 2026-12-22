@@ -238,8 +238,12 @@ export function finishCap(
   roughness: number,
 ): void {
   /* Rotation and scale only — where the model sits in the scene is irrelevant. */
-  mesh.updateWorldMatrix(true, false);
-  mesh.geometry = spunUvs(mesh.geometry, mesh.matrixWorld);
+  /* A cap that ships its own unwrap (V5, along the profile exactly as below)
+     needs none of this, which is main-thread work on every page that shows it. */
+  if (!mesh.geometry.getAttribute("uv")) {
+    mesh.updateWorldMatrix(true, false);
+    mesh.geometry = spunUvs(mesh.geometry, mesh.matrixWorld);
+  }
   const maps = finishMaps();
   material.roughness = Math.min(1, roughness / MAP_MEAN);
   material.roughnessMap = maps.roughness;

@@ -1,174 +1,174 @@
 {
   "reta": {
-    "ground": "/images/products/reta/studio-v10-ground.jpg",
-    "specimen": "/images/products/reta/studio-v10-specimen.png",
+    "ground": "/images/products/reta/studio-v14-ground.jpg",
+    "specimen": "/images/products/reta/studio-v14-specimen.png",
     "frame": {
       "width": 1600,
       "height": 2000
     },
     "box": {
-      "left": 476,
-      "top": 297,
-      "width": 649,
-      "height": 1354,
-      "x": 0.2975,
-      "y": 0.1485,
-      "w": 0.405625,
-      "h": 0.677
+      "left": 526,
+      "top": 295,
+      "width": 549,
+      "height": 1347,
+      "x": 0.32875,
+      "y": 0.1475,
+      "w": 0.343125,
+      "h": 0.6735
     },
     "object": {
-      "x": 0.30125,
-      "y": 0.1515,
-      "w": 0.398125,
-      "h": 0.671
+      "x": 0.3325,
+      "y": 0.1505,
+      "w": 0.335625,
+      "h": 0.6675
     },
     "query": null,
     "stage": {
-      "src": "/images/products/reta/stand-in-reta-v7.png",
-      "model": "/models/reta-v7.glb",
+      "src": "/images/products/reta/stand-in-reta-v11.png",
+      "model": "/models/reta-v11.glb",
       "margin": 0.2,
-      "lean": 14.9201,
+      "lean": 14.91902,
       "pixels": {
-        "width": 609,
-        "height": 937
+        "width": 553,
+        "height": 924
       },
       "crop": {
-        "x": 0.20826,
-        "y": 0.15918,
-        "w": 0.55872,
-        "h": 0.68825
+        "x": 0.23945,
+        "y": 0.16139,
+        "w": 0.50734,
+        "h": 0.6787
       },
       "centre": {
-        "x": 0.50106,
-        "y": 0.49724
+        "x": 0.5013,
+        "y": 0.49653
       },
       "upright": {
-        "w": 0.40831,
-        "h": 0.66431
+        "w": 0.34756,
+        "h": 0.6618
       }
     }
   },
   "glow": {
-    "ground": "/images/products/glow/studio-v5-ground.jpg",
-    "specimen": "/images/products/glow/studio-v5-specimen.png",
+    "ground": "/images/products/glow/studio-v9-ground.jpg",
+    "specimen": "/images/products/glow/studio-v9-specimen.png",
     "frame": {
       "width": 1600,
       "height": 2000
     },
     "box": {
-      "left": 476,
-      "top": 297,
-      "width": 649,
-      "height": 1354,
-      "x": 0.2975,
-      "y": 0.1485,
-      "w": 0.405625,
-      "h": 0.677
+      "left": 526,
+      "top": 295,
+      "width": 549,
+      "height": 1347,
+      "x": 0.32875,
+      "y": 0.1475,
+      "w": 0.343125,
+      "h": 0.6735
     },
     "object": {
-      "x": 0.30125,
-      "y": 0.1515,
-      "w": 0.398125,
-      "h": 0.671
+      "x": 0.3325,
+      "y": 0.1505,
+      "w": 0.335625,
+      "h": 0.6675
     },
     "query": null,
     "stage": {
-      "src": "/images/products/glow/stand-in-glow-v4.png",
-      "model": "/models/glow-v4.glb",
+      "src": "/images/products/glow/stand-in-glow-v8.png",
+      "model": "/models/glow-v8.glb",
       "margin": 0.2,
-      "lean": 14.9201,
+      "lean": 14.91902,
       "pixels": {
-        "width": 609,
-        "height": 937
+        "width": 553,
+        "height": 924
       },
       "crop": {
-        "x": 0.20826,
-        "y": 0.15956,
-        "w": 0.55872,
-        "h": 0.68897
+        "x": 0.23945,
+        "y": 0.16139,
+        "w": 0.50734,
+        "h": 0.6787
       },
       "centre": {
-        "x": 0.50106,
-        "y": 0.49797
+        "x": 0.5013,
+        "y": 0.49653
       },
       "upright": {
-        "w": 0.40831,
-        "h": 0.665
+        "w": 0.34756,
+        "h": 0.6618
       }
     }
   },
   "ghk-cu": {
-    "ground": "/images/products/ghk-cu/studio-v5-ground.jpg",
-    "specimen": "/images/products/ghk-cu/studio-v5-specimen.png",
+    "ground": "/images/products/ghk-cu/studio-v10-ground.jpg",
+    "specimen": "/images/products/ghk-cu/studio-v10-specimen.png",
     "frame": {
       "width": 1600,
       "height": 2000
     },
     "box": {
-      "left": 476,
-      "top": 297,
-      "width": 649,
-      "height": 1354,
-      "x": 0.2975,
-      "y": 0.1485,
-      "w": 0.405625,
-      "h": 0.677
+      "left": 526,
+      "top": 295,
+      "width": 549,
+      "height": 1347,
+      "x": 0.32875,
+      "y": 0.1475,
+      "w": 0.343125,
+      "h": 0.6735
     },
     "object": {
-      "x": 0.30125,
-      "y": 0.1515,
-      "w": 0.398125,
-      "h": 0.671
+      "x": 0.3325,
+      "y": 0.1505,
+      "w": 0.335625,
+      "h": 0.6675
     },
     "query": null,
     "stage": {
-      "src": "/images/products/ghk-cu/stand-in-ghk-cu-v4.png",
-      "model": "/models/ghk-cu-v4.glb",
+      "src": "/images/products/ghk-cu/stand-in-ghk-cu-v9.png",
+      "model": "/models/ghk-cu-v9.glb",
       "margin": 0.2,
-      "lean": 14.9201,
+      "lean": 14.91902,
       "pixels": {
-        "width": 609,
-        "height": 937
+        "width": 553,
+        "height": 924
       },
       "crop": {
-        "x": 0.20826,
-        "y": 0.15956,
-        "w": 0.55872,
-        "h": 0.68897
+        "x": 0.23945,
+        "y": 0.16139,
+        "w": 0.50734,
+        "h": 0.6787
       },
       "centre": {
-        "x": 0.50106,
-        "y": 0.49797
+        "x": 0.5013,
+        "y": 0.49653
       },
       "upright": {
-        "w": 0.40831,
-        "h": 0.665
+        "w": 0.34756,
+        "h": 0.6618
       }
     }
   },
   "semaglutide": {
-    "ground": "/images/products/semaglutide/studio-v10-ground.jpg",
-    "specimen": "/images/products/semaglutide/studio-v10-specimen.png",
+    "ground": "/images/products/semaglutide/studio-v14-ground.jpg",
+    "specimen": "/images/products/semaglutide/studio-v14-specimen.png",
     "frame": {
       "width": 1600,
       "height": 2000
     },
     "box": {
-      "left": 475,
-      "top": 297,
-      "width": 650,
-      "height": 1354,
-      "x": 0.296875,
-      "y": 0.1485,
-      "w": 0.40625,
-      "h": 0.677
+      "left": 526,
+      "top": 295,
+      "width": 548,
+      "height": 1347,
+      "x": 0.32875,
+      "y": 0.1475,
+      "w": 0.3425,
+      "h": 0.6735
     },
     "object": {
-      "x": 0.300625,
-      "y": 0.1515,
-      "w": 0.39875,
-      "h": 0.671
+      "x": 0.3325,
+      "y": 0.1505,
+      "w": 0.335,
+      "h": 0.6675
     },
-    "query": "model=/models/semaglutide-v1.glb&label=printed&yaw=0"
+    "query": "model=/models/semaglutide-v5.glb&label=printed&yaw=0"
   }
 }

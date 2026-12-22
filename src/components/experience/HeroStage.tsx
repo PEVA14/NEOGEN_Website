@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Suspense, useId, useMemo, useRef } from "react";
+import { preload } from "react-dom";
 
 import type { WorldEnvironment } from "@/config/worlds";
 import type { ProductImage } from "@/content/media";
@@ -57,6 +58,11 @@ export function HeroStage({
   const fallback = <VialFallback poster={poster} diagramLabel={posterAlt} label={staticLabel} />;
 
   /* The homepage's shared canvas (`StageHost`), when the page has one. */
+  // With the page, not once the 3D's code has arrived and asked for it.
+  if (modelPath) {
+    preload(modelPath, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
+  }
+
   const hosted = useStageHost();
   const slot = useRef<HTMLDivElement>(null);
   const hostId = useId();

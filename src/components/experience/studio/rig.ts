@@ -96,6 +96,8 @@ export interface StudioRig {
       thickness: number;
       ior: number;
       attenuation: string;
+      /** Light left at the silhouette, 0–1: the dark contour (`darkenWalls`). */
+      contour: number;
       /** How strongly the glass reflects the studio. */
       reflect: number;
     };
@@ -197,16 +199,20 @@ export const RETA_RIG: StudioRig = {
   room: 0.6,
   /* Near-neutral, a trace of the world: tinted any further, the card turns
      the glass blue (or amber, or copper) instead of clear. */
-  backlight: { color: "#8f959e", width: 0.95, height: 1.5 },
+  /* Barely wider than the V5 body (0.41 of its height), so the light dies at
+     the glass's walls: a card wider than the vial fills it with one flat grey
+     and it reads as frosted. */
+  backlight: { color: "#98a1ae", width: 0.43, height: 1.15 },
   materials: {
     glass: {
-      roughness: 0.05,
+      roughness: 0.02,
       thickness: 0.5,
       ior: 1.5,
       /* A whisper of tint, not smoke. At #b9bcc2 over V4's depth the body
          passed about a third of the light behind it and read as black. */
       attenuation: "#e6e9ee",
-      reflect: 2.6,
+      contour: 0.08,
+      reflect: 3.7,
     },
     metal: { color: "#cfd3d9", roughness: 0.34 },
     label: { roughness: 0.62 },
@@ -250,10 +256,10 @@ export const GLOW_RIG: StudioRig = {
   },
   floor: { color: "#0a0604", reflection: 0.32, shadow: 0.8 },
   room: 0.7,
-  backlight: { ...RETA_RIG.backlight!, color: "#9a9284" },
+  backlight: { ...RETA_RIG.backlight!, color: "#a89c86" },
   materials: {
     ...RETA_RIG.materials,
-    glass: { ...RETA_RIG.materials.glass, attenuation: "#f0e7d8", reflect: 2.4 },
+    glass: { ...RETA_RIG.materials.glass, attenuation: "#f0e7d8", reflect: 3.5 },
     /* Warm silver: the cap picks the world up without turning brass. */
     metal: { color: "#d8d2c6", roughness: 0.34 },
   },
@@ -292,10 +298,10 @@ export const GHK_RIG: StudioRig = {
   },
   floor: { color: "#0a0706", reflection: 0.36, shadow: 0.85 },
   room: 0.62,
-  backlight: { ...RETA_RIG.backlight!, color: "#978e89" },
+  backlight: { ...RETA_RIG.backlight!, color: "#a2958d" },
   materials: {
     ...RETA_RIG.materials,
-    glass: { ...RETA_RIG.materials.glass, attenuation: "#ede5e0", reflect: 2.5 },
+    glass: { ...RETA_RIG.materials.glass, attenuation: "#ede5e0", reflect: 3.6 },
     metal: { color: "#d4cdc6", roughness: 0.3 },
   },
 };
@@ -383,20 +389,21 @@ export const NEUTRAL_RIG: StudioRig = {
   room: 1.3,
   /* A light set is already bright behind the glass. */
   backlight: undefined,
-  refractionFlags: { x: 0.47, z: -0.9, width: 0.2, height: 1.6, color: "#1c1c20" },
+  refractionFlags: { x: 0.3, z: -0.9, width: 0.22, height: 1.6, color: "#1c1c20" },
   negativeFill: [
     { position: [-2.6, 0.2, 0.3], width: 1.3, height: 3.4 },
     { position: [2.6, 0.2, 0.3], width: 1.3, height: 3.4 },
   ],
   materials: {
     glass: {
-      roughness: 0.05,
+      roughness: 0.02,
       /* A thin wall. On a light set glass reads as glass by its CONTOUR, and a
          deep volume smears the flags across the whole body into smoked glass. */
       thickness: 0.32,
       ior: 1.5,
       attenuation: "#eeeff1",
-      reflect: 1.8,
+      contour: 0.3,
+      reflect: 2.6,
     },
     /* Satin aluminium on a bright set (owner, 2026-09-22: "too bright").
        Rougher than this and the black cards blur away, so the cap reflects

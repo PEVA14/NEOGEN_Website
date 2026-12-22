@@ -14,6 +14,15 @@ import type { SourceMedia } from "./types";
  *
  * See `public/images/README.md` for where the files go.
  */
+/*
+ * THE FIFTH-GENERATION VIAL (owner, 2026-12-21: "make brand new ones"). All
+ * four models below are one new container, modelled from photographs of the
+ * real product by `scripts/build-vial.py` — blue flip-off top, aluminium
+ * crimp, grey stopper, liquid, and the label wrapped round to a bare strip of
+ * glass — each wearing the label sheet it already had. The vials hold
+ * liquid, blue in GHK-Cu and clear in every other (owner, 2026-12-21). The notes further down
+ * on V4 are the history of those label sheets, and still true of them.
+ */
 export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
   /*
    * RETA — the fourth-generation vial (owner export `RETA_VIAL_V4.glb`,
@@ -66,7 +75,7 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    * which is why this is null rather than a rough render.
    */
   reta: {
-    model: "/models/reta-v7.glb",
+    model: "/models/reta-v11.glb",
     /*
      * THE STUDIO STILL (prototype, 2026-09-18, awaiting owner approval).
      *
@@ -91,7 +100,7 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
      * flagship rigs; GLOW and GHK-Cu were re-captured with it (v5).
      */
     studio: {
-      src: "/images/products/reta/studio-v10.jpg",
+      src: "/images/products/reta/studio-v14.jpg",
       alt: {
         es: "Vial RETA de NEOGEN: render de estudio del modelo 3D, etiqueta al frente, sobre fondo azul oscuro.",
         en: "NEOGEN RETA vial: studio render of the 3D model, label facing forward, on a dark blue background.",
@@ -126,13 +135,13 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    * the V4 sheet and replaces exactly two lines — the compound name and the
    * presentation — measured off the artwork so they land on the same baselines
    * in the same colour; everything else is the design as drawn. The result is
-   * baked into `semaglutide-v1.glb`, which is the V4 container carrying that
+   * baked into `semaglutide-v5.glb`, which is the V4 container carrying that
    * sheet. Shot STRAIGHT ON (owner, 2026-09-22: "center the render so it goes
    * straight forward"): `yaw=0` overrides the rig's −0.17 turn, and at 0 the
    * label paper is centred on the vial's axis to the pixel. Re-capture with:
    *
    *   node scripts/capture-studio.mjs semaglutide --name studio-v<N+1> \
-   *     --query "model=/models/semaglutide-v1.glb&label=printed&yaw=0"
+   *     --query "model=/models/semaglutide-v5.glb&label=printed&yaw=0"
    *
    * The rest of that artwork is still the RETA mock-up — a route of
    * administration, a purity figure, a lot, an expiry, a storage line and a
@@ -140,7 +149,7 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    */
   semaglutide: {
     studio: {
-      src: "/images/products/semaglutide/studio-v10.jpg",
+      src: "/images/products/semaglutide/studio-v14.jpg",
       alt: {
         es: "Vial de Semaglutide de NEOGEN: render de estudio del envase NEOGEN, etiqueta al frente, sobre fondo neutro.",
         en: "NEOGEN Semaglutide vial: studio render of the NEOGEN container, label facing forward, on a neutral background.",
@@ -163,11 +172,11 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    * `3d assets/ghk-cu-label.png`.
    */
   "ghk-cu": {
-    model: "/models/ghk-cu-v4.glb",
+    model: "/models/ghk-cu-v9.glb",
     /* Its own vial on the copper rig (GHK_RIG): a neutral key so the label
        stays true, and copper laid down the right edge of the glass. */
     studio: {
-      src: "/images/products/ghk-cu/studio-v5.jpg",
+      src: "/images/products/ghk-cu/studio-v10.jpg",
       alt: {
         es: "Vial GHK-Cu de NEOGEN: render de estudio del modelo 3D, etiqueta al frente, sobre fondo cobre oscuro.",
         en: "NEOGEN GHK-Cu vial: studio render of the 3D model, label facing forward, on a dark copper background.",
@@ -190,11 +199,11 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    * nobody has modelled or photographed — see the note on Semaglutide above.
    */
   glow: {
-    model: "/models/glow-v4.glb",
+    model: "/models/glow-v8.glb",
     /* Its own vial on the amber rig (GLOW_RIG): the pool behind the glass lights
        it from behind, and the cap takes the world's gold. */
     studio: {
-      src: "/images/products/glow/studio-v5.jpg",
+      src: "/images/products/glow/studio-v9.jpg",
       alt: {
         es: "Vial GLOW de NEOGEN: render de estudio del modelo 3D, etiqueta al frente, sobre fondo ámbar oscuro.",
         en: "NEOGEN GLOW vial: studio render of the 3D model, label facing forward, on a dark amber background.",
@@ -227,7 +236,7 @@ export const DEMO_ARTWORK: readonly {
   why: string;
 }[] = [
   {
-    image: "/images/products/semaglutide/studio-v10.jpg",
+    image: "/images/products/semaglutide/studio-v14.jpg",
     says:
       "SEMAGLUTIDE · 5 – 30 MG (correct) over the RETA mock-up's remaining lines: " +
       "INJECTABLE PEPTIDE • 99% PURITY · SUBCUTANEOUS USE · LOT NUMBER 064 · " +
@@ -238,7 +247,7 @@ export const DEMO_ARTWORK: readonly {
       "when the label design is finalised - `relabel-sheet.mjs`, then " +
       "`prepare-model.mjs --label`.",
   },
-  ...(["/models/glow-v4.glb", "/images/products/glow/studio-v5.jpg"] as const).map((src) => ({
+  ...(["/models/glow-v8.glb", "/images/products/glow/studio-v9.jpg"] as const).map((src) => ({
     [src.endsWith(".glb") ? "model" : "image"]: src,
     says:
       "GLOW · 70 MG (correct: GLOW is sold as 70 mg) over the RETA mock-up's remaining " +
@@ -248,7 +257,7 @@ export const DEMO_ARTWORK: readonly {
       "Only the name was re-lettered (owner, 2026-09-25); the rest is the RETA draft " +
       "artwork and belongs to no GLOW record. Replace with the finalised label design.",
   })),
-  ...(["/models/ghk-cu-v4.glb", "/images/products/ghk-cu/studio-v5.jpg"] as const).map((src) => ({
+  ...(["/models/ghk-cu-v9.glb", "/images/products/ghk-cu/studio-v10.jpg"] as const).map((src) => ({
     [src.endsWith(".glb") ? "model" : "image"]: src,
     says:
       "GHK-Cu · 50 – 100 MG (correct) over the RETA mock-up's remaining lines: " +
@@ -259,7 +268,7 @@ export const DEMO_ARTWORK: readonly {
       "draft artwork and belongs to no GHK-Cu record. Replace with the finalised label design.",
   })),
   {
-    model: "/models/reta-v7.glb",
+    model: "/models/reta-v11.glb",
     says:
       "RETATRUTIDE · 70 MG · INJECTABLE PEPTIDE • 99% PURITY · SUBCUTANEOUS USE · " +
       "LOT NUMBER 064 · EXP 12/2028 · REFRIGERATE 2-8°C · US flag",

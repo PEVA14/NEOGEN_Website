@@ -9,6 +9,7 @@ import {
   PlaneGeometry,
   PMREMGenerator,
   Scene,
+  ShaderChunk,
   SRGBColorSpace,
   Vector3,
   type BufferGeometry,
@@ -22,6 +23,7 @@ import {
 import { finishCap } from "../capFinish";
 import { isLabelMaterial, keepOutOfRefraction } from "../labelMaterial";
 
+import { fillGlass } from "./liquid";
 import type { StudioRig } from "./rig";
 
 /**
@@ -60,6 +62,7 @@ export function studioEnvironment(renderer: WebGLRenderer, rig: StudioRig): Text
   wall.position.set(0, 0.4, -5);
   scene.add(wall);
 
+  const diffuser = softboxFace();
   for (const box of Object.values(rig.softboxes)) {
     // Reflected panels are narrower than the diffuse lights they stand for: a
     // defined streak on the glass, where the light itself stays soft.
@@ -68,6 +71,7 @@ export function studioEnvironment(renderer: WebGLRenderer, rig: StudioRig): Text
       new MeshBasicMaterial(),
     );
     (panel.material as MeshBasicMaterial).color.set(box.color).multiplyScalar(box.reflection);
+    (panel.material as MeshBasicMaterial).map = diffuser;
     // Pushed out along its own direction so it reads as a panel at a distance.
     const at = new Vector3(...box.position).multiplyScalar(1.8);
     panel.position.copy(at);
@@ -85,8 +89,9 @@ export function studioEnvironment(renderer: WebGLRenderer, rig: StudioRig): Text
   }
 
   const pmrem = new PMREMGenerator(renderer);
-  const target = pmrem.fromScene(scene, 0.015);
+  const target = pmrem.fromScene(scene, 0.006, 0.1, 100, { size: 512 });
   pmrem.dispose();
+  diffuser?.dispose();
   scene.traverse((object) => {
     if (object instanceof Mesh) {
       object.geometry.dispose();
@@ -96,9 +101,41 @@ export function studioEnvironment(renderer: WebGLRenderer, rig: StudioRig): Text
   return target.texture;
 }
 
+/**
+ * A softbox's face as glass reflects it: brightest over the lamp, falling off
+ * through the cloth to its edges. An even white card is what makes a rendered
+ * highlight look cut out of paper.
+ */
+function softboxFace(): CanvasTexture | null {
+  const s = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = s;
+  canvas.height = s;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const pixels = ctx.createImageData(s, s);
+  const edge = (t: number, soft: number) => {
+    const k = Math.min(1, Math.min(t, 1 - t) / soft);
+    return k * k * (3 - 2 * k);
+  };
+  for (let y = 0; y < s; y += 1) {
+    for (let x = 0; x < s; x += 1) {
+      const u = (x + 0.5) / s;
+      const v = (y + 0.5) / s;
+      const lamp = 1 - 0.45 * Math.hypot((u - 0.5) * 1.5, v - 0.42);
+      const value = 255 * lamp * edge(u, 0.16) * edge(v, 0.3);
+      const i = (y * s + x) * 4;
+      pixels.data.fill(value, i, i + 3);
+      pixels.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  return new CanvasTexture(canvas);
+}
+
 /* ---- the materials' response ---------------------------------------------- */
 
-export type FinishedAs = "glass" | "metal" | "plastic" | "label" | null;
+export type FinishedAs = "glass" | "metal" | "plastic" | "liquid" | "label" | null;
 
 /**
  * Tunes one of the model's materials to the rig, in place, and says what it
@@ -126,14 +163,25 @@ export function finishMaterial(
      * was tuned on is 0.288, and it came out as a flat shell that bent
      * nothing. Scaling by the model's own height gives every container the
      * optical depth the approved jar has.
+     *
+     * A MODEL THAT STATES ITS OWN DEPTH KEEPS IT. V5 carries its wall in the
+     * file (KHR_materials_volume), because it has something to see through the
+     * glass — liquid, stopper, the back of the label — and the rig's deep solid
+     * volume would bend the view straight past them.
      */
-    m.thickness = rig.materials.glass.thickness * (rawHeight / TUNED_HEIGHT);
+    if (m.thickness <= 0) {
+      m.thickness = rig.materials.glass.thickness * (rawHeight / TUNED_HEIGHT);
+    }
     m.ior = rig.materials.glass.ior;
     m.attenuationColor = new Color(rig.materials.glass.attenuation);
     m.attenuationDistance = 1.1;
     m.specularIntensity = 1;
     // Front-facing glass reflects ~4%: the softboxes must read through that.
     m.envMapIntensity = rig.materials.glass.reflect;
+    if (!fillGlass(mesh, m, rig.materials.glass.contour)) {
+      darkenWalls(m, rig.materials.glass.contour);
+    }
+    if (m.transmission === 1) skipMatteLight(m);
     return "glass";
   }
 
@@ -152,6 +200,7 @@ export function finishMaterial(
     // average — see `capFinish.ts`.
     finishCap(mesh, m, rig.materials.metal.roughness);
     m.envMapIntensity = rig.materials.metal.reflect ?? 1.4;
+    skipMatteLight(m);
     return "metal";
   }
 
@@ -159,6 +208,21 @@ export function finishMaterial(
     // The flip-off top: a deep gloss black that holds a crisp highlight.
     m.roughness = 0.1;
     m.envMapIntensity = 1.3;
+    return "plastic";
+  }
+
+  // Never drawn: the glass's shader reads it and shows it (`./liquid`).
+  if (name.includes("liquid")) return "liquid";
+
+  if (name.includes("paper backing")) {
+    shadeInside(m);
+    return null;
+  }
+
+  if (name.includes("flip-off")) {
+    // Moulded polypropylene: satin, with a soft sheen rather than a gloss.
+    m.roughness = 0.34;
+    m.envMapIntensity = 0.7;
     return "plastic";
   }
 
@@ -172,6 +236,68 @@ export function finishMaterial(
   }
 
   return null;
+}
+
+/**
+ * HALF THE LAMPS' COST, AND NOTHING ELSE (2026-12-22). three integrates every
+ * area light twice per pixel, once for the shine and once for matte light, and
+ * the four lamps were a third of the vial's frame. Bare metal and fully clear
+ * glass have no matte light: three multiplies it by zero, after working it out.
+ */
+function skipMatteLight(m: MeshStandardMaterial): void {
+  const chunk = "lights_physical_pars_fragment";
+  const lean = ShaderChunk[chunk].replace(
+    /reflectedLight\.directDiffuse \+= lightColor \* material\.diffuseContribution \* LTC_Evaluate\([^;]*;/,
+    "",
+  );
+  const before = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.onBeforeCompile = (shader, renderer) => {
+    before.call(m, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(`#include <${chunk}>`, lean);
+  };
+  m.customProgramCacheKey = () => `${key}|no-matte`;
+}
+
+/**
+ * THE INSIDE OF THE LABEL, which is most of what a vial shows from behind. It
+ * is the lining of a tube: lit through the bare strip from the key's side, and
+ * losing that light round the curve and down toward the base. Area lights with
+ * no shadows gave it one even grey, and everything seen against it looked flat.
+ */
+function shadeInside(m: MeshStandardMaterial): void {
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `#include <opaque_fragment>
+      vec3 lining = normalize(vNormal);
+      float lit = dot(lining, normalize(vec3(-0.4, 0.1, 0.9)));
+      gl_FragColor.rgb *= mix(0.1, 1.15, smoothstep(0.42, 1.0, lit));`,
+    );
+  };
+  m.customProgramCacheKey = () => "label-inside";
+}
+
+/**
+ * THE DARK CONTOUR. Near its silhouette the eye looks along the glass wall
+ * rather than through it, and the wall swallows most of what is behind. three's
+ * thin volume has no such path, so clear glass keeps one even grey up to its
+ * edge; this takes the transmitted light down there. Reflections are added
+ * after it and untouched, so the bright rim sits against a dark one.
+ */
+function darkenWalls(m: MeshPhysicalMaterial, contour: number): void {
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uContour = { value: contour };
+    shader.fragmentShader = `uniform float uContour;\n${shader.fragmentShader}`.replace(
+      "#include <transmission_fragment>",
+      `#include <transmission_fragment>
+      totalDiffuse *= mix(
+        uContour, 1.0,
+        smoothstep(0.08, 0.72, abs(dot(normal, normalize(vViewPosition))))
+      );`,
+    );
+  };
+  m.customProgramCacheKey = () => "vial-glass";
 }
 
 /* ---- the backlight: what the glass sees through itself ------------------- */
@@ -205,7 +331,9 @@ export function backlightMaterial(rig: StudioRig): MeshBasicMaterial | null {
   ctx.fillRect(0, 0, s, s);
   const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
   g.addColorStop(0, backlight.color);
-  g.addColorStop(0.55, backlight.color);
+  // Eased, not a plateau: the falloff across the body is what models it round.
+  const middle = new Color(backlight.color).lerp(new Color(rig.sweep.edge), 0.5);
+  g.addColorStop(0.5, `#${middle.getHexString()}`);
   g.addColorStop(1, rig.sweep.edge);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);

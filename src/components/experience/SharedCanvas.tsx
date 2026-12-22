@@ -2,7 +2,7 @@
 
 import { Canvas, createPortal as createScenePortal, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, preload } from "react-dom";
 import { Scene, type Material, type Mesh, type Texture } from "three";
 
 import { CanvasErrorBoundary } from "./CanvasErrorBoundary";
@@ -24,19 +24,18 @@ import {
   type HostRequest,
 } from "./stageHostStore";
 
+export interface SharedCanvasProps {
+  container: HTMLElement;
+  active: HostRequest | null;
+}
+
 /**
  * The homepage's one canvas, portalled into `StageHost`'s travelling
  * container. It is never unmounted while the page lives; it shows the scene
  * of whichever stage is active, and nothing (`frameloop="never"`) when none
  * is. Default-exported because it is loaded through `next/dynamic`.
  */
-export default function SharedCanvas({
-  container,
-  active,
-}: {
-  container: HTMLElement;
-  active: HostRequest | null;
-}) {
+export default function SharedCanvas({ container, active }: SharedCanvasProps) {
   const [compiledKey, setCompiledKey] = useState<string | null>(null);
   /* The scene whose first frame has been presented — see `RevealWhenSized`. */
   const [firstFrameKey, setFirstFrameKey] = useState<string | null>(null);
@@ -62,6 +61,13 @@ export default function SharedCanvas({
    */
   const known = useKnownScenes();
   const drawnStage = useDrawnStage();
+  /* A stage's model is downloaded as soon as it is near; only the work on the
+     main thread waits for stillness (below). */
+  useEffect(() => {
+    for (const { scene: next } of known) {
+      preload(next.modelPath, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
+    }
+  }, [known]);
   const activeWarmKey = scene ? warmKey(scene) : null;
   const [prepared, setPrepared] = useState<ReadonlySet<string>>(() => new Set());
   // A scene this canvas has already drawn needs no preparing.

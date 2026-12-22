@@ -150,16 +150,18 @@ logo and the vial's label words). Not yet judged on a real phone.
 
 ## The vial still
 
-`public/images/containers/v4-bare.webp`: the bare V4 vial — the product
-page's own live scene, RETA's model with the label hidden — upright and square,
-lit as on a light set (`NEUTRAL_RIG`: black flags, no backlight) and
-refracting the page's paper (`#f3f0ea`) rather than RETA's dark world; on
-RETA's own rig the glass read as navy. 900 × 1640 canvas at 2×, then measured
-for `bodyTop`, `bodyBottom` and `radius`.
+`public/images/containers/v5-traced.webp`: the V5 vial without its label, on the
+neutral rig, upright and level. Re-render it with
+`node scripts/capture-container.mjs <new name>`, which prints the size and
+radius for `benches.ts`; `bodyTop` and `bodyBottom` are the straight wall's
+ends in `scripts/build-vial.py`, over the vial's height.
 
-**One still for every product.** Every product ships in the V4 container: the
-flagships differ only in the label's picture (`reta-v7.glb`, `glow-v4.glb`,
-`ghk-cu-v4.glb` are byte-identical in geometry and materials), and every
+**GHK-Cu has its own**, `v5-traced-ghk-cu.webp`: its liquid is blue and shows
+below the band (`benchFor`). Everything below is about all the others.
+
+**One still for every other product.** Every product ships in the V5 container: the
+flagships differ only in the label's picture (`reta-v11.glb`, `glow-v8.glb`,
+`ghk-cu-v9.glb` are byte-identical in geometry and materials), and every
 other product is shot on RETA's model (the studio reads `MEDIA.reta.model`).
 The still does not show the label, so a render from any of them is the same
 picture. They also wear one label design, re-lettered, so the band's stripe
@@ -167,12 +169,6 @@ and ink are the same too (`benches.ts`). `check:media` fingerprints every
 product's model — every byte of geometry and every material setting, the
 label's picture aside — against the model the still was rendered from, and
 fails on a mismatch, or when that model is not RETA's.
-
-The capture mode that rendered it lived in the spike and was not kept (it
-needed label-hiding hooks in `VialModel`). Re-labelling a flagship needs
-nothing here; re-shaping its container does, and re-rendering
-needs that mode rebuilt, or the studio page taught to drop the label
-(DEFERRED_POLISH).
 
 ## Adding a product
 
