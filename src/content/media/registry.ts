@@ -1,3 +1,5 @@
+import { catalogueMedia } from "./catalogueStills";
+
 import type { SourceMedia } from "./types";
 
 /**
@@ -24,6 +26,9 @@ import type { SourceMedia } from "./types";
  * on V4 are the history of those label sheets, and still true of them.
  */
 export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
+  /* Every product without a model of its own, shot on the shared container. */
+  ...catalogueMedia(),
+
   /*
    * RETA — the fourth-generation vial (owner export `RETA_VIAL_V4.glb`,
    * 2026-09-21), served as `reta-v7.glb`.
@@ -194,9 +199,8 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    * `3d assets/glow-label.png`. Declared in `DEMO_ARTWORK`. Inside the amber
    * world.
    *
-   * All three flagships now ship a model. Every other product still resolves to
-   * the world or the silhouette, which stays the correct answer for a product
-   * nobody has modelled or photographed — see the note on Semaglutide above.
+   * All three flagships ship a model; the rest of the catalogue is shot on the
+   * shared container (`catalogueStills.ts`).
    */
   glow: {
     model: "/models/glow-v8.glb",

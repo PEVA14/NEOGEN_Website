@@ -1,3 +1,5 @@
+import { BOX, CATALOGUE_STILLS, FRAME, PAD, catalogueFiles } from "@/content/media/catalogueStills";
+
 import MANIFEST from "./specimens.json";
 
 /**
@@ -58,8 +60,30 @@ export interface StageStandIn {
 
 const SPECIMENS = MANIFEST as unknown as Record<string, Specimen>;
 
+/** One container, one camera: every catalogue still is cut in the same place. */
+const CATALOGUE_CUT = {
+  frame: FRAME,
+  box: {
+    ...BOX,
+    x: BOX.left / FRAME.width,
+    y: BOX.top / FRAME.height,
+    w: BOX.width / FRAME.width,
+    h: BOX.height / FRAME.height,
+  },
+  object: {
+    x: (BOX.left + PAD) / FRAME.width,
+    y: (BOX.top + PAD) / FRAME.height,
+    w: (BOX.width - PAD * 2) / FRAME.width,
+    h: (BOX.height - PAD * 2) / FRAME.height,
+  },
+};
+
 export function specimenFor(slug: string): Specimen | null {
-  return SPECIMENS[slug] ?? null;
+  const own = SPECIMENS[slug];
+  if (own) return own;
+  if (!Object.hasOwn(CATALOGUE_STILLS, slug)) return null;
+  const { ground, specimen } = catalogueFiles(slug);
+  return { ground, specimen, ...CATALOGUE_CUT };
 }
 
 /*

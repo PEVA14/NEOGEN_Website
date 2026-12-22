@@ -18,12 +18,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The three flagships on their own rigs, plus one generic product (neutral rig). */
-const PROTOTYPES = ["reta", "glow", "ghk-cu", "semaglutide"];
-
-export async function generateStaticParams() {
-  if (process.env.NODE_ENV === "production") return [];
-  return PROTOTYPES.map((slug) => ({ slug }));
+/** Rendered on demand in development; no page exists in a build. */
+export function generateStaticParams() {
+  return [];
 }
 
 export default async function StudioPage({
@@ -32,7 +29,7 @@ export default async function StudioPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { slug } = await params;
-  if (process.env.NODE_ENV === "production" || !PROTOTYPES.includes(slug)) notFound();
+  if (process.env.NODE_ENV === "production") notFound();
   const product = publishedProducts.find((p) => p.slug === slug);
   if (!product) notFound();
   return (

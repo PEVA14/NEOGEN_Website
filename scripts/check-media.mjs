@@ -16,6 +16,7 @@ import path from "node:path";
 
 import { products } from "../src/data/catalog/index.ts";
 import { DEMO_ARTWORK, MEDIA } from "../src/content/media/registry.ts";
+import { CATALOGUE_STILLS, catalogueFiles } from "../src/content/media/catalogueStills.ts";
 import { LIVE_FRAME_MARGIN } from "../src/components/product/liveFrame.ts";
 import { BENCH, benchFor } from "../src/components/spec-ribbon/benches.ts";
 
@@ -190,6 +191,29 @@ for (const [slug, entry] of Object.entries(MEDIA)) {
   }
   if (entry.poster && !entry.model) {
     fail("poster declared without a model", `${slug} — a poster is a still of the 3D scene`);
+  }
+}
+
+/* --------------------------------------------------- the catalogue set --- */
+
+/* Every product has a render: its own, or one on the shared container, with
+   the name the catalogue gives it and both layers on disk. */
+for (const product of products) {
+  if (!MEDIA[product.slug]?.studio && !MEDIA[product.slug]?.primary) {
+    fail("product without a picture", `${product.slug}; add it to catalogueStills.ts and shoot it`);
+  }
+  const printed = CATALOGUE_STILLS[product.slug];
+  if (printed === undefined) continue;
+  if (printed !== product.name) {
+    fail(
+      "label printed with another name",
+      `${product.slug} → "${printed}", not "${product.name}"`,
+    );
+  }
+  for (const src of Object.values(catalogueFiles(product.slug))) {
+    if (!existsSync(path.join(PUBLIC, src))) {
+      fail("catalogue render is missing", `${src}; run npm run capture:catalogue`);
+    }
   }
 }
 

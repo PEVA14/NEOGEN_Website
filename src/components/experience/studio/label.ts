@@ -360,86 +360,134 @@ export function layoutFromUvs(uMin: number, uMax: number): LabelLayout {
 }
 
 /**
- * A NEOGEN label for the upright sheet, from registry data only.
+ * THE OWNER'S LABEL, SET FROM REGISTRY DATA — every product without a model of
+ * its own (2026-12-22).
  *
- * It follows the composition of the owner's V4 artwork — the lockup at the
- * head, the compound name large and tracked over a hairline, the presentation
- * beneath it, and a dark band across the foot — so a generic product sits in
- * the same family as RETA. What it deliberately does NOT carry from that
- * artwork: a route of administration, a purity figure, a lot, an expiry, a
- * storage condition, a flag or a web address. None of those is a fact this
- * repository holds. The band states the one condition that is true of every
- * product: research use only.
+ * The composition, colours and measures are the owner's artwork
+ * (`3d assets/reta-v4-label.png`, 2048²): lockup, name over a hairline,
+ * strength in blue, web address up the side, the research-use band.
  *
- * Neutral by rule: graphite, not RETA blue — a generic product carries no
- * world colour. The paper gets a faint grain, because a flat #fff sheet under
- * studio light reads as plastic.
+ * LEFT OUT ON PURPOSE: the draft's "INJECTABLE PEPTIDE • 99% PURITY /
+ * SUBCUTANEOUS USE", lot, expiry, storage line and flag. No record supports
+ * them for any product, and they are plainly untrue of some (Sterile Water is
+ * not a peptide). When a fact is confirmed it gets a field and a line here.
  */
+const SHEET_BLUE = "#00167a";
+
+/** "5 mg – 30 mg" → "5 – 30 MG": the unit is said once when both ends share it. */
+export function labelStrength(line: string): string {
+  const [from, to, ...rest] = line.split(" – ");
+  const unit = /^[\d.]+(\D.*)$/;
+  const shared =
+    to !== undefined && rest.length === 0 && unit.exec(from)?.[1] === unit.exec(to)?.[1];
+  return (shared ? `${from.match(/^[\d.]+/)![0]} – ${to}` : line).toUpperCase();
+}
+
 export function drawSheetLabel(label: StudioLabel, family: string): Texture {
   const canvas = document.createElement("canvas");
   canvas.width = SHEET;
   canvas.height = SHEET;
   const ctx = canvas.getContext("2d")!;
-  const W = SHEET;
+  const centre = SHEET / 2;
 
-  /* Paper, with grain: ±3 levels of luminance noise, invisible as noise and
-     visible only as the absence of a plastic sheen. */
-  ctx.fillStyle = PAPER;
-  ctx.fillRect(0, 0, W, W);
-  const grain = ctx.getImageData(0, 0, W, W);
-  for (let i = 0; i < grain.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 6;
-    grain.data[i] += n;
-    grain.data[i + 1] += n;
-    grain.data[i + 2] += n;
-  }
-  ctx.putImageData(grain, 0, 0);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, SHEET, SHEET);
 
-  const centred = (text: string, y: number, font: string, tracking: number, color: string) => {
-    ctx.font = font;
-    ctx.letterSpacing = `${tracking}px`;
-    ctx.fillStyle = color;
+  /** Type size for a cap height, shrunk until `text` fits `width`. */
+  const sizeFor = (text: string, weight: number, cap: number, tracking: number, width: number) => {
+    let size = Math.round(cap / 0.71);
+    for (; size > 24; size -= 2) {
+      ctx.font = `${weight} ${size}px ${family}`;
+      ctx.letterSpacing = `${size * tracking}px`;
+      if (ctx.measureText(text).width <= width) break;
+    }
+    return size;
+  };
+  const set = (
+    text: string,
+    x: number,
+    baseline: number,
+    weight: number,
+    size: number,
+    tracking: number,
+    colour: string,
+  ) => {
+    ctx.font = `${weight} ${size}px ${family}`;
+    ctx.letterSpacing = `${size * tracking}px`;
+    ctx.fillStyle = colour;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     // letterSpacing adds trailing space after the last glyph; nudge it back.
-    ctx.fillText(text, W / 2 + tracking / 2, y);
+    ctx.fillText(text, x + (size * tracking) / 2, baseline);
   };
 
-  /* The lockup at the head. */
-  if (inked) {
-    const h = 290;
-    const w = (inked.logo.width / inked.logo.height) * h;
-    ctx.drawImage(inked.logo, (W - w) / 2, 200, w, h);
-  } else {
-    centred("NEOGEN", 420, `600 200px ${family}`, 30, INK);
-  }
+  /* The lockup. */
+  if (inked) ctx.drawImage(inked.logo, 560, 224, 894, (inked.logo.height / inked.logo.width) * 894);
+  else set("NEOGEN", centre, 420, 600, 200, 0.1, "#000000");
 
-  /* The name: as large as fits the front of the vial, which is roughly the
-     middle two-thirds of the sheet — the rest wraps round the sides. */
+  /* The name, on one line while it stays large; otherwise broken in two —
+     before a "+" or a bracket where there is one, else where the lines come
+     out most even — growing upward from the same baseline. */
   const name = label.name.toUpperCase();
-  const room = W * 0.64;
-  let size = 190;
-  for (; size > 70; size -= 4) {
-    ctx.font = `500 ${size}px ${family}`;
-    ctx.letterSpacing = `${size * 0.1}px`;
-    if (ctx.measureText(name).width <= room) break;
+  const WIDTH = 1372;
+  let lines = [name];
+  let size = sizeFor(name, 500, 108, 0.06, WIDTH);
+  const words = name.split(" ");
+  if (size < 116 && words.length > 1) {
+    let best = 0;
+    for (let cut = 1; cut < words.length; cut += 1) {
+      const pair = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
+      const fits = Math.min(...pair.map((part) => sizeFor(part, 500, 92, 0.06, WIDTH)));
+      const longest = Math.max(...pair.map((part) => part.length));
+      const joint = /^[+(]/.test(words[cut]) ? 1000 : 0;
+      const score = joint + fits - longest / 100;
+      if (score > best) {
+        best = score;
+        size = fits;
+        lines = pair;
+      }
+    }
   }
-  centred(name, 980, `500 ${size}px ${family}`, size * 0.1, INK);
+  lines.forEach((part, i) =>
+    set(part, centre, 995 - (lines.length - 1 - i) * size * 1.14, 500, size, 0.06, "#111111"),
+  );
 
-  /* The hairline under the name, as on the V4 artwork. */
-  ctx.fillStyle = RULE;
-  ctx.fillRect(W * 0.04, 1030, W * 0.92, 3);
+  /* The hairline, fading at its ends as the artwork's does. */
+  const rule = ctx.createLinearGradient(78, 0, 1984, 0);
+  rule.addColorStop(0, "#ffffff");
+  rule.addColorStop(0.15, "#b0b0b0");
+  rule.addColorStop(0.85, "#b0b0b0");
+  rule.addColorStop(1, "#ffffff");
+  ctx.fillStyle = rule;
+  ctx.fillRect(78, 1028, 1906, 5);
 
-  /* The presentation. */
-  centred(label.line, 1150, `600 84px ${family}`, 10, INK);
+  /* The strength. */
+  const strength = labelStrength(label.line);
+  set(strength, centre, 1131, 700, sizeFor(strength, 700, 57, 0.06, 1100), 0.06, SHEET_BLUE);
 
-  /* The band across the foot: the research-use condition. */
-  const band = ctx.createLinearGradient(0, 0, W, 0);
-  band.addColorStop(0, "#0e0e10");
-  band.addColorStop(1, "#3a3a3e");
+  /* The web address, reading down the left side. */
+  ctx.save();
+  ctx.translate(118, 644);
+  ctx.rotate(Math.PI / 2);
+  set(
+    "NEOGENPEPTIDES.MX",
+    0,
+    0,
+    600,
+    sizeFor("NEOGENPEPTIDES.MX", 600, 49, 0.02, 700),
+    0.02,
+    "#000000",
+  );
+  ctx.restore();
+
+  /* The band: the one condition true of every product. */
+  const band = ctx.createLinearGradient(0, 0, SHEET, 0);
+  band.addColorStop(0, "#000000");
+  band.addColorStop(1, "#3531cc");
   ctx.fillStyle = band;
-  ctx.fillRect(0, 1700, W, 150);
-  centred("FOR RESEARCH USE ONLY", 1800, `500 58px ${family}`, 14, PAPER);
+  ctx.fillRect(0, 1786, SHEET, 115);
+  const condition = "FOR RESEARCH & LABORATORY ANALYSIS USE ONLY";
+  set(condition, centre, 1861, 500, sizeFor(condition, 500, 38, 0.1, 1366), 0.1, "#ffffff");
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;

@@ -24,6 +24,7 @@
     "brand": "node scripts/prepare-brand.mjs && node scripts/trace-mark.mjs && prettier --write src/components/brand/markGeometry.ts src/components/brand/markOutline.ts",
     "capture:specimen": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/capture-specimen.mjs",
     "capture:home": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/capture-home.mjs",
+    "capture:catalogue": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/capture-catalogue.mjs",
     "check:quality": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-quality.mjs",
     "check:content": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-content.mjs",
     "check:effects": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-effects.mjs",

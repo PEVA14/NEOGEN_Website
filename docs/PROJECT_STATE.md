@@ -5,8 +5,8 @@ of the real product by `scripts/build-vial.py`, on RETA, GLOW, GHK-Cu and
 Semaglutide; it holds liquid — blue in GHK-Cu, clear in the rest — and the
 glass's shader traces light through it and sloshes its surface as the vial
 moves, after the owner found a tinted version fake (`studio/liquid.ts`); every still re-rendered;
-the owner found it smooth on 2026-12-22 (§8bz). The photographed vial holds powder:
-confirm what customers receive before launch** (`public/models/README.md`). The same day: **Terms and conditions written and required at
+the owner found it smooth on 2026-12-22 (§8bz). Liquid
+confirmed by the owner (2026-12-22)** (`public/models/README.md`). The same day: **Terms and conditions written and required at
 purchase and at "Rastrear mi pedido"; live on Preview, waiting on the owner's
 facts and approval for Production** (§8by). 2026-12-19: **the operations panel
 redesigned for a first-day operator, same actions** (§8bx). 2026-12-05: **the domain is unblocked — canonical `https://www.neogenpeptides.mx` — and transactional email is live on Preview; Skydropx sandbox token and quotation verified live** (§8bt–§8bv). 2026-10-18: **free-shipping subsidy, and the Skydropx
@@ -5337,3 +5337,26 @@ to 0.7 s at 40 Mb/s, 2.25 s to 1.85 s on simulated 4G. Homepage at 120 Hz, three
 runs each: about 16 late frames of 940 with the vials, 11 without.
 
 **When measuring:** Chrome holds every page to 30 fps on battery at 20% or less.
+
+## 8ca. The whole catalogue has renders (2026-12-22)
+
+Owner: "we need renders for the whole catalogue". The 81 products that showed
+the flat drawing now stand as renders of the V5 vial: catalogue cards, product
+pages and the homepage's product cards.
+
+- **One command:** `npm run capture:catalogue` (dev server running) shoots what
+  has no file yet. The list, version and cut-out box are in
+  `content/media/catalogueStills.ts`. New product: add its line, run it.
+  `check:media` fails on a product with no picture, a changed name or a missing
+  file. **It cannot see a changed strength:** re-shoot then, under a new
+  `VERSION`.
+- **The label is the owner's design, set from the registry** (`drawSheetLabel`):
+  logo, name, strength, web address, research-use band. The draft's purity,
+  route of administration, lot, expiry, storage line and flag are LEFT OFF: no
+  record supports them. The flagships and Semaglutide still print them
+  (`DEMO_ARTWORK`), so the two sets differ until the owner settles the label.
+- **Clear liquid in all of them**; only GHK-Cu is blue (owner, 2026-12-21).
+- **The three waters ship in this vial too** (owner, 2026-12-22).
+- **Liquid is confirmed** as what the pictures should show (owner, 2026-12-22).
+- The flagships and Semaglutide keep their draft labels for now (owner,
+  2026-12-22); still a launch blocker (§6).
