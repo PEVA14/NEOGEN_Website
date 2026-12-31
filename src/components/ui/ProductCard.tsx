@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { ValueRoll } from "@/components/motion/ValueRoll";
-import { intendPresentation } from "@/components/commerce/presentationIntent";
+import { PRESENTATION_PARAM, intendPresentation } from "@/components/commerce/presentationIntent";
 import { Mono } from "@/components/typography";
 import { AreaTag } from "@/components/ui/AreaSignet";
 import { SimpleEffects } from "@/components/ui/SimpleEffects";
@@ -23,6 +24,7 @@ import { warmDestination } from "@/components/vial-transition/warm";
 
 import styles from "./ProductCard.module.css";
 
+import type { CSSProperties } from "react";
 import type { PublicSimpleEffects } from "@/content/effects";
 import type { WorldId } from "@/config/worlds";
 import type { DiscoveryAreaId } from "@/data/discovery";
@@ -234,7 +236,11 @@ export function ProductCard({
   const [open, setOpen] = useState(false);
   /* The feature card's plate changes shape at 64rem; the reveal is sized to the
      4:5 plate, so it belongs to the formats that always have one. */
-  const reveals = Boolean(details && detailsCopy) && format !== "feature";
+  const reveals =
+    Boolean(details && detailsCopy) &&
+    format !== "feature" &&
+    /* One presentation is already on the face, with its price: nothing to open. */
+    Boolean(details && (details.ladder.length > 1 || details.composition || details.summary));
   const still = stillMedia(slug, locale);
   /*
    * The store card may also show a STUDIO STILL — a render of the product's
@@ -264,6 +270,7 @@ export function ProductCard({
   const arriving = { front: face?.front ?? undefined, standIn: face?.standIn };
   const warmPages = () => warmDestination(slug, format === "flagship" && world !== null, arriving);
   const card = useRef<HTMLElement>(null);
+  const link = useRef<HTMLAnchorElement>(null);
   /* This card names its specimen only once tapped — the strip above the
      grid shows the same products, and a name may appear once. See `armed.ts`. */
   const armKey = `grid:${slug}`;
@@ -353,6 +360,7 @@ export function ProductCard({
        * name and a linked button is three tab stops to reach one destination.
        */}
       <Link
+        ref={link}
         href={href}
         className={styles.link}
         /* Its area's symbol answers the pointer (`styles/area-symbols.css`). */
@@ -521,7 +529,19 @@ export function ProductCard({
             data-area={world ? undefined : (areaId ?? undefined)}
             data-world={world ?? undefined}
           >
-            <CardReveal id={revealId} details={details} copy={detailsCopy} />
+            <CardReveal
+              id={revealId}
+              details={details}
+              copy={detailsCopy}
+              href={href}
+              faces={faces}
+              value={face?.id}
+              /* The card shows it first, then opens as it always does. */
+              onOpen={(id) => {
+                flushSync(() => setPickedId(id));
+                link.current?.click();
+              }}
+            />
             {/*
              * THE TOUCH EQUIVALENT. Hover does not exist on a phone, so the
              * reveal has a button of its own: a sibling of the link, never
@@ -607,8 +627,11 @@ function Strengths({
  * the plate rather than replacing it, so the top of the specimen — the name
  * crop and the index mark — stays visible and the card never loses who it is.
  *
- * `pointer-events: none` throughout: a click anywhere on the revealed panel
- * still lands on the card's link underneath, so revealing never costs a click.
+ * It opens over the picture and stays inside it: the name, the strengths and
+ * the price below are never covered. Each presentation opens the product on
+ * itself; a click anywhere else on the panel lands on the card's link
+ * underneath, so revealing never costs a click. The rows are a pointer's
+ * shortcut, not tab stops: the selector on the face does the same by keyboard.
  * Density follows the data — a blend with a printed composition, a compound
  * with a seven-step ladder and a solvent with one volume all get the blocks
  * they have and nothing else.
@@ -617,20 +640,26 @@ function CardReveal({
   id,
   details,
   copy,
+  href,
+  faces,
+  value,
+  onOpen,
 }: {
   id: string;
   details: CardDetails;
   copy: CardDetailsCopy;
+  href: string;
+  faces?: readonly CardFace[];
+  value?: string;
+  onOpen: (id: string) => void;
 }) {
-  /*
-   * The ladder yields to the text above it, so the panel always fits the plate
-   * at the narrowest grid width: five rows alone, four under a composition,
-   * three under a summary. The rest fold into a count.
-   */
-  const cap = details.summary ? 3 : details.composition ? 4 : 5;
-  const shown = details.ladder.slice(0, cap);
-  const hidden = details.ladder.length - shown.length;
-  const meta = [details.type, ...details.areas].filter(Boolean).join(" · ");
+  const rows: readonly { id?: string; label: string; price: string | null }[] =
+    faces ?? details.ladder;
+  /* A long ladder of short figures stands in two columns, read downwards. */
+  const pairs = rows.length > 4 && rows.every((row) => measure(row.label));
+  /* One area is already named on the face, right under the picture. */
+  const meta =
+    details.areas.length > 1 ? [details.type, ...details.areas].filter(Boolean).join(" · ") : null;
 
   return (
     <div id={id} className={styles.revealPanel}>
@@ -649,20 +678,49 @@ function CardReveal({
             <span className={styles.revealLabel}>{copy.presentations}</span>
             {details.pack ? <span className={styles.revealLabel}>{details.pack}</span> : null}
           </span>
-          <ul>
-            {shown.map((row) => (
-              <li key={row.label}>
-                <span>{row.label}</span>
-                {row.price ? (
-                  <>
-                    <span className={styles.revealLeader} aria-hidden="true" />
-                    <span className={styles.revealPrice}>{row.price}</span>
-                  </>
-                ) : null}
-              </li>
-            ))}
+          <ul
+            data-pairs={pairs || undefined}
+            style={{ "--rows": Math.ceil(rows.length / 2) } as CSSProperties}
+          >
+            {rows.map((row, i) => {
+              const line = (
+                <>
+                  <span>{row.label}</span>
+                  {row.price ? (
+                    <>
+                      <span className={styles.revealLeader} aria-hidden="true" />
+                      <span className={styles.revealPrice}>{row.price}</span>
+                    </>
+                  ) : null}
+                </>
+              );
+              const { id: rowId } = row;
+              return (
+                <li key={rowId ?? row.label}>
+                  {rowId ? (
+                    <Link
+                      href={i === 0 ? href : `${href}?${PRESENTATION_PARAM}=${rowId}`}
+                      prefetch={false}
+                      tabIndex={-1}
+                      className={styles.revealRow}
+                      data-on={rowId === value || undefined}
+                      onClick={(event) => {
+                        /* A new tab or window keeps the address, which says it too. */
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                          return;
+                        event.preventDefault();
+                        onOpen(rowId);
+                      }}
+                    >
+                      {line}
+                    </Link>
+                  ) : (
+                    <span className={styles.revealRow}>{line}</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
-          {hidden > 0 ? <span className={styles.revealMore}>+{hidden}</span> : null}
         </div>
 
         {details.perVial || meta ? (

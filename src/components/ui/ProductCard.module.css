@@ -385,7 +385,9 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card[data-reveal]:hover .revealPanel {
+  /* Pointing at the picture, not at the words under it: crossing the card on
+     the way to a strength opens nothing. */
+  .card[data-reveal]:has(.media:hover, .reveal:hover) .revealPanel {
     opacity: 1;
     transform: none;
     visibility: visible;
@@ -454,13 +456,26 @@
   padding: 0;
 }
 
+@container (min-width: 15.5rem) {
+  .revealLadder ul[data-pairs] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: var(--space-sm);
+  }
+}
+
 /* Strength … price, joined by a dotted leader — the price list's own device. */
-.revealLadder li {
+.revealRow {
   display: grid;
-  grid-template-columns: auto minmax(0.5rem, 1fr) auto;
+  grid-template-columns: auto minmax(0.25rem, 1fr) auto;
   align-items: baseline;
-  gap: var(--space-2xs);
-  padding-block: 0.1875rem;
+  align-content: center;
+  gap: var(--space-3xs);
+  min-block-size: 1.5rem;
+  white-space: nowrap;
+  text-decoration: none;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -472,17 +487,35 @@
   transform: translateY(-0.2em);
 }
 
-.revealPrice {
+.revealRow[data-on] {
   font-weight: 500;
 }
 
-.revealMore {
-  display: block;
-  margin-block-start: var(--space-3xs);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  color: var(--ink-muted);
+.revealRow[data-on] .revealLeader {
+  border-block-end: 1px solid currentcolor;
+}
+
+/* The rows answer the pointer only while the panel is there. */
+a.revealRow {
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  a.revealRow:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  a.revealRow:hover .revealLeader {
+    border-block-end: 1px solid currentcolor;
+  }
+}
+
+@media (pointer: coarse) {
+  .revealRow {
+    min-block-size: 2.25rem;
+  }
 }
 
 .revealMeta {
@@ -723,8 +756,7 @@
 /* The phone's two-up shelf: a square stage and one fewer line. The category
    is on the product page and in the filters; here the name and price lead. */
 @container (max-width: 15rem) {
-  .card[data-variant="store"] .media > *,
-  .card[data-variant="store"] .reveal {
+  .card[data-variant="store"] .media > * {
     aspect-ratio: 1 / 1;
   }
 
@@ -909,6 +941,16 @@
   z-index: 1;
 }
 
+/* The picture above the cover, still inside the link, so pointing at it can be
+   told from pointing at the card. Not under a keyboard's focus ring. */
+.card[data-picks][data-reveal]:not([data-scene]) .link:not(:focus-visible) .media {
+  z-index: 2;
+}
+
+.card[data-picks]:not(:has(.link:focus-visible)) .reveal {
+  z-index: 3;
+}
+
 .card[data-picks] .link:focus-visible {
   outline: none;
 }
@@ -1090,7 +1132,7 @@
 }
 
 /* Choosing: the record steps back so the label can be seen to change. */
-.card[data-reveal]:has(.pick:hover, .strengths :focus) .revealPanel {
+.card[data-reveal]:has(.pick:hover, .strengths :focus-visible) .revealPanel {
   opacity: 0;
   visibility: hidden;
   transition-delay: 0s;
@@ -1127,7 +1169,8 @@
   display: none;
 }
 
-.card[data-variant="store"]:not([data-format="feature"]) .media > * {
+.card[data-variant="store"]:not([data-format="feature"]) .media > *,
+.card[data-variant="store"]:not([data-format="feature"]) .reveal {
   aspect-ratio: 10 / 11;
 }
 

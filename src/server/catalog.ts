@@ -156,7 +156,8 @@ function cardFaces(
  *      only hold "5 mg – 60 mg · from $6,500"; the reveal shows all seven.
  *   4. the PACK and the PRICE PER VIAL of the cheapest pack — arithmetic on
  *      the price list, the unit price any shop shows beside a multipack.
- *   5. the product TYPE and every public AREA it is filed under.
+ *   5. the product TYPE and every public AREA it is filed under; the card shows
+ *      them when there is more than one, since its face already names the first.
  *
  * Prices are formatted here, on the server, so the client never needs the
  * price map.
