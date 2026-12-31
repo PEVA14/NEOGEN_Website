@@ -55,3 +55,7 @@ coverage/
 3d assets/
 # Claude Code
 .claude/
+
+# Python bytecode (scripts/photo runs inside Blender)
+__pycache__/
+*.pyc
