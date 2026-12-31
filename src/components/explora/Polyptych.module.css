@@ -3,28 +3,37 @@
  *
  * `--c1` … `--c4` are where the picture is cut, in per cent along the vial.
  * Everything else (which light shows, where each panel's words stand) is read
- * from them, so moving a cut is one transition.
+ * from them. Two things move a cut, each with a property of its own: pointing
+ * at a panel moves `--p1` … `--p4`, a transition; scrolling the section in moves
+ * `--open`, an animation. On one property the animation, while it runs,
+ * overrides the transition and the panels jump.
  */
 
-@property --c1 {
+@property --open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --p1 {
   syntax: "<number>";
   inherits: true;
   initial-value: 20;
 }
 
-@property --c2 {
+@property --p2 {
   syntax: "<number>";
   inherits: true;
   initial-value: 39.4;
 }
 
-@property --c3 {
+@property --p3 {
   syntax: "<number>";
   inherits: true;
   initial-value: 62;
 }
 
-@property --c4 {
+@property --p4 {
   syntax: "<number>";
   inherits: true;
   initial-value: 81;
@@ -307,11 +316,16 @@
     /* Room for a line of words above the vial and another below it. */
     min-block-size: calc(36vw + 7.5rem);
     max-block-size: 62.5vw;
+
+    --c1: calc(100 - (100 - var(--p1)) * var(--open));
+    --c2: calc(100 - (100 - var(--p2)) * var(--open));
+    --c3: calc(100 - (100 - var(--p3)) * var(--open));
+    --c4: calc(100 - (100 - var(--p4)) * var(--open));
     transition:
-      --c1 850ms var(--ease-out),
-      --c2 850ms var(--ease-out),
-      --c3 850ms var(--ease-out),
-      --c4 850ms var(--ease-out);
+      --p1 850ms var(--ease-out),
+      --p2 850ms var(--ease-out),
+      --p3 850ms var(--ease-out),
+      --p4 850ms var(--ease-out);
   }
 
   .head {
@@ -400,38 +414,38 @@
   }
 
   .stage:has([data-pane="products"]:is(:hover, :focus-within)) {
-    --c1: 38;
-    --c2: 54;
-    --c3: 70;
-    --c4: 85;
+    --p1: 38;
+    --p2: 54;
+    --p3: 70;
+    --p4: 85;
   }
 
   .stage:has([data-pane="research"]:is(:hover, :focus-within)) {
-    --c1: 12;
-    --c2: 54;
-    --c3: 70;
-    --c4: 85;
+    --p1: 12;
+    --p2: 54;
+    --p3: 70;
+    --p4: 85;
   }
 
   .stage:has([data-pane="search"]:is(:hover, :focus-within)) {
-    --c1: 12;
-    --c2: 26;
-    --c3: 70;
-    --c4: 85;
+    --p1: 12;
+    --p2: 26;
+    --p3: 70;
+    --p4: 85;
   }
 
   .stage:has([data-pane="areas"]:is(:hover, :focus-within)) {
-    --c1: 12;
-    --c2: 26;
-    --c3: 42;
-    --c4: 85;
+    --p1: 12;
+    --p2: 26;
+    --p3: 42;
+    --p4: 85;
   }
 
   .stage:has([data-pane="worlds"]:is(:hover, :focus-within)) {
-    --c1: 12;
-    --c2: 26;
-    --c3: 42;
-    --c4: 58;
+    --p1: 12;
+    --p2: 26;
+    --p3: 42;
+    --p4: 58;
   }
 
   .pane .foot {
@@ -569,10 +583,7 @@
 
 @keyframes cut {
   from {
-    --c1: 100;
-    --c2: 100;
-    --c3: 100;
-    --c4: 100;
+    --open: 0;
   }
 }
 
