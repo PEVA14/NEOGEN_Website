@@ -1,6 +1,10 @@
 # Product photography — Phase 3 proof of concept
 
-2026-12-30. RETA only. Nothing on the site uses these pictures yet.
+2026-12-30. RETA in three sets, then five trial products. Nothing on the site
+uses these pictures yet.
+
+**Prototypes.** The labels have not been compared with the physical ones, and
+must not be assumed to match. The full batch has not been authorised.
 
 **Recommendation: A for every catalogue card and the first product picture, B for
 the second picture in the gallery, C for the homepage and campaigns.** All three
@@ -143,8 +147,9 @@ Set A, 2026-12-30, after the owner approved the vial and set C. Pictures are in
 | GLOW             | 70 MG    | From the owner's sheet                               |
 | GHK-Cu           | 50 MG    | From the owner's sheet; `--contents blue` for liquid |
 
-"BPC + TB" avoids printing the strength twice. The current site label prints the
-full catalogue name, so the owner should choose one.
+"BPC + TB" avoids printing the strength twice. The owner accepts shortened
+blend names for prototypes; the current site label prints the full catalogue
+name. The physical label decides.
 
 ## Scaling to the catalogue
 
@@ -154,10 +159,11 @@ about an hour and a half. Before that run:
 
 1. **The other 84 names need a typeface.** RETATRUTIDE is the owner's artwork;
    its display face is not in the repository. `--name` falls back to the
-   site's Instrument Sans. Supply the font, or accept the fallback.
+   site's Instrument Sans. The owner accepts it for prototypes, pending the
+   physical labels.
 2. **Twelve presentations are 10 ml** (L-Carnitine ×6, three blends, three
    waters). The site shows them in the 3 ml vial. They need their own container:
-   photographs and measurements of the real one.
+   photographs and measurements of the real one. Pending from the owner.
 3. **Volume and solution labels** need agreed wording; `label.mjs` refuses them.
 4. A batch command and a transparent cut-out, as `capture:catalogue` makes today.
 
@@ -175,16 +181,16 @@ about an hour and a half. Before that run:
 
 - **The label.** Lot, expiry, purity, "subcutaneous use", storage and the US flag
   are off, as on the 81 catalogue stills. The photographed label still prints
-  some of them. The picture and the product should agree.
+  some of them. The picture and the product should agree. **Verification
+  against the physical labels is pending.**
 - **Name:** the artwork says RETATRUTIDE; the photographed label uses Spanish,
   TIRZEPATIDA.
 
 ## The labels on the site
 
 When this phase began, RETA printed 70 MG, a strength it is not sold in, and other
-products printed a range. Another session is fixing that in the browser renderer
-while this is written: RETA now prints 5 – 60 MG on its main still, with one
-picture per strength in the gallery. A range on a single vial is still something
+products printed a range. The product page now has one picture per strength
+(`b6bc6fc`), but RETA's main still prints 5 – 60 MG. A range on a single vial is still something
 no real vial prints, so the main stills should show one strength too. GLOW's
 70 MG is correct.
 

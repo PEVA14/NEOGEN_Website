@@ -1,6 +1,9 @@
 # NEOGEN — Project state and handoff
 
-Last updated **2026-12-30**: **product pages redesigned — a picture per
+Last updated **2026-12-30**: **direction B, "Glass Bench", is approved and
+replaces "Living Laboratory"; the work of 30 December is committed and the
+redesign has its own branch. The site does not follow direction B yet** (§8cd).
+The same day: **product pages redesigned — a picture per
 strength, prices on every presentation, package contents, shipping; the draft
 label lines are gone** (§8cc). 2026-12-21: **a brand-new 3D vial (V5), built from photographs
 of the real product by `scripts/build-vial.py`, on RETA, GLOW, GHK-Cu and
@@ -155,8 +158,12 @@ work, rules that were only ever given in conversation, confirmed business
 facts, and what is still undecided. Architecture lives in
 `docs/CONVENTIONS.md`; this file does not repeat it.
 
+**Visual rules in the dated sections below** ("permanent", "frozen", "do not
+redesign") were true when written. Direction B replaces them (§8cd). Business,
+claims, security and engineering rules are unaffected.
+
 Read order for a fresh session: `CLAUDE.md` → this file →
-`docs/NEOGEN_DESIGN_BIBLE.md` → `docs/NEOGEN_MVP_SCOPE.md` →
+`docs/NEOGEN_DESIGN_BIBLE.md` → `docs/redesign/DECISIONS.md` → `docs/NEOGEN_MVP_SCOPE.md` →
 `docs/CONVENTIONS.md`.
 
 ### Start here: handoff of 2026-09-20
@@ -319,7 +326,11 @@ Read order for a fresh session: `CLAUDE.md` → this file →
 | `e9ba311`   | The launch audit and plan, `docs/LAUNCH_PLAN.md`; documentation brought up to date for hand-off (§8bj)                          |
 | _this_      | The ready items: inventory double-apply, health route, migration tracking (§8bk)                                                |
 
-**Current priority (owner, 2026-09-17): V1 completion.** Make NEOGEN V1 as
+**Current priority (owner, 2026-12-30): the redesign to direction B** (§8cd),
+next to the launch items in `LAUNCH_PLAN.md`. The paragraph below is the
+earlier priority.
+
+**Earlier priority (owner, 2026-09-17): V1 completion.** Make NEOGEN V1 as
 complete, polished and commercially effective as possible with the
 functionality that already exists. Atlas and further Living Laboratory work
 are **V2 — frozen, not deleted** (§8m). The V1 audit and completion sequence
@@ -427,13 +438,15 @@ also encoded in `src/config/site.ts`; anything undecided there is `null`.
   confirmation. A browsable build may be staged earlier, but it is not V1.
   Processor approval is therefore a launch blocker.
 - **Catalogue:** 85 published products. Botulinum toxin and HGH (High Quality)
-  are withheld by owner decision. **Prices on the site are provisional** until
+  are withheld by owner decision. **Prices are the owner's list of
+  2026-12-30, per vial, IVA included** (§8cb); before that they were provisional until
   the owner confirms them.
-- **Tax:** IVA will be included in the displayed price once prices are final;
+- **Tax:** IVA is included in the displayed price (owner, 2026-12-30);
   no tax line at checkout.
 - **Fulfilment:** ships nationally. Guadalajara and Durango are next-day
   (explicitly **not** same-day). National within 7 business days; made-to-order
-  within 14. Free shipping at or above MX$10,000 (may change). No pickup.
+  within 14. Shipping is always included, with no minimum (owner, 2026-12-30;
+  before that, only from MX$10,000). No pickup.
 - **Quantity:** capped at 99 per line.
 - **Contact:** one phone number only (in `site.ts`), rendered as `tel:`. Do
   not label it WhatsApp — that was never confirmed. No support email yet.
@@ -482,8 +495,10 @@ Since this list was written: Neon is provisioned and isolated per environment
    a direct bank arrangement. Briefs name Mercado Pago and Clip as future
    candidates; Clip was not in that research. **Re-verify all of this before
    relying on it.**
-3. **Final prices** — then tax handling can be settled.
-4. **Shipping below MX$10,000:** no rate model and no national courier. The
+3. ✅ **Final prices** loaded 2026-12-30 (§8cb). The accountant's confirmation
+   of the IVA-included display is still open.
+4. ✅ **Resolved 2026-12-30:** shipping is always included (§8cb). Was:
+   **Shipping below MX$10,000:** no rate model and no national courier. The
    checkout refuses to quote rather than guess.
 5. **Cold chain:** the owner's answer was "shouldn't need it, unsure", which is
    not a determination.
@@ -5388,7 +5403,7 @@ Owner's new commercial terms, meant as the shop's main selling point.
 
 Owner's request, product pages only, from `docs/redesign/masterbrief.md`. What
 was decided and what was checked: `docs/redesign/DECISIONS.md` and
-`PROGRESS.md`, "Product pages". Uncommitted.
+`PROGRESS.md`, "Product pages". Committed in `b6bc6fc`.
 
 - **One selection.** `useSelectedPresentation` (`components/commerce`) listens
   to the buy box's radios; the gallery, the live label, the table and the
@@ -5401,9 +5416,39 @@ was decided and what was checked: `docs/redesign/DECISIONS.md` and
 - **Order:** opening, presentations and specifications, (GLOW's composition),
   science, documentation (`#calidad`), shipping (`#envio`), other flagships,
   catalogue.
-- **Unused, kept:** `RibbonBench`, `PresentationLadder`, `FlagshipInterlude`,
-  `OfferNote`.
+- **Unused, kept:** `RibbonBench`, `FlagshipInterlude`, `checkout/Notices` and
+  `storefront/CatalogTicker`. (`PresentationLadder` and `OfferNote` are used, by
+  `EntryCompounds` and the catalogue.)
 - **Decided by the owner (2026-12-30):** the three flagships keep their dark
   openings.
-- **Open:** a creative direction is waiting for approval; homepage and cards
-  still print a range.
+- **Open:** homepage and cards still print a range. These pages were built
+  before direction B was approved and still have to be brought to it.
+
+## 8cd. Direction B approved, and the recovery checkpoint (2026-12-30)
+
+Six sessions worked in this checkout on 30 December. An audit of the result was
+followed by this checkpoint. No application code changed in it.
+
+- **Direction B, "Glass Bench", is approved.** `CLAUDE.md` and the Design Bible
+  (v2) now say so. Exceptions: RETA, GLOW and GHK-Cu keep dark openings on their
+  own product pages; effects copy stays on cards and product headers.
+- **What the site is today:** the old design, with new product pages. The
+  homepage, catalogue, cards, header, footer, colours and type do not follow B.
+- **Branches** (local, not pushed):
+  - `staging`: unchanged, at `31fccec`.
+  - `recovery/2026-12-30-checkpoint`: `b6bc6fc` prices and product pages,
+    `ed531a3` redesign documents and `scripts/photo`.
+  - `redesign/direction-b`: starts at `ed531a3`. Redesign work goes here.
+- **Checks on `ed531a3`:** lint, types, the eleven data checks, the build and
+  `check:output` passed in a clean export.
+- **Blender sources** are gitignored and exist only on the owner's Mac, in
+  `3d assets/`. A verified copy is beside the repository, in
+  `../NEOGEN-asset-backups/2026-12-30-blender-sources/`. It is on the same disk:
+  the owner should also keep one elsewhere.
+- **Accepted for prototypes only (owner):** the current name typeface and the
+  shortened blend names.
+- **Pending (owner):** whether the pictured labels match the physical ones, and
+  references with measurements for the 10 ml vial. The 147-presentation render
+  batch does not start until the owner says so.
+- **Next:** `docs/redesign/PROGRESS.md`, "Order of work". Frontend work has not
+  started.

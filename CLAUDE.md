@@ -5,45 +5,56 @@
 Build the NEOGEN MVP as a premium, science-led ecommerce experience for
 Mexico.
 
-Creative north star: **Living Laboratory** --- a laboratory that reacts
-to the user.
+Creative direction: **B, "Glass Bench"**, approved by the owner on
+2026-12-30. The product is shown as a photographed object, on light, with
+its exact strength, contents and price beside it. It replaces "Living
+Laboratory".
 
 Before making design or implementation decisions, read: 1.
-`docs/NEOGEN_DESIGN_BIBLE.md` 2. `docs/NEOGEN_MVP_SCOPE.md` 3.
-`docs/CONVENTIONS.md`
+`docs/NEOGEN_DESIGN_BIBLE.md` 2. `docs/redesign/DECISIONS.md` 3.
+`docs/NEOGEN_MVP_SCOPE.md` 4. `docs/CONVENTIONS.md`
 
-Treat the first two as requirements, not loose inspiration.
+Treat the first three as requirements, not loose inspiration. On visual
+matters `DECISIONS.md` and the Design Bible win over any older document.
 `docs/CONVENTIONS.md` records the architectural decisions already made --- the
-token layer, the Quiet/Experience split, the two-tier motion system, the
-CSS-first responsive rule, the localization approach, the `Verifiable<T>`
-claims boundary and the 3D layer. Follow it rather than re-deriving it.
+token layer, the CSS-first responsive rule, the localization approach, the
+`Verifiable<T>` claims boundary and the 3D layer. Follow it rather than
+re-deriving it; its visual rules describe the site as built before direction
+B and are marked where B replaces them.
+
+A copy of this file in a parent folder may still describe "Living
+Laboratory". This file wins.
 
 ## Core rule
 
-**The product doesn't adapt to the interface. The interface reacts to
-the product.**
+**The product leads. The interface stays neutral.**
 
-Two modes: - **Quiet Mode:** navigation, information, specs,
-documentation, research reading, commerce and forms. - **Experience
-Mode:** hero moments, flagship transitions, 3D, macro visuals and
-scroll-driven storytelling.
+-   One light shop: one page style, one product card, one card size.
+-   Every card and product page states the strength, "1 vial" and the
+    price. The picture, label and price always show the same strength.
+-   No 3D on the homepage. Scroll scenes, drifting shapes, giant
+    wordmarks, rulers, brackets, dot grids and section numbers are retired.
+-   Nothing moves unless it communicates state, feedback or a change of
+    picture.
 
-Preferred rhythm: **Quiet → Impact → Quiet → Impact**.
+## The three flagships
 
-Nothing moves unless it communicates hierarchy, product character,
-state, progression or spatial relationship.
+RETA, GLOW and GHK-Cu use the same card and light page as every other
+product, on the homepage and in the catalogue. The one exception, approved
+by the owner: **they keep their dark openings on their own product pages.**
+Product colours never become UI accents.
 
-## Product worlds
+## Product images
 
--   **RETA:** precision / cold / technical / futuristic. "The
-    environment becomes precision."
--   **GLOW:** luminous / amber-gold / atmospheric / material. "The
-    environment becomes light."
--   **GHK-Cu:** metallic / copper-bronze / physical / scientific. "The
-    environment becomes material."
-
-Product colors transform experiential environments; they are not generic
-global UI accents.
+-   Labels in pictures are **not verified against the physical products**.
+    The name typeface and shortened blend names are accepted for prototypes
+    only.
+-   The 10 ml vial waits for the owner's references and measurements. Do not
+    model, estimate or invent it.
+-   Do not start the full 147-presentation render batch until the owner says
+    so.
+-   Never print on a label what no record supports: purity, lot, expiry,
+    route, storage or origin.
 
 ## Engineering priorities
 
@@ -53,12 +64,15 @@ enhancement for 3D. Do not sacrifice usability for animation.
 
 ## 3D
 
-The MVP uses lightweight `.glb` vial assets. The current RETA model is
-intentionally MVP-quality. Do not block frontend development waiting for
-Blender polish.
+3D is not part of the homepage. The lightweight `.glb` vial remains on the
+three flagship product pages as one view of the gallery; whether it stays is
+still the owner's decision (`DECISIONS.md`, D5). Catalogue pictures are
+rendered offline in Blender (`scripts/photo`). Do not block frontend
+development waiting for Blender polish.
 
-Web code owns camera, lighting, environment, positioning, scroll
-response, responsive behavior, performance and fallbacks.
+Where live 3D is used, web code owns camera, lighting, environment,
+positioning, scroll response, responsive behavior, performance and
+fallbacks.
 
 ## Development behavior
 
@@ -110,7 +124,9 @@ where the work stands, how the owner runs each phase, rules given only
 in conversation (supplier confidentiality, RUO label, no dosing or
 reconstitution tools), confirmed business facts, and open decisions.
 **What is left before launch, and in what order, is
-`docs/LAUNCH_PLAN.md`** — read it next.
+`docs/LAUNCH_PLAN.md`** — read it next. The redesign's phases and order of
+work are in `docs/redesign/PROGRESS.md`; the site does not follow direction B
+yet.
 
 ## Git and GitHub
 

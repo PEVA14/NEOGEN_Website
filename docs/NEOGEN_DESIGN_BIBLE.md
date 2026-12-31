@@ -1,225 +1,112 @@
-# NEOGEN Design Bible --- MVP v1
+# NEOGEN Design Bible --- v2
 
-## Creative North Star --- Living Laboratory
+Direction **B, "Glass Bench"**, approved by the owner on 2026-12-30. It
+replaces v1 ("Living Laboratory"), which stays in git history (`b6bc6fc`).
 
-NEOGEN should feel like **a laboratory that reacts to the user**.
+- The reasoning and mock-ups: `docs/redesign/CREATIVE_DIRECTION.md`
+- Exceptions and open points: `docs/redesign/DECISIONS.md`. Where the two
+  differ, `DECISIONS.md` wins.
+- Exact tokens, spacing, corners and component states:
+  `docs/redesign/Design_system.md`, **not written yet**. Until it is, do not
+  treat a value missing here as decided.
 
-Approximate mix: - 45% Scientific Editorial - 30% Interactive
-Technology - 25% Material / Sensory
+The site as built does not follow this document yet.
 
-Editorial provides restraint and credibility. Interactive technology
-creates spectacle. Materiality prevents generic SaaS/cyberpunk
-aesthetics.
+## Creative North Star --- Glass Bench
 
-**Primary rule:** The product doesn't adapt to the interface. The
-interface reacts to the product.
+Show the product as a photographed object, on light, with the price and exact
+contents beside it. The vial is the only physical proof the site can offer
+today: give it a surface, a shadow and a readable label, and keep the
+interface quiet.
 
-## Experience Modes
-
-### Quiet Mode
-
-Navigation, information, specs, documentation, research reading,
-commerce and forms. Disciplined grid, generous whitespace, controlled
-typography, minimal movement and neutral surfaces.
-
-### Experience Mode
-
-Hero, flagship entrances/transitions, 3D storytelling, macro
-imagery/video and expressive display typography. Full-viewport
-compositions only when justified.
-
-Preferred rhythm: **Quiet → Impact → Quiet → Impact**.
-
-**Motion rule:** Nothing moves without communicating something.
+**Primary rule:** the product leads and the interface stays neutral.
 
 ## Brand Character
 
-Scientific, precise, premium, contemporary, material, confident,
-restrained and experimental without looking unsafe or chaotic.
+Scientific, precise, premium, contemporary, confident and restrained. It
+should feel like an established product company, not a concept piece.
 
-Avoid generic biotech gradients, AI-startup clichés, excessive neon,
-constant glassmorphism, generic black-luxury ecommerce, gym-bro
-supplement aesthetics, permanent hospital sterility and decorative
-animation.
+Avoid generic biotech gradients, AI-startup clichés, neon, glassmorphism,
+black-luxury ecommerce, gym-bro supplement aesthetics, hospital sterility,
+cosmetics-counter styling and decorative animation.
+
+## Colour
+
+  Token        Value       Use
+  ------------ ----------- --------------------------------------------
+  Soft white   `#F7F7F5`   Page ground
+  Ink          `#17191C`   Text
+  Cobalt       `#1D3FBF`   Actions and selection
+  Navy         `#14213F`   One band per page
+
+Photographic greys complete the set. The blue cap and the label's band supply
+the rest. Areas and products have no interface colour of their own.
 
 ## Typography
 
--   **Primary/UI:** Instrument Sans
--   **Display:** Instrument Sans Condensed / variable-width treatment
--   **Technical:** IBM Plex Mono
--   **Serif:** no global serif in v1
+-   **Everything:** Instrument Sans at normal width, sentence case. Headings
+    34--56 px, body 16 px, **nothing under 13 px**.
+-   **IBM Plex Mono:** lot numbers, CAS and codes only.
+-   No condensed or all-capitals headings, and no serif.
 
-## Core Neutral Palette
+## The Three Flagships
 
-  Token        Value
-  ------------ -----------
-  Paper        `#FAF9F6`
-  Warm Stone   `#F3F0EA`
-  Chalk        `#E8E4DC`
-  Graphite     `#2A2A2A`
-  Charcoal     `#111111`
+RETA, GLOW and GHK-Cu use the same card, size and light ground as every other
+product in the homepage, catalogue, related products and bag.
 
-## Product Worlds
+**Exception (owner, 2026-12-30):** each keeps its dark opening on its own
+product page. Below the opening the page is light. The palettes for those
+openings:
 
-### RETA --- Precision
+  Product   Palette
+  --------- ---------------------------------
+  RETA      `#07090D`, `#2459D3`, `#C9E4FF`
+  GLOW      `#160D06`, `#C88722`, `#FFD78A`
+  GHK-Cu    `#1A100C`, `#B5683C`, `#3F756D`
 
-Palette: `#07090D`, `#2459D3`, `#C9E4FF`. Cold, precise, technical,
-futuristic, controlled. **THE ENVIRONMENT BECOMES PRECISION.** Use cool
-directional light, precise alignment, restrained blue atmosphere,
-technical annotations and crisp controlled motion. Do not simply make
-every CTA blue.
+## Commerce Principles
 
-### GLOW --- Light
-
-Palette: `#160D06`, `#C88722`, `#FFD78A`. Luminous, amber, atmospheric,
-warm, sensory. **THE ENVIRONMENT BECOMES LIGHT.** Use warm illumination,
-carefully controlled glow/bloom, softer transitions and light revealing
-surfaces. Avoid cosmetic-beauty clichés.
-
-### GHK-Cu --- Material
-
-Palette: `#1A100C`, `#B5683C`, `#3F756D`. Copper, bronze, metallic,
-physical, scientific. **THE ENVIRONMENT BECOMES MATERIAL.** Use tactile
-surfaces, copper reflections and stronger physical depth. Avoid
-steampunk aesthetics.
-
-## Commerce Principles --- V1
-
-Added 2026-09-18 by owner direction. The identity above is unchanged; what
-changed is emphasis. The scientific and editorial restraint had been pushed so
-far that the store disappeared behind it.
-
-### The UI Stays Quiet. The Products Get Loud.
-
-Black/cream, zero radius, Instrument Sans and IBM Plex Mono, hairlines, the
-Quiet/Experience rhythm: all of that stays exactly as disciplined as before.
-The loudness goes into the products themselves: objects, names, prices,
-presentations. "More ecommerce" never means more interface. It means more
-product.
-
-### Product First
-
-Every commercial surface leads with the product as a physical object.
-Photography wins wherever real media exists. Where it does not, the fallback
-is the **NEOGEN product object**, not a diagram. It is the vial drawn from
-the real model's proportions, standing on a lit studio sweep, with the
-brand's own packaging on the label: the NEOGEN mark, the product's name and
-its strength. The contents follow the data (powder for mass or units, liquid
-for volume), and the area's colour appears once, as the label's foot stripe.
-It is flat vector art direction and never imitates a photograph.
-
-### Desire Before Detail
-
-A product is met as something desirable before it is met as a record. Name,
-object and price come first, then the presentation ladder and
-specification, then the science and documentation. The PDP order is
-Experience → Commerce → Specifications → Research → Documentation → Related.
-
-### Commerce Is Visible
-
-Price, presentation and the action are never hidden or muted. The price sits
-at the card's largest non-heading size and is the buy box's headline figure.
-The pack travels with it ("5 mg × 10 viales"), in the buy box and in the bag
-line, because the price is for the pack. Every Experience moment resolves
-into commerce: the product's name, range and price, and one action. Actions
-are always paper-on-charcoal or charcoal-on-paper, never a product colour.
-
-### Abundance Without Clutter
-
-The catalogue is shown early and entire: the count, every area one tap away,
-and an entry product per area on a scrolling shelf. On a phone it is a
-two-up shelf, not a stack of full-width cards. Abundance comes from many real
-products, not from badges, banners or extra controls. Never fake scarcity,
-discounts, popularity, reviews or availability.
-
-### Science Elevates Commerce
-
-Research, references and documentation reinforce the decision to buy and do
-not stand in front of it. On commercial pages science appears as counted fact
-(sourced profiles, public references) and as cited statements under the
-product. An absence is stated once, in one sentence, never as a wall of empty
-rows.
-
-### Controlled Product Colour
-
-Neutral store, coloured interruptions. Ordinary products stand on neutral
-studio grounds. RETA (cold blue), GLOW (amber light) and GHK-Cu (copper)
-are the only dark, coloured grounds in any grid, so a flagship interrupts
-wherever it appears: catalogue, area, related products, bag. Colour lives in
-the environment and the object, never in UI chrome or buttons.
-
-### Mobile Is a Store
-
-On a phone the catalogue is a shelf, flagships swipe, the product page
-brings name and price with the object in the first screen, and a slim buy
-dock holds the bottom edge once the buy box has scrolled away.
-
-### Never
-
-Rounded Shopify cards, drop-shadowed cards, gradient CTAs, coloured buttons,
-fake badges, reviews, discounts, scarcity or popularity, and invented
-photography.
+-   **Exact, not a range.** Every card states one strength, "1 vial" and its
+    price. The photograph shows that same strength.
+-   **Commerce is visible.** Price, presentation and action are never hidden,
+    muted or shown only on hover.
+-   **Science elevates commerce.** Research supports the decision and does not
+    stand in front of it. An absence is stated once, in one sentence.
+-   **Effects copy stays** on cards and product headers (owner, 2026-12-30)
+    and goes into the regulatory review before purchasing is switched on.
+-   **Never:** fake badges, reviews, discounts, scarcity, popularity or
+    availability; gradient calls to action; invented photography; or
+    "documentation: none" repeated on every card.
 
 ## Homepage
 
-Priority (V1): **brand → exploration → products → experience → discovery →
-trust → products.** The brand introduction hands over to the store; every
-Experience moment resolves into commerce; the page ends in the catalogue.
+About six screens on desktop: product hero, operating facts, featured
+products, one photographic band on labelling, areas, research library,
+questions, full footer. No 3D, no scroll scenes, no giant wordmark.
 
-Sequence (V1, homepage pass of 2026-09-18, permanent since 2026-10-05):
+## Catalogue
 
-1. **Hero:** the oversized NEOGEN poster and the RETA object. On scroll (from
-   48rem, motion allowed) the poster mark condenses toward the header, and
-   the header's wordmark lands in its place.
-2. **Explora NEOGEN** (gateway): doors into what exists, each shown by what
-   it holds:
-   - the catalogue, by a real product still and its lowest price;
-   - research, by its counts and latest citations;
-   - the areas, by their eight signs;
-   - a search;
-   - the three worlds.
+Title, search and areas in one short block, then the grid, visible on the
+first screen. Four columns at 1440 px, five above 1600 px, two on a phone.
+Search is also in the header. Areas are filters and headings.
 
-   A documentation door appears only once a public document exists. There is
-   no Atlas.
-3. **Tres mundos:** the flagships on their world grounds, each with name,
-   range, price and one action.
-4. **Collection:** the eight area tiles (the /productos idiom) rising out of
-   the charcoal band.
-5. **RETA:** cinematic, resolving into RETA commerce.
-6. **Explora por área:** tabs, with the section taking the chosen area's own
-   wash and hue, and four more products per area.
-7. **GLOW:** resolving into GLOW commerce.
-8. **Evidence,** counted.
-9. **GHK-Cu:** resolving into GHK-Cu commerce.
-10. **Más del catálogo:** ten products across the areas, then the whole
-    catalogue as the final action.
+**One card, one size, for all 85 products:** photograph, name, area, effects
+line, strength with "1 vial", price and number of presentations. No fact
+appears only on hover.
 
-Colour steps up in stages: the neutral NEOGEN UI, then an area's own
-atmosphere (an area is never collapsed into one shared beige), then a
-flagship world. Areas stay washes and marks; only the worlds get dark,
-saturated grounds.
+Availability and documentation filters stay hidden until real data exists.
 
-Hero is Experience Mode. It establishes NEOGEN, uses 3D only when
-composition benefits, and maintains a clear path into the site.
+## Product Page
 
-## PDP
+Choosing a strength changes the photograph, label and price together. Price
+per mg, contents, delivery and document status sit beside the button.
 
-Sequence: 1. Experience 2. Commerce 3. Specifications 4. Research (sourced
-profile, citations) 5. Documentation 6. Related products
+Order: opening with gallery and buy box, presentations and specifications,
+(composition, for a blend), science, documentation, shipping, related
+products. No section numbers, codes, slogans or readouts.
 
-Opening may react to the product world; commerce/technical areas return
-to Quiet Mode.
-
-Below the buy box the page is a record, read as one document:
-- **Rhythm.** It uses a tighter rhythm than the homepage (`--section-pad-record`, record-scale titles).
-- **Grounds.** It alternates stone and paper, so boundaries need no rules or boxes.
-- **Research.** When a sourced profile exists, the research citations and area routes live inside it, with no separate section.
-- **Cards.** Related products sit in one even row and are swiped on a phone.
-
-Empty documentation is stated once, at full measure. Never build placeholder document cards or filenames.
-
-Documentation can support lab analysis/COA, lot, storage and
-supplier/origin where appropriate. Never fabricate values.
+Empty documentation is stated once. Never build placeholder document cards or
+filenames, and never fabricate values.
 
 ## Research Hub
 
@@ -236,33 +123,40 @@ optional-account path. Commerce stays mostly Quiet Mode.
 Payment provider/final transaction behavior is TBD pending
 product/regulatory and processor review.
 
-## 3D & Scroll
+## Product Images
 
-3D is a storytelling layer, not the whole site. GLBs may support
-controlled floating, rotation, camera/light changes and meaningful
-scroll transitions.
+-   Offline Blender Cycles renders, one per presentation, captioned as
+    renders. They are not photographs.
+-   One camera, lens and light direction across the catalogue. No glow, mirror
+    floor or coloured light.
+-   The label shows the exact strength sold, and nothing the real product does
+    not carry. Purity, lot, expiry, route, storage and origin stay off until a
+    record supports them.
+-   Vials show liquid (owner, 2026-12-30). The vial and the set with the real
+    box are approved.
+-   **Pending:** labels have not been checked against the physical ones. The
+    name typeface and shortened blend names are accepted for prototypes only.
+-   **Pending:** the 10 ml vial, until the owner supplies references and
+    measurements. Packaging appears only where the real one was photographed.
 
-Progressively enhance. Lazy-load expensive 3D where appropriate,
-minimize render work, test mobile, optimize after measurement, and
-provide fallback behavior.
+Avoid cliché doctors, stock laboratories, random molecules and
+fitness-influencer imagery.
 
-Respect `prefers-reduced-motion`; reduced motion must preserve
-hierarchy, content, product identity, navigation and commerce.
+## Motion & 3D
+
+Motion is for changing pictures, feedback and state. No autoplay spectacle and
+no scroll scenes. Respect `prefers-reduced-motion`: reduced motion preserves
+hierarchy, content, navigation and commerce.
+
+3D returns only where it answers a real question. Today it is one gallery view
+on the three flagship product pages, pending the owner's decision (D5). It is
+lazy-loaded and always has a still as fallback.
 
 ## Mobile
 
-Mobile is **not shrunken desktop**. Simplify choreography and layers,
-preserve product identity, prioritize touch/readability, avoid
-scroll-jacking and reduce GPU/CPU pressure.
-
-## Imagery
-
-Prefer macro material studies, laboratory details, glass, metallic
-surfaces, controlled scientific environments, product renders and
-microscopy-inspired texture where appropriate.
-
-Avoid cliché doctors, generic stock labs, random molecule decoration and
-fitness-influencer imagery as the dominant language.
+Mobile is **not shrunken desktop**. The catalogue is a two-column shelf. The
+product page brings name, price and picture into the first screen, with a slim
+buy bar once the buy box has scrolled away. Prioritise touch and readability.
 
 ## Accessibility
 
@@ -271,10 +165,10 @@ contrast, alt-text strategy, reduced-motion support, no essential
 information available only via 3D/animation, and fully usable commerce
 without experiential effects.
 
-## MVP Visual Acceptance
+## Visual Acceptance
 
-The site should feel like one NEOGEN system; RETA/GLOW/GHK-Cu should be
-distinct but related; Quiet/Experience modes should contrast coherently;
-3D should strengthen storytelling without harming usability; mobile
-should feel intentional; Research should feel first-class; final Blender
-polish must not be required for the experience to work.
+The site reads as one light shop with one card. Any label, price and strength
+shown together agree. The product is recognisable and its label readable on a
+phone. The catalogue grid is on the first screen. No text is under 13 px.
+Research feels first-class. The three dark openings feel related and stay on
+their own pages.

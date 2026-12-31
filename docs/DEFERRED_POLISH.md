@@ -1,5 +1,8 @@
 # Deferred polish — Homepage
 
+> **2026-12-30:** direction B replaces the homepage these items belong to. Check
+> `docs/NEOGEN_DESIGN_BIBLE.md` before picking one up.
+
 > **Specifications ribbon made permanent (2026-10-01).** Deferred: a way to
 > re-render the bench's vial still (the bare vial on the page's paper) — the
 > spike's capture mode was not kept; the studio page could learn to drop the

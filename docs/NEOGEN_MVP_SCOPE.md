@@ -1,16 +1,23 @@
 # NEOGEN MVP Scope
 
+> **Updated 2026-12-30.** Direction B, "Glass Bench", replaces the "Living
+> Laboratory" goals, the homepage sequence and the 3D-first phases below; see
+> `docs/NEOGEN_DESIGN_BIBLE.md` and `docs/redesign/DECISIONS.md`. Shipping,
+> payment and price facts are in `docs/PROJECT_STATE.md` §5. The required
+> surfaces, data, documentation, research, commerce and regulatory boundaries
+> below stay in force.
+
 ## Goal
 
 Ship a convincing, usable NEOGEN ecommerce MVP quickly enough to
-validate the Living Laboratory brand and frontend experience without
+validate the NEOGEN brand and frontend experience without
 allowing Blender polish, speculative backend work or excessive animation
 to become blockers.
 
-The MVP should prove: - Living Laboratory works in-browser; - three
-flagship product worlds can coexist; - 3D assets integrate
-performantly; - desktop and mobile both work intentionally; - product
-discovery, PDP, Research and commerce UI form one coherent system.
+The MVP should prove: - one light shop, led by the photographed product; -
+picture, label, price and strength always agree; - desktop and mobile
+both work intentionally; - product discovery, PDP, Research and commerce UI form
+one coherent system.
 
 ## Flagship Products
 
@@ -63,11 +70,9 @@ integration.
 
 ## Homepage
 
-Sequence: 1. Hero 2. What is NEOGEN 3. RETA cinematic 4. Explore 5. GLOW
-6. Research 7. Quality / Documentation 8. GHK-Cu 9. Products 10. Footer
-
-First creative/technical proof: **Hero + RETA 3D**. Do not build every
-cinematic section before validating this pattern.
+Sequence (direction B): 1. Product hero 2. Operating facts 3. Featured
+products 4. Photographic band on labelling 5. Areas 6. Research library 7.
+Questions 8. Footer
 
 ## Product Data Model
 
@@ -129,7 +134,7 @@ explicitly TBD.
 
 Do not rewrite a healthy project just to match a preferred stack.
 
-## Phase 2 --- Hero + RETA 3D
+## Phase 2 --- Hero + RETA 3D (done; historical)
 
 Validate Living Laboratory in a real browser: - load RETA GLB; -
 sensible camera/composition; - RETA lighting; - responsive

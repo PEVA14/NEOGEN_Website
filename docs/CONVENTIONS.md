@@ -3,6 +3,13 @@
 Companion to `docs/NEOGEN_DESIGN_BIBLE.md` and `docs/NEOGEN_MVP_SCOPE.md`.
 Established in Phase 1 (Foundation).
 
+> **Direction B, "Glass Bench" (approved 2026-12-30), replaces the visual rules
+> here.** This file still describes the site as built. For how things should
+> look, `docs/NEOGEN_DESIGN_BIBLE.md` and `docs/redesign/DECISIONS.md` win. The
+> sections affected are §2 (Impact rhythm), §3, §4b, §11, §16, §17b, §19 and
+> §20. Localization, accessibility, claims, checkout, security, data and
+> dependency rules stay in force. Update each section when its code changes.
+
 ---
 
 ## 1. Styling: two idioms, one system
@@ -46,7 +53,8 @@ either ground (`SpecTable`).
 
 ## 3. Product worlds
 
-> The product doesn't adapt to the interface. The interface reacts to the product.
+> **Direction B:** the product leads and the interface stays neutral. Worlds
+> remain only in the openings of the three flagship product pages.
 
 - A world is applied with `data-world` on a **section**: `<Section world="reta">`.
 - **Never** put `data-world` on `<html>` or `<body>`. Worlds transform
@@ -117,6 +125,9 @@ concept. The rules:
    canvas mounts (`vialReady`), so React never shows a gap.
 
 ## 4b. Colour is navigation (permanent since 2026-10-05)
+
+> **Direction B:** areas become filters and headings without colours of their
+> own (D7). The rule on what area colour means holds until the code changes.
 
 The eight area colours (`styles/areas.css`, applied with `[data-area]`) mean
 one thing: **membership of a catalogue area**. Never an effect, mechanism,
@@ -1533,6 +1544,10 @@ depicts nothing and is never described as anything scientific.
   around it.
 
 ## 20. The V1 system contract (frozen 2026-10-06)
+
+> **The visual freeze ended on 2026-12-30** with the approval of direction B.
+> Sections 20.1 to 20.3 describe the old design. The product capability model
+> (20.4) and the engineering rules below it still apply.
 
 The UX/UI system is frozen for V1 (PROJECT_STATE §8bb). This section is the
 contract a future change is checked against; the detail stays in the sections

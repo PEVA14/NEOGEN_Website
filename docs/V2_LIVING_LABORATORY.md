@@ -1,5 +1,8 @@
 # V2 — Living Laboratory
 
+> **Historical.** Direction B, "Glass Bench", replaced the Living Laboratory
+> concept on 2026-12-30. Nothing here is planned; it is kept as a record.
+
 Deferred from V1 on 2026-09-08.
 
 The Living Laboratory concept is **not discarded**. V1 is a beautiful, premium,

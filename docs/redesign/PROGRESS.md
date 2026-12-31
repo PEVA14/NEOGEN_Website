@@ -1,37 +1,43 @@
 # Redesign progress
 
-| Phase                           | State                                                                                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Research and audit           | Done, 30 December 2026                                                                                                                |
-| 2. Creative direction           | Done; **direction B approved by the owner, 30 December 2026**                                                                         |
+| Phase                           | State                                                                                                                                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Research and audit           | Done, 30 December 2026                                                                                                                                     |
+| 2. Creative direction           | Done; **direction B approved by the owner, 30 December 2026**                                                                                              |
 | 3. Photography proof of concept | Vial approved, 30 December 2026; set C approved with the real box; five-product trial shot, **waiting for approval**. See [Photography.md](Photography.md) |
-| 4. Implementation               | Direction settled. Prerequisites below are still open                                                                                 |
-| 5. Verification                 | Not started                                                                                                                           |
+| 4. Implementation               | **Not started.** Direction settled, documents updated, branch ready                                                                                        |
+| 5. Verification                 | Not started                                                                                                                                                |
 
-## Other sessions are editing this checkout
+## Repository
 
-While this audit ran, other sessions in the same folder changed application code: the product stage and gallery, the purchase panel, the product card, label text, new per-strength images and new 3D models. This audit made none of those changes.
+Several sessions worked in this folder at once on 30 December 2026. Their work is now committed, locally only:
 
-- The audit describes the tree as it stood at 20:41. Some faults, such as RETA's 70 MG, are already being fixed.
-- Direction B is now the reference for all page work. Anything built before the approval should be checked against [CREATIVE_DIRECTION.md](CREATIVE_DIRECTION.md) and the exceptions in [DECISIONS.md](DECISIONS.md).
-- The photography and label corrections are useful in all three directions and can continue.
-- All of it sits on `staging` with the uncommitted pricing change. The brief asks for a separate redesign branch, so commit the pricing work first.
+| Branch                           | Holds                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `staging`                        | Unchanged, at `31fccec`                                                                                 |
+| `recovery/2026-12-30-checkpoint` | `b6bc6fc` prices, shipping, free water and product pages; `ed531a3` these documents and `scripts/photo` |
+| `redesign/direction-b`           | Starts at `ed531a3`. **All redesign work goes here**                                                    |
+
+- [AUDIT.md](AUDIT.md) describes the site as it stood at 20:41 that day. Label faults such as RETA's 70 MG were fixed afterwards.
+- The product pages were built before direction B was approved, so they still have to be checked against [CREATIVE_DIRECTION.md](CREATIVE_DIRECTION.md) and [DECISIONS.md](DECISIONS.md).
+- Run one session at a time on the same files, or give each its own worktree.
 
 ## Order of work
 
-1. Owner answers Q3 and Q5 in [DECISIONS.md](DECISIONS.md).
-2. Commit pricing, create the redesign branch, update the Design Bible and `CLAUDE.md`.
-3. Finish the RETA photographs and pass the Phase 3 test.
-4. Tokens and type, then header and footer.
-5. Product card and catalogue, then product page, then homepage.
-6. Photograph the catalogue, one image per presentation.
+1. ~~Commit the pricing work, create the redesign branch, update the Design Bible and `CLAUDE.md`.~~ Done, 30 December 2026.
+2. Write [Design_system.md](Design_system.md), which is **empty**: tokens, type, spacing, card, buttons and states.
+3. Tokens and type in code, then header and footer.
+4. Product card and catalogue, then product page, then homepage. Use the present pictures and trial renders as prototypes.
+5. Owner answers Q3 (labels) and Q5 (10 ml vial), and approves the five-product trial.
+6. Photograph the catalogue, one image per presentation. **Not before the owner says so.**
 7. Research, checkout and help pages.
-8. Check at the eight widths in the brief, in both languages.
+8. Check the finished pages at the eight widths in the brief, in both languages. No check so far has covered a page built to direction B.
 
 ## Phase 3, photography
 
 - The vial was rebuilt for Blender Cycles and shot in three sets. No frontend file, nothing in `public/` and no catalogue image was touched.
-- Next, once approved: the owner's answers to Q3 to Q5 and Q9, then a trial of about five products before all 147.
+- The five-product trial is shot and waits for the owner's approval.
+- Before the batch: Q3 and Q5, wording for the 15 volume and solution labels, a batch command and transparent cut-outs.
 
 ## Not covered
 
@@ -43,7 +49,7 @@ While this audit ran, other sessions in the same folder changed application code
 
 ## Product pages (separate session, 30 December 2026)
 
-The owner asked this session directly to redesign the product pages, so it went ahead before a direction was approved. The code and pictures are in the working tree on `staging`, uncommitted, and purchasing is still off. Reasons are in [DECISIONS.md](DECISIONS.md), "Product pages".
+The owner asked this session directly to redesign the product pages, so it went ahead before a direction was approved. The code and pictures are committed in `b6bc6fc`, and purchasing is still off. Reasons are in [DECISIONS.md](DECISIONS.md), "Product pages".
 
 | Part               | Now                                                                                                                                      |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -72,4 +78,4 @@ The owner asked this session directly to redesign the product pages, so it went 
 - Not tried on a real phone or in Safari, and speed was not measured.
 - The homepage and the catalogue cards still print a range such as "5 – 60 MG" on one vial.
 - The per-strength pictures add 12 MB to `public/`.
-- The Cycles pictures from Phase 3 are not used here. They can replace these files without touching the page.
+- The Cycles pictures from Phase 3 are not used here. They cannot simply replace these files: the gallery needs a cut-out vial and a separate background, and the Cycles pictures are finished scenes.

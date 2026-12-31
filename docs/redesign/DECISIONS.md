@@ -4,16 +4,16 @@ Status values: **proposed** (needs the owner), **approved**, **rejected**. **Dir
 
 ## Needed from the owner
 
-| #   | Question                                                                | Recommendation                                             | Why it matters                                                                                          |
-| --- | ----------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Q1  | Which direction?                                                        | **Answered: B, the Glass Bench**                           | Everything in Phase 4 follows from it                                                                   |
-| Q2  | Remove effects copy from cards and product headers?                     | **Answered: keep it** (owner, 30 December 2026)            | The audit recommended removing it. Include it in the regulatory review before purchasing is switched on |
-| Q3  | Is the clean label the one physically printed?                          | Photograph only what is printed                            | Decides every image                                                                                     |
-| Q4  | Powder or liquid in the photographs?                                    | **Answered: liquid** (see P4)                              | Pictures must match the product                                                                         |
-| Q5  | What do the 10 ml products look like?                                   | Send photographs and dimensions                            | 12 presentations are shown in the wrong vial                                                            |
-| Q6  | Can any certificate be produced, for which lot and by which laboratory? | Publish the first real ones before launch                  | The largest trust gap, and design cannot fill it                                                        |
-| Q7  | Seller name, address, support email, returns terms, WhatsApp?           | Supply them for the footer and help page                   | Buyers cannot see who they are paying                                                                   |
-| Q8  | What packaging does the customer receive?                               | Send photographs of the real box, or skip packaging images | We will not invent any                                                                                  |
+| #   | Question                                                                | Recommendation                                                                                                  | Why it matters                                                                                          |
+| --- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Q1  | Which direction?                                                        | **Answered: B, the Glass Bench**                                                                                | Everything in Phase 4 follows from it                                                                   |
+| Q2  | Remove effects copy from cards and product headers?                     | **Answered: keep it** (owner, 30 December 2026)                                                                 | The audit recommended removing it. Include it in the regulatory review before purchasing is switched on |
+| Q3  | Is the clean label the one physically printed?                          | **Pending.** Do not assume it is (owner, 30 December 2026)                                                      | Decides every final image                                                                               |
+| Q4  | Powder or liquid in the photographs?                                    | **Answered: liquid** (see P4)                                                                                   | Pictures must match the product                                                                         |
+| Q5  | What do the 10 ml products look like?                                   | **Pending** until the owner sends references and measurements                                                   | 12 presentations are shown in the wrong vial. Nothing is modelled before then                           |
+| Q6  | Can any certificate be produced, for which lot and by which laboratory? | Publish the first real ones before launch                                                                       | The largest trust gap, and design cannot fill it                                                        |
+| Q7  | Seller name, address, support email, returns terms, WhatsApp?           | Supply them for the footer and help page                                                                        | Buyers cannot see who they are paying                                                                   |
+| Q8  | What packaging does the customer receive?                               | **Partly answered:** the box, from photographs. Send the parcel and the inside of the box, or skip those images | We will not invent any                                                                                  |
 
 ## Part of direction B
 
@@ -38,7 +38,7 @@ D9 and D11 depend on data that does not exist yet and stay **proposed**.
 | D10 | Every card states strength, "1 vial" and price                                                  | "Desde $X" with a range                                     |
 | D11 | Availability and documentation filters stay hidden until real data exists                       | Forcing them on, as the brief suggests                      |
 
-D1, D2, D5 and D7 contradict the Design Bible and `CLAUDE.md`. Those documents must be updated before Phase 4, or later sessions will restore the old design. They are the owner's documents and have not been changed yet.
+D1, D2, D5 and D7 contradicted the old Design Bible and `CLAUDE.md`. Both were updated on 30 December 2026, at the owner's request, together with PROJECT_STATE, LAUNCH_PLAN, CONVENTIONS and the MVP scope.
 
 ## Where we disagree with the brief
 
@@ -70,7 +70,9 @@ These detail D4. The pictures are in [Photography.md](Photography.md).
 | P8  | Set C shows the real NEOGEN box instead of the cobalt block                                                             | **Approved** by the owner, 30 December. Built from their photographs                     |
 | P9  | The box is drawn without its flag and "MADE IN USA", and its purity and sterility faces stay out of the picture         | Follows P3. **The owner should confirm:** the real box prints them                       |
 
-**Q9, for the owner:** which typeface sets the other 84 names? RETATRUTIDE is drawn artwork and its typeface is not in the repository. Supply the font, or accept Instrument Sans, which the site's current label images already use.
+**Q9, answered for prototypes (owner, 30 December 2026):** the current name typeface, Instrument Sans, and shortened blend names such as "BPC + TB" are acceptable **for visual prototypes**. Final use waits for a comparison with the physical labels (Q3).
+
+**Not yet, by the owner's instruction:** the full batch of 147 presentations.
 
 ## Product pages (separate session, 30 December 2026)
 
@@ -88,7 +90,9 @@ Taken while building, at the owner's request to redesign the product pages. All 
 | PP8 | Pictures are captioned as 3D renders                                                                               | They are not photographs                                                                                 |
 | PP9 | "Rastrear mi pedido" appears in Shipping only when purchasing is on                                                | Same rule as the footer                                                                                  |
 
-**For the owner, besides Q1 to Q9:**
+**For the owner, besides the questions above:**
+
+- **Volume and solution labels** need agreed wording: 15 of the 147 presentations. The label script refuses them, so 132 can be made today.
 
 - **Lemon Bottle** is listed as 10 mg. It may be a 10 ml product. The label prints what the catalogue says.
 - The label says "BAC. WATER" while the page calls the gift "Agua bacteriostática".
