@@ -515,14 +515,19 @@
 
 @media (max-width: 63.999rem) {
   .stage {
+    /* Where the vial stands. The picture reaches both edges at every width. */
+    --cx: min(74cqi, 27rem);
+
     block-size: 54rem;
   }
 
   /* The vial stands right of centre: the words are on the left. */
   .light img {
-    inline-size: 54rem;
+    inline-size: max(54rem, 100cqi);
     max-inline-size: none;
-    margin-inline-start: calc(74cqi - 27rem);
+    margin-inline-start: calc(var(--cx) - 27rem);
+    object-fit: cover;
+    object-position: 0 50%;
   }
 
   .light[data-light="products"] {
@@ -603,7 +608,7 @@
   /* On the label: beside it the eight colours are the wall's. */
   .pane .areas {
     margin-block-start: auto;
-    margin-inline: calc(74cqi - var(--gutter) - 9.25rem) calc(var(--gutter) * -0.5);
+    margin-inline: calc(var(--cx) - var(--gutter) - 9.25rem) calc(var(--gutter) * -0.5);
     max-inline-size: 19rem;
   }
 

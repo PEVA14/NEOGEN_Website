@@ -55,3 +55,12 @@ export function foldIndex(text: string, query: string): [number, number] | null 
   const at = folded.indexOf(needle);
   return at < 0 ? null : [origin[at], origin[at + needle.length]];
 }
+
+/**
+ * Whether what was typed names this strength: "60 mg", "60mg" or "tirzepatide
+ * 60 mg" do name "60 mg"; "160 mg" and a bare "60" do not.
+ */
+export function namesStrength(query: string, strength: string): boolean {
+  const plain = (value: string) => fold(value).replace(/(\d)\s*([a-z])/g, "$1 $2");
+  return ` ${plain(query)} `.includes(` ${plain(strength)} `);
+}

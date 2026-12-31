@@ -145,6 +145,16 @@ export function BrandLetter({
         preserveAspectRatio="xMidYMid slice"
         clipPath={`url(#${clip})`}
       />
+      {/* On the hero's black, dark glass needs its edge lit. */}
+      {place === "hero" ? (
+        <path
+          d={glyphPath(glyph, 0.2)}
+          fill="none"
+          stroke="#dfe6f5"
+          strokeOpacity={0.5}
+          strokeWidth={4}
+        />
+      ) : null}
     </Drawing>
   );
 }

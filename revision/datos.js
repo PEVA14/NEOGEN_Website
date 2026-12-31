@@ -76,7 +76,8 @@ export const VISTAS = [
     ancla: "#gateway-title",
     recomendada: true,
     nota: "Los bloques que pediste, pero de verdad: travertino, basalto, yeso, ocho pigmentos y los tres mundos, con los viales encima. De día se ve todo; al pasar el cursor cae la noche y una lámpara alumbra solo lo que eliges.",
-    limite: "Son seis fotografías grandes; las nocturnas se descargan hasta que se necesitan.",
+    limite:
+      "En escritorio son seis fotografías grandes, que se descargan al acercarte a la sección; en teléfono es una sola y no hay noche.",
   },
   {
     id: "explora-c",

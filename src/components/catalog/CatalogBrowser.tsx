@@ -668,6 +668,7 @@ export function CatalogBrowser({
                       details={product.details}
                       detailsCopy={copy.card}
                       faces={store ? product.faces : undefined}
+                      query={filters.query}
                       variant={variant}
                       /* The vial transition: the grid lists each product
                          once, so its cards can be transition origins. */

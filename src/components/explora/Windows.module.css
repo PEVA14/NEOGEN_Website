@@ -282,8 +282,8 @@
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 22% 0 0;
-    background: linear-gradient(transparent, rgb(243 238 227 / 92%) 46%);
+    inset: 46% 0 0;
+    background: linear-gradient(transparent, rgb(243 238 227 / 94%) 58%);
     opacity: 0;
     transition: opacity 450ms var(--ease-standard);
   }

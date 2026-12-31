@@ -13,6 +13,7 @@ import { SpecimenPlate } from "@/components/ui/SpecimenPlate";
 import { WorldDot } from "@/components/ui/WorldDot";
 import { sceneFor } from "@/content/media/scenes";
 import { CARD_SIZES, commerceStill, productMedia, stillMedia } from "@/content/media";
+import { namesStrength } from "@/lib/search";
 import { arm, useArmed, useReleaseKey } from "@/components/vial-transition/armed";
 import { boxOf, markIncoming } from "@/components/vial-transition/incoming";
 import { SPECIMEN_NAVIGATION } from "@/components/vial-transition/PageTransition";
@@ -153,6 +154,8 @@ export interface ProductCardProps {
    * its picture, its label and its price always state the same one.
    */
   faces?: readonly CardFace[];
+  /** What the reader searched: a strength in it is the one the card opens on. */
+  query?: string;
   /**
    * "store": the /productos storefront card — a softened product surface, the
    * price as the commercial line's headline and a compact square action in
@@ -222,6 +225,7 @@ export function ProductCard({
   details,
   detailsCopy,
   faces,
+  query = "",
   variant = "default",
   transition = false,
 }: ProductCardProps) {
@@ -243,8 +247,11 @@ export function ProductCard({
   const Heading = `h${headingLevel}` as "h2" | "h3";
   /* A studio still that has been split into set + object. Never a
      photograph: only renders are split. */
-  const [pickedId, setPickedId] = useState(faces?.[0]?.id);
-  const face = faces?.find((item) => item.id === pickedId) ?? faces?.[0];
+  const [pickedId, setPickedId] = useState<string>();
+  const face =
+    faces?.find((item) => item.id === pickedId) ??
+    faces?.find((item) => namesStrength(query, item.label)) ??
+    faces?.[0];
   const scene =
     format === "flagship" && face?.scene ? sceneFor(slug, narrow ? "tall" : "wide") : null;
   const base = transition && image && !productMedia(slug).primary ? specimenFor(slug) : null;

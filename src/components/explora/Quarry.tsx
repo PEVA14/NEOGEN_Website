@@ -65,7 +65,7 @@ export function Quarry({ copy, data }: { copy: GatewayCopy; data: GatewayData })
     <section className={styles.section} aria-labelledby="gateway-title">
       <div className={styles.stage}>
         <picture>
-          <source media="(min-width: 48rem)" srcSet={wide.srcSet} sizes={wide.sizes} />
+          <source media="(min-width: 64rem)" srcSet={wide.srcSet} sizes={wide.sizes} />
           {/* eslint-disable-next-line jsx-a11y/alt-text -- art direction through getImageProps, which carries the alt */}
           <img {...tall} className={styles.day} />
         </picture>

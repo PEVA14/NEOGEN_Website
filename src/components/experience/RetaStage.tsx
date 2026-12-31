@@ -10,7 +10,7 @@ import { useSectionProgress } from "@/hooks/useSectionProgress";
 
 import { CanvasErrorBoundary } from "./CanvasErrorBoundary";
 import { HOST_SLOT_STYLE, useHostedScene, useStageHost, type HostedScene } from "./stageHostStore";
-import { StageStandIn } from "./StageStandIn";
+import { StageStandIn, hasStandIn } from "./StageStandIn";
 import { useVialStage } from "./useVialStage";
 import { VialFallback } from "./VialFallback";
 import type { PointerState } from "./VialModel";
@@ -136,7 +136,11 @@ export function RetaStage({
 
   const progress = useSectionProgress(track, { mode: "through" });
 
-  const fallback = <VialFallback poster={poster} diagramLabel={posterAlt} label={staticLabel} />;
+  const fallback = hasStandIn("reta") ? (
+    <StageStandIn stage="reta" live={false} still />
+  ) : (
+    <VialFallback poster={poster} diagramLabel={posterAlt} label={staticLabel} />
+  );
 
   /* The homepage's shared canvas (`StageHost`), when the page has one. */
   const hosted = useStageHost();
@@ -175,11 +179,13 @@ export function RetaStage({
       >
         {/* The vial's first frame, photographed, until the live vial is in
             (`StageStandIn`); phones only — on a wider screen the canvas paints
-            the whole scene, and is drawn before the section arrives. The
-            drawing is only for a device that cannot run 3D at all. */}
-        {noWebGL ? null : <StageStandIn stage="reta" live={live} />}
+            the whole scene, and is drawn before the section arrives. A device
+            that cannot run 3D keeps the photograph at every width. */}
+        <StageStandIn stage="reta" live={live} still={noWebGL} />
         {noWebGL ? (
-          fallback
+          hasStandIn("reta") ? null : (
+            fallback
+          )
         ) : hosted ? (
           <div ref={slot} style={HOST_SLOT_STYLE} />
         ) : canRender3D && modelPath && palette ? (

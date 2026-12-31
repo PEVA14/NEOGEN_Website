@@ -553,7 +553,7 @@ function Grade({ rig }: { rig: StudioRig }) {
  *
  * So the canvas starts with its loop off (`frameloop="never"`), and this asks
  * three to compile every program the scene will use IN THE BACKGROUND
- * (`compileAsync`, via KHR_parallel_shader_compile where the browser has it;
+ * (`compiled`, via KHR_parallel_shader_compile where the browser has it;
  * elsewhere it compiles as before, a frame later). Twice: once for the screen,
  * and once with a render target bound, because the glass renders the opaque
  * scene into its own target first, and a target changes the programs (linear
@@ -566,15 +566,39 @@ function Grade({ rig }: { rig: StudioRig }) {
  * and environment it compiles for are all in place.
  */
 /**
+ * three's own `compileAsync` keeps asking a material for its program after the
+ * canvas that owned it is gone, and throws in a timer nobody can catch: it
+ * happened to a reader who scrolled past a stage before its glass was compiled.
+ * The same wait, over when the material is.
+ */
+function compiled(gl: WebGLRenderer, scene: Scene, camera: Camera): Promise<void> {
+  const waiting = new Set(gl.compile(scene, camera));
+  return new Promise((resolve) => {
+    const check = () => {
+      for (const material of waiting) {
+        const { currentProgram } = gl.properties.get(material) as {
+          currentProgram?: { isReady: () => boolean };
+        };
+        if (!currentProgram || currentProgram.isReady()) waiting.delete(material);
+      }
+      if (waiting.size === 0) resolve();
+      else setTimeout(check, 10);
+    };
+    if (gl.extensions.has("KHR_parallel_shader_compile")) check();
+    else setTimeout(check, 10);
+  });
+}
+
+/**
  * Compiles every program `scene` needs, for the screen and for the glass's
  * transmission pass, in the background. See `Prewarm`.
  */
 export function compileScene(gl: WebGLRenderer, scene: Scene, camera: Camera): Promise<unknown> {
   const target = new WebGLRenderTarget(1, 1);
   const previous = gl.getRenderTarget();
-  const screen = gl.compileAsync(scene, camera);
+  const screen = compiled(gl, scene, camera);
   gl.setRenderTarget(target);
-  const glassPass = gl.compileAsync(scene, camera);
+  const glassPass = compiled(gl, scene, camera);
   gl.setRenderTarget(previous);
   return Promise.all([screen, glassPass])
     .catch(() => undefined)

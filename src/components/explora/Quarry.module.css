@@ -237,13 +237,8 @@
   outline: 2px solid currentcolor;
 }
 
-/* On a phone the flagships stand in niches: the whole niche is the link. */
-@media (max-width: 47.999rem) {
-  .body,
-  .refs {
-    display: none;
-  }
-
+/* Upright, the flagships stand in niches: the whole niche is the link. */
+@media (max-width: 63.999rem) {
   .worlds .face {
     inset-block-start: calc((var(--ty) - 18) * 1%);
     block-size: calc((var(--th) + 18) * 1%);
@@ -251,8 +246,15 @@
   }
 }
 
-/* A tablet: too small a picture to set eight names on its cubes. */
-@media (min-width: 48rem) {
+@media (max-width: 47.999rem) {
+  .head p,
+  .body,
+  .refs {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
   .stage {
     aspect-ratio: 2600 / 1369;
   }
@@ -269,16 +271,16 @@
   }
 }
 
-@media (min-width: 48rem) and (max-width: 79.999rem) {
+@media (min-width: 64rem) and (max-width: 79.999rem) {
   .body,
-  .refs,
-  .areas span {
+  .refs {
     display: none;
   }
 
   .areas .face {
-    align-items: center;
-    justify-content: center;
+    padding: 0.375rem 0.3rem;
+    font-size: 0.6875rem;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -293,11 +295,18 @@
   }
 
   /* After dark the title is ivory, and so are the words on a pale stone the
-     lamp has not found. The plaster catches
-     enough of every lamp to keep its ink. */
+     lamp has not found. Measured on the photographs: the plaster keeps its ink
+     under its own lamp and the areas', and no other. */
   .stage:has([data-block]:is(:hover, :focus-within)) .head,
   .stage:has([data-block]:is(:hover, :focus-within))
-    [data-block="products"]:not(:hover, :focus-within) {
+    [data-block="products"]:not(:hover, :focus-within),
+  .stage:has(
+      :is([data-block="products"], [data-block="research"], [data-block="worlds"]):is(
+        :hover,
+        :focus-within
+      )
+    )
+    [data-block="search"] {
     color: var(--ivory);
   }
 }

@@ -10,7 +10,7 @@ import { useSectionProgress } from "@/hooks/useSectionProgress";
 
 import { CanvasErrorBoundary } from "./CanvasErrorBoundary";
 import { HOST_SLOT_STYLE, useHostedScene, useStageHost, type HostedScene } from "./stageHostStore";
-import { StageStandIn } from "./StageStandIn";
+import { StageStandIn, hasStandIn } from "./StageStandIn";
 import { useVialStage } from "./useVialStage";
 import { VialFallback } from "./VialFallback";
 import styles from "./Hero.module.css";
@@ -55,7 +55,9 @@ export function HeroStage({
   // would start it half-way along its own track before the user has scrolled.
   const progress = useSectionProgress(stage, { mode: "exit" });
 
-  const fallback = <VialFallback poster={poster} diagramLabel={posterAlt} label={staticLabel} />;
+  const fallback = hasStandIn("hero") ? null : (
+    <VialFallback poster={poster} diagramLabel={posterAlt} label={staticLabel} />
+  );
 
   /* The homepage's shared canvas (`StageHost`), when the page has one. */
   // With the page, not once the 3D's code has arrived and asked for it.
@@ -98,10 +100,10 @@ export function HeroStage({
       {/*
        * The vial's own first frame, photographed, from the first paint until
        * the live vial has faded in over it (owner, 2026-10-01: "add a non-3d
-       * render while it loads"). Not the drawn placeholder the owner turned
-       * down (2026-09-30) — that is only for a device that cannot run 3D.
+       * render while it loads"). A device that cannot run 3D keeps it: the
+       * drawn placeholder it used to get showed a vial that is not ours.
        */}
-      {noWebGL ? null : <StageStandIn stage="hero" live={live} priority />}
+      <StageStandIn stage="hero" live={live} priority />
       {noWebGL ? (
         fallback
       ) : hosted ? (

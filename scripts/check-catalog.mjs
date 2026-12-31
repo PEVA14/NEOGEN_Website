@@ -24,6 +24,7 @@ import {
   products,
   publishedProducts,
 } from "../src/data/catalog/index.ts";
+import { namesStrength } from "../src/lib/search.ts";
 import { fullRows, spans } from "../src/components/catalog/arrange.ts";
 import {
   AREAS,
@@ -846,6 +847,19 @@ for (const area of AREAS) {
       }
     }
   }
+}
+
+/* ---- a strength searched for is the strength shown ---------------------- */
+for (const [query, strength, named] of [
+  ["60 mg", "60 mg", true],
+  ["60mg", "60 mg", true],
+  ["Tirzepatide 60 MG", "60 mg", true],
+  ["160 mg", "60 mg", false],
+  ["5 mg", "15 mg", false],
+  ["60", "60 mg", false],
+  ["", "60 mg", false],
+]) {
+  if (namesStrength(query, strength) !== named) fail("a search names a strength", query);
 }
 
 /* ---- the grid keeps the reader's order ---------------------------------- */

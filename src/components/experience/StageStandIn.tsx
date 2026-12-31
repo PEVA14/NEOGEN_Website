@@ -37,6 +37,22 @@ type Entry = { full: Shot | null; compact: Shot | null };
 
 const SHOTS = shots as Partial<Record<HomeStage, Entry>>;
 
+/**
+ * A phone's shot on a wide screen, where the section's title is above the vial
+ * and its price strip below: smaller, and a little lower, so it clears both.
+ */
+function borrowed(shot: Shot): Shot {
+  const scale = 0.6;
+  const drop = 0.115;
+  return {
+    ...shot,
+    x: shot.x * scale,
+    y: shot.y * scale + drop,
+    w: shot.w * scale,
+    h: shot.h * scale,
+  };
+}
+
 /** Whether `stage` has a stand-in photographed for at least one tier. */
 export function hasStandIn(stage: HomeStage): boolean {
   const entry = SHOTS[stage];
@@ -59,12 +75,15 @@ export function StageStandIn({
   stage,
   live,
   priority = false,
+  still = false,
 }: {
   stage: HomeStage;
   /** The canvas has drawn this stage (and is fading in over this). */
   live: boolean;
   /** The hero's: fetched first, as the page's largest picture. */
   priority?: boolean;
+  /** No live vial will follow: a phone's shot serves a wide screen too. */
+  still?: boolean;
 }) {
   /*
    * FOR THE FIRST ARRIVAL ONLY (owner, 2026-10-01: scrolling back up, "you see
@@ -85,7 +104,8 @@ export function StageStandIn({
 
   const entry = SHOTS[stage];
   if (!entry || (!entry.full && !entry.compact)) return null;
-  const { full, compact } = entry;
+  const { compact } = entry;
+  const full = entry.full ?? (still && compact ? borrowed(compact) : null);
   const base = full ?? compact!;
 
   const place = (shot: Shot | null, tier: "full" | "compact") =>

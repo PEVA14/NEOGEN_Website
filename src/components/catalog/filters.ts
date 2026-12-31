@@ -1,4 +1,4 @@
-import { matchesText } from "@/lib/search";
+import { matchesText, namesStrength } from "@/lib/search";
 
 import type { CardDetails, CardFace } from "@/components/ui/ProductCard";
 import type { RegisterPresentation } from "@/domain/storefront";
@@ -198,8 +198,18 @@ export function matches(
   return true;
 }
 
-export function sortProducts(products: readonly CatalogProduct[], sort: Sort): CatalogProduct[] {
+/** The price a card shows: of the strength searched for, or the lowest one. */
+const shownAmount = (product: CatalogProduct, query: string) =>
+  (query && product.presentationList.find((p) => namesStrength(query, p.label))?.amount) ||
+  product.priceAmount;
+
+export function sortProducts(
+  products: readonly CatalogProduct[],
+  sort: Sort,
+  query = "",
+): CatalogProduct[] {
   const list = [...products];
+  const amount = (product: CatalogProduct) => shownAmount(product, query);
   switch (sort) {
     case "name":
       return list.sort((a, b) => a.name.localeCompare(b.name, "es"));
@@ -207,9 +217,9 @@ export function sortProducts(products: readonly CatalogProduct[], sort: Sort): C
       return list.sort((a, b) => b.name.localeCompare(a.name, "es"));
     /* Unpriced products sort LAST in both directions, never as zero. */
     case "price-asc":
-      return list.sort((a, b) => (a.priceAmount ?? Infinity) - (b.priceAmount ?? Infinity));
+      return list.sort((a, b) => (amount(a) ?? Infinity) - (amount(b) ?? Infinity));
     case "price-desc":
-      return list.sort((a, b) => (b.priceAmount ?? -Infinity) - (a.priceAmount ?? -Infinity));
+      return list.sort((a, b) => (amount(b) ?? -Infinity) - (amount(a) ?? -Infinity));
     case "presentations":
       return list.sort(
         (a, b) => b.presentations - a.presentations || a.index.localeCompare(b.index),
@@ -226,6 +236,7 @@ export function applyFilters(
   return sortProducts(
     products.filter((p) => matches(p, filters)),
     filters.sort,
+    filters.query,
   );
 }
 

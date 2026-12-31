@@ -82,6 +82,8 @@ export function MomentStage({
   );
   const live = useHostedScene(hostId, slot, hosted ? scene : null, canRender3D);
   const stage = world as HomeStage;
+  const photographed = Boolean(modelPath) && hasStandIn(stage);
+  const plate = photographed ? null : children;
 
   return (
     <div
@@ -96,17 +98,15 @@ export function MomentStage({
       aria-label={label}
     >
       {/* The vial's first frame, photographed, until the live vial is in
-          (`StageStandIn`). The section's drawn plate remains for a device
-          that cannot run 3D, and for a world with no model at all. */}
-      {noWebGL || !modelPath || !hasStandIn(stage) ? null : (
-        <StageStandIn stage={stage} live={live} />
-      )}
+          (`StageStandIn`), and for good on a device that cannot run 3D. The
+          section's drawn plate remains for a world with no photograph. */}
+      {photographed ? <StageStandIn stage={stage} live={live} /> : null}
       {noWebGL || !modelPath ? (
-        children
+        plate
       ) : hosted ? (
         <div ref={slot} style={HOST_SLOT_STYLE} />
       ) : canRender3D && palette ? (
-        <CanvasErrorBoundary fallback={children}>
+        <CanvasErrorBoundary fallback={plate}>
           <Suspense fallback={null}>
             <RetaCanvas
               modelPath={modelPath}

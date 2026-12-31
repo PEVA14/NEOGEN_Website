@@ -169,17 +169,17 @@ def low_sun(to=(0.62, 0.55, -0.42), power=5.0, sky=2.4, spread=1.0): sun(Vector(
 def familia():
     """Eleven compounds, one from each area and the three flagships, on three steps."""
     frame(16, 10, 0.0); stone = travertine("Travertine", (0.56, 0.455, 0.325)); floor_and_wall(surface("Lime wall", LIME, 0.92, 0.14, 0.9, clouds=0.06), 9)
-    block("Step", (0, 5.9, 0.6), (15.5, 5, 1.2), stone, 0.03); block("Step", (0, 7.0, 1.8), (11.5, 3, 1.2), stone, 0.03)
-    rows = [(0, 1.7, 0, 2.7, ("semaglutide--10-mg", "reta--60-mg", "bpc157--5-mg")), (0, 4.45, 1.2, 2.6, ("epithalon--10-mg", "glow--70-mg", "ipamorelin--5-mg", "selank--10-mg")), (0, 6.6, 2.4, 2.5, ("tirzepatide--40-mg", "ghk-cu--50-mg", "tb500--5-mg", "nad--500-mg"))]
+    block("Step", (0, 5.6, 1.1), (13.4, 5, 2.2), stone, 0.03); block("Step", (0, 6.9, 3.3), (13.4, 2.6, 2.2), stone, 0.03)
+    rows = [(0, 1.7, 0, 2.75, ("semaglutide--10-mg", "reta--60-mg", "bpc157--5-mg")), (0, 4.3, 2.2, 2.75, ("epithalon--10-mg", "glow--70-mg", "ipamorelin--5-mg", "selank--10-mg")), (0, 6.7, 4.4, 2.75, ("tirzepatide--40-mg", "ghk-cu--50-mg", "tb500--5-mg", "nad--500-mg"))]
     for r_, (x0, y, z, step, ids) in enumerate(rows):
         for k, i in enumerate(ids): pose(i, (x0 + (k - (len(ids) - 1) / 2) * step, y + 0.12 * ((k * 7 + r_) % 3 - 1), z), ((k * 5 + r_ * 3) % 7) - 3, contents="blue" if i.startswith("ghk") else "liquid", seed=r_ * 5 + k + 1)
-    low_sun(); camera((-1.0, -26, 6.6), (0, 4, 2.75), 78, (0, 1.7, 2), 11)
+    low_sun((0.50, 0.66, -0.50)); camera((-1.0, -30, 7.4), (0, 4, 4.0), 98, (0, 3.0, 2), 16)
 
 def gama():
     """Every strength of one compound, in order, in raking light."""
     frame(8, 3, 0.0); floor_and_wall(surface("Paper", (0.80, 0.79, 0.765), 0.9, 0.03, 10), 7)
     for k, i in enumerate(("reta--5-mg", "reta--10-mg", "reta--15-mg", "reta--20-mg", "reta--30-mg", "reta--40-mg", "reta--60-mg")): pose(i, ((k - 3) * 2.45, 0, 0), 0, seed=k + 1)
-    low_sun((0.80, 0.34, -0.40), 4.4, 3.6); camera((0, -40, 5.2), (0, 0, 1.75), 82, (0, -0.8, 2), 16)
+    low_sun((0.42, 0.74, -0.52), 4.4, 3.6); camera((0, -40, 5.2), (0, 0, 1.95), 166, (0, -0.8, 2), 16)
 
 def sombra():
     """One vial and the whole length of its shadow, from above."""
@@ -191,7 +191,7 @@ def piramide():
     frame(1, 1, 0.0); floor_and_wall(surface("Night", (0.020, 0.022, 0.028), 0.6, 0.06, 1.6, clouds=0.1), 10); rnd = random.Random(2)
     for row_ in range(4):
         for k in range(4 - row_): pose("blank", ((k - (3 - row_) / 2) * 1.64, rnd.uniform(-.08, .08), 0.81 + row_ * 1.42), yaw=rnd.uniform(0, 360), roll=90, seed=row_ * 4 + k + 1)
-    V = (0, 0, 2.6); softbox("Edge", (7, 1, 6), V, (1.2, 9), 60, (0.72, 0.84, 1), 0.3); softbox("Edge 2", (-7, 0, 5), V, (1.0, 9), 34, (1, 0.86, 0.68), 0.3); softbox("Top", (2, -7, 12), V, (4, 4), 26, (0.9, 0.95, 1), 0.4); room(0.03, (0.7, 0.82, 1))
+    V = (0, 0, 2.6); softbox("Edge", (7, 1, 6), V, (1.2, 9), 60, (0.72, 0.84, 1), 0.3); softbox("Edge 2", (-7, 0, 5), V, (1.0, 9), 34, (1, 0.86, 0.68), 0.3); softbox("Top", (2, -9, 12), V, (4, 4), 62, (0.9, 0.95, 1), 0.4); room(0.03, (0.7, 0.82, 1))
     camera((0, -24, 4.4), (0, 0, 2.55), 95, (0, -1.9, 2.4), 9)
 
 def repisa():
@@ -203,13 +203,13 @@ def repisa():
     for j in range(3):
         z = (2 - j) * 5.3; block("Shelf", (0, 1.5, z - 0.16), (21.5, 3.4, 0.32), stone, 0.03)
         for k in range(8): i = ids[j * 8 + k]; pose(i, ((k - 3.5) * 2.45, 1.0, z), 0, contents="blue" if i.startswith("ghk") else "liquid", seed=j * 8 + k + 1)
-    low_sun((0.60, 0.62, -0.50), 4.6, 2.6); camera((0, -58, 9.4), (0, 1, 7.0), 88, (0, 0.2, 7), 16)
+    low_sun((0.60, 0.62, -0.50), 4.6, 2.6); camera((0, -58, 9.4), (0, 1, 7.0), 122, (0, 0.2, 7), 16)
 
 def apoyado():
     """One leaning on a block of basalt."""
     frame(5, 4, 0.0); floor_and_wall(surface("Paper", (0.80, 0.79, 0.765), 0.9, 0.03, 10), 8); t, h = 19, 2.05; s_, c_ = math.sin(rad(t)), math.cos(rad(t)); cx, cz = -0.9, 1.94 * c_ + 0.81 * s_
     x = cx + 0.81 * c_ + (h / c_ - 1.94) * s_; block("Basalt", (x + 1.6, 0.1, h / 2), (3.2, 3.2, h), surface("Basalt", (0.030, 0.032, 0.037), 0.62, 0.10, 5, pits=0.7, clouds=0.25), 0.012)
-    pose("bpc157--5-mg", (cx, 0, cz), tilt=t, seed=8); low_sun((0.66, 0.50, -0.46), 4.4, 3.4); camera((-3.5, -24, 5.4), (0.35, 0, 1.75), 92, (cx, -0.8, 2), 14)
+    pose("bpc157--5-mg", (cx, 0, cz), tilt=t, seed=8); low_sun((0.66, 0.50, -0.46), 4.4, 3.4); camera((-3.5, -24, 5.4), (0.55, 0, 1.75), 112, (cx, -0.8, 2), 14)
 
 def insignia():
     """The three flagships, each on its own material, one line of light each."""
@@ -217,13 +217,13 @@ def insignia():
     for k, (i, m, tone, z) in enumerate((("reta--60-mg", metal("Blue steel", (0.045, 0.085, 0.22), 0.34, (0.3, 50, 50), 0.003), (0.42, 0.62, 1), 1.5), ("glow--70-mg", pigment("Amber", (0.34, 0.165, 0.040), deep=0.9), (1, 0.70, 0.34), 2.3), ("ghk-cu--50-mg", metal("Copper", (0.56, 0.235, 0.125), 0.31, (0.4, 45, 45), 0.006), (1, 0.70, 0.50), 0.9))):
         x = (k - 1) * 3.5; block("Slab", (x, 0.4, z / 2), (2.9, 2.9, z), m, 0.03); pose(i, (x, 0, z), (-4, 0, 4)[k], contents="blue" if k == 2 else "liquid", seed=(1, 2, 11)[k]); V = (x, 0, z + 1.6)
         softbox("Edge", (x + 1.75, 2.6, z + 2.2), V, (0.35, 5), 70, tone, 0.3); softbox("Own", (x - 1.6, -4.5, z + 6), V, (1.4, 1.4), 60, tuple(0.55 + 0.45 * v for v in tone), 0.35, behind_glass=False)
-    softbox("Front", (-4, -22, 8), (0, 0, 3), (8, 8), 1.6, (0.9, 0.95, 1)); room(0.022, (0.7, 0.82, 1)); camera((0, -30, 5.2), (0, 0, 2.95), 84, (0, -0.8, 3.2), 9)
+    softbox("Front", (-4, -22, 8), (0, 0, 3), (8, 8), 1.6, (0.9, 0.95, 1)); room(0.022, (0.7, 0.82, 1)); camera((0, -30, 5.2), (0, 0, 2.75), 122, (0, -0.8, 3.2), 9)
 
 def espejo():
     """On polished steel at first light: the vial and its double."""
     frame(4, 5, 0.0); block("Mirror", (0, 0, -0.5), (60, 60, 1), metal("Polished", (0.55, 0.60, 0.68), 0.07, (0.2, 30, 30), 0.0006), 0.01)
     back = card("Horizon", (0, 24, 9), (0, 0, 3), (60, 26), vial.plain("Horizon", (0.10, 0.16, 0.30), 1)); pose("reta--60-mg", (0, 0, 0), -3, seed=1); V = (0, 0, 2)
-    softbox("Dawn", (0, 22, 1.2), V, (50, 3.0), 3.2, (1, 0.62, 0.40)); softbox("Key", (-8, -11, 7), V, (4.5, 8), 15, (1, 0.97, 0.93), 0.4, behind_glass=False); softbox("Edge", (5, 0.6, 3), V, (0.7, 8), 34, (0.62, 0.76, 1), 0.3); room(0.12, (0.6, 0.72, 1))
+    softbox("Dawn", (0, 22, 1.2), V, (50, 3.0), 3.2, (1, 0.62, 0.40)); softbox("Key", (-8, -11, 7), V, (4.5, 8), 15, (1, 0.97, 0.93), 0.4, behind_glass=False); softbox("Edge", (9, 0.6, 3), V, (1.2, 9), 62, (0.62, 0.76, 1), 0.3); room(0.12, (0.6, 0.72, 1))
     camera((0, -24, 3.0), (0, 0, 0.62), 82, (0, -0.8, 2), 9)
 
 

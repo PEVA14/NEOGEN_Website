@@ -143,9 +143,9 @@
 
 @media (min-width: 64rem) {
   .sheet {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, clamp(9.5rem, 17vw, 15rem)) minmax(0, 1fr);
     align-items: start;
-    column-gap: var(--space-lg);
+    column-gap: clamp(var(--space-sm), 2.4vw, var(--space-lg));
   }
   .sheet[data-level="document"] {
     grid-template-columns: minmax(0, 1fr);
