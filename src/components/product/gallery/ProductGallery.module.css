@@ -262,76 +262,58 @@
 /* --- enlarged ------------------------------------------------------------- */
 
 .dialog {
+  /* The picture's width: all of it and its line below fit with the page around. */
+  --fit: min(34rem, 100vw - 1.5rem, (88dvh - 3.5rem) * 0.8);
+
   position: fixed;
   inset: 0;
-  inline-size: 100vw;
-  block-size: 100dvh;
+  inline-size: var(--fit);
+  block-size: fit-content;
   max-inline-size: none;
   max-block-size: none;
-  margin: 0;
+  margin: auto;
   padding: 0;
+  overflow: hidden;
   border: 0;
   background: var(--neogen-paper);
   color: var(--neogen-charcoal);
+  /* A flagship's gallery lies in a layer that lets clicks through to its vial. */
+  pointer-events: auto;
 }
 
-.dialog[open] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+.dialog::backdrop {
+  background: rgb(20 18 14 / 0.6);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    animation: gallery-in 200ms var(--ease-standard) both;
+  }
+}
+
+/* The page stays in sight, so it must not move when its scrollbar goes. */
 :global(html):has(.dialog[open]) {
   overflow: hidden;
-}
-
-.bar,
-.steps {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem var(--gutter);
-}
-
-.barCaption,
-.stepCount {
-  margin: 0;
-  font-size: var(--text-sm);
-}
-
-.stepCount {
-  color: var(--neogen-graphite);
-}
-
-.barButton {
-  flex: none;
-  min-block-size: 2.75rem;
-  padding-inline: 1rem;
-  border: 1px solid color-mix(in oklab, var(--neogen-charcoal) 25%, var(--neogen-paper));
-  background: none;
-  color: inherit;
-  font: 500 var(--text-sm) / 1 var(--font-sans);
-  cursor: pointer;
-}
-
-.barButton:hover {
-  border-color: var(--neogen-charcoal);
+  scrollbar-gutter: stable;
 }
 
 .scroller {
-  display: grid;
-  overflow: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
   overscroll-behavior: contain;
   background: #e4e0d7;
 }
 
-.large {
-  --fit: min(100vw, (100dvh - 7.5rem) * 0.8);
+.scroller[data-near] {
+  overflow: auto;
+  scrollbar-width: none;
+}
 
+.large {
   position: relative;
   display: block;
-  margin: auto;
-  inline-size: var(--fit);
+  inline-size: 100%;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   padding: 0;
@@ -342,8 +324,69 @@
 }
 
 .scroller[data-near] .large {
-  inline-size: calc(var(--fit) * 2.2);
+  inline-size: 220%;
   cursor: zoom-out;
+}
+
+.close,
+.step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 var(--text-lg) / 1 var(--font-sans);
+  cursor: pointer;
+}
+
+.close {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  background: rgb(250 249 246 / 0.88);
+}
+
+.close svg {
+  inline-size: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.close:hover {
+  background: var(--neogen-paper);
+}
+
+.step:hover {
+  background: color-mix(in oklab, var(--neogen-charcoal) 7%, transparent);
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: 3.5rem;
+  padding-inline: 0.5rem;
+}
+
+.stepCaption {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.stepCaption span {
+  margin-inline-start: 0.6em;
+  color: var(--neogen-graphite);
+  font-variant-numeric: tabular-nums;
 }
 
 .zoom:focus-visible,
@@ -352,7 +395,8 @@
   outline-offset: 2px;
 }
 
-.barButton:focus-visible,
+.close:focus-visible,
+.step:focus-visible,
 .large:focus-visible {
   outline: 2px solid var(--neogen-charcoal);
   outline-offset: -4px;

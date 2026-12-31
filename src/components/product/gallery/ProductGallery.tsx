@@ -317,6 +317,11 @@ function ThumbPicture({
   );
 }
 
+/**
+ * ENLARGED — a window the size of the picture, over the page and not instead of
+ * it (owner, 31 December 2026: the full screen felt overwhelming). Touch the
+ * picture to come closer; the cross, Escape or a click outside closes it.
+ */
 function Lightbox({
   views,
   view,
@@ -372,19 +377,25 @@ function Lightbox({
       className={styles.dialog}
       aria-label={caption(view)}
       onClose={onClose}
+      /* Its children cover it: a click on the dialog itself is one outside. */
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
       onKeyDown={(event) => {
         if (event.key === "ArrowRight") step(1);
         if (event.key === "ArrowLeft") step(-1);
       }}
     >
-      <div className={styles.bar}>
-        <p className={styles.barCaption} aria-live="polite">
-          {caption(view)}
-        </p>
-        <button type="button" className={styles.barButton} onClick={() => dialog.current?.close()}>
-          {copy.close}
-        </button>
-      </div>
+      <button
+        type="button"
+        className={styles.close}
+        aria-label={copy.close}
+        onClick={() => dialog.current?.close()}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m3.5 3.5 9 9m0-9-9 9" />
+        </svg>
+      </button>
       <div ref={scroller} className={styles.scroller} data-near={near ? "" : undefined}>
         <button
           type="button"
@@ -397,14 +408,27 @@ function Lightbox({
         </button>
       </div>
       <div className={styles.steps}>
-        <button type="button" className={styles.barButton} onClick={() => step(-1)}>
-          <span aria-hidden="true">←</span> {copy.previous}
+        <button
+          type="button"
+          className={styles.step}
+          aria-label={copy.previous}
+          onClick={() => step(-1)}
+        >
+          <span aria-hidden="true">←</span>
         </button>
-        <p className={styles.stepCount}>
-          {copy.views[view]} · {views.indexOf(view) + 1}/{views.length}
+        <p className={styles.stepCaption} aria-live="polite">
+          {caption(view)}
+          <span>
+            {views.indexOf(view) + 1}/{views.length}
+          </span>
         </p>
-        <button type="button" className={styles.barButton} onClick={() => step(1)}>
-          {copy.next} <span aria-hidden="true">→</span>
+        <button
+          type="button"
+          className={styles.step}
+          aria-label={copy.next}
+          onClick={() => step(1)}
+        >
+          <span aria-hidden="true">→</span>
         </button>
       </div>
     </dialog>
