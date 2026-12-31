@@ -51,8 +51,8 @@ Product colours never become UI accents.
     only.
 -   The 10 ml vial waits for the owner's references and measurements. Do not
     model, estimate or invent it.
--   The 132-picture batch of 2026-12-30 is a **draft set**. Do not put it on
-    the site until the owner has reviewed the trial and the labels.
+-   Do not start or resume the full render batch until the owner says so.
+    The seven existing pictures are drafts and do not go on the site.
 -   Never print on a label what no record supports: purity, lot, expiry,
     route, storage or origin.
 

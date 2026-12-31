@@ -72,7 +72,7 @@ These detail D4. The pictures are in [Photography.md](Photography.md).
 
 **Q9, answered for prototypes (owner, 30 December 2026):** the current name typeface, Instrument Sans, and shortened blend names such as "BPC + TB" are acceptable **for visual prototypes**. Final use waits for a comparison with the physical labels (Q3). The owner confirmed the font in the photography session the same day. That approval covers the font only: the five-product trial is pending final review.
 
-**Photography status (owner, 30 December 2026):** the visual direction and the Blender materials and lighting are **approved**. The full batch of 132 pictures was **authorized as a draft set** later the same day; the trial review and the label check are still pending. The complete list is in [PROGRESS.md](PROGRESS.md), "Phase 3, photography".
+**Photography status (owner, 30 December 2026):** the visual direction and the Blender materials and lighting are **approved**. The full batch is **on hold**: the owner started it and stopped it the same day, after seven draft pictures. The trial review and the label check are still pending. The complete list is in [PROGRESS.md](PROGRESS.md), "Phase 3, photography".
 
 **Direction B+:** the owner will refine the approved website direction before implementation. The photography direction stays unchanged meanwhile.
 

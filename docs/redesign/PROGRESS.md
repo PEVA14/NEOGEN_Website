@@ -1,12 +1,12 @@
 # Redesign progress
 
-| Phase                           | State                                                                                                                                                     |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Research and audit           | Done, 30 December 2026                                                                                                                                    |
-| 2. Creative direction           | **Direction B approved by the owner, 30 December 2026.** Being refined into **Direction B+** before implementation                                        |
-| 3. Photography proof of concept | Visual direction, materials and lighting approved. Trial pending final review; full batch authorized as a **draft set**. See "Phase 3, photography" below |
-| 4. Implementation               | **Not started.** Waits for Direction B+                                                                                                                   |
-| 5. Verification                 | Not started                                                                                                                                               |
+| Phase                           | State                                                                                                                                   |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Research and audit           | Done, 30 December 2026                                                                                                                  |
+| 2. Creative direction           | **Direction B approved by the owner, 30 December 2026.** Being refined into **Direction B+** before implementation                      |
+| 3. Photography proof of concept | Visual direction, materials and lighting approved. Trial pending final review; full batch **on hold**. See "Phase 3, photography" below |
+| 4. Implementation               | **Not started.** Waits for Direction B+                                                                                                 |
+| 5. Verification                 | Not started                                                                                                                             |
 
 ## Repository
 
@@ -30,21 +30,21 @@ Several sessions worked in this folder at once on 30 December 2026. Their work i
 4. Tokens and type in code, then header and footer.
 5. Product card and catalogue, then product page, then homepage. Use the present pictures and trial renders as prototypes.
 6. Owner answers Q3 (labels) and Q5 (10 ml vial), and gives the five-product trial its final review.
-7. Photograph the catalogue, one image per presentation. The draft set of 132 was authorized on 30 December; final pictures wait for step 6.
+7. Photograph the catalogue, one image per presentation. **On hold: not before the owner says so.** Seven drafts exist.
 8. Research, checkout and help pages.
 9. Check the finished pages at the eight widths in the brief, in both languages. No check so far has covered a page built to the new direction.
 
 ## Phase 3, photography
 
-| Item                           | Status (owner, 30 December 2026)                   |
-| ------------------------------ | -------------------------------------------------- |
-| Photography visual direction   | **Approved**                                       |
-| Blender materials and lighting | **Approved**                                       |
-| Product name typography        | **Approved for prototypes**                        |
-| Five-product trial             | Pending final review                               |
-| Physical label accuracy        | Pending verification                               |
-| 10 ml vial geometry            | Pending physical references                        |
-| Full render batch (132 of 147) | **Authorized as a draft set**, running since 22:02 |
+| Item                           | Status (owner, 30 December 2026)                         |
+| ------------------------------ | -------------------------------------------------------- |
+| Photography visual direction   | **Approved**                                             |
+| Blender materials and lighting | **Approved**                                             |
+| Product name typography        | **Approved for prototypes**                              |
+| Five-product trial             | Pending final review                                     |
+| Physical label accuracy        | Pending verification                                     |
+| 10 ml vial geometry            | Pending physical references                              |
+| Full render batch (132 of 147) | **On hold.** Stopped by the owner after 7 draft pictures |
 
 - The vial was rebuilt for Blender Cycles and shot in three sets. No frontend file, nothing in `public/` and no catalogue image was touched.
 - The five-product trial is shot. Its font is approved for prototypes; the pictures wait for the owner's final review.
