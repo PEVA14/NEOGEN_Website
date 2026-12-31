@@ -1,12 +1,12 @@
 # Redesign progress
 
-| Phase                           | State                                                                                                                                                      |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Research and audit           | Done, 30 December 2026                                                                                                                                     |
-| 2. Creative direction           | Done; **direction B approved by the owner, 30 December 2026**                                                                                              |
-| 3. Photography proof of concept | Vial approved, 30 December 2026; set C approved with the real box; five-product trial shot, **waiting for approval**. See [Photography.md](Photography.md) |
-| 4. Implementation               | **Not started.** Direction settled, documents updated, branch ready                                                                                        |
-| 5. Verification                 | Not started                                                                                                                                                |
+| Phase                           | State                                                                                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Research and audit           | Done, 30 December 2026                                                                                                                         |
+| 2. Creative direction           | **Direction B approved by the owner, 30 December 2026.** Being refined into **Direction B+** before implementation                             |
+| 3. Photography proof of concept | Visual direction, materials and lighting approved. Trial pending final review; full batch **not authorized**. See "Phase 3, photography" below |
+| 4. Implementation               | **Not started.** Waits for Direction B+                                                                                                        |
+| 5. Verification                 | Not started                                                                                                                                    |
 
 ## Repository
 
@@ -25,19 +25,30 @@ Several sessions worked in this folder at once on 30 December 2026. Their work i
 ## Order of work
 
 1. ~~Commit the pricing work, create the redesign branch, update the Design Bible and `CLAUDE.md`.~~ Done, 30 December 2026.
-2. Write [Design_system.md](Design_system.md), which is **empty**: tokens, type, spacing, card, buttons and states.
-3. Tokens and type in code, then header and footer.
-4. Product card and catalogue, then product page, then homepage. Use the present pictures and trial renders as prototypes.
-5. Owner answers Q3 (labels) and Q5 (10 ml vial), and approves the five-product trial.
-6. Photograph the catalogue, one image per presentation. **Not before the owner says so.**
-7. Research, checkout and help pages.
-8. Check the finished pages at the eight widths in the brief, in both languages. No check so far has covered a page built to direction B.
+2. **Refine direction B into Direction B+** (owner, 30 December 2026). The photography direction does not change during this. No frontend work starts before it is settled.
+3. Write [Design_system.md](Design_system.md), which is **empty**: tokens, type, spacing, card, buttons and states.
+4. Tokens and type in code, then header and footer.
+5. Product card and catalogue, then product page, then homepage. Use the present pictures and trial renders as prototypes.
+6. Owner answers Q3 (labels) and Q5 (10 ml vial), and gives the five-product trial its final review.
+7. Photograph the catalogue, one image per presentation. **Not before the owner says so.**
+8. Research, checkout and help pages.
+9. Check the finished pages at the eight widths in the brief, in both languages. No check so far has covered a page built to the new direction.
 
 ## Phase 3, photography
 
+| Item                           | Status (owner, 30 December 2026) |
+| ------------------------------ | -------------------------------- |
+| Photography visual direction   | **Approved**                     |
+| Blender materials and lighting | **Approved**                     |
+| Product name typography        | **Approved for prototypes**      |
+| Five-product trial             | Pending final review             |
+| Physical label accuracy        | Pending verification             |
+| 10 ml vial geometry            | Pending physical references      |
+| Full production render batch   | **Not authorized yet**           |
+
 - The vial was rebuilt for Blender Cycles and shot in three sets. No frontend file, nothing in `public/` and no catalogue image was touched.
-- The five-product trial is shot and waits for the owner's approval.
-- Before the batch: Q3 and Q5, wording for the 15 volume and solution labels, a batch command and transparent cut-outs.
+- The five-product trial is shot. Its font is approved for prototypes; the pictures wait for the owner's final review.
+- Before the batch: the owner's authorization, the trial review, Q3 and Q5, wording for the 15 volume and solution labels, and transparent cut-outs. The batch command is written and tested on one product; all 132 labels it can print were checked by eye.
 
 ## Not covered
 

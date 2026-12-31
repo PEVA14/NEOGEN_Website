@@ -54,7 +54,7 @@ D1, D2, D5 and D7 contradicted the old Design Bible and `CLAUDE.md`. Both were u
 | EXOMA captures stay in `references/private/` | They are another company's assets and that folder is never pushed |
 | No application code changed in this phase    | The owner's instruction                                           |
 
-## Phase 3, photography (proposed)
+## Phase 3, photography
 
 These detail D4. The pictures are in [Photography.md](Photography.md).
 
@@ -70,9 +70,11 @@ These detail D4. The pictures are in [Photography.md](Photography.md).
 | P8  | Set C shows the real NEOGEN box instead of the cobalt block                                                             | **Approved** by the owner, 30 December. Built from their photographs                     |
 | P9  | The box is drawn without its flag and "MADE IN USA", and its purity and sterility faces stay out of the picture         | Follows P3. **The owner should confirm:** the real box prints them                       |
 
-**Q9, answered for prototypes (owner, 30 December 2026):** the current name typeface, Instrument Sans, and shortened blend names such as "BPC + TB" are acceptable **for visual prototypes**. Final use waits for a comparison with the physical labels (Q3).
+**Q9, answered for prototypes (owner, 30 December 2026):** the current name typeface, Instrument Sans, and shortened blend names such as "BPC + TB" are acceptable **for visual prototypes**. Final use waits for a comparison with the physical labels (Q3). The owner confirmed the font in the photography session the same day. That approval covers the font only: the five-product trial is pending final review.
 
-**Not yet, by the owner's instruction:** the full batch of 147 presentations.
+**Photography status (owner, 30 December 2026):** the visual direction and the Blender materials and lighting are **approved**. The full production render batch is **not authorized yet**. The complete list is in [PROGRESS.md](PROGRESS.md), "Phase 3, photography".
+
+**Direction B+:** the owner will refine the approved website direction before implementation. The photography direction stays unchanged meanwhile.
 
 ## Product pages (separate session, 30 December 2026)
 
