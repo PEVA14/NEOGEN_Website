@@ -16,13 +16,20 @@ import path from "node:path";
 
 import { formatStrength, products } from "../src/data/catalog/index.ts";
 import { DEMO_ARTWORK, MEDIA } from "../src/content/media/registry.ts";
-import { CATALOGUE_STILLS, catalogueFiles } from "../src/content/media/catalogueStills.ts";
+import {
+  CATALOGUE_STILLS,
+  SHELF_GROUND,
+  catalogueFiles,
+} from "../src/content/media/catalogueStills.ts";
 import {
   CLOSURE_FILE,
+  detailFile,
   frontFile,
   frontGround,
   labelFile,
 } from "../src/content/media/presentationStills.ts";
+import { sceneFile, sceneFor } from "../src/content/media/scenes.ts";
+import { standInFile } from "../src/content/media/standIns.ts";
 import { LIVE_FRAME_MARGIN } from "../src/components/product/liveFrame.ts";
 import { BENCH, benchFor } from "../src/components/spec-ribbon/benches.ts";
 
@@ -429,15 +436,33 @@ for (const draft of DEMO_ARTWORK) {
  */
 const printed = JSON.parse(readFileSync("src/content/media/presentationStills.json", "utf8"));
 const onDisk = (src) => existsSync(path.join("public", src));
+if (!onDisk(SHELF_GROUND)) fail("the shelf every vial stands on is missing", SHELF_GROUND);
 if (!onDisk(CLOSURE_FILE)) fail("the gallery's closure picture is missing", CLOSURE_FILE);
 for (const product of products) {
   const flagship = Boolean(product.world);
+  for (const shape of flagship ? ["wide", "tall"] : []) {
+    const scene = sceneFor(product.slug, shape);
+    if (!scene || !onDisk(scene.ground)) fail("a flagship has no photographed set", product.slug);
+  }
   if (flagship && !onDisk(frontGround(product.slug))) {
     fail("a flagship's gallery has no set", frontGround(product.slug));
   }
   for (const { id, strength } of product.variants) {
     const files = [labelFile(product.slug, id)];
     if (flagship || product.variants.length > 1) files.push(frontFile(product.slug, id));
+    /* The photographed set: its close-up, and a flagship's scene and stand-in. */
+    const detail = detailFile(product.slug, id);
+    if (detail) files.push(detail);
+    if (flagship) {
+      files.push(sceneFile(product.slug, id));
+      if (id !== product.variants[0].id) {
+        const standIn = standInFile(product.slug, id);
+        const model = path.posix.basename(MEDIA[product.slug]?.model ?? "", ".glb");
+        if (!standIn?.includes(`stand-in-${model}-`)) {
+          fail("a presentation has no stand-in of the current model", id);
+        } else files.push(standIn);
+      }
+    }
     for (const file of files) if (!onDisk(file)) fail("a presentation has no picture", file);
     if (printed[id] !== formatStrength(strength)) {
       fail(

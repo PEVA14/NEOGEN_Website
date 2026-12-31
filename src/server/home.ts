@@ -1,8 +1,13 @@
 import "server-only";
 
 import { routes } from "@/config/routes";
+import type { Specimen } from "@/components/vial-transition/specimens";
+import type { LineItem } from "@/components/home/ProductLine";
 import { worldIds, type WorldId } from "@/config/worlds";
 import { commerceStill, type ProductImage } from "@/content/media";
+import { frontFile } from "@/content/media/presentationStills";
+import { sceneFile, sceneFor } from "@/content/media/scenes";
+import { standInFile } from "@/content/media/standIns";
 import { publicOverview } from "@/content/overview";
 import { referencesForProduct, researchReferenceIndex } from "@/content/research";
 import {
@@ -111,6 +116,8 @@ export interface HomeData {
   catalogFace: HomeProduct | null;
   flagships: readonly (HomeProduct & {
     world: WorldId;
+    /** Its photographed set, with the entry presentation's vial cut out of it. */
+    scene: Specimen | null;
     /** Every presentation with its own price, smallest first. */
     ladder: readonly {
       label: string;
@@ -140,6 +147,8 @@ export interface HomeData {
     references: number;
     hasProfile: boolean;
   })[];
+  /** The six vials in front of the name, each at one stated presentation. */
+  line: readonly LineItem[];
   areas: readonly HomeArea[];
   /** The whole catalogue by area, A to Z: the page's closing directory. */
   directory: readonly {
@@ -183,6 +192,21 @@ export interface HomeData {
 }
 
 const SHELF_SIZE = 4;
+
+/**
+ * The six of "Del catálogo", in the order they stand, at the presentation each
+ * was photographed in (owner's composition, 2026-12). Prices, names and links
+ * are the registry's; one that stops being publishable or priced takes the row
+ * with it rather than leaving a gap in the name.
+ */
+const LINE: readonly string[] = [
+  "tirzepatide-10mg",
+  "reta-60mg",
+  "ghk-cu-50mg",
+  "semaglutide-10mg",
+  "bpc-5mg-tb-5mg-5-5mg",
+  "glow-70mg",
+];
 
 export async function homeData(locale: Locale): Promise<HomeData> {
   const tag = localeTags[locale];
@@ -308,6 +332,10 @@ export async function homeData(locale: Locale): Promise<HomeData> {
       return {
         ...toItem(p, null),
         world: p.world,
+        scene: (() => {
+          const scene = sceneFor(p.slug, "tall");
+          return scene ? { ...scene, specimen: sceneFile(p.slug, p.variants[0].id) } : null;
+        })(),
         ladder: p.variants.map((v) => {
           const price = prices.get(v.id) ?? null;
           const unit = price ? perVial(price.amount, v.vials ?? null) : null;
@@ -373,6 +401,26 @@ export async function homeData(locale: Locale): Promise<HomeData> {
           return unit !== null ? formatPrice({ amount: unit, currency: "MXN" }, tag) : null;
         })(),
       };
+    }),
+    line: LINE.flatMap((id) => {
+      const product = published.find((p) => p.variants.some((v) => v.id === id));
+      const variant = product?.variants.find((v) => v.id === id);
+      const price = prices.get(id) ?? null;
+      if (!product || !variant || !price) return [];
+      return [
+        {
+          slug: product.slug,
+          name: product.name,
+          href: path(routes.product(product.slug)),
+          world: product.world,
+          variantId: id,
+          label: formatStrength(variant.strength),
+          pack: null,
+          price: formatPrice(price, tag),
+          front: frontFile(product.slug, id),
+          standIn: product.world ? (standInFile(product.slug, id) ?? undefined) : undefined,
+        },
+      ];
     }),
     areas,
     directory,

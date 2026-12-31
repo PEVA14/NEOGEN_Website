@@ -371,11 +371,14 @@ export function ProductStage({
 
   /*
    * THE PICTURE MUST BE OF WHAT IS SELECTED. The live vial re-letters itself;
-   * the stand-in is a photograph of the first presentation, so without a live
-   * vial (no WebGL) another choice is shown on its own photograph instead.
+   * the stand-in is a photograph per presentation, the one a card was opened on
+   * included. Where one was never taken and no live vial runs (no WebGL), the
+   * choice is shown on its own front photograph instead.
    */
   const running = viewer !== null && handoff.live;
-  const mislabelled = !running && !canRender3D && selected !== gallery.presentations[0]?.id;
+  const shot = gallery.presentations.find((p) => p.id === selected)?.standIn;
+  const mislabelled =
+    !running && !canRender3D && !shot && selected !== gallery.presentations[0]?.id;
   const shownView = view === "live" && mislabelled ? "front" : view;
 
   /* The name printed on the fallback object's label. */
@@ -527,7 +530,12 @@ export function ProductStage({
          */}
         <div ref={panel} className={styles.media} data-stage-frame="">
           {standIn && slug ? (
-            <StageSpecimen slug={slug} stage={standIn} live={handoff.live} />
+            <StageSpecimen
+              slug={slug}
+              stage={standIn}
+              src={shot ?? undefined}
+              live={handoff.live}
+            />
           ) : null}
           {formation ? (
             /* The frame's four edges, drawn as lines so each can be

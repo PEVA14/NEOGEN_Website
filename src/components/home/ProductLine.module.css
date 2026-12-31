@@ -1,0 +1,353 @@
+/*
+ * FROM THE CATALOGUE — see ProductLine.tsx.
+ *
+ * One continuous surface, the tone of the set the vials were photographed on,
+ * easing into the page's own paper below the records. No cards, no boxes.
+ */
+
+.section {
+  --navy: #14255c;
+  --cream: #efeae0;
+  --head: clamp(6.5rem, 11vw, 9.5rem);
+  --gap: 1.4vw;
+  --col: calc((100vw - 2 * var(--gutter) - 5 * var(--gap)) / 6);
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--ink-primary);
+  background: linear-gradient(
+    180deg,
+    var(--cream) 0%,
+    #f1ede4 58%,
+    #e9e4d9 70%,
+    #f1ede4 82%,
+    var(--surface-base) 100%
+  );
+}
+
+.head {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  block-size: var(--head);
+  padding-block-end: var(--space-md);
+  pointer-events: none;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  font-size: var(--text-4xl);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-display);
+}
+
+.title em {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: 2.75rem;
+  color: inherit;
+  font-size: var(--text-base);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.action:hover {
+  color: var(--navy);
+}
+
+.action:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* --- The row ----------------------------------------------------------------- */
+
+.scroller {
+  padding-block: var(--head) var(--space-xl);
+  padding-inline: var(--gutter);
+}
+
+.track {
+  position: relative;
+  inline-size: calc(6 * var(--col) + 5 * var(--gap));
+}
+
+.letters,
+.items {
+  display: grid;
+  grid-template-columns: repeat(6, var(--col));
+  gap: var(--gap);
+}
+
+.letters {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.letterCell {
+  display: flex;
+  justify-content: center;
+}
+
+/* The logo's own letters, as in the hero, so what lands is what left. */
+.letter {
+  display: block;
+  font-size: calc(var(--col) * 0.93);
+  line-height: 1;
+  color: var(--navy);
+  transform-origin: 0 0;
+}
+
+.items {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-block-start: calc(var(--col) * 0.5);
+}
+
+.lift {
+  position: relative;
+  z-index: 1;
+  display: block;
+  inline-size: 66%;
+  transition: transform 250ms var(--ease-standard);
+}
+
+.vial {
+  position: relative;
+  display: block;
+  aspect-ratio: 548 / 1347;
+}
+
+.picture {
+  object-fit: contain;
+}
+
+/* The light comes from the left: a tight contact and a long, faint cast. */
+.contact,
+.cast {
+  position: absolute;
+  inset-block-end: 0;
+  pointer-events: none;
+  transition:
+    opacity 250ms var(--ease-standard),
+    transform 250ms var(--ease-standard);
+}
+
+.contact {
+  inset-inline-start: 19%;
+  inline-size: 62%;
+  block-size: 7%;
+  margin-block-end: -2.5%;
+  background: radial-gradient(
+    closest-side,
+    rgb(40 34 26 / 62%),
+    rgb(40 34 26 / 22%) 62%,
+    transparent
+  );
+}
+
+.cast {
+  inset-inline-start: 46%;
+  inline-size: 78%;
+  block-size: 11%;
+  margin-block-end: -2%;
+  background: radial-gradient(
+    closest-side,
+    rgb(60 52 42 / 30%),
+    rgb(60 52 42 / 12%) 55%,
+    transparent
+  );
+  transform: skewX(-38deg);
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.record {
+  display: grid;
+  gap: 0.15rem;
+  margin-block-start: var(--space-md);
+  padding-block-start: var(--space-xs);
+  border-block-start: 1px solid color-mix(in oklab, var(--navy) 45%, transparent);
+  transition:
+    color 250ms var(--ease-standard),
+    border-color 250ms var(--ease-standard);
+}
+
+.name {
+  font-size: clamp(1rem, 1.35vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.facts {
+  font-size: var(--text-sm);
+}
+
+.price {
+  font-size: clamp(1rem, 1.15vw, 1.25rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One vial answers; its neighbours, the letters and the prices stay put. */
+@media (hover: hover) {
+  .link:hover .lift {
+    transform: translateY(-6px);
+  }
+
+  .link:hover .contact {
+    opacity: 0.55;
+    transform: scale(1.12, 1.2);
+  }
+
+  .link:hover .cast {
+    opacity: 0.7;
+    transform: skewX(-38deg) translateX(3%);
+  }
+
+  .link:hover .record {
+    color: #1a3fb8;
+    border-color: currentColor;
+  }
+}
+
+.link:focus-visible .lift {
+  transform: translateY(-6px);
+}
+
+.link:focus-visible .contact {
+  opacity: 0.55;
+  transform: scale(1.12, 1.2);
+}
+
+.link:focus-visible .record {
+  color: #1a3fb8;
+  border-color: currentColor;
+}
+
+.swipe {
+  display: none;
+}
+
+/* --- Phones and tablets: the same row, swiped ------------------------------ */
+
+@media (max-width: 63.999rem) {
+  .section {
+    --col: clamp(9.25rem, 27vw, 13rem);
+    --gap: 0.75rem;
+  }
+
+  .scroller {
+    padding-block-end: var(--space-sm);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track {
+    padding-inline-end: var(--gutter);
+    box-sizing: content-box;
+  }
+
+  .item {
+    scroll-snap-align: start;
+  }
+
+  .swipe {
+    display: block;
+    margin: 0;
+    padding: 0 var(--gutter) var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .head {
+    align-items: end;
+  }
+
+  .title {
+    font-size: var(--text-3xl);
+  }
+
+  .action {
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .contact,
+  .cast,
+  .record {
+    transition: none;
+  }
+
+  .link:hover .lift,
+  .link:focus-visible .lift {
+    transform: none;
+  }
+}

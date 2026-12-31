@@ -23,6 +23,8 @@ import {
 } from "@/components/home";
 import { HeroHandoff } from "@/components/home/HeroHandoff";
 import { StageHost } from "@/components/experience/StageHost";
+import { ProductLine } from "@/components/home/ProductLine";
+import { PageTransition } from "@/components/vial-transition/PageTransition";
 import { routes } from "@/config/routes";
 import { getWorld, type WorldId } from "@/config/worlds";
 import { isLocale, localeTags } from "@/i18n/config";
@@ -303,29 +305,32 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const catalogPath = path(routes.products);
 
   return (
-    <>
+    <PageTransition>
       {/* The one 3D canvas the hero, RETA, GLOW and GHK-Cu stages share — it
           travels to whichever is on screen (see `StageHost`). */}
       <StageHost />
       <Hero copy={heroCopy} />
-      {/* The poster's NEOGEN travels down into the gateway's title. */}
+      {/* The poster's letters travel down and stand behind the six vials. */}
       <HeroHandoff />
 
       {/* Into the worlds: the one full travel at the top of the page. */}
       <Passage leave="travel">
+        <ProductLine
+          items={data.line.map((item) => ({
+            ...item,
+            pack: dict.products.card.pack.replace("{n}", "1"),
+          }))}
+          copy={{
+            ...home.line,
+            action: home.line.action.replace("{n}", String(data.counts.products)),
+          }}
+          href={catalogPath}
+        />
         <HomeGateway
           copy={home.gateway}
           data={{
             counts: data.counts,
             lowestPrice: data.lowestPrice,
-            productsImage: data.catalogFace?.image ?? null,
-            productsFallback: data.catalogFace
-              ? {
-                  name: data.catalogFace.name,
-                  range: data.catalogFace.range,
-                  areaId: data.catalogFace.areaId,
-                }
-              : null,
             areas: data.areas.map((area) => ({
               id: area.id,
               label: areaLabel(area.id),
@@ -336,10 +341,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               world: f.world,
               label: getWorld(f.world).label,
               name: f.name,
-              range: f.range,
               href: f.href,
               price: f.price,
-              image: f.image,
             })),
             /* Real searches: each area's entry compound, straight to its results. */
             suggestions: [
@@ -392,6 +395,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             href: f.href,
             range: f.range,
             price: f.price,
+            scene: f.scene,
             image: f.image,
           }))}
         />
@@ -507,6 +511,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           href={catalogPath}
         />
       </Passage>
-    </>
+    </PageTransition>
   );
 }

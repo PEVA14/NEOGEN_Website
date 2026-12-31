@@ -1,5 +1,6 @@
 import "server-only";
 
+import { frontFile } from "@/content/media/presentationStills";
 import { routes } from "@/config/routes";
 import { worldIds, type WorldId } from "@/config/worlds";
 import {
@@ -79,6 +80,7 @@ export interface ShopProduct {
     label: string;
     amount: number | null;
     vials: number | null;
+    front: string;
   }[];
 }
 
@@ -103,6 +105,7 @@ export async function shopProducts(locale: Locale, dict: Dictionary): Promise<Sh
         label: formatStrength(v.strength),
         amount: prices.get(v.id)?.amount ?? null,
         vials: v.vials,
+        front: frontFile(product.slug, v.id),
       })),
   }));
 }

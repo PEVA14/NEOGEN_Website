@@ -350,3 +350,19 @@
     transition: none;
   }
 }
+
+/* --- The rows --------------------------------------------------------------- */
+
+/* Full width, dissolving into the paper above it: no frame of its own. */
+.rows {
+  position: relative;
+  block-size: clamp(11rem, 25vw, 26rem);
+  margin-block-start: var(--space-xl);
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent, #000 38%);
+}
+
+.rows > img {
+  object-fit: cover;
+  object-position: 50% 78%;
+}

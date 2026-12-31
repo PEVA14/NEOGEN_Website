@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "rea
 import { SpecimenPlate } from "@/components/ui/SpecimenPlate";
 import { names, type Specimen } from "@/components/vial-transition/specimens";
 import { scaleSizes } from "@/components/vial-transition/SpecimenLayers";
+import { SwapImage } from "@/components/vial-transition/SwapImage";
 import { PLATE_SIZES } from "@/content/media";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
@@ -14,7 +15,6 @@ import { useSelectedPresentation } from "@/components/commerce/usePresentation";
 import { useArrival } from "../arrival";
 import {
   ProductGallery,
-  SwapImage,
   type GalleryCopy,
   type GalleryMedia,
   type GalleryView,

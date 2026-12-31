@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { NeogenMark } from "@/components/brand/NeogenMark";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { BagIndicator } from "@/components/layout/BagIndicator";
 import { HeaderSurfaceSync } from "@/components/layout/HeaderSurfaceSync";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -46,7 +47,7 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
         <div className={styles.inner}>
           <Link
             href={localizePath(routes.home, locale)}
-            className={`neogen-display text-xl tracking-(--tracking-tight) ${styles.wordmark}`}
+            className={`neogen-display text-xl ${styles.wordmark}`}
             data-brand-mark=""
           >
             {/*
@@ -56,7 +57,9 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
              * forms as the poster NEOGEN is scrolled into the page.
              */}
             <NeogenMark className={styles.wordmarkMark} assemble="hero" respond />
-            <span data-brand-word="">{dict.meta.siteName}</span>
+            <span data-brand-word="" className={styles.word}>
+              <Wordmark label={dict.meta.siteName} />
+            </span>
           </Link>
 
           <nav aria-label={dict.a11y.mainNavigation} className={styles.nav}>

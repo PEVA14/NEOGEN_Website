@@ -13,6 +13,11 @@ import { useBag } from "@/domain/bag";
 import { giftUnits } from "@/domain/gift";
 
 import { PackageContents, type PackageContentsCopy, type PackageGift } from "./PackageContents";
+import {
+  addressedPresentation,
+  addressPresentation,
+  intendedPresentation,
+} from "./presentationIntent";
 import styles from "./AddToBag.module.css";
 
 import type { Availability, Money } from "@/data/commerce";
@@ -95,7 +100,10 @@ export function AddToBag({
   contents: PackageContentsCopy;
 }) {
   const groupId = useId();
-  const [selectedId, setSelectedId] = useState(variants[0]?.variantId ?? "");
+  /* The presentation the opened card was showing, else the first. */
+  const [selectedId, setSelectedId] = useState(
+    () => intendedPresentation(variants.map((v) => v.variantId)) ?? variants[0]?.variantId ?? "",
+  );
   const [quantity, setQuantity] = useState<number>(ORDER_LIMITS.min);
   const [justAdded, setJustAdded] = useState(false);
   const { add } = useBag();
@@ -131,6 +139,34 @@ export function AddToBag({
   const optionsRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLSpanElement>(null);
   useIndicator(optionsRef, markRef, "label:has(input:checked)", selectedId);
+
+  /*
+   * A reload, a shared link or the back button: the address says which
+   * presentation. Chosen by its own radio, so everything that follows the buy
+   * box — the live label, the gallery — hears it as any other choice.
+   */
+  const ids = variants.map((v) => v.variantId).join(" ");
+  useEffect(() => {
+    const known = ids.split(" ");
+    if (intendedPresentation(known)) return;
+    const wanted = addressedPresentation(known);
+    if (!wanted || wanted === known[0]) return;
+    const frame = requestAnimationFrame(() => {
+      const radios = optionsRef.current?.querySelectorAll<HTMLInputElement>("input[type=radio]");
+      [...(radios ?? [])].find((radio) => radio.value === wanted)?.click();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [ids]);
+  const addressed = useRef(false);
+  useEffect(() => {
+    const known = ids.split(" ");
+    /* The first pass writes only what a card chose: a wanted address is read above. */
+    if (!addressed.current) {
+      addressed.current = true;
+      if (!intendedPresentation(known)) return;
+    }
+    addressPresentation(selectedId, selectedId === known[0]);
+  }, [ids, selectedId]);
 
   const total: Money | null = selected?.price
     ? { ...selected.price, amount: selected.price.amount * quantity }

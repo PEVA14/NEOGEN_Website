@@ -3,13 +3,13 @@ import Link from "next/link";
 
 import { Container } from "@/components/primitives";
 import { SpecimenPlate } from "@/components/ui";
-import { specimenFor } from "@/components/vial-transition/specimens";
 
 import { WorldResponse } from "./WorldResponse";
 
 import styles from "./WorldBand.module.css";
 
 import type { WorldId } from "@/config/worlds";
+import type { Specimen } from "@/components/vial-transition/specimens";
 import type { ProductImage } from "@/content/media";
 
 export interface WorldPanel {
@@ -23,6 +23,8 @@ export interface WorldPanel {
   href: string;
   range: string;
   price: string | null;
+  /** Its photographed set in two layers: the place, and the vial cut out of it. */
+  scene: Specimen | null;
   /** A studio still of the product's model, when one exists. */
   image: ProductImage | null;
 }
@@ -79,8 +81,8 @@ export function WorldBand({
         <WorldResponse>
           <ul className={styles.panels} data-world-shelf="">
             {panels.map((panel) => {
-              /* The studio still split into set and object, when one exists. */
-              const sp = specimenFor(panel.world);
+              /* The photographed set split into place and object, when one exists. */
+              const sp = panel.scene;
               return (
                 <li key={panel.world} className={styles.item}>
                   <Link
@@ -98,7 +100,7 @@ export function WorldBand({
                             src={sp.ground}
                             alt=""
                             fill
-                            sizes="(min-width: 64rem) 24rem, 70vw"
+                            sizes="(min-width: 48rem) 32vw, 84vw"
                             loading="eager"
                             className={styles.ground}
                           />
@@ -119,7 +121,7 @@ export function WorldBand({
                               src={sp.specimen}
                               alt=""
                               fill
-                              sizes="(min-width: 64rem) 10rem, 30vw"
+                              sizes="(min-width: 48rem) 11vw, 28vw"
                               loading="eager"
                               className={styles.cutout}
                             />

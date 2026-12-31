@@ -1,21 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import type React from "react";
 
-import { READABLE_INK } from "@/components/brand/livingInk";
-import { MarkField } from "@/components/brand/MarkField";
 import { Container } from "@/components/primitives";
-import { AreaCap, AreaIcon, SpecimenPlate } from "@/components/ui";
+import { AreaCap, AreaIcon } from "@/components/ui";
 
-import { SpecimenLink } from "@/components/vial-transition/SpecimenLink";
-import { specimenFor } from "@/components/vial-transition/specimens";
-
-import { HideWhileSearching, SearchAware, StoreSearch } from "./StoreSearch";
+import { RowScene } from "./RowScene";
+import { SearchAware, StoreSearch } from "./StoreSearch";
 import styles from "./Storefront.module.css";
 
-import type { WorldId } from "@/config/worlds";
-import type { ProductImage } from "@/content/media";
 import type { DiscoveryAreaId } from "@/data/discovery";
 
 /**
@@ -32,22 +25,6 @@ import type { DiscoveryAreaId } from "@/data/discovery";
  * There is no photography yet, so none is shown.
  */
 
-/** The strip's still: a fifth of a wide screen, most of a phone's width. */
-const SIGNATURE_SIZES = "(min-width: 64rem) 20rem, 60vw";
-
-export interface StoreSignature {
-  slug: string;
-  name: string;
-  href: string;
-  world: WorldId;
-  /** "Precisión". */
-  worldLabel: string;
-  range: string;
-  price: string | null;
-  /** The product's commerce still — a studio render of its model — when one exists. */
-  image: ProductImage | null;
-}
-
 export interface StoreArea {
   id: DiscoveryAreaId;
   href: string;
@@ -59,53 +36,43 @@ export interface StoreCopy {
   eyebrow: string;
   title: string;
   stats: string;
-  lede: string;
   searchLabel: string;
   searchPlaceholder: string;
   searchSubmit: string;
   browseAll: string;
-  signatureLabel: string;
-  from: string;
+  /** What the opening photograph shows. */
+  rowAlt: string;
 }
 
+/**
+ * THE CATALOGUE OPENS IN THE DARK: the row of vials running back out of the
+ * light, the page's name and its one search field. No second heading, no list
+ * of benefits (the strip above the header says them), and the three signature
+ * products are where they are sold, in the grid.
+ */
 export function StoreMasthead({
   copy,
-  signatures,
   resultsId,
-  conditions,
+  notice,
 }: {
   copy: StoreCopy;
-  signatures: readonly StoreSignature[];
   resultsId: string;
-  /**
-   * The conditions of the sale — fulfilment and research use — on the store
-   * front itself.
-   *
-   * They sit at the FOOT of the masthead rather than under the title: a
-   * customer arriving at the catalogue is looking for products, and the two
-   * facts that change whether they keep looking ("do you ship to me", "what
-   * am I allowed to do with this") belong at the end of the introduction
-   * rather than in front of it.
-   */
-  conditions?: React.ReactNode;
+  /** The condition of use, on the store front itself. */
+  notice?: React.ReactNode;
 }) {
   return (
     <section className={styles.masthead} data-surface="dark" aria-labelledby="catalog-title">
-      {/* The catalogue opens inside the mark: its hub behind the three
-          flagships, the connections passing under the cards — as the same
-          living material as the homepage's area field. */}
-      <MarkField name="store" className={styles.mastheadField} ink={READABLE_INK} />
-      <Container width="full">
-        {/* While a search is typed the grid steps down to the title and the
-            field, so the results start right under them (`SearchAware`). */}
-        <SearchAware className={styles.mastheadGrid}>
+      {/* While a search is typed the scene steps back so its results start
+          right under the field (`SearchAware`). */}
+      <SearchAware className={styles.mastheadStage}>
+        <RowScene alt={copy.rowAlt} />
+        <Container width="full" className={styles.mastheadCopy}>
           <div className={styles.intro}>
             <p className={styles.eyebrow}>{copy.eyebrow}</p>
             <h1 id="catalog-title" className={styles.title}>
               {copy.title}
             </h1>
             <p className={styles.stats}>{copy.stats}</p>
-            <p className={styles.lede}>{copy.lede}</p>
             <StoreSearch
               label={copy.searchLabel}
               placeholder={copy.searchPlaceholder}
@@ -115,83 +82,10 @@ export function StoreMasthead({
             <a href={`#${resultsId}`} className={styles.browseAll}>
               {copy.browseAll} <span aria-hidden="true">↓</span>
             </a>
-            {conditions ? <div className={styles.conditions}>{conditions}</div> : null}
           </div>
-
-          {signatures.length > 0 ? (
-            <nav className={styles.signatures} aria-label={copy.signatureLabel}>
-              <p className={styles.signaturesLabel} aria-hidden="true">
-                {copy.signatureLabel}
-              </p>
-              <ul className={styles.signatureList}>
-                {signatures.map((item) => {
-                  const body = (
-                    <span className={styles.signatureBody}>
-                      <span className={styles.signatureWorld}>{item.worldLabel}</span>
-                      <span className={styles.signatureName}>{item.name}</span>
-                      <span className={styles.signatureCommerce}>
-                        <span className={styles.signatureRange}>{item.range}</span>
-                        {item.price ? (
-                          <span className={styles.signaturePrice}>
-                            <span className={styles.from}>{copy.from} </span>
-                            {item.price}
-                          </span>
-                        ) : null}
-                      </span>
-                    </span>
-                  );
-                  /* The vial transition: the strip's specimen travels too —
-                     on a phone it is the first RETA anyone sees. */
-                  if (item.image && specimenFor(item.slug)) {
-                    return (
-                      <li key={item.slug} className={styles.signatureItem}>
-                        <SpecimenLink
-                          slug={item.slug}
-                          href={item.href}
-                          className={styles.signature}
-                          mediaClassName={styles.signatureMedia}
-                          world={item.world}
-                          alt={item.image.alt}
-                          sizes={SIGNATURE_SIZES}
-                        >
-                          {body}
-                        </SpecimenLink>
-                      </li>
-                    );
-                  }
-                  return (
-                    <li key={item.slug} className={styles.signatureItem}>
-                      <Link href={item.href} className={styles.signature} data-world={item.world}>
-                        <span className={styles.signatureMedia}>
-                          {item.image ? (
-                            <Image
-                              src={item.image.src}
-                              alt={item.image.alt}
-                              width={item.image.width}
-                              height={item.image.height}
-                              sizes={SIGNATURE_SIZES}
-                              className={styles.signatureImage}
-                              priority
-                            />
-                          ) : (
-                            <SpecimenPlate
-                              areaId={null}
-                              world={item.world}
-                              name={item.name}
-                              annotation={item.range}
-                            />
-                          )}
-                        </span>
-                        {body}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          ) : null}
-        </SearchAware>
-      </Container>
+          {notice ? <div className={styles.notice}>{notice}</div> : null}
+        </Container>
+      </SearchAware>
     </section>
   );
 }
@@ -209,6 +103,7 @@ export function AreaShelf({
   copy,
   allHref = "#catalogo",
   id,
+  filter,
 }: {
   areas: readonly StoreArea[];
   copy: { index: string; label: string; title: string; count: string; all: string };
@@ -217,10 +112,18 @@ export function AreaShelf({
   allHref?: string;
   /** Anchor for the section, so another part of the page can point at it. */
   id?: string;
+  /** The catalogue: the heading only. Its tiles outlive this section, because
+      they stay with the results (`AreaRow`). */
+  filter?: boolean;
 }) {
   if (areas.length === 0) return null;
   return (
-    <section className={styles.areas} aria-labelledby="store-areas-title" id={id}>
+    <section
+      className={styles.areas}
+      data-filter={filter ? "" : undefined}
+      aria-labelledby="store-areas-title"
+      id={id}
+    >
       {/*
        * THE HANDOFF. The area heading stays on the masthead's charcoal and the
        * tiles rise out of it onto the paper: the dark store front hands the
@@ -237,28 +140,30 @@ export function AreaShelf({
           />
         </Container>
       </div>
-      <Container width="full">
-        <ul className={styles.areaList}>
-          {areas.map((area, i) => (
-            <li key={area.id} className={styles.areaItem} data-area={area.id}>
-              <Link prefetch={false} href={area.href} className={styles.area} data-symbol-host="">
-                <span className={styles.areaHead}>
-                  <AreaIcon id={area.id} className={styles.areaIcon} />
-                  <span className={styles.areaIndex}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className={styles.areaName}>{area.label}</span>
-                  <span className={styles.areaCount}>
-                    {copy.count.replace("{n}", String(area.count).padStart(2, "0"))}
+      {filter ? null : (
+        <Container width="full">
+          <ul className={styles.areaList}>
+            {areas.map((area, i) => (
+              <li key={area.id} className={styles.areaItem} data-area={area.id}>
+                <Link prefetch={false} href={area.href} className={styles.area} data-symbol-host="">
+                  <span className={styles.areaHead}>
+                    <AreaIcon id={area.id} className={styles.areaIcon} />
+                    <span className={styles.areaIndex}>{String(i + 1).padStart(2, "0")}</span>
+                    <span className={styles.areaName}>{area.label}</span>
+                    <span className={styles.areaCount}>
+                      {copy.count.replace("{n}", String(area.count).padStart(2, "0"))}
+                    </span>
                   </span>
-                </span>
-                <span className={styles.areaFoot} aria-hidden="true">
-                  <AreaCap className={styles.areaCap} />
-                  <span className={styles.arrow}>→</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Container>
+                  <span className={styles.areaFoot} aria-hidden="true">
+                    <AreaCap className={styles.areaCap} />
+                    <span className={styles.arrow}>→</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      )}
     </section>
   );
 }
@@ -294,27 +199,35 @@ export function StoreSectionHead({
   );
 }
 
+/** The areas and the results they filter: the tiles stay for as long as it lasts. */
+export function StoreAisle({ children }: { children: React.ReactNode }) {
+  return <div className={styles.aisle}>{children}</div>;
+}
+
 /** The collection: the whole catalogue, under its own head. */
 export function StoreCollection({
   head,
   resultsId,
+  after,
   children,
 }: {
-  head: { index: string; label: string; title: string };
+  head: { title: string };
   resultsId: string;
+  /** The conditions of the sale, at the end of the shelf. */
+  after?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className={styles.collection} aria-labelledby="store-collection-title">
       <Container width="full">
-        {/* "The whole catalogue" is not what a search shows: its heading steps
-            aside with the rest, and the results' own count leads. */}
-        <HideWhileSearching>
-          <StoreSectionHead {...head} id="store-collection-title" />
-        </HideWhileSearching>
+        {/* Its heading is for the outline: on screen the areas lead straight in. */}
+        <h2 id="store-collection-title" className={styles.srOnly}>
+          {head.title}
+        </h2>
         <div id={resultsId} className={styles.collectionBody}>
           {children}
         </div>
+        {after ? <div className={styles.conditions}>{after}</div> : null}
       </Container>
     </section>
   );

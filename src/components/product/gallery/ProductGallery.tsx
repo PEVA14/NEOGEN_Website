@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
+import { SwapImage } from "@/components/vial-transition/SwapImage";
 import { BOX, FRAME } from "@/content/media/catalogueStills";
 
 import styles from "./ProductGallery.module.css";
@@ -16,6 +17,10 @@ export interface GalleryPresentation {
   front: string;
   /** Its label, close up. */
   label: string;
+  /** The label's paper, very close; null where it was not photographed. */
+  detail?: string | null;
+  /** A flagship's stand-in wearing this label; null: the default one does. */
+  standIn?: string | null;
   /** False where this presentation ships in a container other than the one drawn. */
   sameVial: boolean;
 }
@@ -46,9 +51,9 @@ export interface GalleryMedia {
   gift: { image: string; name: string; presentation: string; tag: string } | null;
 }
 
-export type GalleryView = "live" | "front" | "label" | "closure" | "included";
+export type GalleryView = "live" | "front" | "label" | "detail" | "closure" | "included";
 
-const STILL_VIEWS: readonly GalleryView[] = ["front", "label", "closure", "included"];
+const STILL_VIEWS: readonly GalleryView[] = ["front", "label", "detail", "closure", "included"];
 
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 const CUTOUT = {
@@ -92,9 +97,11 @@ export function ProductGallery({
 }) {
   const [open, setOpen] = useState(false);
   /* "Included" is the vial and its gift; with no gift it is the front again. */
-  const stills = media.gift ? STILL_VIEWS : STILL_VIEWS.filter((v) => v !== "included");
-  const views: readonly GalleryView[] = first === "live" ? ["live", ...stills] : stills;
   const current = media.presentations.find((p) => p.id === selected) ?? media.presentations[0];
+  const stills = STILL_VIEWS.filter(
+    (v) => (v !== "included" || media.gift) && (v !== "detail" || current?.detail),
+  );
+  const views: readonly GalleryView[] = first === "live" ? ["live", ...stills] : stills;
   if (!current) return null;
 
   const fill = (text: string) =>
@@ -177,6 +184,15 @@ function ViewPicture({
   switch (view) {
     case "label":
       return <SwapImage src={current.label} alt={alt} sizes={sizes} className={styles.photo} />;
+    case "detail":
+      return (
+        <SwapImage
+          src={current.detail ?? current.label}
+          alt={alt}
+          sizes={sizes}
+          className={styles.photo}
+        />
+      );
     case "closure":
       return <SwapImage src={media.closure} alt={alt} sizes={sizes} className={styles.photo} />;
     case "included":
@@ -267,7 +283,14 @@ function ThumbPicture({
   media: GalleryMedia;
   current: GalleryPresentation;
 }) {
-  const src = view === "label" ? current.label : view === "closure" ? media.closure : current.front;
+  const src =
+    view === "label"
+      ? current.label
+      : view === "detail"
+        ? (current.detail ?? current.label)
+        : view === "closure"
+          ? media.closure
+          : current.front;
   const cut = view === "live" || view === "front" || view === "included";
   return (
     <>
@@ -288,51 +311,6 @@ function ThumbPicture({
           sizes="3rem"
           className={styles.contain}
           data-gift=""
-        />
-      ) : null}
-    </>
-  );
-}
-
-/**
- * A picture that changes without a blank: the next one loads behind the one
- * on show, and takes its place once it can be drawn.
- */
-export function SwapImage({
-  src,
-  alt,
-  sizes,
-  className,
-  priority = false,
-}: {
-  src: string;
-  alt: string;
-  sizes: string;
-  className: string;
-  priority?: boolean;
-}) {
-  const [shown, setShown] = useState(src);
-  return (
-    <>
-      <Image
-        key={shown}
-        src={shown}
-        alt={alt}
-        fill
-        sizes={sizes}
-        className={className}
-        priority={priority}
-      />
-      {shown !== src ? (
-        <Image
-          key={src}
-          src={src}
-          alt=""
-          fill
-          sizes={sizes}
-          className={`${className} ${styles.pending}`}
-          loading="eager"
-          onLoad={() => setShown(src)}
         />
       ) : null}
     </>

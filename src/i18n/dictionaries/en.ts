@@ -684,6 +684,12 @@ const en: Dictionary = {
      * Every figure in these strings is filled from the registry; nothing here
      * states a claim, a promise or a popularity signal.
      */
+    line: {
+      title: "From the",
+      emphasis: "catalogue",
+      action: "See all {n} compounds",
+      swipe: "Swipe to see all six",
+    },
     gateway: {
       index: "01",
       label: "Explore",
@@ -798,6 +804,7 @@ const en: Dictionary = {
         live: "3D",
         front: "Front",
         label: "Label",
+        detail: "Detail",
         closure: "Closure",
         included: "Included",
       },
@@ -805,6 +812,7 @@ const en: Dictionary = {
         live: "{name}, {strength}. Turn it with your cursor or finger.",
         front: "{name} vial, {strength}",
         label: "Label of the {strength} presentation",
+        detail: "The label's paper, up close",
         closure: "Blue cap and aluminium collar",
         included: "What you receive with each vial. Sizes not to scale.",
       },
@@ -973,6 +981,7 @@ const en: Dictionary = {
       close: "Hide details for {name}",
       presentations: "Presentations",
       composition: "Composition",
+      choose: "{name} presentation",
       pack: "{n} vial",
       perVial: "{price} per vial",
     },
@@ -1051,21 +1060,19 @@ const en: Dictionary = {
       store: {
         eyebrow: "NEOGEN · Store",
         stats: "{products} compounds · {presentations} presentations · {areas} areas",
-        lede: "Peptides, metabolics, blends and laboratory materials. Every presentation with its price.",
         searchLabel: "Search the catalogue",
         searchPlaceholder: "Name or strength",
         searchSubmit: "Search",
         browseAll: "Browse the whole catalogue",
-        signature: {
-          label: "Signature compounds",
-          from: "From",
-        },
+        rowAlt: "Nine NEOGEN vials in a row on black; at the front, Retatrutide 60 mg.",
         areas: {
           index: "02",
           label: "Areas",
           title: "Shop by area",
           count: "{n} compounds",
           all: "View all compounds",
+          open: "Open the {area} page",
+          clear: "Clear filters",
         },
         collection: {
           index: "03",

@@ -1,0 +1,322 @@
+/*
+ * The areas' tiles, open and closed — see AreaRow.tsx.
+ *
+ * `--p` runs from 0 (open) to 1 (closed). Every size below is a line between
+ * its open and its closed value. The measures live on the aisle
+ * (`Storefront.module.css`), because what lands under the closed tiles needs
+ * their height too.
+ */
+
+.dock {
+  --p: 0;
+  position: relative;
+  z-index: var(--z-sticky);
+  block-size: var(--areas-bar);
+  margin-block-start: calc(var(--space-md) - var(--shelf-rise));
+  pointer-events: none;
+}
+
+.dock[data-live] {
+  position: sticky;
+  inset-block-start: var(--header-height);
+}
+
+.dock[data-searching] {
+  margin-block-start: 0;
+}
+
+.spacer {
+  block-size: calc(var(--areas-open) - var(--areas-bar));
+}
+
+/* The paper the closed tiles lie on: the results pass under it. */
+.dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--neogen-paper);
+  opacity: clamp(0, (var(--p) - 0.35) * 2.5, 1);
+}
+
+/* Its edge, once the last tile is inside it. */
+.dock::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 1px solid var(--border-default);
+  opacity: clamp(0, (var(--p) - 0.9) * 10, 1);
+}
+
+.box {
+  position: relative;
+}
+
+.list {
+  --gap: calc(var(--space-xs) + (var(--area-gap) - var(--space-xs)) * var(--p));
+  display: grid;
+  grid-template-columns: repeat(var(--area-cols), minmax(0, 1fr));
+  grid-auto-rows: calc(var(--area-open) + (var(--area-closed) - var(--area-open)) * var(--p));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(calc(var(--area-pad) * var(--p)));
+  pointer-events: auto;
+}
+
+.item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.tile {
+  --pad: clamp(0.4rem, 8cqi, 1rem);
+  --lift: 0px;
+  position: relative;
+  container-type: inline-size;
+  inline-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--area-line, var(--border-subtle));
+  border-block-start: 3px solid var(--area-hue);
+  border-radius: var(--radius-object);
+  background: linear-gradient(
+    180deg,
+    var(--neogen-paper) 35%,
+    color-mix(in oklab, var(--area-hue) 16%, var(--neogen-paper)) 100%
+  );
+  color: var(--ink-primary);
+  transition: border-color var(--motion-duration-base) var(--ease-standard);
+}
+
+.tile:hover {
+  border-color: var(--area-hue);
+}
+
+.tile[data-on] {
+  border-color: var(--area-mark);
+  box-shadow: inset 0 0 0 1px var(--area-mark);
+  background: color-mix(in oklab, var(--area-hue) 24%, var(--neogen-paper));
+}
+
+.button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.button:focus-visible,
+.open:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -4px;
+}
+
+.button > * {
+  position: absolute;
+}
+
+.icon,
+.index,
+.name,
+.count {
+  --pad: clamp(0.4rem, 8cqi, 1rem);
+}
+
+/* The symbol keeps its corner and comes down to the size of the name. */
+.icon {
+  --size: 2.5rem;
+  inline-size: var(--size);
+  block-size: var(--size);
+  inset-block-start: calc(
+    var(--space-2xs) + ((var(--area-closed) - 4px - var(--size)) / 2 - var(--space-2xs)) * var(--p)
+  );
+  inset-inline-end: var(--pad);
+  color: var(--area-mark);
+  scale: calc(1 - 0.42 * var(--p));
+  transform-origin: 100% 50%;
+}
+
+.name {
+  --line: 1.1875rem;
+  inset-block-start: calc(
+    3.375rem + ((var(--area-closed) - 4px - var(--line)) / 2 - 3.375rem) * var(--p)
+  );
+  inset-inline-start: var(--pad);
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  font-size: min(var(--text-lg), 13.5cqi);
+  line-height: var(--line);
+  text-transform: uppercase;
+  white-space: nowrap;
+  scale: calc(1 - 0.16 * var(--p));
+  transform-origin: 0 50%;
+}
+
+.index,
+.count {
+  inset-inline-start: var(--pad);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-secondary);
+  opacity: calc(1 - 2.6 * var(--p));
+}
+
+.index {
+  inset-block-start: 1.25rem;
+}
+
+.count {
+  inset-block-start: calc(4.75rem - 2rem * var(--p));
+  font-size: min(var(--text-2xs), 9cqi);
+  letter-spacing: 0.04em;
+}
+
+/* The vial goes down behind the tile's edge. */
+.foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  opacity: calc(1.4 - 1.8 * var(--p));
+  transform: translateY(calc(70% * var(--p)));
+}
+
+.cap {
+  inline-size: min(64cqi, 7rem);
+  margin-block-end: -1px;
+  transition: transform var(--motion-duration-slow) var(--ease-standard);
+}
+
+.tile:hover .cap,
+.tile[data-on] .cap {
+  transform: translateY(-4px);
+}
+
+.open {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  color: inherit;
+  font-size: var(--text-lg);
+  line-height: 1;
+  text-decoration: none;
+  opacity: calc(1 - 2.6 * var(--p));
+}
+
+.open span {
+  transition: transform var(--motion-duration-base) var(--ease-standard);
+}
+
+.open:hover span {
+  transform: translateX(0.1875rem);
+}
+
+.dock[data-compact] .open {
+  visibility: hidden;
+}
+
+/* Only once something is chosen, hanging from the closed tiles. */
+.clear {
+  position: absolute;
+  inset-block-start: calc(var(--areas-bar) + var(--space-2xs));
+  inset-inline-end: 0;
+  min-block-size: 2.25rem;
+  padding-inline: var(--space-sm);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--neogen-paper);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -0.5rem;
+  transition:
+    opacity 200ms var(--ease-standard),
+    translate 260ms var(--ease-settle),
+    visibility 200ms;
+}
+
+.dock[data-compact] .clear {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+  pointer-events: auto;
+}
+
+.clear:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* A phone: four across too, the symbol above the name. */
+@media (max-width: 29.999rem) {
+  .icon {
+    --size: 1.75rem;
+    inset-inline: var(--pad) auto;
+    inset-block-start: calc(var(--space-2xs) - 0.6rem * var(--p));
+    scale: calc(1 - 0.38 * var(--p));
+    transform-origin: 0 50%;
+  }
+
+  .name {
+    inset-block-start: calc(2.4rem - 1.1rem * var(--p));
+    font-size: 14.5cqi;
+    scale: none;
+  }
+
+  .index {
+    display: none;
+  }
+
+  .count {
+    inset-block-start: calc(3.5rem - 1rem * var(--p));
+    font-size: var(--text-2xs);
+  }
+
+  /* The figure alone: the word stays for a screen reader. */
+  .unit {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .foot {
+    justify-content: flex-start;
+    padding-inline-start: 0.4rem;
+  }
+
+  .open {
+    inline-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cap,
+  .clear,
+  .open span {
+    transition: none;
+  }
+
+  .tile:hover .cap,
+  .open:hover span {
+    transform: none;
+  }
+}

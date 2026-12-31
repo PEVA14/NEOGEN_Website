@@ -1,4 +1,11 @@
-import { BOX, CATALOGUE_STILLS, FRAME, PAD, catalogueFiles } from "@/content/media/catalogueStills";
+import {
+  BOX,
+  CATALOGUE_STILLS,
+  FRAME,
+  PAD,
+  SHELF_GROUND,
+  catalogueFiles,
+} from "@/content/media/catalogueStills";
 
 import MANIFEST from "./specimens.json";
 
@@ -18,10 +25,10 @@ export interface Specimen {
   frame: { width: number; height: number };
   /** The cut-out's box, in frame pixels and as fractions of the frame. */
   box: {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
+    left?: number;
+    top?: number;
+    width?: number;
+    height?: number;
     x: number;
     y: number;
     w: number;
@@ -82,9 +89,17 @@ export function specimenFor(slug: string): Specimen | null {
   const own = SPECIMENS[slug];
   if (own) return own;
   if (!Object.hasOwn(CATALOGUE_STILLS, slug)) return null;
-  const { ground, specimen } = catalogueFiles(slug);
-  return { ground, specimen, ...CATALOGUE_CUT };
+  /* Every vial stands on the one photographed shelf; the label a card shows is
+     its presentation's own cut-out, handed to it by the server. */
+  return { ground: SHELF_GROUND, specimen: catalogueFiles(slug).specimen, ...CATALOGUE_CUT };
 }
+
+/** A flagship vial on the shelf: the same cut as every other product's. */
+export const onShelf = (specimen: string): Specimen => ({
+  ground: SHELF_GROUND,
+  specimen,
+  ...CATALOGUE_CUT,
+});
 
 /*
  * View-transition names, one family per product. A name must be unique on a

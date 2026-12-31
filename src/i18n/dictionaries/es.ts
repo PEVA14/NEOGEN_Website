@@ -721,6 +721,12 @@ const es = {
      * Every figure in these strings is filled from the registry; nothing here
      * states a claim, a promise or a popularity signal.
      */
+    line: {
+      title: "Del",
+      emphasis: "catálogo",
+      action: "Ver los {n} compuestos",
+      swipe: "Desliza para ver los seis",
+    },
     gateway: {
       index: "01",
       label: "Explora",
@@ -835,6 +841,7 @@ const es = {
         live: "3D",
         front: "Frente",
         label: "Etiqueta",
+        detail: "Detalle",
         closure: "Cierre",
         included: "Incluido",
       },
@@ -842,6 +849,7 @@ const es = {
         live: "{name}, {strength}. Gíralo con el cursor o el dedo.",
         front: "Vial de {name}, {strength}",
         label: "Etiqueta de la presentación de {strength}",
+        detail: "El papel de la etiqueta, de cerca",
         closure: "Tapa azul y casquillo de aluminio",
         included: "Lo que recibes por cada vial. Tamaños no a escala.",
       },
@@ -1037,6 +1045,7 @@ const es = {
       close: "Ocultar detalles de {name}",
       presentations: "Presentaciones",
       composition: "Composición",
+      choose: "Presentación de {name}",
       /* Se vende por vial: siempre "1 vial". */
       pack: "{n} vial",
       /* "$390 por vial" */
@@ -1138,21 +1147,19 @@ const es = {
       store: {
         eyebrow: "NEOGEN · Tienda",
         stats: "{products} compuestos · {presentations} presentaciones · {areas} áreas",
-        lede: "Péptidos, metabólicos, mezclas y materiales de laboratorio. Cada presentación con su precio.",
         searchLabel: "Buscar en el catálogo",
         searchPlaceholder: "Nombre o concentración",
         searchSubmit: "Buscar",
         browseAll: "Ver todo el catálogo",
-        signature: {
-          label: "Compuestos insignia",
-          from: "Desde",
-        },
+        rowAlt: "Nueve viales NEOGEN en fila sobre fondo negro; al frente, Retatrutide de 60 mg.",
         areas: {
           index: "02",
           label: "Áreas",
           title: "Compra por área",
           count: "{n} compuestos",
           all: "Ver todos los compuestos",
+          open: "Abrir la página de {area}",
+          clear: "Limpiar filtros",
         },
         collection: {
           index: "03",

@@ -110,6 +110,10 @@
   color: var(--ink-primary);
 }
 
+.word {
+  display: inline-flex;
+}
+
 /*
  * The wordmark is preceded by the brand mark — the molecule.
  *

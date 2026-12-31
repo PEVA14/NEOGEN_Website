@@ -7,6 +7,12 @@ import { specimenFor } from "./specimens";
 
 const warmed = new Set<string>();
 
+/** The presentation the page will open on, where it is not the catalogue's own cut. */
+export interface Arriving {
+  front?: string;
+  standIn?: string;
+}
+
 /**
  * WARM THE DESTINATION'S PICTURES ON INTENT.
  *
@@ -21,19 +27,23 @@ const warmed = new Set<string>();
  * `srcset` and `sizes` the page will use, via `getImageProps`, so the browser
  * picks the same candidate and the page finds it in the cache.
  */
-export function warmDestination(slug: string, flagship: boolean): void {
-  if (warmed.has(slug)) return;
+export function warmDestination(slug: string, flagship: boolean, arriving?: Arriving): void {
+  const key = `${slug} ${(flagship ? arriving?.standIn : arriving?.front) ?? ""}`;
+  if (warmed.has(key)) return;
   const specimen = specimenFor(slug);
   if (!specimen) return;
-  warmed.add(slug);
+  warmed.add(key);
 
   const wanted = flagship
     ? specimen.stage
-      ? [{ src: specimen.stage.src, sizes: stageSizes(specimen.stage) }]
+      ? [{ src: arriving?.standIn ?? specimen.stage.src, sizes: stageSizes(specimen.stage) }]
       : []
     : [
         { src: specimen.ground, sizes: PLATE_SIZES },
-        { src: specimen.specimen, sizes: scaleSizes(PLATE_SIZES, specimen.box.w) },
+        {
+          src: arriving?.front ?? specimen.specimen,
+          sizes: scaleSizes(PLATE_SIZES, specimen.box.w),
+        },
       ];
 
   for (const { src, sizes } of wanted) {

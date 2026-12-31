@@ -124,6 +124,15 @@ const CORE_GLOW = 5.5;
  * thickness, curvature and edges readable — a point or directional light gives
  * one small hotspot and leaves the body of the glass undefined.
  */
+/*
+ * THE HERO'S LIGHT. The same four sources, re-balanced: less from the front,
+ * more from behind and above, so the glass is drawn by its edges and the metal
+ * ring carries the highlight. Only intensities differ; the number of lights is
+ * part of every shader program, and the page's stages share one canvas.
+ */
+const EVEN_LIGHT = { key: 1, rim: 1, fill: 1, top: 1 };
+const HERO_LIGHT = { key: 0.82, rim: 1.6, fill: 0.75, top: 3.4 };
+
 function StudioLights({
   palette,
   environment,
@@ -140,6 +149,7 @@ function StudioLights({
   variant: StageVariant;
 }) {
   const track = useMemo(() => poseTrack(tier, variant), [tier, variant]);
+  const lit = variant === "hero" ? HERO_LIGHT : EVEN_LIGHT;
 
   const keyLight = useRef<RectAreaLight>(null);
   const rimLight = useRef<RectAreaLight>(null);
@@ -172,7 +182,7 @@ function StudioLights({
     const light = rimLight.current;
     if (light) {
       const at = reducedMotion ? restingProgress(variant) : progress.current;
-      const target = sampleTrack(at, track.rimIntensity);
+      const target = sampleTrack(at, track.rimIntensity) * lit.rim;
       light.intensity = reducedMotion ? target : MathUtils.damp(light.intensity, target, 3, delta);
     }
 
@@ -196,7 +206,7 @@ function StudioLights({
         position={RIG.key.position}
         width={RIG.key.width}
         height={RIG.key.height}
-        intensity={8 * environment.keyLightIntensity}
+        intensity={8 * environment.keyLightIntensity * lit.key}
         color={KEY_TINT[environment.lightTemperature]}
       />
       <rectAreaLight
@@ -204,7 +214,7 @@ function StudioLights({
         position={RIG.rim.position}
         width={RIG.rim.width}
         height={RIG.rim.height}
-        intensity={sampleTrack(restingProgress(variant), track.rimIntensity)}
+        intensity={sampleTrack(restingProgress(variant), track.rimIntensity) * lit.rim}
         color={palette.accent}
       />
       {/* Neutral front-right fill. Colourless, so the body of the glass has a
@@ -214,7 +224,7 @@ function StudioLights({
         position={RIG.fill.position}
         width={RIG.fill.width}
         height={RIG.fill.height}
-        intensity={3}
+        intensity={3 * lit.fill}
         color="#ffffff"
       />
       <rectAreaLight
@@ -222,7 +232,7 @@ function StudioLights({
         position={RIG.top.position}
         width={RIG.top.width}
         height={RIG.top.height}
-        intensity={1.5}
+        intensity={1.5 * lit.top}
         color={palette.light}
       />
       {environment.atmosphere === "luminous" ? (

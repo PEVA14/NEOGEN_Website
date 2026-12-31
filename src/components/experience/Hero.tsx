@@ -8,6 +8,8 @@ import { HeroStage } from "./HeroStage";
 import { ScrollCueLine } from "./ScrollCueLine";
 import styles from "./Hero.module.css";
 
+import { WordmarkLetter } from "@/components/brand/Wordmark";
+
 export interface HeroCopy {
   eyebrow: string;
   title: string;
@@ -50,6 +52,10 @@ export function Hero({ copy }: { copy: HeroCopy }) {
       className={styles.section}
     >
       <div className={styles.viewport}>
+        {/* The room's light: one source high behind the vial, and what of it
+            reaches the floor. The live vial's own rig answers it. */}
+        <div className={styles.light} aria-hidden="true" />
+
         {/*
          * Layer 0 — the structure. Four hairlines on the column positions, so
          * the poster has a visible grid for the product to cross. This is the
@@ -70,10 +76,14 @@ export function Hero({ copy }: { copy: HeroCopy }) {
          * read as a crop of something larger.
          */}
         <div className={styles.wordmarkLayer} aria-hidden="true">
-          {/* `data-hero-condense`: on scroll the mark condenses and the header's
-              wordmark lands in its place (motion.css). Cinematic tier. */}
+          {/* `data-hero-condense`: on scroll its letters come down the page and
+              set themselves behind the six vials (`HeroHandoff`). */}
           <span className={styles.wordmark} data-hero-condense="" data-motion="cinematic">
-            {copy.title}
+            {[..."NEOGEN"].map((_, i) => (
+              <span key={i} className={styles.letter} data-hero-letter="">
+                <WordmarkLetter index={i} />
+              </span>
+            ))}
           </span>
         </div>
 

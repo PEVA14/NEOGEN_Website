@@ -4,17 +4,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { ValueRoll } from "@/components/motion/ValueRoll";
+import { intendPresentation } from "@/components/commerce/presentationIntent";
 import { Mono } from "@/components/typography";
 import { AreaTag } from "@/components/ui/AreaSignet";
 import { SimpleEffects } from "@/components/ui/SimpleEffects";
 import { SpecimenPlate } from "@/components/ui/SpecimenPlate";
 import { WorldDot } from "@/components/ui/WorldDot";
+import { sceneFor } from "@/content/media/scenes";
 import { CARD_SIZES, commerceStill, productMedia, stillMedia } from "@/content/media";
 import { arm, useArmed, useReleaseKey } from "@/components/vial-transition/armed";
 import { boxOf, markIncoming } from "@/components/vial-transition/incoming";
 import { SPECIMEN_NAVIGATION } from "@/components/vial-transition/PageTransition";
 import { SpecimenLayers } from "@/components/vial-transition/SpecimenLayers";
-import { names, specimenFor } from "@/components/vial-transition/specimens";
+import { names, onShelf, specimenFor } from "@/components/vial-transition/specimens";
 import { warmDestination } from "@/components/vial-transition/warm";
 
 import styles from "./ProductCard.module.css";
@@ -39,6 +42,24 @@ import type { Locale } from "@/i18n/config";
  * it, not by the product's own record.
  */
 export type ProductCardFormat = "standard" | "feature" | "flagship";
+
+/**
+ * One presentation as a store card shows it: its label in the picture, its
+ * price, and the pictures its product page will open on. Built on the server
+ * (`server/catalog`), which is the only place that knows the files.
+ */
+export interface CardFace {
+  id: string;
+  /** "10 mg". */
+  label: string;
+  price: string | null;
+  /** The vial wearing this presentation's label; null where it was not photographed. */
+  front: string | null;
+  /** A flagship's vial, lit by its own set. */
+  scene?: string;
+  /** A flagship's stand-in on its product page, when it is not the default one. */
+  standIn?: string;
+}
 
 /**
  * What a card reveals beyond its face. Built on the server by
@@ -68,6 +89,8 @@ export interface CardDetailsCopy {
   close: string;
   presentations: string;
   composition: string;
+  /** "Presentación de {name}" — the selector's accessible name. */
+  choose: string;
 }
 
 export interface ProductCardProps {
@@ -124,6 +147,11 @@ export interface ProductCardProps {
   details?: CardDetails;
   detailsCopy?: CardDetailsCopy;
   /**
+   * The store card's presentations. With them the card carries a selector, and
+   * its picture, its label and its price always state the same one.
+   */
+  faces?: readonly CardFace[];
+  /**
    * "store": the /productos storefront card — a softened product surface, the
    * price as the commercial line's headline and a compact square action in
    * place of the full-width bar. Everywhere else keeps the default card until
@@ -138,6 +166,9 @@ export interface ProductCardProps {
    */
   transition?: boolean;
 }
+
+/** A double card is half a wide grid, or a phone's whole width, cropped by height. */
+const SCENE_SIZES = "(min-width: 80rem) 60rem, (min-width: 40rem) 70vw, 150vw";
 
 /**
  * THE PRODUCT CARD — one shared architecture, no bespoke card per flagship.
@@ -187,6 +218,7 @@ export function ProductCard({
   format = "standard",
   details,
   detailsCopy,
+  faces,
   variant = "default",
   transition = false,
 }: ProductCardProps) {
@@ -208,7 +240,18 @@ export function ProductCard({
   const Heading = `h${headingLevel}` as "h2" | "h3";
   /* A studio still that has been split into set + object. Never a
      photograph: only renders are split. */
-  const specimen = transition && image && !productMedia(slug).primary ? specimenFor(slug) : null;
+  const [pickedId, setPickedId] = useState(faces?.[0]?.id);
+  const face = faces?.find((item) => item.id === pickedId) ?? faces?.[0];
+  const scene = format === "flagship" && face?.scene ? sceneFor(slug, "wide") : null;
+  const base = transition && image && !productMedia(slug).primary ? specimenFor(slug) : null;
+  const specimen =
+    scene && face?.scene
+      ? { ...scene, specimen: face.scene, frame: scene.frame }
+      : base && face?.front
+        ? onShelf(face.front)
+        : base;
+  const arriving = { front: face?.front ?? undefined, standIn: face?.standIn };
+  const warmPages = () => warmDestination(slug, format === "flagship" && world !== null, arriving);
   const card = useRef<HTMLElement>(null);
   /* This card names its specimen only once tapped — the strip above the
      grid shows the same products, and a name may appear once. See `armed.ts`. */
@@ -223,16 +266,20 @@ export function ProductCard({
    * none, and a quick click gives the fetch no time — measured, the flight then
    * waited 0.5–0.8s for React to see the product page's images load.
    */
+  const splits = specimen !== null;
   useEffect(() => {
     const node = card.current;
-    if (!specimen || !node) return;
+    if (!splits || !node) return;
     let timer = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
         window.clearTimeout(timer);
         if (!entry?.isIntersecting) return;
         timer = window.setTimeout(() => {
-          warmDestination(slug, format === "flagship" && world !== null);
+          warmDestination(slug, format === "flagship" && world !== null, {
+            front: face?.front ?? undefined,
+            standIn: face?.standIn,
+          });
           observer.disconnect();
         }, 400);
       },
@@ -243,7 +290,7 @@ export function ProductCard({
       window.clearTimeout(timer);
       observer.disconnect();
     };
-  }, [specimen, slug, format, world]);
+  }, [splits, slug, format, world, face?.front, face?.standIn]);
 
   /*
    * WARM THE DESTINATION ON INTENT. A pointer settling on a card, or the CTA
@@ -257,7 +304,7 @@ export function ProductCard({
   const warm = () => {
     // The vial transition: the product page's pictures, so the flight
     // does not wait for them. Independent of the 3D warm-up below.
-    if (transition) warmDestination(slug, format === "flagship" && world !== null);
+    if (transition) warmPages();
     if (warmed.current) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
       .connection;
@@ -282,6 +329,8 @@ export function ProductCard({
       data-world={format === "flagship" ? (world ?? undefined) : undefined}
       data-reveal={reveals ? (open ? "open" : "closed") : undefined}
       data-variant={variant === "store" ? "store" : undefined}
+      data-picks={face ? "" : undefined}
+      data-scene={scene ? "" : undefined}
       /* The store card carries its area, so its grounds can grade toward the
          area's hue. A signature card's world ground is left alone. */
       data-area={variant === "store" && format !== "flagship" ? (areaId ?? undefined) : undefined}
@@ -303,6 +352,7 @@ export function ProductCard({
         onClick={
           transition
             ? (event) => {
+                intendPresentation(face?.id);
                 arm(armKey);
                 const media = event.currentTarget.querySelector(`.${styles.media}`);
                 markIncoming(slug, boxOf(media), boxOf(media?.querySelector("[data-specimen]")));
@@ -318,8 +368,8 @@ export function ProductCard({
               slug={slug}
               specimen={specimen}
               alt={image.alt}
-              variant="card"
-              sizes={CARD_SIZES}
+              variant={scene ? "scene" : "card"}
+              sizes={scene ? SCENE_SIZES : CARD_SIZES}
               world={format === "flagship" && world !== null}
               named={armed}
             />
@@ -390,30 +440,71 @@ export function ProductCard({
 
           {/* The commercial line: range on the left, price on the right, on
               one baseline above the action. */}
-          <span className={styles.commerce}>
-            {presentationRange ? (
-              <Mono size="2xs" className={styles.range}>
-                {presentationRange}
-              </Mono>
-            ) : (
-              <span />
-            )}
-            {price ? (
-              <span className={styles.price}>
-                {priceFrom ? <span className={styles.priceFrom}>{priceFrom} </span> : null}
-                {price}
-              </span>
-            ) : null}
-            {variant === "store" ? (
-              <span className={styles.go} aria-hidden="true">
-                →
-              </span>
-            ) : null}
-          </span>
+          {face ? null : (
+            <span className={styles.commerce}>
+              {presentationRange ? (
+                <Mono size="2xs" className={styles.range}>
+                  {presentationRange}
+                </Mono>
+              ) : (
+                <span />
+              )}
+              {price ? (
+                <span className={styles.price}>
+                  {priceFrom ? <span className={styles.priceFrom}>{priceFrom} </span> : null}
+                  {price}
+                </span>
+              ) : null}
+              {variant === "store" ? (
+                <span className={styles.go} aria-hidden="true">
+                  →
+                </span>
+              ) : null}
+            </span>
+          )}
         </span>
 
         <span className={styles.cta}>{ctaLabel}</span>
       </Link>
+
+      {/*
+       * THE CHOICE, beside the link and not inside it: a control in an anchor
+       * is invalid. The link still covers the whole card (`.link::after`); only
+       * the selector stands above it.
+       */}
+      {face && faces ? (
+        <div className={styles.buy}>
+          <span className={styles.pick}>
+            {faces.length > 1 ? (
+              <select
+                value={face.id}
+                aria-label={detailsCopy?.choose.replace("{name}", name)}
+                className={styles.pickInput}
+                onChange={(event) => setPickedId(event.target.value)}
+              >
+                {faces.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className={styles.pickOnly}>{face.label}</span>
+            )}
+            {details?.pack ? <span className={styles.pack}>{details.pack}</span> : null}
+          </span>
+          {face.price ? (
+            <span className={styles.price}>
+              <ValueRoll value={face.price} />
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className={styles.go} aria-hidden="true">
+            →
+          </span>
+        </div>
+      ) : null}
 
       {reveals && details && detailsCopy ? (
         <>

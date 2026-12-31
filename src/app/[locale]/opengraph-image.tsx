@@ -1,3 +1,4 @@
+import { wordmarkLetters } from "@/components/brand/Wordmark";
 import { ImageResponse } from "next/og";
 
 import { isLocale, locales } from "@/i18n/config";
@@ -54,6 +55,7 @@ export default async function OpengraphImage({
   const { locale } = await params;
   const dict = await getDictionary(isLocale(locale) ? locale : "es");
   const font = await loadDisplayFont();
+  const letters = wordmarkLetters();
 
   return new ImageResponse(
     <div
@@ -71,9 +73,12 @@ export default async function OpengraphImage({
     >
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         <div style={{ width: 24, height: 24, borderRadius: 999, backgroundColor: "#111111" }} />
-        <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: "0.02em" }}>
-          {dict.meta.siteName}
-        </div>
+        {/* The logo's own letters (`brand/letterforms`). */}
+        <svg width={223} height={36} viewBox="0 -18 6169 1036" fill="#111111">
+          {letters.map(({ at, d }) => (
+            <path key={at} fillRule="evenodd" transform={`translate(${at} 0)`} d={d} />
+          ))}
+        </svg>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>

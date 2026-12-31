@@ -30,6 +30,29 @@
   translate: -50% -50%;
 }
 
+/*
+ * A flagship's set covers its card whole. As large as covering takes, then
+ * slid so the vial stands where the card wants it (`--at`), never past an edge.
+ */
+.frame[data-variant="scene"] {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+.frame[data-variant="scene"] > .fit {
+  --wide: max(100cqi, 100cqb * var(--ratio));
+  inset-block-start: 50%;
+  inset-inline-start: clamp(
+    100cqi - var(--wide),
+    var(--at, 27cqi) - var(--vial-x) * var(--wide),
+    0px
+  );
+  inline-size: var(--wide);
+  aspect-ratio: var(--ratio);
+  translate: 0 -50%;
+}
+
 .ground {
   object-fit: cover;
 }

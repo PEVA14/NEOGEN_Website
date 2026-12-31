@@ -1,0 +1,290 @@
+{
+ "semaglutide": [
+  "semaglutide-5mg",
+  "semaglutide-10mg",
+  "semaglutide-20mg",
+  "semaglutide-30mg"
+ ],
+ "tirzepatide": [
+  "tirzepatide-5mg",
+  "tirzepatide-10mg",
+  "tirzepatide-15mg",
+  "tirzepatide-20mg",
+  "tirzepatide-30mg",
+  "tirzepatide-40mg",
+  "tirzepatide-60mg"
+ ],
+ "reta": [
+  "reta-5mg",
+  "reta-10mg",
+  "reta-15mg",
+  "reta-20mg",
+  "reta-30mg",
+  "reta-40mg",
+  "reta-60mg"
+ ],
+ "cagrilintide": [
+  "cagrilintide-5mg",
+  "cagrilintide-10mg",
+  "cagrilintide-20mg"
+ ],
+ "survodutide": [
+  "survodutide-10mg"
+ ],
+ "mazdutide": [
+  "mazdutide-5mg",
+  "mazdutide-10mg"
+ ],
+ "bpc157": [
+  "bpc157-5mg",
+  "bpc157-10mg"
+ ],
+ "tb500": [
+  "tb500-5mg",
+  "tb500-10mg"
+ ],
+ "bpc-5mg-tb-5mg": [
+  "bpc-5mg-tb-5mg-5-5mg"
+ ],
+ "bpc-10mg-tb-10mg": [
+  "bpc-10mg-tb-10mg-10-10mg"
+ ],
+ "melanotan-1": [
+  "melanotan-1-10mg"
+ ],
+ "melanotan-2": [
+  "melanotan-2-10mg"
+ ],
+ "mgf": [
+  "mgf-2mg"
+ ],
+ "peg-mgf": [
+  "peg-mgf-2mg"
+ ],
+ "hcg": [
+  "hcg-5000iu",
+  "hcg-10000iu"
+ ],
+ "hmg": [
+  "hmg-75iu"
+ ],
+ "hgh-fragment-176-191": [
+  "hgh-fragment-176-191-5mg",
+  "hgh-fragment-176-191-10mg"
+ ],
+ "follistatin-344": [
+  "follistatin-344-1mg"
+ ],
+ "glow": [
+  "glow-70mg"
+ ],
+ "klow": [
+  "klow-80mg"
+ ],
+ "tesamorelin": [
+  "tesamorelin-5mg",
+  "tesamorelin-10mg",
+  "tesamorelin-20mg"
+ ],
+ "ipamorelin": [
+  "ipamorelin-5mg",
+  "ipamorelin-10mg"
+ ],
+ "sermorelin": [
+  "sermorelin-5mg",
+  "sermorelin-10mg"
+ ],
+ "thymalin": [
+  "thymalin-10mg"
+ ],
+ "cjc-1295-with-dac": [
+  "cjc-1295-with-dac-5mg"
+ ],
+ "cjc-1295-without-dac": [
+  "cjc-1295-without-dac-5mg",
+  "cjc-1295-without-dac-10mg"
+ ],
+ "cjc-1295-without-dac-ipamorelin": [
+  "cjc-1295-without-dac-ipamorelin-5-5mg",
+  "cjc-1295-without-dac-ipamorelin-10-10mg"
+ ],
+ "dermorphin": [
+  "dermorphin-10mg"
+ ],
+ "vesugen": [
+  "vesugen-10mg",
+  "vesugen-20mg"
+ ],
+ "aod9604": [
+  "aod9604-5mg",
+  "aod9604-10mg"
+ ],
+ "epithalon": [
+  "epithalon-10mg",
+  "epithalon-50mg"
+ ],
+ "ghrp-2-acetate": [
+  "ghrp-2-acetate-5mg",
+  "ghrp-2-acetate-10mg"
+ ],
+ "ghrp-6-acetate": [
+  "ghrp-6-acetate-5mg",
+  "ghrp-6-acetate-10mg"
+ ],
+ "hexarelin-acetate": [
+  "hexarelin-acetate-5mg"
+ ],
+ "ghk-cu": [
+  "ghk-cu-50mg",
+  "ghk-cu-100mg"
+ ],
+ "ahk-cu": [
+  "ahk-cu-50mg",
+  "ahk-cu-100mg"
+ ],
+ "igf-1lr3": [
+  "igf-1lr3-1mg",
+  "igf-1lr3-0.1mg"
+ ],
+ "kisspeptin-10": [
+  "kisspeptin-10-5mg",
+  "kisspeptin-10-10mg"
+ ],
+ "nad": [
+  "nad-500mg",
+  "nad-1000mg"
+ ],
+ "mots-c": [
+  "mots-c-10mg",
+  "mots-c-20mg",
+  "mots-c-40mg"
+ ],
+ "thymosin-alpha-1": [
+  "thymosin-alpha-1-5mg",
+  "thymosin-alpha-1-10mg"
+ ],
+ "pt141": [
+  "pt141-10mg"
+ ],
+ "5-amino-1mq": [
+  "5-amino-1mq-5mg",
+  "5-amino-1mq-10mg",
+  "5-amino-1mq-50mg"
+ ],
+ "pe-22-28": [
+  "pe-22-28-10mg"
+ ],
+ "humanin": [
+  "humanin-10mg"
+ ],
+ "cerebrolysin": [
+  "cerebrolysin-60mg"
+ ],
+ "cardiogen": [
+  "cardiogen-20mg"
+ ],
+ "cortagen": [
+  "cortagen-20mg"
+ ],
+ "crystagen": [
+  "crystagen-20mg"
+ ],
+ "gdf-8": [
+  "gdf-8-1mg"
+ ],
+ "melatonin": [
+  "melatonin-10mg"
+ ],
+ "gonadorelin-acetate": [
+  "gonadorelin-acetate-2mg",
+  "gonadorelin-acetate-5mg"
+ ],
+ "p21-p021": [
+  "p21-p021-5mg"
+ ],
+ "snap-8": [
+  "snap-8-10mg"
+ ],
+ "adipotide-fttp": [
+  "adipotide-fttp-5mg",
+  "adipotide-fttp-10mg"
+ ],
+ "ace-031": [
+  "ace-031-1mg"
+ ],
+ "selank": [
+  "selank-5mg",
+  "selank-10mg"
+ ],
+ "semax": [
+  "semax-5mg",
+  "semax-10mg"
+ ],
+ "selank-semax": [
+  "selank-semax-10-10mg"
+ ],
+ "oxytocin-acetate": [
+  "oxytocin-acetate-5mg",
+  "oxytocin-acetate-10mg"
+ ],
+ "ss-31": [
+  "ss-31-10mg",
+  "ss-31-50mg"
+ ],
+ "slu-pp-332": [
+  "slu-pp-332-5mg"
+ ],
+ "b12-methylcobalamin": [
+  "b12-methylcobalamin-10mg"
+ ],
+ "pinealon": [
+  "pinealon-10mg"
+ ],
+ "lemon-bottle": [
+  "lemon-bottle-10mg"
+ ],
+ "kpv": [
+  "kpv-10mg"
+ ],
+ "vip": [
+  "vip-5mg",
+  "vip-10mg"
+ ],
+ "ara-290": [
+  "ara-290-10mg"
+ ],
+ "fox04-dir": [
+  "fox04-dir-10mg"
+ ],
+ "glutathione": [
+  "glutathione-600mg",
+  "glutathione-1200mg",
+  "glutathione-1500mg"
+ ],
+ "ll-37": [
+  "ll-37-5mg"
+ ],
+ "dsip": [
+  "dsip-5mg",
+  "dsip-10mg"
+ ],
+ "dihexa": [
+  "dihexa-10mg"
+ ],
+ "cartalax": [
+  "cartalax-20mg"
+ ],
+ "adamax-without-adamantane": [
+  "adamax-without-adamantane-10mg"
+ ],
+ "adamax-with-adamantane": [
+  "adamax-with-adamantane-5mg",
+  "adamax-with-adamantane-10mg"
+ ],
+ "lipo-c-without-b12": [
+  "lipo-c-without-b12-15-50-50-5mg"
+ ],
+ "lipo-c-with-b12": [
+  "lipo-c-with-b12-15-50-50-5-1mg"
+ ]
+}

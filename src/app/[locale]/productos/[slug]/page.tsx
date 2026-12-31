@@ -34,12 +34,15 @@ import type { GalleryMedia } from "@/components/product/gallery/ProductGallery";
 import {
   CLOSURE_FILE,
   frontFile,
-  frontGround,
+  detailFile,
   inRenderedVial,
+  isPhotographed,
   labelFile,
 } from "@/content/media/presentationStills";
 import { comesWithGift } from "@/domain/gift";
 import { fulfilmentFacts, priorityZone, supports } from "@/domain/fulfilment";
+import { SHELF_GROUND } from "@/content/media/catalogueStills";
+import { standInFile } from "@/content/media/standIns";
 import { commerceStill, galleryImages, productMedia, resolveStageStill } from "@/content/media";
 import { ProductBench, type BenchSpecimen } from "@/components/product/bench/ProductBench";
 import { CatalogueDirectory, type DirectoryGroup } from "@/components/product/CatalogueDirectory";
@@ -247,7 +250,10 @@ export default async function ProductPage({
   const ownFront = product.variants.length === 1 && !world ? cut?.specimen : null;
   const gift = comesWithGift(product.slug) ? siteConfig.gift : null;
   const giftImage = frontFile(siteConfig.gift.slug, siteConfig.gift.variantId);
-  const frontOf = (variantId: string) => ownFront ?? frontFile(product.slug, variantId);
+  const frontOf = (variantId: string) =>
+    isPhotographed(variantId)
+      ? frontFile(product.slug, variantId)
+      : (ownFront ?? frontFile(product.slug, variantId));
   const galleryMedia: GalleryMedia = {
     name: product.name,
     presentations: product.variants.map((v) => ({
@@ -255,9 +261,11 @@ export default async function ProductPage({
       strength: formatStrength(v.strength),
       front: frontOf(v.id),
       label: labelFile(product.slug, v.id),
+      detail: detailFile(product.slug, v.id),
+      standIn: standInFile(product.slug, v.id),
       sameVial: inRenderedVial(v.strength),
     })),
-    ground: world || !cut ? frontGround(product.slug) : cut.ground,
+    ground: SHELF_GROUND,
     closure: CLOSURE_FILE,
     gift: gift
       ? {

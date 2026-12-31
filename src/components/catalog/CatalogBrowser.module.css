@@ -815,7 +815,7 @@
   }
 
   .browser[data-variant="store"] .layout[data-panel="hidden"] .grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -828,12 +828,8 @@
   display: none;
 }
 
-/* Signature products take two columns. `dense` lets the next standard cards
-   fill the gap a wide cell would otherwise leave at a row's end. */
-.browser[data-variant="store"] .grid {
-  grid-auto-flow: row dense;
-}
-
+/* Signature products take two columns. The list is already in an order that
+   leaves no hole (`arrange.ts`), so what is seen is what is read. */
 .browser[data-variant="store"] .cell[data-feature] {
   grid-column: span 2;
 }
@@ -961,5 +957,18 @@ li[data-area] > .option[data-empty] .optionIcon {
 @media (prefers-reduced-motion: reduce) {
   li[data-area] > .option {
     transition: none;
+  }
+}
+
+/* In the store the areas' closed tiles stand under the header: what sticks or lands
+   starts below it. */
+.browser[data-variant="store"] .results {
+  scroll-margin-block-start: calc(var(--areas-bar, 0px) - var(--space-sm));
+}
+
+@media (min-width: 64rem) {
+  .browser[data-variant="store"] .sheet {
+    inset-block-start: calc(var(--header-height) + var(--areas-bar, 0px) + var(--space-md));
+    max-block-size: calc(100dvh - var(--header-height) - var(--areas-bar, 0px) - var(--space-xl));
   }
 }

@@ -1,6 +1,6 @@
 import { matchesText } from "@/lib/search";
 
-import type { CardDetails } from "@/components/ui/ProductCard";
+import type { CardDetails, CardFace } from "@/components/ui/ProductCard";
 import type { RegisterPresentation } from "@/domain/storefront";
 import type { WorldId } from "@/config/worlds";
 
@@ -81,6 +81,8 @@ export interface CatalogProduct {
   ctaLabel: string;
   /** What the card reveals on hover, focus or tap. See `server/catalog#cardDetails`. */
   details?: CardDetails;
+  /** Its presentations, each with its own label picture and price. */
+  faces?: readonly CardFace[];
 }
 
 export const LIST_FACETS = ["area", "category", "type", "format", "vials", "availability"] as const;

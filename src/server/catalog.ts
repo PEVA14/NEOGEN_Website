@@ -2,6 +2,9 @@ import "server-only";
 
 import { publicSimpleEffects } from "@/content/effects";
 import { stillMedia } from "@/content/media";
+import { frontFile, isPhotographed } from "@/content/media/presentationStills";
+import { sceneFile } from "@/content/media/scenes";
+import { standInFile } from "@/content/media/standIns";
 import { OVERVIEWS, publicCopy, publicStudiedFor, type ProductOverview } from "@/content/overview";
 import { formatStrength, presentationRange, productType, type Product } from "@/data/catalog";
 import { formatPrice, getPrices, type Money } from "@/data/commerce";
@@ -14,7 +17,7 @@ import { availabilityFor } from "@/server/availability";
 import { routes } from "@/config/routes";
 
 import type { AvailabilityValue, CatalogProduct, StrengthKind } from "@/components/catalog/filters";
-import type { CardDetails, CardDetailsCopy } from "@/components/ui/ProductCard";
+import type { CardDetails, CardDetailsCopy, CardFace } from "@/components/ui/ProductCard";
 import type { Dictionary } from "@/i18n/types";
 
 /**
@@ -106,6 +109,33 @@ export async function catalogEntries(
       photographed: stillMedia(product.slug).kind === "image",
       ctaLabel: dict.home.products.cta,
       details: cardDetails(product, { locale, dict, prices, overviews }),
+      faces: cardFaces(product, prices, tag),
+    };
+  });
+}
+
+/** Each presentation as its card shows it: strength, price, and the pictures that print it. */
+function cardFaces(
+  product: Product,
+  prices: ReadonlyMap<string, Money | null>,
+  tag: string,
+): CardFace[] {
+  return product.variants.map((variant, i) => {
+    const price = prices.get(variant.id) ?? null;
+    return {
+      id: variant.id,
+      label: formatStrength(variant.strength),
+      price: price ? formatPrice(price, tag) : null,
+      front:
+        isPhotographed(variant.id) || product.variants.length > 1
+          ? frontFile(product.slug, variant.id)
+          : null,
+      ...(product.world
+        ? {
+            scene: sceneFile(product.slug, variant.id),
+            standIn: i > 0 ? (standInFile(product.slug, variant.id) ?? undefined) : undefined,
+          }
+        : null),
     };
   });
 }
@@ -186,6 +216,7 @@ export function cardDetailsCopy(dict: Dictionary): CardDetailsCopy {
     close: card.close,
     presentations: card.presentations,
     composition: card.composition,
+    choose: card.choose,
   };
 }
 

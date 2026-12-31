@@ -43,7 +43,7 @@ one (see 3 below) — there is deliberately no way-back flight.
   hand-off to the 3D, and the manifest `specimens.json`.
 - `components/ui/ProductCard.tsx` — `transition` prop; two-layer still; names; warm-up
 - `components/catalog/CatalogBrowser.tsx` — the grid passes `transition`
-- `components/catalog/Storefront.tsx` — the masthead strip travels too (`SpecimenLink`)
+- `components/catalog/Storefront.tsx` — the areas and the shelf; the masthead carries no product
 - `app/[locale]/productos/[slug]/page.tsx` — the related and materials rows pass
   `transition` (owner, 2026-10-03); a product page's own cards are standard
   cards, so a flagship's world comes in with the page rather than out of the card
@@ -124,8 +124,8 @@ and the registered still on disk (JPEG noise measures 0.4–0.6 / 255).
    may appear once. So cards are ARMED on tap (`armed.ts`): only the tapped
    copy names its specimen and world; every other copy keeps its boundaries
    with `name="auto"`, which pairs with nothing (a boundary that appeared on
-   tap would remount the images). The strip is a source through
-   `SpecimenLink.tsx`.
+   tap would remount the images). The homepage's six vials are a source through
+   `components/home/ProductLine.tsx`.
 10. **React reveals server-streamed markup inside a view transition** (`$RV`)
     once the markup holds view-transition boundaries — the product page and,
     now, the catalogue strip. It runs once at load, untyped, and animates

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { MarkField } from "@/components/brand/MarkField";
 import { NeogenMark } from "@/components/brand/NeogenMark";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { Container } from "@/components/primitives";
 import { Body, Mono } from "@/components/typography";
 import { features } from "@/config/features";
@@ -110,7 +111,9 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
            * wordmark below it is already the accessible name.
            */}
           <NeogenMark className={styles.mark} assemble="view" respond />
-          <span className={styles.wordmark}>{dict.meta.siteName}_</span>
+          <span className={styles.wordmark}>
+            <Wordmark label={dict.meta.siteName} />
+          </span>
           <Body size="lg" className={styles.tagline}>
             {dict.footer.tagline}
           </Body>

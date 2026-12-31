@@ -17,6 +17,7 @@ import { AreaScope, type AreaScopeLink } from "@/components/ui/AreaSignet";
 import type { DiscoveryAreaId } from "@/data/discovery";
 import { localeTags, type Locale } from "@/i18n/config";
 
+import { arrange, fullRows } from "./arrange";
 import {
   activeFilterCount,
   applyFilters,
@@ -98,7 +99,7 @@ export interface CatalogCopy {
   card: CardDetailsCopy;
 }
 
-function useMediaQuery(query: string): boolean {
+function useMediaQuery(query: string, onServer = false): boolean {
   const subscribeQuery = useCallback(
     (onChange: () => void) => {
       const list = window.matchMedia(query);
@@ -110,9 +111,11 @@ function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     subscribeQuery,
     () => window.matchMedia(query).matches,
-    () => false,
+    () => onServer,
   );
 }
+
+const isSignature = (product: CatalogProduct) => product.world !== null;
 
 const FORMAT_ORDER = ["solid", "solution", "volume", "iu", "blend"];
 const AVAILABILITY_ORDER = ["in-stock", "made-to-order", "unavailable"];
@@ -192,14 +195,24 @@ export function CatalogBrowser({
   const sortId = useId();
   const sheetId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
-  const [panelHidden, setPanelHidden] = useState(false);
+  /* The store opens on its products: the areas stand above them, and the
+     secondary filters wait in a panel of their own. */
+  const store = variant === "store";
+  const [panelHidden, setPanelHidden] = useState(store);
+  const four = useMediaQuery("(min-width: 80rem)", true);
+  const three = useMediaQuery("(min-width: 40rem)", true);
+  const columns = four ? 4 : three ? 3 : 2;
 
-  const results = useMemo(() => applyFilters(products, filters), [products, filters]);
+  const results = useMemo(() => {
+    const matched = applyFilters(products, filters);
+    return store && filters.view === "grid" ? arrange(matched, isSignature, columns) : matched;
+  }, [products, filters, store, columns]);
   const filterKey = JSON.stringify(filters);
   const [paging, setPaging] = useState({ key: filterKey, pages: 1 });
   /* A new search or filter starts again at the first page. */
   const pages = paging.key === filterKey ? paging.pages : 1;
-  const visible = pageSize ? pageSize * pages : Infinity;
+  const wanted = pageSize ? pageSize * pages : Infinity;
+  const visible = store && pageSize ? fullRows(results, isSignature, columns, wanted) : wanted;
   const active = activeFilterCount(filters);
   /* The areas the reader has narrowed to — the results take their identity. */
   const scoped =
@@ -253,6 +266,8 @@ export function CatalogBrowser({
   };
 
   const groups = listFacets
+    /* In the store the areas are chosen in their own row and bar. */
+    .filter((group) => !(store && group.facet === "area"))
     .map((group) => ({
       ...group,
       options: facetOptions(products, filters, group.facet, group.order),
@@ -649,6 +664,7 @@ export function CatalogBrowser({
                       headingLevel={cardHeadingLevel}
                       details={product.details}
                       detailsCopy={copy.card}
+                      faces={store ? product.faces : undefined}
                       variant={variant}
                       /* The vial transition: the grid lists each product
                          once, so its cards can be transition origins. */
@@ -671,7 +687,11 @@ export function CatalogBrowser({
                   >
                     {moreCopy.show.replace(
                       "{n}",
-                      String(Math.min(pageSize, results.length - visible)),
+                      String(
+                        (store
+                          ? fullRows(results, isSignature, columns, pageSize * (pages + 1))
+                          : Math.min(visible + pageSize, results.length)) - visible,
+                      ),
                     )}
                   </button>
                 </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { FrontPicture } from "@/components/product/gallery/ProductGallery";
-import { frontFile, frontGround } from "@/content/media/presentationStills";
+import { SHELF_GROUND } from "@/content/media/catalogueStills";
 import { formatPrice } from "@/data/commerce/format";
 import { useBag } from "@/domain/bag";
 import { perVial } from "@/domain/storefront";
@@ -22,7 +22,14 @@ export interface FlagshipShopProduct {
   areaId: DiscoveryAreaId | null;
   composition: string | null;
   areas: readonly string[];
-  variants: readonly { id: string; label: string; amount: number | null; vials: number | null }[];
+  variants: readonly {
+    id: string;
+    label: string;
+    amount: number | null;
+    vials: number | null;
+    /** The vial wearing this presentation's label. */
+    front: string;
+  }[];
 }
 
 export interface FlagshipShopCopy {
@@ -161,8 +168,8 @@ export function FlagshipShop({
         <div key={product.slug} className={styles.stage}>
           {variant ? (
             <FrontPicture
-              ground={frontGround(product.slug)}
-              front={frontFile(product.slug, variant.id)}
+              ground={SHELF_GROUND}
+              front={variant.front}
               alt={`${product.name}, ${variant.label}`}
               sizes="(min-width: 64rem) 34rem, 100vw"
               cutSizes="14rem"

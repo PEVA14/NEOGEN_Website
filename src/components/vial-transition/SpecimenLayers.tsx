@@ -2,12 +2,16 @@ import Image from "next/image";
 import { ViewTransition } from "react";
 
 import { useReleaseKey } from "./armed";
+import { SwapImage } from "./SwapImage";
 import { names, type Specimen, type StageStandIn } from "./specimens";
 
 import styles from "./SpecimenLayers.module.css";
 import "./vial-transition.css";
 
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
+
+/** A scene's width for its height. */
+const SCENE_RATIO = 1.6;
 
 /** How much closer the product page frames the specimen than the card does. */
 const PLATE_MAGNIFICATION = 1.16;
@@ -28,6 +32,8 @@ const PLATE_MAGNIFICATION = 1.16;
  *         `object-fit: cover` photograph was (the flagship card's stage is not
  *         4:5), so the two layers stay registered at every card shape.
  * `plate` the product page's 4:5 frame.
+ * `scene` a flagship's photographed set, 8:5, covering its whole double card
+ *         with the vial held in the left third at any card shape.
  */
 export function SpecimenLayers({
   slug,
@@ -42,7 +48,7 @@ export function SpecimenLayers({
   slug: string;
   specimen: Specimen;
   alt: string;
-  variant: "card" | "plate";
+  variant: "card" | "plate" | "scene";
   /**
    * Whether this copy carries the transition names right now. A card that can
    * appear twice on a page (the strip and the grid) names itself only while it
@@ -76,9 +82,11 @@ export function SpecimenLayers({
       <span
         className={styles.fit}
         style={
-          magnify === 1
-            ? undefined
-            : { scale: String(magnify), transformOrigin: `${pct(originX)} ${pct(originY)}` }
+          variant === "scene"
+            ? { ["--vial-x" as string]: originX, ["--ratio" as string]: SCENE_RATIO }
+            : magnify === 1
+              ? undefined
+              : { scale: String(magnify), transformOrigin: `${pct(originX)} ${pct(originY)}` }
         }
       >
         <Image
@@ -106,10 +114,10 @@ export function SpecimenLayers({
               height: pct(box.h),
             }}
           >
-            <Image
+            {/* Another presentation is another cut-out: it swaps without a blank. */}
+            <SwapImage
               src={specimen.specimen}
               alt={alt}
-              fill
               sizes={scaleSizes(sizes, box.w)}
               className={styles.cutout}
               priority={priority}
@@ -162,10 +170,13 @@ export function SpecimenLayers({
 export function StageSpecimen({
   slug,
   stage,
+  src = stage.src,
   live,
 }: {
   slug: string;
   stage: StageStandIn;
+  /** The same frame with another presentation on its label. */
+  src?: string;
   live: boolean;
 }) {
   const { crop, centre, upright, lean } = stage;
@@ -199,7 +210,7 @@ export function StageSpecimen({
             rotate: `${-lean}deg`,
           }}
         >
-          <Image src={stage.src} alt="" fill sizes={stageSizes(stage)} priority />
+          <Image src={src} alt="" fill sizes={stageSizes(stage)} priority />
         </span>
       </span>
     </ViewTransition>

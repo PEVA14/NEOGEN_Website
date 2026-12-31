@@ -36,6 +36,13 @@
  * Re-take it too after changing the presenter's lighting, materials or pose:
  * nothing can check those.
  *
+ *   npm run capture:specimen -- reta glow ghk-cu --variants
+ *
+ * `--variants` photographs the same stand-in wearing each OTHER presentation's
+ * label, cropped exactly as the default one, so a vial opened as 60 mg lands as
+ * 60 mg. Files `stand-in-<model>-<variantId>.png`, listed in
+ * `content/media/standIns.json`. Re-take them with `--stage`.
+ *
  * It also checks the pair against the REGISTERED still on disk, which is what
  * the catalogue card shows: a large error means the studio scene no longer
  * renders what was captured, and the still needs re-rendering first.
@@ -52,6 +59,7 @@ import { chromium } from "playwright-core";
 import sharp from "sharp";
 
 import { MEDIA } from "../src/content/media/registry.ts";
+import { products } from "../src/data/catalog/index.ts";
 import { LIVE_FRAME_MARGIN } from "../src/components/product/liveFrame.ts";
 
 /* The machine's own GPU. The glass traces light through its liquid
@@ -67,7 +75,8 @@ const flag = (name, fallback) => {
   return i === -1 ? fallback : args[i + 1];
 };
 /** Flags that take no value. */
-const SWITCHES = new Set(["--stage"]);
+const SWITCHES = new Set(["--stage", "--variants"]);
+const variantsOnly = args.includes("--variants");
 const slugs = args.filter(
   (a, i) => !a.startsWith("--") && (!args[i - 1]?.startsWith("--") || SWITCHES.has(args[i - 1])),
 );
@@ -77,6 +86,7 @@ const query = flag("query", "");
 const width = 800; // CSS px; the frame is 4:5 at 2x → 1600 × 2000, as the stills are
 
 const MANIFEST = "src/components/vial-transition/specimens.json";
+const STAND_INS = "src/content/media/standIns.json";
 /** Alpha at or below this is outside the object. */
 const EDGE = 8;
 /** Kept around the silhouette so the antialiased edge is never cropped. */
@@ -105,6 +115,10 @@ let failures = 0;
 
 try {
   for (const slug of slugs) {
+    if (variantsOnly) {
+      if (!(await captureVariants(slug))) failures += 1;
+      continue;
+    }
     if (stageOnly) {
       if (!(await captureStage(slug))) failures += 1;
       continue;
@@ -428,6 +442,69 @@ async function captureStage(slug) {
       `upright ${(manifest[slug].stage.upright.h * 100).toFixed(1)}% of the frame's height`,
   );
   return true;
+}
+
+/** The stand-in again, once per other presentation, in the default one's crop. */
+async function captureVariants(slug) {
+  const stage = manifest[slug]?.stage;
+  const others = products.find((p) => p.slug === slug)?.variants.slice(1) ?? [];
+  if (!stage) {
+    console.error(`  ! ${slug}: take its default stand-in first (--stage)`);
+    return false;
+  }
+  const m = LIVE_FRAME_MARGIN;
+  const files = JSON.parse(readFileSync(STAND_INS, "utf8"));
+  let ok = true;
+  for (const { id } of others) {
+    const page = await browser.newPage({
+      viewport: { width: 1600, height: 1000 },
+      deviceScaleFactor: 2,
+      reducedMotion: "reduce",
+    });
+    await page.goto(`${base}/es/productos/${slug}?presentacion=${id}`, { waitUntil: "load" });
+    await page.waitForSelector("canvas[data-engine]", { timeout: 180_000 });
+    await page.waitForFunction(
+      (want) => document.querySelector("input[type=radio]:checked")?.value === want,
+      id,
+    );
+    await page.addStyleTag({
+      content:
+        "html,body{background:transparent!important}" +
+        "body *{visibility:hidden!important;transition:none!important}" +
+        "canvas[data-engine]{visibility:visible!important}",
+    });
+    /* The label is drawn after the model: two equal pictures, a second apart. */
+    let png = null;
+    let previous = null;
+    for (let attempt = 0; attempt < 30 && !png; attempt += 1) {
+      await page.waitForTimeout(1000);
+      const shot = await page.locator("canvas[data-engine]").screenshot({ omitBackground: true });
+      const drawn = (await sharp(shot).ensureAlpha().extractChannel(3).stats()).channels[0].max > 0;
+      if (attempt > 2 && drawn && previous?.equals(shot)) png = shot;
+      previous = shot;
+    }
+    await page.close();
+    if (!png) {
+      console.error(`  ! ${id}: the live vial never held still`);
+      ok = false;
+      continue;
+    }
+    const { width: W, height: H } = await sharp(png).metadata();
+    const src = `/images/products/${slug}/stand-in-${path.posix.basename(stage.model, ".glb")}-${id}.png`;
+    await sharp(png)
+      .extract({
+        left: Math.round(((stage.crop.x + m) / (1 + 2 * m)) * W),
+        top: Math.round(((stage.crop.y + m) / (1 + 2 * m)) * H),
+        width: stage.pixels.width,
+        height: stage.pixels.height,
+      })
+      .png({ compressionLevel: 9 })
+      .toFile(path.join("public", src));
+    files[`${slug} ${id}`] = src;
+    console.log(`  ${id}: ${src}`);
+  }
+  writeFileSync(STAND_INS, `${JSON.stringify(files, null, 2)}\n`);
+  return ok;
 }
 
 mkdirSync(path.dirname(MANIFEST), { recursive: true });

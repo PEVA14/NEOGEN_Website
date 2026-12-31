@@ -1,0 +1,94 @@
+/* The catalogue's opening photograph — see RowScene.tsx. */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  container-type: size;
+}
+
+/*
+ * The photograph's 5:2 frame, covering the scene. Wide: from the right edge,
+ * so the row always runs out of the window. Narrow: slid until the front vial
+ * stands in the left third.
+ */
+.frame {
+  --wide: max(100cqi, 250cqb);
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: var(--wide);
+  aspect-ratio: 2.5;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+/* The scene's black meets the band's under the title and at the foot. */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 72%,
+    color-mix(in oklab, var(--surface-base) 88%, transparent) 100%
+  );
+}
+
+.layers,
+.layer,
+.glint,
+.vial {
+  position: absolute;
+}
+
+.layers {
+  inset: 0;
+}
+
+.layer,
+.glint {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+}
+
+.vial {
+  transform-origin: 50% 98%;
+  will-change: transform;
+}
+
+/* A lit take of the metal ring alone (its file fades out above and below it),
+   seen only where a narrow band passes. */
+.glint {
+  mask-image: linear-gradient(100deg, transparent 38%, #000 50%, transparent 62%);
+  mask-size: 260% 100%;
+  mask-position: 130% 0%;
+  mask-repeat: no-repeat;
+}
+
+@media (max-width: 63.999rem) {
+  .scene {
+    inset-block-start: auto;
+    block-size: max(17rem, 42vw);
+  }
+
+  .frame {
+    --wide: max(250cqb, 100cqi);
+    inset-inline: auto;
+    inset-inline-start: max(100cqi - var(--wide), 30cqi - 0.453 * var(--wide));
+  }
+
+  .scene::after {
+    background: linear-gradient(
+      180deg,
+      var(--surface-base) 0%,
+      transparent 22%,
+      transparent 78%,
+      var(--surface-base) 100%
+    );
+  }
+}

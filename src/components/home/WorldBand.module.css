@@ -135,6 +135,7 @@
 }
 
 .item {
+  container-type: inline-size;
   display: flex;
   min-inline-size: 0;
   scroll-snap-align: start;
@@ -143,7 +144,7 @@
 .panel {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(15rem, 1fr) auto;
+  grid-template-rows: auto minmax(85cqi, 1fr) auto;
   inline-size: 100%;
   border-radius: var(--radius-object);
   overflow: hidden;
@@ -230,7 +231,8 @@
   font-family: var(--font-display);
   font-stretch: var(--font-stretch-display);
   font-weight: 700;
-  font-size: var(--text-5xl);
+  font-size: min(var(--text-5xl), 23cqi);
+  white-space: nowrap;
   line-height: 0.86;
   letter-spacing: var(--tracking-display);
   color: var(--world-light);
@@ -292,7 +294,7 @@
   align-items: end;
   padding: var(--space-sm) var(--space-md) var(--space-md);
   border-block-start: 1px solid color-mix(in oklab, var(--world-light) 16%, transparent);
-  background: color-mix(in oklab, var(--world-void) 55%, transparent);
+  background: color-mix(in oklab, var(--world-void) 72%, transparent);
 }
 
 .name {
@@ -353,7 +355,7 @@
 
 @media (min-width: 64rem) {
   .panel {
-    grid-template-rows: auto minmax(17rem, 1fr) auto;
+    grid-template-rows: auto minmax(85cqi, 1fr) auto;
   }
   .top {
     padding: var(--space-lg) var(--space-lg) 0;
@@ -386,12 +388,15 @@
  */
 
 .frame {
-  position: relative;
+  /* The photographed place, as wide as its panel: its floor ends where the
+     record begins, and its sky dissolves into the panel's own behind the name. */
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -22cqi;
+  z-index: -1;
   display: block;
-  block-size: 100%;
-  max-block-size: 21rem;
   aspect-ratio: 4 / 5;
-  mask-image: radial-gradient(62% 58% at 50% 54%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 26%);
   transition: transform 420ms var(--ease-settle);
 }
 

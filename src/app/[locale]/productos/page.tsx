@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 
 import { CatalogBrowser } from "@/components/catalog";
+import { AreaRow } from "@/components/catalog/AreaRow";
 import {
   AreaShelf,
+  StoreAisle,
   StoreCollection,
   StoreMasthead,
   type StoreArea,
@@ -12,8 +14,6 @@ import { OfferNote, ResearchUseNotice, ShippingNote } from "@/components/commerc
 import { PageTransition } from "@/components/vial-transition/PageTransition";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
-import { worldIds } from "@/config/worlds";
-import { commerceStill } from "@/content/media";
 import { isPublishable, products, publishedProducts } from "@/data/catalog";
 import { formatPrice, getPrices } from "@/data/commerce";
 import { publicAreas } from "@/data/discovery";
@@ -52,7 +52,7 @@ export async function generateMetadata({
 
 /** The results region every "browse" affordance on the page lands on. */
 const RESULTS_ID = "catalogo";
-/** Two rows of four on a wide screen, twelve rows of two on a phone. */
+/** Rounded up to a full row at every width (`arrange.ts`). */
 const PAGE_SIZE = 24;
 
 /**
@@ -60,12 +60,13 @@ const PAGE_SIZE = 24;
  *
  * The UI stays quiet; the products get loud:
  *
- *   1. masthead   — charcoal. The count, the one search field, and the three
- *                   signature products on their world grounds, priced.
- *   2. areas      — eight ways in, each a compact door capped in its hue.
- *   3. collection — the whole catalogue: facets, sort, the register view, and
- *                   the storefront card, paged so a phone is a shelf rather
- *                   than a 20,000px list.
+ *   1. masthead   — black. The row of vials, the name, the one search field.
+ *   2. areas      — eight ways in, each a compact door capped in its hue. A
+ *                   door filters, and stays under the header closed down
+ *                   to its symbol and name (`AreaRow`).
+ *   3. collection — the whole catalogue: search, sort, the register view, the
+ *                   secondary filters in a panel, and the storefront card with
+ *                   its presentations. The signature products take two columns.
  *
  * While a search is typed the merchandising steps aside, so the results sit
  * right under the field. The whole catalogue is in the server-rendered HTML
@@ -87,21 +88,6 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
 
   const published = products.filter(isPublishable);
   const entries = await catalogEntries(published, { locale, dict });
-
-  /* The signature products, in world order, from the same entries the grid uses. */
-  const signatures = worldIds
-    .map((world) => entries.find((entry) => entry.world === world))
-    .filter((entry) => entry !== undefined)
-    .map((entry) => ({
-      slug: entry.slug,
-      name: entry.name,
-      href: entry.href,
-      world: entry.world!,
-      worldLabel: entry.worldLabel ?? "",
-      range: entry.range,
-      price: entry.price,
-      image: commerceStill(entry.slug, locale),
-    }));
 
   /* Each area as a compact door: its name, its count, its capped vial. */
   const areaShelf: StoreArea[] = areas.map((area) => ({
@@ -147,46 +133,51 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
           eyebrow: store.eyebrow,
           title: catalog.title,
           stats,
-          lede: store.lede,
           searchLabel: store.searchLabel,
           searchPlaceholder: store.searchPlaceholder,
           searchSubmit: store.searchSubmit,
           browseAll: store.browseAll,
-          signatureLabel: store.signature.label,
-          from: store.signature.from,
+          rowAlt: store.rowAlt,
         }}
-        signatures={signatures}
         resultsId={RESULTS_ID}
-        conditions={
-          <>
-            <OfferNote copy={dict.offer} giftPrice={giftPrice} />
-            <ShippingNote copy={dict.shipping} />
-            <ResearchUseNotice
-              copy={dict.researchUse}
-              href={localizePath(routes.article("uso-exclusivo-en-investigacion"), locale)}
-            />
-          </>
+        notice={
+          <ResearchUseNotice
+            copy={dict.researchUse}
+            href={localizePath(routes.article("uso-exclusivo-en-investigacion"), locale)}
+          />
         }
       />
 
-      <HideWhileSearching>
-        <AreaShelf areas={areaShelf} copy={store.areas} />
-      </HideWhileSearching>
+      <StoreAisle>
+        <HideWhileSearching>
+          <AreaShelf areas={areaShelf} copy={store.areas} filter />
+        </HideWhileSearching>
+        <AreaRow areas={areaShelf} copy={store.areas} resultsId={RESULTS_ID} />
 
-      <StoreCollection head={store.collection} resultsId={RESULTS_ID}>
-        <CatalogBrowser
-          products={entries}
-          copy={catalogCopy(dict)}
-          localeTag={localeTags[locale]}
-          areaOrder={areas.map((area) => area.id)}
-          search={false}
-          pageSize={PAGE_SIZE}
-          moreCopy={store.more}
-          variant="store"
-          cardHeadingLevel={3}
-          areaScopes={areaScopes}
-        />
-      </StoreCollection>
+        <StoreCollection
+          head={store.collection}
+          resultsId={RESULTS_ID}
+          after={
+            <>
+              <OfferNote copy={dict.offer} giftPrice={giftPrice} />
+              <ShippingNote copy={dict.shipping} />
+            </>
+          }
+        >
+          <CatalogBrowser
+            products={entries}
+            copy={catalogCopy(dict)}
+            localeTag={localeTags[locale]}
+            areaOrder={areas.map((area) => area.id)}
+            search={false}
+            pageSize={PAGE_SIZE}
+            moreCopy={store.more}
+            variant="store"
+            cardHeadingLevel={3}
+            areaScopes={areaScopes}
+          />
+        </StoreCollection>
+      </StoreAisle>
     </PageTransition>
   );
 }

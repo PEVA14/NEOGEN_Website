@@ -75,12 +75,9 @@
 }
 
 .wordmark {
-  font-family: var(--font-display);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 700;
+  display: flex;
   font-size: var(--text-6xl);
-  line-height: 0.9;
-  letter-spacing: var(--tracking-display);
+  line-height: 1;
   color: var(--ink-primary);
 }
 

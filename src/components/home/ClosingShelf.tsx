@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { DirectoryLens } from "@/components/motion/DirectoryLens";
@@ -140,7 +141,14 @@ export function ClosingShelf({
             </section>
           ))}
         </DirectoryLens>
+      </Container>
 
+      {/* The directory above, as objects: the shelf the names stand for. */}
+      <div className={styles.rows} aria-hidden="true">
+        <Image src="/images/home/catalogue-grid.webp" alt="" fill sizes="100vw" />
+      </div>
+
+      <Container width="full">
         <div className={styles.bar}>
           <p className={styles.facts}>{fill(copy.facts)}</p>
           <div className={styles.actions}>
