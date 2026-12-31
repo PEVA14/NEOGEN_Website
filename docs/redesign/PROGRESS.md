@@ -36,15 +36,15 @@ Several sessions worked in this folder at once on 30 December 2026. Their work i
 
 ## Phase 3, photography
 
-| Item                           | Status (owner, 30 December 2026)                                                                                                  |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Photography visual direction   | **Approved**                                                                                                                      |
-| Blender materials and lighting | **Approved**                                                                                                                      |
-| Product name typography        | **Approved for prototypes**                                                                                                       |
-| Five-product trial             | Pending final review                                                                                                              |
-| Physical label accuracy        | Pending verification                                                                                                              |
-| 10 ml vial geometry            | Pending physical references                                                                                                       |
-| Full render batch (132 of 147) | **Running.** Stopped by the owner after 7 drafts, resumed by the owner on 2026-12-31 as `candidate-v2`; labels still not approved |
+| Item                           | Status (owner, 30 December 2026)                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Photography visual direction   | **Approved**                                                                                                         |
+| Blender materials and lighting | **Approved**                                                                                                         |
+| Product name typography        | **Approved for prototypes**                                                                                          |
+| Five-product trial             | Pending final review                                                                                                 |
+| Physical label accuracy        | Pending verification                                                                                                 |
+| 10 ml vial geometry            | Pending physical references                                                                                          |
+| Full render batch (132 of 147) | **Done, 132 of 132, as candidates.** Resumed by the owner on 2026-12-31 as `candidate-v2`; labels still not approved |
 
 - The vial was rebuilt for Blender Cycles and shot in three sets. No frontend file, nothing in `public/` and no catalogue image was touched.
 - The five-product trial is shot. Its font is approved for prototypes; the pictures wait for the owner's final review.

@@ -279,7 +279,7 @@ video {
 
 .filtro input {
   min-block-size: 2.75rem;
-  min-inline-size: 17rem;
+  min-inline-size: 20rem;
   padding: 0 0.75rem;
   border: 1px solid var(--linea);
   border-radius: 3px;

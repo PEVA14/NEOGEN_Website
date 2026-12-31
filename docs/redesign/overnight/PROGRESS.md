@@ -30,6 +30,13 @@ false`).
 | Review hub                             | `bash revision/abrir.sh`, http://localhost:3100                                                             |
 | Report for the owner, in Spanish       | `docs/redesign/overnight/REPORTE.md`                                                                        |
 
+## Batch, closed 31 December 2026, 05:26
+
+132 of 132 supported presentations photographed at 2000 × 2500 px, 0 failed. All
+132 labels read back as the catalogue has them (`check-labels.mjs --masters`), and
+the contact sheet was looked over whole. 15 presentations are not supported: 12 in
+the 10 ml container and the three 3 ml waters.
+
 ## Creative decisions
 
 - **Order beats layout.** A sorted list is shown in exactly that order. Width

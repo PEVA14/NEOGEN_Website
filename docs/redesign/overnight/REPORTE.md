@@ -52,23 +52,23 @@ ficha, las ocho áreas fijas al bajar, la búsqueda, los filtros y el registro.
 
 ## Fotografía
 
-| Parte                                           | Estado          |
-| ----------------------------------------------- | --------------- |
-| Lote principal, 2000 × 2500 px                  | @LOTE@          |
-| Frente, ángulo y etiqueta para el sitio         | 132 de cada una |
-| Grupos y composiciones editoriales              | 8               |
-| Escenas de Explora, macros y materiales         | terminadas      |
-| Etiquetas leídas por máquina contra el catálogo | @OCR@           |
-| Sin foto nueva                                  | 15              |
+| Parte                                           | Estado                                                    |
+| ----------------------------------------------- | --------------------------------------------------------- |
+| Lote principal, 2000 × 2500 px                  | 132 de 132, sin fallas                                    |
+| Frente, ángulo y etiqueta para el sitio         | 132 de cada una                                           |
+| Grupos y composiciones editoriales              | 8                                                         |
+| Escenas de Explora, macros y materiales         | terminadas                                                |
+| Etiquetas leídas por máquina contra el catálogo | 132 de 132 en el lote y 132 de 132 en las fotos del sitio |
+| Sin foto nueva                                  | 15                                                        |
 
 **Las 15 sin foto nueva:** 12 van en envase de 10 ml, que no está medido. Las otras
-3 son las aguas de 3 ml (estéril, bacteriostática y con ácido acético), cuya
+3 son las aguas de 3 ml (Sterile Water, BAC Water y AA. Water), cuya
 etiqueta no tiene texto acordado. Conservan su imagen anterior.
 
 Las fotos son candidatas a producción: **ninguna etiqueta se ha comparado con una
 impresa**, y el manifiesto lo dice.
 
-Espacio usado: @ESPACIO@.
+Espacio usado: 3.6 GB en total (3.5 GB del lote principal). Quedan 30 GB libres en el disco.
 
 ## Pruebas
 
