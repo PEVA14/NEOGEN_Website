@@ -74,8 +74,8 @@ export const VISTAS = [
     origen: SITIO,
     ruta: "/es/exploracion/explora-b",
     ancla: "#gateway-title",
-    recomendada: true,
-    nota: "Los bloques que pediste, pero de verdad: travertino, basalto, yeso, ocho pigmentos y los tres mundos, con los viales encima. De día se ve todo; al pasar el cursor cae la noche y una lámpara alumbra solo lo que eliges.",
+    elegida: true,
+    nota: "Los bloques que pediste, pero de verdad: travertino, basalto, yeso, ocho pigmentos y los tres mundos, con los viales encima. De día se ve todo; al pasar el cursor cae la noche y una lámpara alumbra solo lo que eliges. La elegiste el 31 de diciembre y ya está en la portada de la propuesta.",
     limite:
       "En escritorio son seis fotografías grandes, que se descargan al acercarte a la sección; en teléfono es una sola y no hay noche.",
   },
@@ -135,7 +135,7 @@ export const VISTAS = [
     ruta: "/es",
     ancla: "#line-title",
     recomendada: true,
-    nota: "Todo junto, en la portada, el catálogo y las fichas. Explora conserva aquí tu mosaico aprobado, porque pediste no reemplazarlo hasta comparar las tres direcciones.",
+    nota: "Todo junto, en la portada, el catálogo y las fichas. Explora es Cantera, la que elegiste. Tu mosaico anterior sigue vivo en el punto de partida.",
   },
 ];
 

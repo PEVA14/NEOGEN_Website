@@ -19,6 +19,7 @@ const VIEWS: Record<
   string,
   { explora?: ExploraDirection; lettering?: Lettering; motion?: RowMotion }
 > = {
+  mosaico: { explora: "mosaico" },
   "explora-a": { explora: "a" },
   "explora-b": { explora: "b" },
   "explora-c": { explora: "c" },

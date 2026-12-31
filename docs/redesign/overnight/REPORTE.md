@@ -19,14 +19,14 @@ publicó. Precios, pagos, base de datos y restricciones de compra no se tocaron.
 
 ## Qué recomiendo
 
-- **Explora B, Cantera.** Es tu idea de los bloques, hecha con piedra, pigmento y
+- **Explora B, Cantera. Elegida por ti el 31 de diciembre; ya está en la portada.** Es tu idea de los bloques, hecha con piedra, pigmento y
   viales de verdad. En escritorio cabe en una pantalla y al pasar el cursor cae la noche y se
   ilumina lo que eliges.
 - **Tipografía A, Tinta.** Es la letra de tu logotipo, la que ya elegiste. Las
   otras tres llaman más la atención y le quitan fuerza a los viales.
 - **Movimiento B, Lámpara.** Nada se mueve hasta que mueves el ratón, como pediste.
 
-La versión integrada ya lleva la tipografía A. Conserva tu mosaico en Explora y
+La versión integrada ya lleva la tipografía A y Cantera en Explora. Conserva
 la fila del catálogo como estaba, hasta que decidas.
 
 ## Qué cambió
@@ -97,7 +97,7 @@ Espacio usado: 3.6 GB en total (3.5 GB del lote principal). Quedan 30 GB libres 
 
 ## Decisiones tuyas
 
-1. ¿Explora A, B, C o tu mosaico?
+1. ~~¿Explora A, B, C o tu mosaico?~~ Cantera.
 2. ¿Qué tipografía para NEOGEN?
 3. ¿La fila del catálogo se queda como está o usa la Lámpara?
 4. Etiquetas impresas, para compararlas con las fotos.

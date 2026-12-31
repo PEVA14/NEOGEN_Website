@@ -37,6 +37,13 @@ false`).
 the contact sheet was looked over whole. 15 presentations are not supported: 12 in
 the 10 ml container and the three 3 ml waters.
 
+## After the review
+
+- **Explora: the owner chose B, "Cantera", on 31 December 2026.** It is the default
+  of `HomeView`, so it is on `/es` and `/en`. The mosaic it replaced is kept as
+  `/es/exploracion/mosaico`, and untouched on the baseline (port 3110).
+- Still open: NEOGEN's lettering, and whether the catalogue row uses "Lámpara".
+
 ## Creative decisions
 
 - **Order beats layout.** A sorted list is shown in exactly that order. Width

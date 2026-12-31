@@ -76,6 +76,14 @@ These detail D4. The pictures are in [Photography.md](Photography.md).
 
 **Direction B+:** the owner will refine the approved website direction before implementation. The photography direction stays unchanged meanwhile.
 
+## Homepage, Explora NEOGEN (31 December 2026)
+
+| #   | Decision                                                                                                     | Status                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| E1  | "Explora NEOGEN" is Cantera: the doors as blocks of stone and pigment, photographed, with real vials on them | **Approved** by the owner, 31 December. An exception to D7: here each area keeps a pigment of its own |
+
+It lives on the local branch `noche/2026-12-31`. The mosaic it replaces is kept as a review page.
+
 ## Product pages (separate session, 30 December 2026)
 
 Taken while building, at the owner's request to redesign the product pages. All can be reversed: the replaced components, models and stills are still in the repository.

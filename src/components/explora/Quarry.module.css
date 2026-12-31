@@ -6,6 +6,9 @@
 .section {
   --ivory: #fff8ea;
   --ink: #1b1610;
+  /* The small print keeps its size until the stone outgrows it. */
+  --small: clamp(var(--text-xs), 0.86cqi, 1rem);
+  --lede: clamp(var(--text-sm), 0.97cqi, 1.125rem);
 
   color: var(--ink);
   background: #b7a58a;
@@ -48,7 +51,7 @@
 
 .head p {
   margin: 0.5rem 0 0;
-  font-size: var(--text-sm);
+  font-size: var(--lede);
 }
 
 .title {
@@ -110,7 +113,7 @@
 .body {
   margin-block-start: 0.6rem !important;
   max-inline-size: 28ch;
-  font-size: var(--text-sm);
+  font-size: var(--lede);
   line-height: 1.4;
 }
 
@@ -118,7 +121,7 @@
   display: flex;
   flex-direction: column;
   margin-block-start: auto !important;
-  font-size: var(--text-xs);
+  font-size: var(--small);
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
@@ -139,7 +142,7 @@
   display: grid;
   gap: 0.5rem;
   margin-block-start: 1rem !important;
-  font-size: var(--text-xs);
+  font-size: var(--small);
   line-height: 1.4;
 }
 
@@ -212,7 +215,7 @@
 
 .worlds .face {
   justify-content: flex-start;
-  font-size: var(--text-xs);
+  font-size: var(--small);
 }
 
 .worlds b {
@@ -251,6 +254,11 @@
   .body,
   .refs {
     display: none;
+  }
+
+  /* Room for the line under the search, which its focus thickens. */
+  .face[data-block="search"] {
+    padding-block: 0.375rem 0.5rem;
   }
 }
 

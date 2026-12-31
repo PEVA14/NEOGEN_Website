@@ -96,6 +96,11 @@ async function capturar(v) {
       await page.waitForTimeout(1400);
     }
     await foto(page, `${v.id}-${sufijo}`);
+    if (v.id === "integrada" && sufijo === "1440") {
+      await llegar(page, "#gateway-title");
+      await page.waitForTimeout(1400);
+      await foto(page, `${v.id}-extra-2`);
+    }
     if (CURSOR[v.id] && sufijo === "1440") {
       await page.locator(CURSOR[v.id]).first().hover();
       await page.waitForTimeout(1600);

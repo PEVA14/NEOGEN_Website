@@ -42,7 +42,7 @@ import { homeData } from "@/server/home";
  *
  *   Hero            Experience  the poster NEOGEN; on scroll it condenses into
  *                               the header's wordmark
- *   01 Explora      Quiet       the gateway: six doors into what exists
+ *   01 Explora      Quiet       the quarry: the store's doors as blocks of stone
  *   02 Insignia     Dark        the three worlds, each resolving into commerce
  *   03 Colección    Dark→paper  eight areas, each shown by its entry product
  *   RETA            Impact      the object, resolving into RETA
@@ -82,7 +82,10 @@ import { homeData } from "@/server/home";
  * The way INTO a world stays the clean edge with its accent rule (settled,
  * DEFERRED_POLISH): a paper veil over a dark world read as fog.
  */
-/** The review's alternatives for "Explora NEOGEN"; the mosaic is the approved baseline. */
+/**
+ * "Explora NEOGEN": the owner chose B, "Cantera", on 31 December 2026. The
+ * mosaic it replaced and the other two directions stay as review pages only.
+ */
 export type ExploraDirection = "mosaico" | "a" | "b" | "c";
 
 const REGISTER = {
@@ -95,7 +98,7 @@ const REGISTER = {
 
 export async function HomeView({
   locale,
-  explora = "mosaico",
+  explora = "b",
   lettering = "tinta",
 }: {
   locale: Locale;
