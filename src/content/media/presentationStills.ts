@@ -37,29 +37,30 @@ export const CLOSE_UP = { width: 1600, height: 2000 };
 const folder = (slug: string) => `/images/products/${slug}`;
 
 /*
- * THE PHOTOGRAPHED SET (`scripts/photo/scenes`, provisional). One take of the
- * vial lit like a photograph, wearing each presentation's label: same camera
- * and same `catalogueStills.BOX` as v1, so either can stand on the same ground.
- * Presentations without a printed label file yet keep the v1 cut-out.
- * SERVER ONLY: it names variants, which client bundles may not carry.
+ * THE PHOTOGRAPHED SET (`scripts/photo`, provisional). One take of the vial per
+ * angle in the catalogue's own light, wearing each presentation's label: the
+ * same camera and the same `catalogueStills.BOX` as v1, so either can stand on
+ * the same ground. Presentations with no agreed label file (the 10 ml ones and
+ * the waters) keep v1. SERVER ONLY: it names variants, which client bundles may
+ * not carry.
  */
 const PHOTOGRAPHED = new Set(Object.values(PHOTO).flat());
 export const isPhotographed = (variantId: string) => PHOTOGRAPHED.has(variantId);
 
 /** One presentation's vial, front on, cut out to `catalogueStills.BOX`. */
 export const frontFile = (slug: string, variantId: string) =>
-  `${folder(slug)}/front-${isPhotographed(variantId) ? "v2" : VERSION}-${variantId}.webp`;
+  `${folder(slug)}/front-${isPhotographed(variantId) ? "v3" : VERSION}-${variantId}.webp`;
 
-/** The paper of its label, very close; null where it was not photographed. */
-export const detailFile = (slug: string, variantId: string) =>
-  isPhotographed(variantId) ? `${folder(slug)}/detail-v2-${variantId}.webp` : null;
+/** Three quarters, from above; null where it was not photographed. */
+export const angleFile = (slug: string, variantId: string) =>
+  isPhotographed(variantId) ? `${folder(slug)}/angle-v1-${variantId}.webp` : null;
 
-/** One presentation's label, close up. */
+/** One presentation's label, close up and whole: the longest name reads to its end. */
 export const labelFile = (slug: string, variantId: string) =>
-  `${folder(slug)}/label-${VERSION}-${variantId}.webp`;
+  `${folder(slug)}/label-${isPhotographed(variantId) ? "v3" : VERSION}-${variantId}.webp`;
 
 /** v1's own floor and shadow for a flagship; the photographed set stands on `SHELF_GROUND`. */
 export const frontGround = (slug: string) => `${folder(slug)}/front-${VERSION}-ground.jpg`;
 
 /** The closure: every product ships in one container, so one picture. */
-export const CLOSURE_FILE = "/images/containers/closure-v2.webp";
+export const CLOSURE_FILE = "/images/containers/closure-v3.webp";

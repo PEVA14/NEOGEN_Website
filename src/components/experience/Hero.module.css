@@ -145,6 +145,20 @@
 /* On the homepage the poster no longer condenses into the header: its letters
    travel down to the shelf instead (`HeroHandoff`, which marks it
    `data-handoff` and drives them by scroll). */
+/* What the letters are made of decides how much of them the dark lets through. */
+.wordmark[data-lettering="relieve"] {
+  color: color-mix(in oklab, var(--neogen-paper) 8%, transparent);
+}
+
+.wordmark[data-lettering="molecula"] {
+  --atom: color-mix(in oklab, #4f7dff 82%, transparent);
+  color: color-mix(in oklab, var(--neogen-paper) 40%, transparent);
+}
+
+.wordmark[data-lettering="materia"] {
+  filter: brightness(0.5) contrast(1.08);
+}
+
 .wordmark[data-handoff] {
   animation: none;
 }

@@ -109,8 +109,8 @@ export const CATALOGUE_STILLS: Readonly<Record<string, string>> = {
   "adamax-with-adamantane": "Adamax (with adamantane)",
 };
 
-/** The one set every catalogue vial stands on: cream sweep, floor and shadow. */
-export const SHELF_GROUND = "/images/products/shelf-ground-v2.webp";
+/** The one set every catalogue vial stands on: white sweep, floor and shadow. */
+export const SHELF_GROUND = "/images/products/shelf-ground-v3.webp";
 
 const file = (slug: string, suffix: string) => `/images/products/${slug}/${VERSION}${suffix}`;
 

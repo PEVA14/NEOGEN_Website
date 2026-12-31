@@ -17,7 +17,7 @@ import { AreaScope, type AreaScopeLink } from "@/components/ui/AreaSignet";
 import type { DiscoveryAreaId } from "@/data/discovery";
 import { localeTags, type Locale } from "@/i18n/config";
 
-import { arrange, fullRows } from "./arrange";
+import { fullRows, spans } from "./arrange";
 import {
   activeFilterCount,
   applyFilters,
@@ -203,16 +203,18 @@ export function CatalogBrowser({
   const three = useMediaQuery("(min-width: 40rem)", true);
   const columns = four ? 4 : three ? 3 : 2;
 
-  const results = useMemo(() => {
-    const matched = applyFilters(products, filters);
-    return store && filters.view === "grid" ? arrange(matched, isSignature, columns) : matched;
-  }, [products, filters, store, columns]);
+  const results = useMemo(() => applyFilters(products, filters), [products, filters]);
+  /* The order is the reader's; only a signature card's width may give. */
+  const widths = useMemo(
+    () => (store ? spans(results, isSignature, columns) : []),
+    [results, store, columns],
+  );
   const filterKey = JSON.stringify(filters);
   const [paging, setPaging] = useState({ key: filterKey, pages: 1 });
   /* A new search or filter starts again at the first page. */
   const pages = paging.key === filterKey ? paging.pages : 1;
   const wanted = pageSize ? pageSize * pages : Infinity;
-  const visible = store && pageSize ? fullRows(results, isSignature, columns, wanted) : wanted;
+  const visible = store && pageSize ? fullRows(widths, columns, wanted) : wanted;
   const active = activeFilterCount(filters);
   /* The areas the reader has narrowed to — the results take their identity. */
   const scoped =
@@ -639,10 +641,11 @@ export function CatalogBrowser({
                     /* In the store, a signature product is a double-width
                        moment in its own world: the grid's rhythm breaks where
                        the catalogue's three flagships stand. */
-                    data-feature={variant === "store" && product.world ? "" : undefined}
+                    data-feature={widths[i] === 2 ? "" : undefined}
                   >
                     <ProductCard
                       format={variant === "store" && product.world ? "flagship" : "standard"}
+                      narrow={widths[i] === 1}
                       slug={product.slug}
                       locale={cardLocale}
                       world={product.world}
@@ -689,7 +692,7 @@ export function CatalogBrowser({
                       "{n}",
                       String(
                         (store
-                          ? fullRows(results, isSignature, columns, pageSize * (pages + 1))
+                          ? fullRows(widths, columns, pageSize * (pages + 1))
                           : Math.min(visible + pageSize, results.length)) - visible,
                       ),
                     )}

@@ -14,7 +14,7 @@ import { warmDestination } from "@/components/vial-transition/warm";
 
 import styles from "./ProductLine.module.css";
 
-import { WordmarkLetter } from "@/components/brand/Wordmark";
+import { BrandLetter, type Lettering } from "@/components/brand/BrandLetter";
 
 import type { WorldId } from "@/config/worlds";
 
@@ -37,7 +37,6 @@ export interface ProductLineCopy {
   title: string;
   emphasis: string;
   action: string;
-  swipe: string;
 }
 
 const LETTERS = [..."NEOGEN"];
@@ -52,21 +51,25 @@ const LETTERS = [..."NEOGEN"];
  *
  * Every vial is its own link and its own cut-out. Under a pointer or the
  * keyboard that one alone lifts six pixels, its contact shadow opens and its
- * line of record turns blue. On a phone nothing waits for a hover: the first
- * tap opens the product, wearing the label it wore here.
+ * line of record turns blue. On a phone the name is set as the hero sets it
+ * there, NEO over GEN, three vials to each, so the word is whole and nothing has
+ * to be swiped; the first tap opens the product, wearing the label it wore here.
  */
 export function ProductLine({
   items,
   copy,
   href,
+  lettering = "tinta",
 }: {
   items: readonly LineItem[];
   copy: ProductLineCopy;
   href: string;
+  /** What the shelf's letters are made of (`BrandLetter`). */
+  lettering?: Lettering;
 }) {
   if (items.length !== LETTERS.length) return null;
   return (
-    <section className={styles.section} aria-labelledby="line-title">
+    <section className={styles.section} data-lettering={lettering} aria-labelledby="line-title">
       <Container width="full" className={styles.head}>
         <h2 id="line-title" className={styles.title}>
           {copy.title} <em>{copy.emphasis}</em>
@@ -76,31 +79,19 @@ export function ProductLine({
         </Link>
       </Container>
 
-      {/* The scroller reaches up behind the head, so a letter on its way down
-          from the hero is never cut by the row's own edge. */}
-      <div className={styles.scroller} data-line-scroller="">
-        <div className={styles.track}>
-          <div className={styles.letters} aria-hidden="true">
-            {LETTERS.map((_, i) => (
-              <span key={i} className={styles.letterCell}>
-                <span className={styles.letter} data-line-letter="">
-                  <WordmarkLetter index={i} />
-                </span>
-              </span>
-            ))}
-          </div>
-          <ul className={styles.items}>
-            {items.map((item) => (
-              <li key={item.slug} className={styles.item}>
-                <LineVial item={item} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <p className={styles.swipe}>
-        {copy.swipe} <span aria-hidden="true">→</span>
-      </p>
+      {/* The row reaches up behind the head, so a letter on its way down from
+          the hero is never cut by the row's own edge. */}
+      <ul className={styles.items} data-line-scroller="">
+        {items.map((item, i) => (
+          <li key={item.slug} className={styles.item}>
+            {/* Every letter lies under every vial: one layer, whichever cell. */}
+            <span className={styles.letter} data-line-letter="" aria-hidden="true">
+              <BrandLetter index={i} lettering={lettering} />
+            </span>
+            <LineVial item={item} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -172,7 +163,7 @@ function LineVial({ item }: { item: LineItem }) {
                 src={front}
                 alt=""
                 fill
-                sizes="(min-width: 64rem) 11vw, 26vw"
+                sizes="(min-width: 48rem) 13vw, 24vw"
                 className={styles.picture}
               />
             </span>
@@ -192,10 +183,12 @@ function LineVial({ item }: { item: LineItem }) {
       <span className={styles.record}>
         <span className={styles.name}>{item.name}</span>
         <span className={styles.facts}>
-          {item.label}
-          {item.pack ? ` · ${item.pack}` : ""}
+          <span>
+            {item.label}
+            {item.pack ? ` · ${item.pack}` : ""}
+          </span>
+          {item.price ? <span className={styles.price}>{item.price}</span> : null}
         </span>
-        {item.price ? <span className={styles.price}>{item.price}</span> : null}
       </span>
     </Link>
   );

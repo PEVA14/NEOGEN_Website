@@ -18,6 +18,37 @@ const HOVER_LIGHT = 0.6; // brighter by, for the ones in the dark
 const REACH = 0.85; // in vials
 const FOLLOW = 0.13; // of the distance left, per 60 Hz frame
 
+/**
+ * How the row moves. "cursor" is the page's own; the other three are the
+ * review's experiments (`/exploracion/movimiento-*`) and are not linked.
+ *
+ *   cursor     nothing by itself; the vial under the pointer answers
+ *   encendido  once, on arrival: the light runs back along the row
+ *   lampara    the pointer IS the light: the room goes down, it carries a lamp
+ *   travelling the scroll is a camera going down the row, past the first vials
+ */
+export type RowMotion = "cursor" | "encendido" | "lampara" | "travelling";
+
+/** Encendido: one pass, front to back. */
+const RUN_MS = 2200;
+
+/*
+ * Travelling. A vial half as tall is twice as far, and the row runs to one
+ * vanishing point: enough to put each vial where a camera moved forward by
+ * `c` (in distances to the front vial) would see it.
+ */
+const TALL = ROW.vials.slice(0, 7).map(([, t, , b]) => b - t);
+const DEPTH = ROW.vials.map((_, i) => {
+  const step = (TALL[0] / TALL[6] - 1) / 6;
+  return 1 + step * i;
+});
+/* On the frame's own edge: the last vials are cut by it and must stay cut. */
+const VANISH = (() => {
+  const [a, b] = [ROW.vials[0], ROW.vials[6]];
+  const k = 1 / DEPTH[6];
+  return { x: ROW.width, y: (b[3] - a[3] * k) / (1 - k) };
+})();
+
 const CENTRES = ROW.vials.map(([l, , r]) => (l + r) / 2 / ROW.width);
 
 /** Where along the row a point falls, in vials: 0 the front, 1.5 between two. */
@@ -52,7 +83,7 @@ const place = ([l, t, r, b]: number[], pad = 0): CSSProperties => ({
  * Leaving puts everything down again. Nothing plays by itself (owner,
  * 2026-12-31), and it runs only while something is still settling.
  */
-export function RowScene({ alt }: { alt: string }) {
+export function RowScene({ alt, motion = "cursor" }: { alt: string; motion?: RowMotion }) {
   /** The layers are decoded and there is a mouse to follow. */
   const [live, setLive] = useState(false);
   const scene = useRef<HTMLDivElement>(null);
@@ -61,7 +92,8 @@ export function RowScene({ alt }: { alt: string }) {
   /* Fetch and decode every layer first: a row with a vial missing is worse
      than a photograph. */
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const mouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!mouse && (motion === "cursor" || motion === "lampara")) return;
     if (prefersReducedMotion()) return;
     const link = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (link?.saveData) return;
@@ -86,7 +118,7 @@ export function RowScene({ alt }: { alt: string }) {
     return () => {
       wanted = false;
     };
-  }, []);
+  }, [motion]);
 
   useEffect(() => {
     const root = layers.current;
@@ -102,10 +134,16 @@ export function RowScene({ alt }: { alt: string }) {
     const softs = [...root.querySelectorAll<HTMLElement>("[data-soft]")];
     const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
     /* What is shown, following what the pointer asks for. */
-    const at = { x: 0.5, on: 0 };
-    const to = { x: 0.5, on: 0 };
+    const at = { x: 0.5, on: 0, run: motion === "encendido" ? 0 : 1, go: 0 };
+    const to = { x: 0.5, on: 0, run: 1, go: 0 };
+    const ground = root.querySelector<HTMLElement>("[data-ground]");
+    const smooth = (n: number) => {
+      const t = clamp(n, 0, 1);
+      return t * t * (3 - 2 * t);
+    };
     let raf = 0;
     let before = 0;
+    let began = 0;
 
     const draw = () => {
       const along = alongRow(at.x);
@@ -114,13 +152,48 @@ export function RowScene({ alt }: { alt: string }) {
         const near = Math.exp(-(((i - along) / REACH) ** 2)) * at.on;
         const [l, , r] = ROW.vials[i];
         const side = clamp((at.x - CENTRES[i]) / ((r - l) / 2 / ROW.width), -1.4, 1.4);
-        vial.style.transform = `translateY(${(-HOVER_LIFT * near).toFixed(3)}%) rotate(${(HOVER_LEAN * side * near).toFixed(3)}deg)`;
+        let shift = "";
+        let light = 1 + (i ? HOVER_LIGHT : 0.06) * near;
+        let shine = near;
+        let gleam = 50 - side * 30;
+        if (motion === "encendido" && at.run < 1) {
+          const lit = at.run * (COUNT + 2.2) - i * 1.05;
+          const up = smooth(lit / 1.6);
+          light *= 0.04 + 0.96 * up + 0.5 * Math.exp(-(((lit - 1.5) / 0.7) ** 2));
+          shine = Math.max(shine, Math.exp(-(((lit - 1.3) / 0.6) ** 2)));
+          gleam = 110 - 120 * smooth(lit / 2.4);
+          shift = `translateY(${(2.4 * (1 - up)).toFixed(3)}%) `;
+        } else if (motion === "lampara") {
+          const held = Math.exp(-(((i - along) / 0.7) ** 2));
+          light = 1 + at.on * ((i ? 0.7 : 0.05) * held - 0.84 * (1 - held));
+        } else if (motion === "travelling" && at.go > 0) {
+          const [vl, , vr, vb] = ROW.vials[i];
+          const scale = DEPTH[i] / Math.max(0.02, DEPTH[i] - at.go);
+          const dx = ((vl + vr) / 2 - VANISH.x) * (scale - 1);
+          const dy = (vb - VANISH.y) * (scale - 1);
+          const [w, h] = [ROW.vials[i][2] - vl, vb - ROW.vials[i][1]];
+          shift = `translate(${((dx / w) * 100).toFixed(2)}%, ${((dy / h) * 100).toFixed(2)}%) scale(${scale.toFixed(4)}) `;
+          /* Near the lens it goes dark, so it never crosses the words lit. */
+          const near = DEPTH[i] - at.go;
+          vial.style.visibility = near < 0.2 ? "hidden" : "";
+          light *= (1 + 0.6 * smooth(at.go) * (i ? 1 : 0)) * smooth((near - 0.3) / 0.6);
+        } else if (motion === "travelling") vial.style.visibility = "";
+        const lift = HOVER_LIFT * (motion === "lampara" ? 1.5 : 1) * near;
+        vial.style.transform = `${shift}translateY(${(-lift).toFixed(3)}%) rotate(${(HOVER_LEAN * side * near).toFixed(3)}deg)`;
         /* The front one is lit already: more would burn its label. */
-        vial.style.filter =
-          near > 0.01 ? `brightness(${(1 + (i ? HOVER_LIGHT : 0.06) * near).toFixed(3)})` : "";
-        glint.style.maskPosition = `${(50 - side * 30).toFixed(1)}% 0%`;
-        glint.style.opacity = near.toFixed(3);
+        vial.style.filter = Math.abs(light - 1) > 0.006 ? `brightness(${light.toFixed(3)})` : "";
+        glint.style.maskPosition = `${gleam.toFixed(1)}% 0%`;
+        glint.style.opacity = shine.toFixed(3);
       });
+      if (ground && motion === "encendido") {
+        ground.style.filter =
+          at.run < 1 ? `brightness(${(0.12 + 0.88 * smooth(at.run * 1.25)).toFixed(3)})` : "";
+      } else if (ground && motion === "lampara") {
+        ground.style.filter = at.on > 0.01 ? `brightness(${(1 - 0.55 * at.on).toFixed(3)})` : "";
+      } else if (ground && motion === "travelling") {
+        ground.style.transformOrigin = `${pct(VANISH.x, ROW.width)} ${pct(VANISH.y, ROW.height)}`;
+        ground.style.transform = at.go > 0 ? `scale(${(1 + at.go * 0.42).toFixed(4)})` : "";
+      }
       const away = clamp((along - 0.6) / 2.4, 0, 1) * at.on;
       softs.forEach((soft) => (soft.style.opacity = (away * 0.85).toFixed(3)));
     };
@@ -129,7 +202,16 @@ export function RowScene({ alt }: { alt: string }) {
       before = now;
       at.x += (to.x - at.x) * k;
       at.on += (to.on - at.on) * k;
-      const settled = Math.abs(to.x - at.x) < 0.0004 && Math.abs(to.on - at.on) < 0.002;
+      if (at.run < 1) {
+        began ||= now;
+        at.run = Math.min(1, (now - began) / RUN_MS);
+      }
+      at.go += (to.go - at.go) * (1 - (1 - 0.2) ** (Math.min(50, 16.7) / 16.7));
+      const settled =
+        at.run === 1 &&
+        Math.abs(to.go - at.go) < 0.0008 &&
+        Math.abs(to.x - at.x) < 0.0004 &&
+        Math.abs(to.on - at.on) < 0.002;
       if (settled) Object.assign(at, to);
       draw();
       raf = settled ? 0 : requestAnimationFrame(tick);
@@ -157,18 +239,34 @@ export function RowScene({ alt }: { alt: string }) {
       to.on = 0;
       wake();
     };
+    const scroll = () => {
+      const { height } = stage.getBoundingClientRect();
+      /* Between the fourth vial and the fifth by the time it has left. */
+      to.go = clamp(window.scrollY / Math.max(1, height), 0, 1) ** 1.3 * (DEPTH[4] - 0.3);
+      wake();
+    };
     draw();
+    if (motion === "encendido") wake();
+    if (motion === "travelling") {
+      window.addEventListener("scroll", scroll, { passive: true });
+      scroll();
+    }
     stage.addEventListener("pointermove", move, { passive: true });
     stage.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", scroll);
       stage.removeEventListener("pointermove", move);
       stage.removeEventListener("pointerleave", leave);
     };
-  }, [live]);
+  }, [live, motion]);
 
   return (
-    <div ref={scene} className={styles.scene}>
+    <div
+      ref={scene}
+      className={styles.scene}
+      data-motion={motion === "cursor" ? undefined : motion}
+    >
       <div className={styles.frame}>
         <Image
           src={`${DIR}/row.webp`}
@@ -180,7 +278,7 @@ export function RowScene({ alt }: { alt: string }) {
         />
         {live ? (
           <div ref={layers} className={styles.layers} aria-hidden="true">
-            <Layer name="ground" style={{ inset: 0 }} />
+            <Layer name="ground" ground style={{ inset: 0 }} />
             {ROW.vials.map((_, k) => {
               const i = COUNT - 1 - k;
               return (
@@ -212,8 +310,10 @@ function Layer({
   style,
   glint,
   soft,
+  ground,
 }: {
   name: string;
+  ground?: boolean;
   style: CSSProperties;
   glint?: number;
   soft?: boolean;
@@ -226,6 +326,7 @@ function Layer({
       className={glint !== undefined ? styles.glint : styles.layer}
       data-glint={glint}
       data-soft={soft ? "" : undefined}
+      data-ground={ground ? "" : undefined}
       style={{ ...style, opacity: soft ? 0 : undefined }}
     />
   );

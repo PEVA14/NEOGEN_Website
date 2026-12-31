@@ -5,7 +5,7 @@ import type React from "react";
 import { Container } from "@/components/primitives";
 import { AreaCap, AreaIcon } from "@/components/ui";
 
-import { RowScene } from "./RowScene";
+import { RowScene, type RowMotion } from "./RowScene";
 import { SearchAware, StoreSearch } from "./StoreSearch";
 import styles from "./Storefront.module.css";
 
@@ -54,9 +54,11 @@ export function StoreMasthead({
   copy,
   resultsId,
   notice,
+  motion,
 }: {
   copy: StoreCopy;
   resultsId: string;
+  motion?: RowMotion;
   /** The condition of use, on the store front itself. */
   notice?: React.ReactNode;
 }) {
@@ -65,7 +67,7 @@ export function StoreMasthead({
       {/* While a search is typed the scene steps back so its results start
           right under the field (`SearchAware`). */}
       <SearchAware className={styles.mastheadStage}>
-        <RowScene alt={copy.rowAlt} />
+        <RowScene alt={copy.rowAlt} motion={motion} />
         <Container width="full" className={styles.mastheadCopy}>
           <div className={styles.intro}>
             <p className={styles.eyebrow}>{copy.eyebrow}</p>

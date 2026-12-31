@@ -23,7 +23,7 @@ import {
 } from "../src/content/media/catalogueStills.ts";
 import {
   CLOSURE_FILE,
-  detailFile,
+  angleFile,
   frontFile,
   frontGround,
   labelFile,
@@ -450,9 +450,9 @@ for (const product of products) {
   for (const { id, strength } of product.variants) {
     const files = [labelFile(product.slug, id)];
     if (flagship || product.variants.length > 1) files.push(frontFile(product.slug, id));
-    /* The photographed set: its close-up, and a flagship's scene and stand-in. */
-    const detail = detailFile(product.slug, id);
-    if (detail) files.push(detail);
+    /* The photographed set: its three quarters, and a flagship's scene and stand-in. */
+    const angle = angleFile(product.slug, id);
+    if (angle) files.push(angle);
     if (flagship) {
       files.push(sceneFile(product.slug, id));
       if (id !== product.variants[0].id) {

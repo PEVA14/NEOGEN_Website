@@ -778,8 +778,8 @@
 
 .card[data-variant="store"][data-area]:not([data-format="flagship"]) .body {
   --ink-muted: var(--ink-secondary);
-  padding-block-end: var(--space-sm);
-  border-block-start: 3px solid var(--area-hue);
+  padding-block-end: var(--space-2xs);
+  border-block-start: 2px solid var(--area-hue);
   background: linear-gradient(
     180deg,
     var(--neogen-paper) 0%,
@@ -834,7 +834,9 @@
 
 /* Sized by the card, so a long name holds its words at every width. */
 .card[data-variant="store"][data-format="flagship"] .name {
-  font-size: min(var(--text-3xl), 6.5cqi);
+  font-size: min(2rem, 5.6cqi);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
   overflow-wrap: normal;
 }
 
@@ -923,10 +925,14 @@
 
 .buy {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3xs) var(--space-xs);
+  gap: 0 var(--space-xs);
   padding: 0 var(--space-sm) var(--space-sm);
+}
+
+.buy > .pick {
+  grid-column: 1 / -1;
 }
 
 .card[data-variant="store"][data-area]:not([data-format="flagship"]) .buy {
@@ -941,67 +947,128 @@
 
 .pick {
   position: relative;
-  display: grid;
-  justify-items: start;
+  display: flex;
   min-inline-size: 0;
-}
-
-.pickInput,
-.pickOnly {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--ink-primary);
-}
-
-/* 44px to touch, drawn as one line of type with its rule. */
-.pickInput {
-  position: relative;
-  z-index: 2;
-  max-inline-size: 100%;
-  min-block-size: 2.75rem;
-  margin: 0;
-  padding: 0 1.125rem 0 0;
-  border: 0;
-  border-radius: 0;
-  appearance: none;
-  background:
-    linear-gradient(currentColor, currentColor) left calc(50% + 0.7rem) / 100% 1px no-repeat,
-    linear-gradient(45deg, transparent 50%, currentColor 50%) right 0.3rem center / 0.3125rem
-      0.3125rem no-repeat,
-    linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 0.3125rem 0.3125rem
-      no-repeat;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
-.pickInput option {
-  color: var(--neogen-charcoal);
-  background: var(--neogen-paper);
-}
-
-.pickInput:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 .pickOnly {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
+  min-block-size: 2.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
 }
 
-.pack {
-  margin-block-start: -0.5rem;
+/*
+ * The strengths, all in sight: one line of figures, the chosen one underlined
+ * in full ink. More than fit slide sideways; the row never grows.
+ */
+.strengths {
+  --slot: 0.4375rem;
+
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-inline-size: 0;
+  margin-inline-start: calc(var(--slot) * -1);
+  overflow-x: auto;
+  scrollbar-width: none;
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.strengths label {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding-inline: var(--slot);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color var(--motion-duration-fast) var(--ease-standard);
+}
+
+.strengths label::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--slot) 0.375rem;
+  block-size: 1px;
+  background: currentcolor;
+  scale: 0 1;
+  transition: scale var(--motion-duration-base) var(--ease-standard);
+}
+
+.strengths label[data-on] {
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.strengths label[data-on]::after {
+  scale: 1;
+}
+
+.strengths input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.strengths label:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.unit {
+  flex: none;
+  align-self: center;
+  padding-inline-start: 0.125rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
   color: var(--ink-muted);
 }
 
+@media (hover: hover) {
+  .strengths label:hover {
+    color: var(--ink-primary);
+  }
+}
+
+@media (pointer: coarse) {
+  .strengths {
+    --slot: 0.75rem;
+  }
+
+  .strengths label {
+    min-block-size: 2.75rem;
+  }
+
+  .strengths label::after {
+    inset-block-end: 0.625rem;
+  }
+}
+
+.cost {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.pack {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
 /* Choosing: the record steps back so the label can be seen to change. */
-.card[data-reveal]:has(.pick:hover, .pickInput:focus) .revealPanel {
+.card[data-reveal]:has(.pick:hover, .strengths :focus) .revealPanel {
   opacity: 0;
   visibility: hidden;
   transition-delay: 0s;
@@ -1009,25 +1076,66 @@
 
 @container (max-width: 15rem) {
   .buy {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 var(--space-2xs);
     padding: 0 var(--space-xs) var(--space-xs);
   }
 
-  .pick {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    inline-size: 100%;
-  }
-
-  .pack {
-    margin: 0;
-  }
-
   .card[data-picks] .price {
-    align-self: center;
     font-size: var(--text-base);
+  }
+}
+
+/* --- Store variant: the record, in one voice --------------------------------
+ *
+ * The name in the text face, as every heading of the new catalogue; figures in
+ * mono; nothing else. The plate is a little squarer than 4:5, so a whole row —
+ * picture, name, strengths and price — is read in one window.
+ */
+.card[data-variant="store"] .name {
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.card[data-variant="store"] .category {
+  display: none;
+}
+
+.card[data-variant="store"]:not([data-format="feature"]) .media > * {
+  aspect-ratio: 10 / 11;
+}
+
+/* The tags as words, not as a second row of capitals. */
+.card[data-variant="store"] [data-variant="card"] > :first-child:not(:only-child) {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+
+.card[data-variant="store"] [data-variant="card"] > :first-child:not(:only-child)::first-letter {
+  text-transform: uppercase;
+}
+
+.card[data-variant="store"] [data-variant="card"] > :last-child {
+  font-size: 0.8125rem;
+  line-height: 1.42;
+}
+
+@container (max-width: 15rem) {
+  .card[data-variant="store"] .name {
+    font-size: 1.0625rem;
+  }
+
+  /* More strengths than fit: the last one fades, it is never cut in half. */
+  .strengths {
+    --slot: 0.5rem;
+    padding-inline-end: 0.75rem;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 1.125rem), transparent);
   }
 }
 
@@ -1038,25 +1146,28 @@
  */
 .card[data-scene] {
   background-image: none;
+}
+
+.card[data-scene="wide"] {
   min-block-size: 20rem;
 }
 
-.card[data-variant="store"][data-scene] .link {
+.card[data-variant="store"][data-scene="wide"] .link {
   display: flex;
   flex-direction: column;
 }
 
-.card[data-variant="store"][data-scene] .media {
+.card[data-variant="store"][data-scene="wide"] .media {
   position: absolute;
   inset: 0;
   block-size: auto;
 }
 
-.card[data-variant="store"][data-scene] .media > * {
+.card[data-variant="store"][data-scene="wide"] .media > * {
   min-block-size: 0;
 }
 
-.card[data-variant="store"][data-scene] .media::after {
+.card[data-variant="store"][data-scene="wide"] .media::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1068,26 +1179,26 @@
   );
 }
 
-.card[data-variant="store"][data-scene] .body {
+.card[data-variant="store"][data-scene="wide"] .body {
   position: relative;
   flex: 1;
   margin-inline-start: 50%;
   padding: var(--space-md) var(--space-md) 0 0;
 }
 
-.card[data-scene] .buy {
+.card[data-scene="wide"] .buy {
   position: relative;
   margin-inline-start: 50%;
   padding: var(--space-xs) var(--space-md) var(--space-md) 0;
 }
 
 /* The buy line keeps the link's click: only the selector is above it. */
-.card[data-scene] .buy,
-.card[data-scene] .body {
+.card[data-scene="wide"] .buy,
+.card[data-scene="wide"] .body {
   z-index: 0;
 }
 
-.card[data-scene] .pick {
+.card[data-scene="wide"] .pick {
   position: static;
 }
 
@@ -1095,22 +1206,52 @@
   display: none;
 }
 
+/* One column to stand in: the same world, its set above its record. */
+.card[data-scene="tall"] {
+  --at: 50cqi;
+}
+
+.card[data-variant="store"][data-scene="tall"] .link {
+  display: flex;
+  flex-direction: column;
+}
+
+.card[data-variant="store"][data-scene="tall"] .media {
+  position: relative;
+  block-size: auto;
+  aspect-ratio: 10 / 11;
+}
+
+.card[data-variant="store"][data-scene="tall"] .media > * {
+  aspect-ratio: auto;
+  min-block-size: 0;
+}
+
+.card[data-variant="store"][data-scene="tall"] .body {
+  flex: 1;
+  padding: var(--space-sm) var(--space-sm) var(--space-2xs);
+}
+
+.card[data-variant="store"][data-scene="tall"] .name {
+  font-size: 1.3125rem;
+}
+
 @container (max-width: 26rem) {
-  .card[data-scene] {
+  .card[data-scene="wide"] {
     --at: 25cqi;
   }
 
-  .card[data-variant="store"][data-scene] .body,
-  .card[data-scene] .buy {
+  .card[data-variant="store"][data-scene="wide"] .body,
+  .card[data-scene="wide"] .buy {
     margin-inline-start: 51%;
     padding-inline-end: var(--space-sm);
   }
 
-  .card[data-scene] .buy {
+  .card[data-scene="wide"] .buy {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .card[data-scene] .pick {
+  .card[data-scene="wide"] .pick {
     grid-column: 1 / -1;
   }
 }

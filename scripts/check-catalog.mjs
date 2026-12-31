@@ -24,6 +24,7 @@ import {
   products,
   publishedProducts,
 } from "../src/data/catalog/index.ts";
+import { fullRows, spans } from "../src/components/catalog/arrange.ts";
 import {
   AREAS,
   ASSIGNMENTS,
@@ -843,6 +844,33 @@ for (const area of AREAS) {
           `${area.id} ${row.item.slug} ${mg} mg`,
         );
       }
+    }
+  }
+}
+
+/* ---- the grid keeps the reader's order ---------------------------------- */
+{
+  /* A signature card used to be moved to fill a hole, so "price, low to high"
+     was not. Now its width gives: every sort, at every column count. */
+  const check = (ok, message, detail = "") => ok || fail(message, detail);
+  const wideOnes = [0, 2, 3, 6, 7, 11, 14];
+  for (const columns of [2, 3, 4]) {
+    for (let shift = 0; shift < 12; shift += 1) {
+      const items = Array.from({ length: 24 }, (_, i) => (i + shift) % 24);
+      const widths = spans(items, (n) => wideOnes.includes(n), columns);
+      let column = 0;
+      for (const [i, width] of widths.entries()) {
+        check(width === 1 || wideOnes.includes(items[i]), "only a signature card is wide", `${i}`);
+        check(
+          column + width <= columns,
+          "no card overflows its row, so no hole",
+          `${columns}/${i}`,
+        );
+        column = (column + width) % columns;
+      }
+      const shown = fullRows(widths, columns, 9);
+      const slots = widths.slice(0, shown).reduce((sum, width) => sum + width, 0);
+      check(shown === 24 || slots % columns === 0, "a page ends on a full row", `${columns}`);
     }
   }
 }

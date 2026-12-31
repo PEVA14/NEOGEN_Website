@@ -4,7 +4,7 @@ SHOOT A VIAL — a photographic studio in Blender Cycles.
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
     -P scripts/photo/shoot.py -- --set clinical --label <sheet.png> --out <file.png>
 
-  --set       clinical | physical | editorial
+  --set       catalogue | clinical | physical | editorial
   --label     printed artwork from `label.mjs`; editorial takes three, by commas
   --contents  liquid (the owner's decision) | powder | empty
   --box       the box's print, from `box-art.mjs` (editorial)
@@ -41,6 +41,7 @@ BOX = os.path.abspath(flag("--box", "3d assets/photo/box"))
 CONTENTS = flag("--contents", "liquid")
 WIDTH = int(flag("--width", 1600))
 SAMPLES = int(flag("--samples", 256))
+SEED = int(flag("--seed", 1))  # no two vials are handled alike: label, seal and tubing vary
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -198,6 +199,24 @@ def clinical():
     camera((0, -27, 4.6), (0, 0, 1.93), 170, (0, -0.45, 2), 90)
 
 
+def catalogue():
+    """
+    A, second calibration (2026-12-31): the same set, and four corrections. More
+    key than fill, so the label turns; a darker room, so the vial is held to the
+    ground by its own shadow; a longer lens; and its own seed for every vial.
+    """
+    sweep(surface("White paper", (0.86, 0.865, 0.87), 0.8))
+    place(SHEETS[0], yaw=0, seed=SEED)
+    softbox("Key", (-12.5, -7.5, 8), (0, 0, 2), (7, 16), 19)
+    softbox("Fill", (13, -9, 6), (0, 0, 2), (8, 15), 4.4)
+    softbox("Top", (-3, 3, 14), (0, 0.5, 0), (10, 9), 10)
+    softbox("Backdrop", (0, 9, 17), (0, 26, 7), (34, 9), 10.4, behind_glass=False)
+    black("Flag left", (-4.4, 2.2, 2.4), (0, 0, 2.4), (2.8, 9))
+    black("Flag right", (4.4, 2.2, 2.4), (0, 0, 2.4), (2.8, 9))
+    room(0.15)
+    camera((0, -27, 4.6), (0, 0, 1.90), 186, (0, -0.45, 2), 90)
+
+
 def physical():
     """B. One window-like key from the side, warm cement, a shadow with a shape."""
     wall = surface("Plaster", (0.62, 0.60, 0.57), 0.9, 0.25, 2.0, clouds=0.05)
@@ -237,7 +256,7 @@ def editorial():
     camera((-3.4, -40, 10.8), (0.15, 0, 2.6), 143, (0, -1.6, 2.3), 80)
 
 
-{"clinical": clinical, "physical": physical, "editorial": editorial}[flag("--set", "clinical")]()
+{"clinical": clinical, "catalogue": catalogue, "physical": physical, "editorial": editorial}[flag("--set", "clinical")]()
 
 
 # ---- exposure ---------------------------------------------------------------

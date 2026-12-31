@@ -26,6 +26,28 @@
   object-fit: cover;
 }
 
+/* The experiment that lights the row has to find it dark. If its layers never
+   come, the photograph does. */
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-motion="encendido"] .photo {
+    animation: arrive 600ms 2.5s backwards;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The camera's vials leave by the left, where the page's words are: they go out
+   before they get there. */
+@media (min-width: 64rem) {
+  .scene[data-motion="travelling"] .layers {
+    mask-image: linear-gradient(90deg, transparent 24%, #000 41%);
+  }
+}
+
 /* The scene's black meets the band's under the title and at the foot. */
 .scene::after {
   content: "";

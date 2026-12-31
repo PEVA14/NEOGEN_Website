@@ -232,18 +232,20 @@ def polypropylene(colour):
     """The flip-off: moulded, matte, light gets a little way in."""
     n = Nodes("Photo - Flip-off")
     texture = n.noise(26.0, "Object", detail=3, rough=0.6)  # the mould's own finish
-    sink = n.noise(2.2, "Object", detail=2)  # cooling, not machining
-    height = n.math("ADD", n.math("MULTIPLY", texture, 0.10), sink)
+    sink = n.noise(0.9, "Object", detail=1)  # cooling, not machining
+    height = n.math("ADD", n.math("MULTIPLY", texture, 0.16), sink)
+    # Handled: a few dull rubs across the crown, seen only in the highlights.
+    rub = n.range(n.noise((1.2, 7.0, 3.0), "Object", detail=4, rough=0.6), -0.01, 0.022, 0.45, 0.75)
     b = n.add(
         "BsdfPrincipled",
         {
             "Base Color": (*colour, 1),
-            "Roughness": n.range(texture, 0.36, 0.5, 0.3, 0.7),
+            "Roughness": n.math("ADD", n.range(texture, 0.40, 0.435, 0.3, 0.7), rub),
             "IOR": 1.49,
             "Subsurface Weight": 0.25,
             "Subsurface Radius": (0.3, 0.5, 1.0),
             "Subsurface Scale": 0.05,
-            "Normal": n.bump(height, 0.035),
+            "Normal": n.bump(height, 0.02),
         },
     )
     return n.surface(b.outputs[0])
@@ -310,13 +312,13 @@ def paper_back():
     n = Nodes("Photo - Label back")
     white = (0.86, 0.855, 0.84, 1)
     b = n.add("BsdfPrincipled", {"Base Color": white, "Roughness": 0.8})
-    return n.surface(see_through(n, b.outputs[0], white))
+    return n.surface(see_through(n, b.outputs[0], white, 0.42))
 
 
-def see_through(n, face, colour):
+def see_through(n, face, colour, amount=0.13):
     """Paper glows a little when it is lit from behind."""
     lit = n.add("BsdfTranslucent", {"Color": colour})
-    return n.add("MixShader", {0: 0.13, 1: face, 2: lit.outputs[0]}).outputs[0]
+    return n.add("MixShader", {0: amount, 1: face, 2: lit.outputs[0]}).outputs[0]
 
 
 def plain(name, colour, roughness):

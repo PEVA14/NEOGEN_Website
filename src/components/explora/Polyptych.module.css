@@ -1,0 +1,658 @@
+/*
+ * EXPLORA A, "Políptico" — see Polyptych.tsx.
+ *
+ * `--c1` … `--c4` are where the picture is cut, in per cent along the vial.
+ * Everything else (which light shows, where each panel's words stand) is read
+ * from them, so moving a cut is one transition.
+ */
+
+@property --c1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 20;
+}
+
+@property --c2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 39.4;
+}
+
+@property --c3 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 62;
+}
+
+@property --c4 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 81;
+}
+
+.section {
+  --ivory: #fffaf0;
+  --ink: #191713;
+  --pad: clamp(1rem, 1.5vw, 1.75rem);
+
+  color: var(--ink);
+  background: var(--surface-base);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-md);
+  padding: var(--space-md) var(--gutter) var(--space-sm);
+}
+
+.head p {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.title {
+  margin: 0;
+  font-weight: 400;
+  font-size: var(--text-3xl);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.title svg {
+  display: inline;
+  margin-inline-start: 0.1em;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.light img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* --- What every panel holds ------------------------------------------------------ */
+
+.pane {
+  position: absolute;
+  overflow: hidden;
+}
+
+.pane h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.375rem, 1.9vw, 2.125rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.pane p,
+.pane ol,
+.pane ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pane[data-pane="research"],
+.pane[data-pane="worlds"],
+.pane[data-pane="areas"] h3 {
+  color: var(--ivory);
+}
+
+.cover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.foot b {
+  font-weight: 400;
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+}
+
+.more {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* The label is the field. */
+.label form {
+  display: flex;
+  align-items: center;
+  border-block-end: 1px solid currentcolor;
+}
+
+.label form:focus-within {
+  box-shadow: 0 1px 0 currentcolor;
+}
+
+.label input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1rem, 1.35vw, 1.375rem);
+  letter-spacing: -0.015em;
+}
+
+.label input::placeholder {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.label input:focus-visible {
+  outline: none;
+}
+
+.label button {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+
+.label p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  margin-block-start: 0.35rem;
+}
+
+.label a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.75rem;
+  color: inherit;
+  font-size: var(--text-xs);
+  text-decoration: none;
+}
+
+.areas a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-size: clamp(0.8125rem, 1.05vw, 1rem);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.areas svg {
+  flex: none;
+  color: var(--area-text);
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.areas small {
+  margin-inline-start: auto;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.worlds a {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  font-size: var(--text-xs);
+  text-decoration: none;
+}
+
+.worlds b {
+  font-weight: 500;
+  font-size: var(--text-xl);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.pane:is([data-pane="products"], [data-pane="research"]):has(a:focus-visible),
+.areas a:focus-visible,
+.worlds a:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -5px;
+}
+
+.cover:focus-visible {
+  outline: none;
+}
+
+.label :is(a, button):focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .label a:hover,
+  .areas a:hover span,
+  .worlds a:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+}
+
+/* --- A wide window: the vial lies across it --------------------------------------- */
+
+@media (min-width: 64rem) {
+  .stage {
+    block-size: calc(100svh - var(--header-height, 4rem) - 4.75rem);
+    min-block-size: 38rem;
+    max-block-size: 62.5vw;
+    transition:
+      --c1 850ms var(--ease-out),
+      --c2 850ms var(--ease-out),
+      --c3 850ms var(--ease-out),
+      --c4 850ms var(--ease-out);
+  }
+
+  .head {
+    box-sizing: border-box;
+    align-items: center;
+    block-size: 4.75rem;
+    padding-block: 0;
+  }
+
+  .pane {
+    inset-block: 0;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1rem, 3cqh, 1.75rem) var(--pad);
+  }
+
+  .light[data-light="products"] {
+    clip-path: inset(0 calc(100% - var(--c1) * 1%) 0 0);
+  }
+
+  .light[data-light="research"] {
+    clip-path: inset(0 calc(100% - var(--c2) * 1%) 0 calc(var(--c1) * 1%));
+  }
+
+  .light[data-light="search"] {
+    clip-path: inset(0 calc(100% - var(--c3) * 1%) 0 calc(var(--c2) * 1%));
+  }
+
+  .light[data-light="areas"] {
+    clip-path: inset(0 calc(100% - var(--c4) * 1%) 0 calc(var(--c3) * 1%));
+  }
+
+  .light[data-light="world-0"] {
+    clip-path: inset(0 0 66.6% calc(var(--c4) * 1%));
+  }
+
+  .light[data-light="world-1"] {
+    clip-path: inset(33.4% 0 33.3% calc(var(--c4) * 1%));
+  }
+
+  .light[data-light="world-2"] {
+    clip-path: inset(66.7% 0 0 calc(var(--c4) * 1%));
+  }
+
+  .pane[data-pane="products"] {
+    inset-inline: 0 calc(100% - var(--c1) * 1%);
+    padding-inline-start: var(--gutter);
+  }
+
+  .pane[data-pane="research"] {
+    inset-inline: calc(var(--c1) * 1%) calc(100% - var(--c2) * 1%);
+  }
+
+  .pane[data-pane="search"] {
+    inset-inline: calc(var(--c2) * 1%) calc(100% - var(--c3) * 1%);
+  }
+
+  .pane[data-pane="areas"] {
+    inset-inline: calc(var(--c3) * 1%) calc(100% - var(--c4) * 1%);
+  }
+
+  .pane[data-pane="worlds"] {
+    inset-inline: calc(var(--c4) * 1%) 0;
+    padding: 0;
+  }
+
+  .stage:has([data-pane="products"]:is(:hover, :focus-within)) {
+    --c1: 38;
+    --c2: 54;
+    --c3: 70;
+    --c4: 85;
+  }
+
+  .stage:has([data-pane="research"]:is(:hover, :focus-within)) {
+    --c1: 12;
+    --c2: 54;
+    --c3: 70;
+    --c4: 85;
+  }
+
+  .stage:has([data-pane="search"]:is(:hover, :focus-within)) {
+    --c1: 12;
+    --c2: 26;
+    --c3: 70;
+    --c4: 85;
+  }
+
+  .stage:has([data-pane="areas"]:is(:hover, :focus-within)) {
+    --c1: 12;
+    --c2: 26;
+    --c3: 42;
+    --c4: 85;
+  }
+
+  .stage:has([data-pane="worlds"]:is(:hover, :focus-within)) {
+    --c1: 12;
+    --c2: 26;
+    --c3: 42;
+    --c4: 58;
+  }
+
+  .pane .foot {
+    margin-block-start: auto;
+  }
+
+  .more {
+    position: absolute;
+    inset-block-end: clamp(1rem, 3cqh, 1.75rem);
+    inset-inline-end: var(--pad);
+    inline-size: 18rem;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-standard);
+  }
+
+  .more li {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--text-xs);
+  }
+
+  .more li + li {
+    margin-block-start: 0.35rem;
+  }
+
+  .pane:is(:hover, :focus-within) .more {
+    opacity: 1;
+    transition: opacity 450ms 300ms var(--ease-standard);
+  }
+
+  .label {
+    margin-block: auto;
+    padding-block-end: 2cqh;
+    max-inline-size: 27rem;
+  }
+
+  .pane[data-pane="search"] .label {
+    margin-inline: auto 0;
+    inline-size: 100%;
+  }
+
+  .areas {
+    margin-block: auto;
+    max-inline-size: 22rem;
+  }
+
+  .pane .areas {
+    margin-block: auto;
+    margin-inline-start: auto;
+    inline-size: 100%;
+  }
+
+  .areas a {
+    min-block-size: clamp(2.125rem, 6cqh, 3rem);
+    border-block-end: 1px solid rgb(25 23 19 / 26%);
+    white-space: nowrap;
+  }
+
+  /* A panel drawn back keeps its name; what no longer has room steps away. */
+  .label,
+  .foot span {
+    transition: opacity 300ms var(--ease-standard);
+  }
+
+  .stage:has(:is([data-pane="areas"], [data-pane="worlds"]):is(:hover, :focus-within)) .label,
+  .stage:has(
+      :is(
+        [data-pane="research"],
+        [data-pane="search"],
+        [data-pane="areas"],
+        [data-pane="worlds"]
+      ):is(:hover, :focus-within)
+    )
+    [data-pane="products"]
+    .foot
+    span {
+    opacity: 0;
+  }
+
+  .pane[data-pane="worlds"] h3 {
+    position: absolute;
+    z-index: 1;
+    inset: clamp(1rem, 3cqh, 1.75rem) var(--pad) auto;
+    pointer-events: none;
+  }
+
+  .worlds {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    block-size: 100%;
+  }
+
+  /* Past the foot of the vial, where there is only its light. */
+  .worlds a {
+    box-sizing: border-box;
+    align-items: flex-end;
+    justify-content: flex-end;
+    block-size: 100%;
+    padding: var(--pad);
+    padding-inline-end: var(--gutter);
+    text-align: end;
+    text-shadow: 0 0 14px rgb(0 0 0 / 55%);
+  }
+}
+
+/* The cuts are made as the picture arrives: one light, then five. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .stage {
+      animation: cut linear backwards;
+      animation-timeline: view();
+      animation-range: entry 35% entry 100%;
+    }
+  }
+}
+
+@keyframes cut {
+  from {
+    --c1: 100;
+    --c2: 100;
+    --c3: 100;
+    --c4: 100;
+  }
+}
+
+/* --- A phone: the same vial, standing, cut across ---------------------------------- */
+
+@media (max-width: 63.999rem) {
+  .stage {
+    block-size: 54rem;
+  }
+
+  /* The vial stands right of centre: the words are on the left. */
+  .light img {
+    inline-size: 54rem;
+    max-inline-size: none;
+    margin-inline-start: calc(74cqi - 27rem);
+  }
+
+  .light[data-light="products"] {
+    clip-path: inset(0 0 82% 0);
+  }
+
+  .light[data-light="research"] {
+    clip-path: inset(18% 0 65% 0);
+  }
+
+  .light[data-light="search"] {
+    clip-path: inset(35% 0 45% 0);
+  }
+
+  .light[data-light="areas"] {
+    clip-path: inset(55% 0 19% 0);
+  }
+
+  .light[data-light="world-0"] {
+    clip-path: inset(81% 66.6% 0 0);
+  }
+
+  .light[data-light="world-1"] {
+    clip-path: inset(81% 33.3% 0 33.4%);
+  }
+
+  .light[data-light="world-2"] {
+    clip-path: inset(81% 0 0 66.7%);
+  }
+
+  .pane {
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-sm) var(--gutter);
+  }
+
+  .more {
+    display: none;
+  }
+
+  .pane .foot {
+    margin-block-start: auto;
+  }
+
+  .pane[data-pane="products"] {
+    inset-block: 0 82%;
+  }
+
+  .pane[data-pane="research"] {
+    inset-block: 18% 65%;
+  }
+
+  .pane[data-pane="search"] {
+    inset-block: 35% 45%;
+  }
+
+  .pane[data-pane="areas"] {
+    inset-block: 55% 19%;
+  }
+
+  .pane[data-pane="worlds"] {
+    inset-block: 81% 0;
+    padding: 0;
+  }
+
+  .label {
+    margin-block-start: auto;
+  }
+
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-sm);
+    margin-block-start: auto;
+  }
+
+  /* On the label: beside it the eight colours are the wall's. */
+  .pane .areas {
+    margin-block-start: auto;
+    margin-inline: calc(74cqi - var(--gutter) - 9.25rem) calc(var(--gutter) * -0.5);
+    max-inline-size: 19rem;
+  }
+
+  .areas a {
+    gap: 0.4rem;
+    min-block-size: 2.75rem;
+  }
+
+  .areas svg {
+    inline-size: 1.0625rem;
+    block-size: 1.0625rem;
+  }
+
+  .areas small {
+    display: none;
+  }
+
+  .foot span {
+    max-inline-size: 9rem;
+    white-space: normal;
+  }
+
+  .pane[data-pane="worlds"] h3 {
+    position: absolute;
+    inset: var(--space-sm) var(--gutter) auto;
+    pointer-events: none;
+  }
+
+  .worlds {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    block-size: 100%;
+  }
+
+  .worlds a {
+    box-sizing: border-box;
+    justify-content: flex-end;
+    block-size: 100%;
+    padding: var(--space-sm);
+  }
+
+  .worlds li:first-child a {
+    padding-inline-start: var(--gutter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .more {
+    transition: none;
+  }
+}

@@ -10,9 +10,6 @@ import "./vial-transition.css";
 
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 
-/** A scene's width for its height. */
-const SCENE_RATIO = 1.6;
-
 /** How much closer the product page frames the specimen than the card does. */
 const PLATE_MAGNIFICATION = 1.16;
 
@@ -83,7 +80,10 @@ export function SpecimenLayers({
         className={styles.fit}
         style={
           variant === "scene"
-            ? { ["--vial-x" as string]: originX, ["--ratio" as string]: SCENE_RATIO }
+            ? {
+                ["--vial-x" as string]: originX,
+                ["--ratio" as string]: specimen.frame.width / specimen.frame.height,
+              }
             : magnify === 1
               ? undefined
               : { scale: String(magnify), transformOrigin: `${pct(originX)} ${pct(originY)}` }

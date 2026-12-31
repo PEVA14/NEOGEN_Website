@@ -34,7 +34,7 @@ import type { GalleryMedia } from "@/components/product/gallery/ProductGallery";
 import {
   CLOSURE_FILE,
   frontFile,
-  detailFile,
+  angleFile,
   inRenderedVial,
   isPhotographed,
   labelFile,
@@ -261,7 +261,7 @@ export default async function ProductPage({
       strength: formatStrength(v.strength),
       front: frontOf(v.id),
       label: labelFile(product.slug, v.id),
-      detail: detailFile(product.slug, v.id),
+      angle: angleFile(product.slug, v.id),
       standIn: standInFile(product.slug, v.id),
       sameVial: inRenderedVial(v.strength),
     })),

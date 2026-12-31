@@ -8,7 +8,7 @@ import { HeroStage } from "./HeroStage";
 import { ScrollCueLine } from "./ScrollCueLine";
 import styles from "./Hero.module.css";
 
-import { WordmarkLetter } from "@/components/brand/Wordmark";
+import { BrandLetter, type Lettering } from "@/components/brand/BrandLetter";
 
 export interface HeroCopy {
   eyebrow: string;
@@ -37,7 +37,14 @@ export interface HeroCopy {
  * whole idea: the product occupies the same space as the typography instead of
  * sitting in a column beside it.
  */
-export function Hero({ copy }: { copy: HeroCopy }) {
+export function Hero({
+  copy,
+  lettering = "tinta",
+}: {
+  copy: HeroCopy;
+  /** What the poster's letters are made of (`BrandLetter`). */
+  lettering?: Lettering;
+}) {
   const world = getWorld("reta");
   /* The object is the RETA product's asset, resolved through the media layer.
      The world supplies the lighting rig; it no longer owns the file. */
@@ -78,10 +85,15 @@ export function Hero({ copy }: { copy: HeroCopy }) {
         <div className={styles.wordmarkLayer} aria-hidden="true">
           {/* `data-hero-condense`: on scroll its letters come down the page and
               set themselves behind the six vials (`HeroHandoff`). */}
-          <span className={styles.wordmark} data-hero-condense="" data-motion="cinematic">
+          <span
+            className={styles.wordmark}
+            data-lettering={lettering}
+            data-hero-condense=""
+            data-motion="cinematic"
+          >
             {[..."NEOGEN"].map((_, i) => (
               <span key={i} className={styles.letter} data-hero-letter="">
-                <WordmarkLetter index={i} />
+                <BrandLetter index={i} lettering={lettering} place="hero" />
               </span>
             ))}
           </span>

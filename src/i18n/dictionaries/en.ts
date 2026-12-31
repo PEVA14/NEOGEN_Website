@@ -803,16 +803,16 @@ const en: Dictionary = {
       views: {
         live: "3D",
         front: "Front",
+        angle: "Angle",
         label: "Label",
-        detail: "Detail",
         closure: "Closure",
         included: "Included",
       },
       captions: {
         live: "{name}, {strength}. Turn it with your cursor or finger.",
         front: "{name} vial, {strength}",
+        angle: "{name} vial, {strength}, seen from above",
         label: "Label of the {strength} presentation",
-        detail: "The label's paper, up close",
         closure: "Blue cap and aluminium collar",
         included: "What you receive with each vial. Sizes not to scale.",
       },

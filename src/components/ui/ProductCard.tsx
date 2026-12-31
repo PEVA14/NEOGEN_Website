@@ -143,6 +143,8 @@ export interface ProductCardProps {
   headingLevel?: 2 | 3;
   /** Composition role. See `ProductCardFormat`. */
   format?: ProductCardFormat;
+  /** A flagship with one column to stand in: its set above its record. */
+  narrow?: boolean;
   /** The reveal. Absent → the card is exactly its face, as before. */
   details?: CardDetails;
   detailsCopy?: CardDetailsCopy;
@@ -216,6 +218,7 @@ export function ProductCard({
   ctaLabel,
   headingLevel = 3,
   format = "standard",
+  narrow = false,
   details,
   detailsCopy,
   faces,
@@ -242,7 +245,8 @@ export function ProductCard({
      photograph: only renders are split. */
   const [pickedId, setPickedId] = useState(faces?.[0]?.id);
   const face = faces?.find((item) => item.id === pickedId) ?? faces?.[0];
-  const scene = format === "flagship" && face?.scene ? sceneFor(slug, "wide") : null;
+  const scene =
+    format === "flagship" && face?.scene ? sceneFor(slug, narrow ? "tall" : "wide") : null;
   const base = transition && image && !productMedia(slug).primary ? specimenFor(slug) : null;
   const specimen =
     scene && face?.scene
@@ -330,7 +334,7 @@ export function ProductCard({
       data-reveal={reveals ? (open ? "open" : "closed") : undefined}
       data-variant={variant === "store" ? "store" : undefined}
       data-picks={face ? "" : undefined}
-      data-scene={scene ? "" : undefined}
+      data-scene={scene ? (narrow ? "tall" : "wide") : undefined}
       /* The store card carries its area, so its grounds can grade toward the
          area's hue. A signature card's world ground is left alone. */
       data-area={variant === "store" && format !== "flagship" ? (areaId ?? undefined) : undefined}
@@ -369,7 +373,7 @@ export function ProductCard({
               specimen={specimen}
               alt={image.alt}
               variant={scene ? "scene" : "card"}
-              sizes={scene ? SCENE_SIZES : CARD_SIZES}
+              sizes={scene && !narrow ? SCENE_SIZES : CARD_SIZES}
               world={format === "flagship" && world !== null}
               named={armed}
             />
@@ -476,30 +480,25 @@ export function ProductCard({
         <div className={styles.buy}>
           <span className={styles.pick}>
             {faces.length > 1 ? (
-              <select
+              <Strengths
+                name={name}
+                legend={detailsCopy?.choose.replace("{name}", name)}
+                faces={faces}
                 value={face.id}
-                aria-label={detailsCopy?.choose.replace("{name}", name)}
-                className={styles.pickInput}
-                onChange={(event) => setPickedId(event.target.value)}
-              >
-                {faces.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+                onPick={setPickedId}
+              />
             ) : (
               <span className={styles.pickOnly}>{face.label}</span>
             )}
+          </span>
+          <span className={styles.cost}>
+            {face.price ? (
+              <span className={styles.price}>
+                <ValueRoll value={face.price} />
+              </span>
+            ) : null}
             {details?.pack ? <span className={styles.pack}>{details.pack}</span> : null}
           </span>
-          {face.price ? (
-            <span className={styles.price}>
-              <ValueRoll value={face.price} />
-            </span>
-          ) : (
-            <span />
-          )}
           <span className={styles.go} aria-hidden="true">
             →
           </span>
@@ -538,6 +537,59 @@ export function ProductCard({
         </>
       ) : null}
     </article>
+  );
+}
+
+/** "5 mg" → ["5", "mg"]; a blend's "5 mg + 5 mg" stays whole. */
+const measure = (label: string) => /^([\d.,]+)\s*(\S+)$/.exec(label)?.slice(1) ?? null;
+
+/**
+ * THE STRENGTHS, ALL IN SIGHT. Every presentation is one tap away and the vial
+ * above, its label and its price answer at once. Native radios: arrows move
+ * between them, and each announces its whole name and its price.
+ *
+ * Where all share a unit it is said once, at the end: "5 10 15 30 mg".
+ */
+function Strengths({
+  name,
+  legend,
+  faces,
+  value,
+  onPick,
+}: {
+  name: string;
+  legend?: string;
+  faces: readonly CardFace[];
+  value: string;
+  onPick: (id: string) => void;
+}) {
+  const group = useId();
+  const parts = faces.map((item) => measure(item.label));
+  const unit = parts[0]?.[1];
+  const shared = unit !== undefined && parts.every((part) => part?.[1] === unit);
+  return (
+    <>
+      <span className={styles.strengths} role="radiogroup" aria-label={legend ?? name}>
+        {faces.map((item, i) => (
+          <label key={item.id} data-on={item.id === value || undefined}>
+            <input
+              type="radio"
+              name={group}
+              value={item.id}
+              checked={item.id === value}
+              aria-label={item.price ? `${item.label}, ${item.price}` : item.label}
+              onChange={() => onPick(item.id)}
+            />
+            <span aria-hidden="true">{shared ? parts[i]?.[0] : item.label}</span>
+          </label>
+        ))}
+      </span>
+      {shared ? (
+        <span className={styles.unit} aria-hidden="true">
+          {unit}
+        </span>
+      ) : null}
+    </>
   );
 }
 

@@ -840,16 +840,16 @@ const es = {
       views: {
         live: "3D",
         front: "Frente",
+        angle: "Ángulo",
         label: "Etiqueta",
-        detail: "Detalle",
         closure: "Cierre",
         included: "Incluido",
       },
       captions: {
         live: "{name}, {strength}. Gíralo con el cursor o el dedo.",
         front: "Vial de {name}, {strength}",
+        angle: "Vial de {name}, {strength}, visto desde arriba",
         label: "Etiqueta de la presentación de {strength}",
-        detail: "El papel de la etiqueta, de cerca",
         closure: "Tapa azul y casquillo de aluminio",
         included: "Lo que recibes por cada vial. Tamaños no a escala.",
       },

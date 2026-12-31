@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NEOGEN, centro de revisión</title>
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <nav class="indice" aria-label="Contenido">
+      <a class="marca" href="#inicio">NEOGEN</a>
+      <p>Centro de revisión<br />31 de diciembre de 2026</p>
+      <ol id="lista"></ol>
+    </nav>
+    <main id="principal"></main>
+    <dialog id="visor" aria-label="Imagen ampliada">
+      <button type="button" data-cerrar aria-label="Cerrar">Cerrar</button>
+      <button type="button" data-paso="-1" aria-label="Anterior">←</button>
+      <figure>
+        <img alt="" />
+        <figcaption></figcaption>
+      </figure>
+      <button type="button" data-paso="1" aria-label="Siguiente">→</button>
+    </dialog>
+    <script type="module" src="pagina.js"></script>
+  </body>
+</html>

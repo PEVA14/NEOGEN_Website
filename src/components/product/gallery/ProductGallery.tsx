@@ -17,8 +17,8 @@ export interface GalleryPresentation {
   front: string;
   /** Its label, close up. */
   label: string;
-  /** The label's paper, very close; null where it was not photographed. */
-  detail?: string | null;
+  /** Three quarters, from above; null where it was not photographed. */
+  angle?: string | null;
   /** A flagship's stand-in wearing this label; null: the default one does. */
   standIn?: string | null;
   /** False where this presentation ships in a container other than the one drawn. */
@@ -51,9 +51,9 @@ export interface GalleryMedia {
   gift: { image: string; name: string; presentation: string; tag: string } | null;
 }
 
-export type GalleryView = "live" | "front" | "label" | "detail" | "closure" | "included";
+export type GalleryView = "live" | "front" | "angle" | "label" | "closure" | "included";
 
-const STILL_VIEWS: readonly GalleryView[] = ["front", "label", "detail", "closure", "included"];
+const STILL_VIEWS: readonly GalleryView[] = ["front", "angle", "label", "closure", "included"];
 
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 const CUTOUT = {
@@ -99,7 +99,7 @@ export function ProductGallery({
   /* "Included" is the vial and its gift; with no gift it is the front again. */
   const current = media.presentations.find((p) => p.id === selected) ?? media.presentations[0];
   const stills = STILL_VIEWS.filter(
-    (v) => (v !== "included" || media.gift) && (v !== "detail" || current?.detail),
+    (v) => (v !== "included" || media.gift) && (v !== "angle" || current?.angle),
   );
   const views: readonly GalleryView[] = first === "live" ? ["live", ...stills] : stills;
   if (!current) return null;
@@ -184,10 +184,10 @@ function ViewPicture({
   switch (view) {
     case "label":
       return <SwapImage src={current.label} alt={alt} sizes={sizes} className={styles.photo} />;
-    case "detail":
+    case "angle":
       return (
         <SwapImage
-          src={current.detail ?? current.label}
+          src={current.angle ?? current.front}
           alt={alt}
           sizes={sizes}
           className={styles.photo}
@@ -286,8 +286,8 @@ function ThumbPicture({
   const src =
     view === "label"
       ? current.label
-      : view === "detail"
-        ? (current.detail ?? current.label)
+      : view === "angle"
+        ? (current.angle ?? current.front)
         : view === "closure"
           ? media.closure
           : current.front;
