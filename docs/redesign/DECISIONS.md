@@ -78,11 +78,11 @@ These detail D4. The pictures are in [Photography.md](Photography.md).
 
 ## Homepage and catalogue opening (31 December 2026)
 
-| #   | Decision                                                                                                                             | Status                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| E1  | "Explora NEOGEN" is Cantera on a computer or tablet: the doors as blocks of stone and pigment, photographed, with real vials on them | **Approved** by the owner, 31 December. An exception to D7: here each area keeps a pigment of its own |
-| E2  | On a phone it is Políptico: one standing vial cut into panels                                                                        | **Approved** by the owner, 31 December                                                                |
-| E3  | The catalogue's row of vials uses Lámpara: the pointer is the only light. Nothing plays by itself                                    | **Approved** by the owner, 31 December                                                                |
+| #   | Decision                                                                                                                                                               | Status                                                                                                |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| E1  | "Explora NEOGEN" is Políptico on every screen: one vial cut into five panels, each in its own light. Lying across a computer, standing on a phone or an upright tablet | **Approved** by the owner, 31 December. An exception to D7: here each area keeps a pigment of its own |
+| E2  | Cantera, the blocks of stone chosen earlier the same day for computers and tablets, is a review page only                                                              | Replaced by E1, by the owner, 31 December                                                             |
+| E3  | The catalogue's row of vials uses Lámpara: the pointer is the only light. Nothing plays by itself                                                                      | **Approved** by the owner, 31 December                                                                |
 
 They live on the local branch `noche/2026-12-31`. What they replace is kept as review pages.
 

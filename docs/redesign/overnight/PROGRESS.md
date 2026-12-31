@@ -41,9 +41,8 @@ the 10 ml container and the three 3 ml waters.
 
 Chosen by the owner on 31 December 2026 and live on `/es` and `/en` of this branch:
 
-- **Explora NEOGEN** (`src/components/explora/Explora.tsx`): "Cantera" on a computer or
-  tablet, "Políptico" on a phone, upright or on its side. Both are in the HTML and CSS
-  shows one; the hidden one downloads no picture.
+- **Explora NEOGEN** (`src/components/explora/Polyptych.tsx`): "Políptico" on every
+  screen. For a few hours that day it was "Cantera" on computers and tablets.
 - **Catalogue row**: "Lámpara" is the default of `RowScene`. A pointer already over the
   row when the page loads lights nothing until it moves.
 - **Lettering**: the logo's, as approved earlier.

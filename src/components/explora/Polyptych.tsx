@@ -10,7 +10,8 @@ import styles from "./Polyptych.module.css";
 import type { GatewayCopy, GatewayData } from "@/components/home/HomeGateway";
 
 /**
- * EXPLORA, DIRECTION A — "Políptico": one vial, five lights.
+ * EXPLORA NEOGEN — "Políptico": one vial, five lights. The owner's choice for
+ * every screen (2026-12-31).
  *
  * A single vial lies across the whole window. It was photographed seven times
  * by one fixed camera, each time in another light, so the picture can be cut
@@ -22,21 +23,12 @@ import type { GatewayCopy, GatewayData } from "@/components/home/HomeGateway";
  * the glass and what it holds comes forward. All of it is CSS (`:has`), so it
  * works before hydration; the keyboard opens the same panels.
  */
-export function Polyptych({
-  copy,
-  data,
-  titleId = "gateway-title",
-}: {
-  copy: GatewayCopy;
-  data: GatewayData;
-  /** Its own where another Explora is in the same page. */
-  titleId?: string;
-}) {
+export function Polyptych({ copy, data }: { copy: GatewayCopy; data: GatewayData }) {
   const { counts, links } = data;
   return (
-    <section className={styles.section} aria-labelledby={titleId}>
+    <section className={styles.section} aria-labelledby="gateway-title">
       <header className={styles.head}>
-        <h2 id={titleId} className={styles.title}>
+        <h2 id="gateway-title" className={styles.title}>
           {copy.label} <Wordmark label="NEOGEN" />
         </h2>
         <p>{copy.lede}</p>

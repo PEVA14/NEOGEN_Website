@@ -19,9 +19,9 @@ publicó. Precios, pagos, base de datos y restricciones de compra no se tocaron.
 
 ## Lo que elegiste, y ya está en la propuesta
 
-- **Explora: Cantera en computadora y tableta, Políptico en teléfono.** Cantera es tu
-  idea de los bloques, hecha con piedra, pigmento y viales; al pasar el cursor cae la
-  noche y se ilumina lo que eliges. En teléfono, un vial de pie cruza los paneles.
+- **Explora: Políptico en todas las pantallas.** Un solo vial cruza cinco paneles, cada
+  uno con su propia luz; al pasar el cursor, el panel se abre. En computadora el vial
+  está acostado; en teléfono y tableta de pie, parado.
 - **Catálogo: Lámpara.** El cuarto baja de luz y se enciende el vial que señalas.
   Nada se mueve al cargar ni hasta que mueves el ratón.
 - **NEOGEN: la letra de tu logotipo** (Tipografía A, Tinta), que ya habías aprobado.

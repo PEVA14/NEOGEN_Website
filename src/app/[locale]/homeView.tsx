@@ -25,7 +25,6 @@ import { HeroHandoff } from "@/components/home/HeroHandoff";
 import { StageHost } from "@/components/experience/StageHost";
 import type { Lettering } from "@/components/brand/BrandLetter";
 import { ProductLine } from "@/components/home/ProductLine";
-import { Explora } from "@/components/explora/Explora";
 import { Polyptych } from "@/components/explora/Polyptych";
 import { Quarry } from "@/components/explora/Quarry";
 import { Windows } from "@/components/explora/Windows";
@@ -43,8 +42,7 @@ import { homeData } from "@/server/home";
  *
  *   Hero            Experience  the poster NEOGEN; on scroll it condenses into
  *                               the header's wordmark
- *   01 Explora      Quiet       the store's doors: blocks of stone; on a phone,
- *                               one vial cut into panels
+ *   01 Explora      Quiet       the store's doors: one vial cut into panels
  *   02 Insignia     Dark        the three worlds, each resolving into commerce
  *   03 Colección    Dark→paper  eight areas, each shown by its entry product
  *   RETA            Impact      the object, resolving into RETA
@@ -85,11 +83,11 @@ import { homeData } from "@/server/home";
  * DEFERRED_POLISH): a paper veil over a dark world read as fog.
  */
 /**
- * "Explora NEOGEN". The page's own is `elegida`: B, "Cantera", with A,
- * "Políptico", on a phone (owner, 31 December 2026; see `Explora`). The mosaic
- * it replaced and each direction alone stay as review pages only.
+ * "Explora NEOGEN". The page's own is A, "Políptico", on every screen (owner,
+ * 31 December 2026). B, "Cantera", C and the mosaic they replaced stay as
+ * review pages only.
  */
-export type ExploraDirection = "elegida" | "mosaico" | "a" | "b" | "c";
+export type ExploraDirection = "mosaico" | "a" | "b" | "c";
 
 const REGISTER = {
   es: {
@@ -101,7 +99,7 @@ const REGISTER = {
 
 export async function HomeView({
   locale,
-  explora = "elegida",
+  explora = "a",
   lettering = "tinta",
 }: {
   locale: Locale;
@@ -379,7 +377,6 @@ export async function HomeView({
           }}
           href={catalogPath}
         />
-        {explora === "elegida" ? <Explora copy={home.gateway} data={gateway} /> : null}
         {explora === "a" ? <Polyptych copy={home.gateway} data={gateway} /> : null}
         {explora === "b" ? <Quarry copy={home.gateway} data={gateway} /> : null}
         {explora === "c" ? (

@@ -385,7 +385,7 @@ function comparar() {
   };
   parte.push(
     $("h3", { style: "margin-block:3rem 0.75rem" }, "Lado a lado"),
-    $("div", { class: "comparar" }, lado("explora-b"), lado("base")),
+    $("div", { class: "comparar" }, lado("explora-a"), lado("base")),
   );
   return parte;
 }
