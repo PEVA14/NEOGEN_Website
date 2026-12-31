@@ -6,6 +6,8 @@
  *   node scripts/photo/produce.mjs --only a,b         some presentations, by id
  *   node scripts/photo/produce.mjs --labels           print and check labels only
  *   node scripts/photo/produce.mjs --status           what is done, what is left
+ *   node scripts/photo/produce.mjs --lanes 2          two at a time (never more:
+ *                                                     the graphics memory is shared)
  *
  * Writes to `3d assets/photo/candidate-v2/` (git-ignored), never over the first
  * library in `3d assets/photo/catalogue/` and never to `public/`. A candidate is
@@ -162,7 +164,14 @@ async function inspect(file) {
 const missing = jobs.filter((j) => !done(j));
 console.log(`${missing.length} to photograph`);
 let failed = 0;
-for (const [i, job] of missing.entries()) {
+let next = 0;
+async function lane() {
+  while (next < missing.length) {
+    next += 1;
+    await photograph(missing[next - 1], next);
+  }
+}
+async function photograph(job, turn) {
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     await room();
     const started = Date.now();
@@ -188,9 +197,10 @@ for (const [i, job] of missing.entries()) {
     }
     manifest.pictures[job.id] = entry;
     save();
-    console.log(`${i + 1}/${missing.length}  ${entry.status}  ${job.id}  ${entry.seconds ?? entry.error}`);
+    console.log(`${turn}/${missing.length}  ${entry.status}  ${job.id}  ${entry.seconds ?? entry.error}`);
     if (entry.status === "done") break;
     if (attempt === 2) failed += 1;
   }
 }
+await Promise.all(Array.from({ length: Math.min(2, Number(flag("--lanes") ?? 1)) }, lane));
 console.log(`FINISHED  ${missing.length - failed} photographed, ${failed} failed`);

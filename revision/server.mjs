@@ -65,8 +65,19 @@ function inside(root, name) {
     : null;
 }
 
+/* Every picture's own size, so the page keeps its place while they load. */
+const sizes = new Map();
+async function sizeOf(file) {
+  const key = `${file}|${statSync(file).mtimeMs}`;
+  if (!sizes.has(key)) {
+    const { width, height } = await sharp(file).metadata();
+    sizes.set(key, [width, height]);
+  }
+  return sizes.get(key);
+}
+
 /** What the batch has made so far, read each time: it may still be running. */
-function library() {
+async function library() {
   const list = (folder) => {
     const dir = path.join(PHOTO, folder);
     return existsSync(dir)
@@ -76,7 +87,26 @@ function library() {
       : [];
   };
   const manifest = path.join(PHOTO, "candidate-v2/manifest.json");
+  const here = (folder) =>
+    existsSync(path.join(HERE, folder))
+      ? readdirSync(path.join(HERE, folder)).map((f) => `${folder}/${f}`)
+      : [];
+  const medidas = {};
+  const measure = (key, file) =>
+    sizeOf(file).then(
+      (size) => (medidas[key] = size),
+      () => {},
+    );
+  const capturas = here("capturas").filter((f) => f.endsWith(".jpg"));
+  await Promise.all([
+    ...capturas.map((f) => measure(f, path.join(HERE, f))),
+    ...["candidate-v2/macros", "editorial-2026-12", "explora-2026-12"].flatMap((folder) =>
+      list(folder).map((f) => measure(`photo/${folder}/${f}`, path.join(PHOTO, folder, f))),
+    ),
+  ]);
   return {
+    hay: [...capturas, ...here("videos")],
+    medidas,
     manifest: existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")) : null,
     macros: list("candidate-v2/macros"),
     editorial: list("editorial-2026-12"),
@@ -91,8 +121,9 @@ http
       const url = new URL(req.url, "http://localhost");
       const name = decodeURIComponent(url.pathname);
       if (name === "/library.json") {
+        const body = JSON.stringify(await library());
         res.writeHead(200, { "content-type": TYPES[".json"], "cache-control": "no-store" });
-        return res.end(JSON.stringify(library()));
+        return res.end(body);
       }
       if (name.startsWith("/photo/")) {
         const file = inside(PHOTO, name.slice(7));

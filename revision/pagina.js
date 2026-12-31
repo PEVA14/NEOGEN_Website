@@ -13,10 +13,16 @@ const $ = (tag, props = {}, ...children) => {
 };
 const main = document.querySelector("#principal");
 const vista = (id) => VISTAS.find((v) => v.id === id);
-const existe = (src) =>
-  fetch(src, { method: "HEAD" })
-    .then((r) => r.ok)
-    .catch(() => false);
+const biblioteca = await fetch("library.json").then((r) => r.json());
+const hay = new Set(biblioteca.hay);
+const existe = (src) => hay.has(src);
+/** El tamaño propio de una imagen: la página no se mueve mientras carga. */
+const medida = (src) => {
+  const [w, h] = src.includes("/masters/")
+    ? [2000, 2500]
+    : (biblioteca.medidas[decodeURIComponent(src.split("?")[0])] ?? []);
+  return w ? { width: String(w), height: String(h) } : {};
+};
 
 /* ---- visor ---- */
 
@@ -57,7 +63,7 @@ function foto({ src, texto, pie = texto }, lista, i) {
         "aria-label": `Ampliar: ${texto}`,
         onclick: () => abrir(lista, i),
       },
-      $("img", { src, alt: texto, loading: "lazy" }),
+      $("img", { src, alt: texto, loading: "lazy", ...medida(src) }),
     ),
     pie ? $("figcaption", {}, pie) : null,
   );
@@ -124,7 +130,7 @@ function previa(v) {
   ];
 }
 
-async function bloque(v, nivel = "h2") {
+function bloque(v, nivel = "h2") {
   const capturas = [
     {
       src: `capturas/${v.id}-1440.jpg`,
@@ -146,10 +152,10 @@ async function bloque(v, nivel = "h2") {
     ["extra-3", ""],
   ]) {
     const src = `capturas/${v.id}-${sufijo}.jpg`;
-    if (await existe(src))
+    if (existe(src))
       otras.push({ src, texto: `${v.titulo}${pie ? `, ${pie.toLowerCase()}` : ""}`, pie });
   }
-  const video = (await existe(`videos/${v.id}.mp4`))
+  const video = existe(`videos/${v.id}.mp4`)
     ? $(
         "figure",
         { style: "margin-block-start:1.5rem" },
@@ -158,6 +164,7 @@ async function bloque(v, nivel = "h2") {
           controls: true,
           muted: true,
           loop: true,
+          style: "aspect-ratio:1440/900",
           playsInline: true,
           preload: "metadata",
         }),
@@ -185,12 +192,12 @@ async function bloque(v, nivel = "h2") {
 
 /* ---- fotografía ---- */
 
-const biblioteca = await fetch("library.json").then((r) => r.json());
-
 function hojas() {
   const m = biblioteca.manifest;
   const todas = Object.entries(m?.pictures ?? {}).filter(([, p]) => p.status);
-  const listas = todas.filter(([, p]) => p.status === "done");
+  const listas = todas
+    .filter(([, p]) => p.status === "done")
+    .sort(([a], [b]) => a.localeCompare(b, "es", { numeric: true }));
   const contador = $("p", { class: "limite" });
   const hoja = $("div", { class: "hoja" });
   const pinta = (busca = "") => {
@@ -203,7 +210,8 @@ function hojas() {
       ...serieDe(
         ver.map(([id, p]) => {
           const src = `photo/candidate-v2/masters/${encodeURIComponent(id)}.png`;
-          const nombre = p.nameOnLabel ?? p.slug.toUpperCase();
+          const nombre =
+            { reta: "RETATRUTIDE", glow: "GLOW", "ghk-cu": "GHK-Cu" }[p.slug] ?? p.nameOnLabel;
           return {
             src: `${src}?w=360`,
             grande: `${src}?w=2000`,
@@ -337,7 +345,7 @@ const PARES = [
   ["Del catálogo", "capturas/antes-linea.jpg", "capturas/despues-linea.jpg"],
   ["Etiqueta con nombre largo", "capturas/antes-etiqueta.jpg", "capturas/despues-etiqueta.jpg"],
 ];
-async function comparar() {
+function comparar() {
   const parte = [
     $("h2", {}, "Antes y después"),
     $(
@@ -347,7 +355,7 @@ async function comparar() {
     ),
   ];
   for (const [titulo, a, b] of PARES) {
-    if (!(await existe(a)) || !(await existe(b))) continue;
+    if (!existe(a) || !existe(b)) continue;
     parte.push(
       $("h3", { style: "margin-block:2.5rem 0.75rem" }, titulo),
       $(
@@ -389,11 +397,11 @@ main.append(
   $(
     "header",
     { id: "inicio" },
-    $("h1", {}, "Una noche, una marca que ya era tuya"),
+    $("h1", {}, "Lo que se hizo esta noche"),
     $(
       "p",
       { class: "entrada" },
-      "Todo lo que se hizo mientras dormías, para verlo y decidir. Empieza por Explora B, sigue con el catálogo y termina en la versión integrada.",
+      "Cada alternativa, viva y en capturas, con su intención y su límite. Empieza por Explora B, sigue con el catálogo y termina en la versión integrada.",
     ),
     $(
       "p",
@@ -410,11 +418,11 @@ for (const [n, titulo, que] of PARTES) {
   main.append(seccion);
   if (que === "@hojas") seccion.append(...hojas());
   else if (que === "@editorial") seccion.append(...editorial());
-  else if (que === "@comparar") seccion.append(...(await comparar()));
+  else if (que === "@comparar") seccion.append(...comparar());
   else if (Array.isArray(que)) {
     seccion.append($("h2", {}, titulo));
-    for (const v of que) seccion.append(await bloque(vista(v), "h3"));
-  } else seccion.append(await bloque(vista(que)));
+    for (const v of que) seccion.append(bloque(vista(v), "h3"));
+  } else seccion.append(bloque(vista(que)));
 }
 
 const enlaces = new Map([...lista.querySelectorAll("a")].map((a) => [a.hash.slice(1), a]));

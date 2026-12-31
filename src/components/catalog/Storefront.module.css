@@ -65,9 +65,19 @@
     min-block-size: clamp(25rem, 37vw, 35rem);
   }
 
+  /* The words end where the front vial begins, 40% along the photograph,
+     wherever the page's margin has put their start. */
   .intro,
   .notice {
-    inline-size: min(100%, 36vw, 34rem);
+    --start: calc(max(0px, (100vw - var(--container-max)) / 2) + var(--gutter));
+
+    inline-size: min(100%, 36vw, 34rem, 40vw - 1.25rem - var(--start));
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .intro .title {
+    font-size: 5.6vw;
   }
 }
 
@@ -80,6 +90,7 @@
 
 .intro {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
   align-content: end;
 }

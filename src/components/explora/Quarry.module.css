@@ -272,6 +272,16 @@
 }
 
 @media (min-width: 64rem) and (max-width: 79.999rem) {
+  /* The middle vial starts a third of the way along. */
+  .title {
+    font-size: 2.55cqi;
+  }
+
+  .head p {
+    max-inline-size: 26cqi;
+    font-size: var(--text-xs);
+  }
+
   .body,
   .refs {
     display: none;

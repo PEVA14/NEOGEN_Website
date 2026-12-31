@@ -273,6 +273,12 @@
   }
 }
 
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .foot span {
+    white-space: normal;
+  }
+}
+
 /* --- A wide window: the vial lies across it --------------------------------------- */
 
 @media (min-width: 64rem) {

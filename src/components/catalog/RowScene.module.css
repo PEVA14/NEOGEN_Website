@@ -26,6 +26,15 @@
   object-fit: cover;
 }
 
+/* On a small landscape window the frame is wider than the scene: it gives up its
+   right end, so the front vial stays clear of the words (`Storefront`). */
+@media (min-width: 64rem) {
+  .frame {
+    inset-inline-end: auto;
+    inset-inline-start: max(100cqi - var(--wide), min(0px, 40cqi - 0.4 * var(--wide)));
+  }
+}
+
 /* The experiment that lights the row has to find it dark. If its layers never
    come, the photograph does. */
 @media (prefers-reduced-motion: no-preference) {

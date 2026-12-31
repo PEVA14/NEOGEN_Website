@@ -36,6 +36,8 @@
   justify-content: space-between;
   gap: var(--space-md);
   block-size: var(--head);
+  /* As wide as the row below it, not as the page's column. */
+  max-inline-size: none;
   padding-block-end: clamp(1.25rem, 2.6vw, 2.25rem);
   pointer-events: none;
 }
