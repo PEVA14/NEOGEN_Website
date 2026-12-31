@@ -60,14 +60,9 @@ export function touch(
 }
 
 /**
- * Replace the price snapshot, and invalidate a delivery selection whose basis
- * has moved.
- *
- * The subtlety worth having code for: free shipping depends on the subtotal.
- * Remove an item and drop below MX$10,000 and a previously "free" selection
- * is no longer free — it is unknown. Keeping it would let an order be totalled
- * with a shipping cost that no longer applies, so the selection is cleared and
- * the customer re-chooses.
+ * Replace the price snapshot. The delivery choice stands: shipping is included
+ * whatever the subtotal (owner, 2026-12-30), so changing the bag cannot make a
+ * chosen service wrong. A quote that has aged is caught by `selectionCurrent`.
  */
 export function withSnapshot(
   draft: CheckoutDraft,
@@ -75,20 +70,7 @@ export function withSnapshot(
   adjustments: CheckoutDraft["adjustments"],
   at?: string,
 ): CheckoutDraft {
-  const subtotalChanged = snapshot.subtotal.amount !== draft.snapshot.subtotal.amount;
-  return touch(
-    draft,
-    {
-      snapshot,
-      adjustments,
-      delivery: subtotalChanged ? null : draft.delivery,
-      /* Re-open the delivery step if its answer was just invalidated. */
-      attempted: subtotalChanged
-        ? { ...draft.attempted, delivery: false, payment: false }
-        : draft.attempted,
-    },
-    at,
-  );
+  return touch(draft, { snapshot, adjustments }, at);
 }
 
 export function markAttempted(

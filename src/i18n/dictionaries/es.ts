@@ -13,7 +13,7 @@ const es = {
     siteName: "NEOGEN",
     tagline: "Laboratorio Vivo",
     description:
-      "Compuestos de investigación con documentación técnica. Catálogo NEOGEN para México.",
+      "Compuestos de investigación con documentación técnica. Envío incluido a todo México y agua bacteriostática de regalo con cada producto.",
     /**
      * Per-page description templates.
      *
@@ -26,7 +26,7 @@ const es = {
      */
     descriptions: {
       product:
-        "{name} — {classification}. Presentaciones: {presentations}. Catálogo NEOGEN México.",
+        "{name} — {classification}. Presentaciones: {presentations}. Envío incluido a todo México y agua bacteriostática de regalo.",
       catalog:
         "{count} compuestos de investigación en cuatro categorías: metabólicos, péptidos, mezclas y disolventes. Catálogo NEOGEN México.",
       researchReferences:
@@ -192,7 +192,7 @@ const es = {
         over: "Sobre tu presupuesto",
         unknown: "Sin precio publicado",
         method:
-          "Suma de la presentación sugerida de cada producto, con precios del catálogo. Envío no incluido.",
+          "Suma de la presentación sugerida de cada producto, con precios del catálogo. Envío incluido.",
       },
       detail: { show: "Ver el mapa y tus temas", hide: "Ocultar el mapa y tus temas" },
       next: { title: "Siguientes pasos" },
@@ -494,7 +494,7 @@ const es = {
         },
         {
           title: "Preciso",
-          body: "Cantidad por vial, viales por presentación y composición cuando la fuente la declara. Nada se infiere a partir de un nombre.",
+          body: "Cantidad por vial y composición cuando la fuente la declara. Nada se infiere a partir de un nombre.",
         },
         {
           title: "Documentado",
@@ -523,7 +523,7 @@ const es = {
         what: {
           label: "Qué es",
           title: "Retatrutide, para investigación",
-          body: "Un compuesto de investigación del área {area}, vendido en empaques de {pack} viales.",
+          body: "Un compuesto de investigación del área {area}, que se vende por vial.",
           bodyNoPack: "Un compuesto de investigación del área {area}.",
         },
         packaging: {
@@ -595,7 +595,7 @@ const es = {
       },
       presentation: {
         label: "La presentación",
-        pack: "{strength} × {n} viales",
+        pack: "{strength} · {n} vial",
         perVial: "{price} por vial",
       },
       cta: "Ver GLOW",
@@ -646,7 +646,7 @@ const es = {
       strata: {
         presentations: {
           label: "Presentaciones",
-          pack: "× {n} viales",
+          pack: "{n} vial",
           perVial: "{price} por vial",
         },
         areas: { label: "Áreas" },
@@ -823,41 +823,59 @@ const es = {
 
   pdp: {
     /*
-     * PDP copy for the RETA flagship.
-     *
-     * Describes the vessel, the environment and the page's own structure. It
-     * does NOT describe pharmacology, purity, dosage, storage, availability or
-     * shipping — those are fields with placeholder values, never sentences.
-     */
-    /** Caption for the media area. Describes the frame, never the contents. */
-    /*
-     * Names the FRAME, not the product. It used to read "Medio de producto —
-     * RETA" and was passed to every product page, so eighty compounds carried
-     * another product's name under their own image.
+     * La ficha de producto. Describe el envase, la compra y la estructura de
+     * la página. Nunca farmacología, pureza, dosis ni conservación: esos son
+     * datos con fuente, o no aparecen.
      */
     inspectionLabel: "Medio de producto",
-    /** Notes that the media responds to the cursor. Desktop pointers only. */
-    viewerHint: "Vista sensible al cursor",
+    /* LA GALERÍA. Cada imagen es un render del envase, y lo dice. */
+    gallery: {
+      label: "Imágenes de {name}",
+      views: {
+        live: "3D",
+        front: "Frente",
+        label: "Etiqueta",
+        closure: "Cierre",
+        included: "Incluido",
+      },
+      captions: {
+        live: "{name}, {strength}. Gíralo con el cursor o el dedo.",
+        front: "Vial de {name}, {strength}",
+        label: "Etiqueta de la presentación de {strength}",
+        closure: "Tapa azul y casquillo de aluminio",
+        included: "Lo que recibes por cada vial. Tamaños no a escala.",
+      },
+      note: "Renders 3D del envase. El producto físico puede variar.",
+      otherContainer: "Renders 3D con el vial de 3 ml: el envase de esta presentación es distinto.",
+      zoom: "Ampliar",
+      close: "Cerrar",
+      previous: "Anterior",
+      next: "Siguiente",
+      magnify: "Acercar la imagen",
+      reduce: "Alejar la imagen",
+    },
     commerce: {
-      index: "01",
-      section: "Producto",
-      qualifier: "Compuesto de investigación",
-      variantLabel: "Selecciona formato",
-      variantPending: "Formatos pendientes de verificación",
+      trailLabel: "Ubicación en el catálogo",
+      trail: "Productos",
+      variantLabel: "Presentación",
       quantityLabel: "Cantidad",
       priceLabel: "Precio",
-      pricePending: "Precio pendiente",
-      addToBag: "Añadir a la bag",
-      commercePending: "Compra no habilitada — pendiente de revisión regulatoria y de procesador",
+      totalLabel: "Total",
+      perVial: "por vial",
+      tax: "IVA incluido",
+      noPrice: "Sin precio publicado",
       documentation: "Ver calidad y documentación",
-      shippingLabel: "Envío",
+      vial: "Vial",
+      vials: "Viales",
+      gift: "de regalo",
+      giftValue: "Por separado cuesta {price}.",
+      estimate: "{zone}: {priority} día hábil. Resto del país: hasta {national} días hábiles.",
+      shippingLink: "Ver envío",
     },
     specifications: {
-      index: "02",
-      label: "Especificaciones",
-      qualifier: "Ficha técnica",
-      title: "Especificaciones del producto",
+      title: "Presentaciones y especificaciones",
       compound: "Compuesto",
+      alias: "También llamado",
       /*
        * "Clasificación", not "Categoría". The value is the catalogue bucket a
        * compound is filed under — one of four — and labelling it "Categoría"
@@ -866,10 +884,42 @@ const es = {
        * peptides.
        */
       classification: "Clasificación de catálogo",
-      presentation: "Presentaciones",
       composition: "Composición",
-      ladder: "Escala de presentaciones",
-      pack: "× {n} viales",
+      packaging: "Envase",
+      packagingValue: "Vial de vidrio con tapa azul y casquillo de aluminio",
+      labelled: "Condición de uso",
+      table: {
+        caption: "Presentaciones y precios de {name}",
+        presentation: "Presentación",
+        contents: "Cada compra contiene",
+        price: "Precio por vial",
+        availability: "Disponibilidad",
+        noPrice: "Sin precio publicado",
+        choose: "Elegir",
+        chosen: "Elegida",
+      },
+      contents: "{n} vial",
+      contentsGift: "{n} vial + {gift} de {size} de regalo",
+      priceNote: "Precios en MXN con IVA incluido.",
+    },
+    shipping: {
+      title: "Envío",
+      coverage: { term: "Cobertura", value: "Enviamos a todo México." },
+      cost: {
+        term: "Costo",
+        value: "Incluido en todos los pedidos, sin mínimo de compra.",
+      },
+      time: {
+        term: "Tiempo estimado",
+        priority: "{zone}: {days} día hábil.",
+        standard: "Resto del país: hasta {days} días hábiles.",
+      },
+      faster: {
+        term: "¿Lo necesitas antes?",
+        value:
+          "Elige envío prioritario al pagar, cuando esté disponible para tu dirección, y cubre solo la diferencia.",
+      },
+      track: "Rastrear mi pedido",
     },
     research: {
       label: "Investigación",
@@ -930,16 +980,14 @@ const es = {
     shop: {
       label: "Tienda",
       qualifier: "Compuestos insignia",
-      title: "Los otros mundos",
-      lede: "Los otros compuestos insignia, con todas sus presentaciones y precios.",
+      title: "Otros productos insignia",
+      lede: "Con todas sus presentaciones y precios.",
       tabsLabel: "Compuestos insignia",
       composition: "Composición",
       presentation: "Presentación",
       presentations: "{n} en catálogo",
-      /* "$650 por vial · empaque de 10" */
+      /* Solo si algún día se vuelve a vender en empaques de varios viales. */
       unit: "{price} por vial · empaque de {n}",
-      freeReached: "Con este empaque, tu pedido alcanza el envío gratis",
-      freeFrom: "Envío gratis en pedidos desde {price}",
       add: "Añadir a la bag",
       added: "Añadido",
       view: "Ver producto",
@@ -989,8 +1037,8 @@ const es = {
       close: "Ocultar detalles de {name}",
       presentations: "Presentaciones",
       composition: "Composición",
-      /* "× 10 viales" — viales por empaque */
-      pack: "× {n} viales",
+      /* Se vende por vial: siempre "1 vial". */
+      pack: "{n} vial",
       /* "$390 por vial" */
       perVial: "{price} por vial",
     },
@@ -1058,8 +1106,7 @@ const es = {
           iu: "Unidades (UI)",
           blend: "Mezcla",
         },
-        /* "× 10 viales" */
-        vialsValue: "× {n} viales",
+        vialsValue: "{n} vial",
         active: "Filtros activos",
         /* "Quitar filtro: Metabolismo" */
         remove: "Quitar filtro",
@@ -1715,7 +1762,7 @@ const es = {
         facts: [
           { term: "Forma", value: "Sólido liofilizado" },
           { term: "Envase", value: "Vial de vidrio sellado" },
-          { term: "Presentación", value: "Cantidad por vial y viales por empaque, según la ficha" },
+          { term: "Presentación", value: "Un vial, con la cantidad que declara la ficha" },
           {
             term: "Documentación",
             value: "Certificados y validación: bajo solicitud, después de la compra",
@@ -1931,7 +1978,7 @@ const es = {
       shipping: "Envío",
       taxes: "Impuestos",
       total: "Total",
-      note: "Los importes de envío e impuestos se calcularán al habilitarse los pedidos.",
+      note: "Envío e IVA incluidos.",
     },
     checkout: "Continuar al pago",
     /* Shown while the server reprices the bag and opens the checkout draft. */
@@ -2036,8 +2083,8 @@ const es = {
       /* The presentation being bought, held up to the record. The count is
          the resolver's; nothing here can raise it. */
       inHand: {
-        label: "En inspección",
-        choose: "Presentación a inspeccionar",
+        label: "Presentación",
+        choose: "Elegir presentación",
         documents: "Documentos públicos",
         /** With nothing published: the policy, not a zero. */
         onRequestLabel: "Certificados y validación",
@@ -2206,17 +2253,14 @@ const es = {
       delivery: {
         index: "03",
         title: "Entrega",
-        note: "El servicio se determina por la dirección que registraste.",
+        note: "El envío está incluido en tu pedido.",
         options: {
           legend: "Servicio de entrega",
-          methods: {
-            "local-priority": {
-              title: "Entrega prioritaria",
-              detail: "Guadalajara y Durango. Al día siguiente, no el mismo día.",
-            },
-            "national-standard": {
-              title: "Envío nacional",
-              detail: "Resto del país.",
+          tiers: {
+            standard: { title: "Envío estándar", detail: "NEOGEN cubre el costo." },
+            priority: {
+              title: "Envío prioritario",
+              detail: "El servicio más rápido para tu dirección. Pagas solo la diferencia.",
             },
           },
           estimate: "Estimado",
@@ -2227,27 +2271,19 @@ const es = {
             many: "{n} días (estimado de la paquetería)",
           },
           cost: "Costo",
-          free: "Gratis",
-          /* Not "$0" and not a made-up figure: genuinely unknown. */
-          ratePending: "Por confirmar",
-          ratePendingNote:
-            "Aún no hay tarifa de envío definida para pedidos por debajo de $10,000 MXN, así que el pedido no puede totalizarse. Al alcanzar ese importe el envío es gratuito.",
+          free: "Incluido",
           handlingPending:
             "El manejo especial (cadena de frío) está pendiente de determinación y no se aplica todavía.",
           none: "No hay servicio disponible para esta dirección.",
           /* Tarifas reales de paquetería (D1, Skydropx). */
           quoted: {
-            note: "Opciones de paquetería para tu dirección, con su precio de envío.",
-            freeNote:
-              "Tu pedido tiene envío gratis: la opción más económica no tiene costo. Si eliges una más rápida, pagas solo la diferencia.",
-            upgrade: "Pagas solo la diferencia: el envío gratis cubre {subsidy}.",
+            note: "El envío está incluido. Si lo necesitas antes, elige el prioritario.",
             errors: {
               invalid_address:
                 "No pudimos cotizar el envío para esta dirección. Revisa el código postal, la colonia y la ciudad.",
               no_coverage: "Por ahora ninguna paquetería da servicio a esta dirección.",
               timeout: "La cotización tardó demasiado. Intenta de nuevo en un momento.",
-              provider_error:
-                "No pudimos obtener tarifas de envío en este momento. Intenta de nuevo.",
+              provider_error: "No pudimos consultar el envío en este momento. Intenta de nuevo.",
               rate_limited:
                 "Pediste muchas cotizaciones seguidas. Espera unos minutos e intenta de nuevo.",
             },
@@ -2256,8 +2292,8 @@ const es = {
             unavailable:
               "El servicio de envío que habías elegido ya no está disponible. Elige otra opción.",
             loading: {
-              title: "Calculando opciones de envío…",
-              note: "Estamos revisando las paqueterías disponibles y sus precios para tu dirección.",
+              title: "Preparando tu envío…",
+              note: "Estamos consultando los tiempos de entrega para tu dirección.",
             },
             shipTo: "Enviar a",
             changeAddress: "Cambiar dirección",
@@ -2297,8 +2333,7 @@ const es = {
           contact_incomplete: "Los datos de contacto están incompletos.",
           shipping_incomplete: "La dirección de envío está incompleta.",
           delivery_missing: "Falta elegir el servicio de entrega.",
-          delivery_unquotable:
-            "El pedido no puede totalizarse: no hay tarifa de envío definida para este importe.",
+          delivery_unquotable: "El pedido no puede totalizarse: falta el servicio de entrega.",
           acknowledgements_missing: "Faltan declaraciones obligatorias.",
           already_placed: "Este pedido ya fue registrado.",
           payment_unavailable:
@@ -2307,9 +2342,9 @@ const es = {
             "Se registraron demasiados pedidos desde esta conexión en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
           action: "Ir al paso",
         },
-        /* La tarifa elegida venció y se volvió a cotizar, o cruzó el umbral de envío gratis. */
+        /* La tarifa del envío prioritario venció y se volvió a cotizar. */
         shippingRepriced:
-          "El costo de envío cambió desde que lo elegiste (la tarifa se volvió a cotizar o cambió el subtotal). Revisa el total antes de continuar.",
+          "El costo de envío cambió desde que lo elegiste (la tarifa se volvió a cotizar). Revisa el total antes de continuar.",
       },
 
       payment: {
@@ -2438,8 +2473,7 @@ const es = {
       quantity: "×",
       subtotal: "Subtotal",
       shipping: "Envío",
-      shippingFree: "Gratis",
-      shippingPending: "Por confirmar",
+      shippingFree: "Incluido",
       total: "Total",
       totalPending: "Por confirmar",
       estimate: "Entrega estimada",
@@ -2448,9 +2482,7 @@ const es = {
         one: "{n} día (estimado de la paquetería)",
         many: "{n} días (estimado de la paquetería)",
       },
-      freeShippingRemaining: "{amount} más para envío gratis",
-      freeShippingReached: "Envío gratis alcanzado",
-      note: "Los precios incluirán IVA cuando queden confirmados. No se añade impuesto por separado.",
+      note: "Precios en MXN con IVA incluido.",
       editBag: "Modificar la bag",
     },
 
@@ -2570,10 +2602,9 @@ const es = {
       totals: {
         subtotal: "Subtotal",
         shipping: "Envío",
-        free: "Gratis",
+        free: "Incluido",
         total: "Total",
-        shippingUpgrade:
-          "El envío gratis cubrió {subsidy}; pagaste solo la diferencia por un servicio más rápido.",
+        shippingUpgrade: "Pagaste solo la diferencia por el envío prioritario.",
       },
       estimateDays: { one: "{n} día hábil", many: "{n} días hábiles" },
       carrierDays: {
@@ -2708,21 +2739,17 @@ const es = {
         method: "Servicio",
         estimate: "Estimado",
         cost: "Costo",
-        free: "Gratis",
+        free: "Incluido",
         pending: "Por confirmar",
-        freeApplied: "envío gratis aplicado",
-        upgrade: "pagas la diferencia: el envío gratis cubre {subsidy} de {cost}",
+        upgrade: "pagas solo la diferencia",
       },
-      methodNames: {
-        "local-priority": "Entrega prioritaria",
-        "national-standard": "Envío nacional",
-      },
+      tiers: { standard: "Envío estándar", priority: "Envío prioritario" },
       totals: {
         subtotal: "Subtotal",
         shipping: "Envío",
         total: "Total",
         pending: "Por confirmar",
-        note: "Los precios incluirán IVA cuando queden confirmados. No se añade impuesto por separado.",
+        note: "Precios en MXN con IVA incluido.",
       },
       edit: "Editar",
       estimateDays: { one: "{n} día hábil", many: "{n} días hábiles" },
@@ -2737,9 +2764,8 @@ const es = {
   /**
    * BAG — the live bag surface.
    *
-   * Free-shipping copy states the MX$10,000 threshold, which is an
-   * owner-confirmed fact. Shipping COST is never stated below the threshold:
-   * no rate model has been chosen.
+   * Shipping is included in every order and IVA in every price (owner,
+   * 2026-12-30). Both are facts, not offers with a condition.
    */
   bagUi: {
     presentation: "Presentación",
@@ -2749,12 +2775,8 @@ const es = {
     remove: "Quitar",
     decrease: "Reducir cantidad",
     increase: "Aumentar cantidad",
-    shippingFree: "Envío gratis",
-    shippingPending: "Se calcula al pagar",
-    freeShippingRemaining: "Faltan {amount} para envío gratis",
-    freeShippingReached: "Envío gratis alcanzado",
-    totalsNote:
-      "Importes en MXN. Los precios incluirán IVA cuando queden confirmados; no se añade impuesto por separado.",
+    shippingFree: "Incluido",
+    totalsNote: "Precios en MXN con IVA incluido. El envío a todo México va por nuestra cuenta.",
   },
 
   /** Commerce controls on a product page. */
@@ -2801,6 +2823,46 @@ const es = {
   },
 
   /**
+   * LO QUE VA INCLUIDO (dirección del propietario, 2026-12-30): el envío y un
+   * agua bacteriostática de regalo. Se dice igual en toda la tienda. `{price}`
+   * sale de la lista de precios.
+   *
+   * Nunca se explica para qué se usa el agua ni cómo: solo qué es, cuánto trae
+   * y que va de regalo.
+   */
+  offer: {
+    label: "Incluido en tu compra",
+    strip: {
+      shipping: "Envío incluido a todo México",
+      shippingShort: "Envío incluido",
+      gift: "Agua bacteriostática de regalo con cada producto",
+      giftShort: "Agua de regalo",
+    },
+    band: {
+      title: "Cada compra incluye más",
+      shipping: {
+        figure: "$0",
+        title: "Envío incluido, siempre",
+        body: "En todos los pedidos, a todo México y sin mínimo de compra. ¿Lo necesitas antes? Elige envío prioritario al pagar y cubre solo la diferencia.",
+      },
+      gift: {
+        title: "Agua bacteriostática de regalo",
+        body: "Un vial de 3 ml con cada producto que compras. Se agrega solo a tu pedido.",
+        value: "Por separado: {price}",
+        free: "Gratis",
+        alt: "Vial NEOGEN de agua bacteriostática.",
+      },
+    },
+    product: {
+      gift: "Agua bacteriostática de 3 ml, de regalo",
+      giftNote: "Una con cada vial. Por separado cuesta {price}.",
+      shipping: "Envío incluido a todo México",
+      shippingNote: "Sin mínimo de compra.",
+    },
+    line: { tag: "De regalo", price: "Gratis", quantity: "Cantidad" },
+  },
+
+  /**
    * ENVÍOS — plantillas, no promesas.
    *
    * Los valores ({zone}, {days}, {amount}) los rellena
@@ -2815,7 +2877,7 @@ const es = {
     national: "Envíos a todo México.",
     priority: "{zone}: entrega estimada en {days} día hábil.",
     standard: "Resto del país: hasta {days} días hábiles.",
-    free: "Envío sin costo desde {amount}.",
+    free: "Incluido en todos los pedidos, sin mínimo de compra.",
     and: "y",
   },
 
@@ -3087,7 +3149,7 @@ const es = {
         qualifier: "{n} de {total}",
         title: "Compuestos de entrada",
         presentations: "Presentaciones",
-        pack: "× {n} viales",
+        pack: "{n} vial",
         documentation: "Documentación",
         alsoIn: "También en",
         cta: "Ver compuesto",

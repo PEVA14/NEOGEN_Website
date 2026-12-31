@@ -41,10 +41,13 @@ export function desiredHold(order: Order): DesiredHold {
   }
 }
 
-/** One request per SKU, quantities summed — an order may list a SKU once, but be safe. */
-export function holdLines(order: Order): HoldRequest[] {
+/**
+ * One request per SKU, quantities summed. The free waters count: they leave the
+ * same shelf as the ones sold.
+ */
+export function holdLines(order: Pick<Order, "lines" | "gifts">): HoldRequest[] {
   const by = new Map<string, number>();
-  for (const line of order.lines) {
+  for (const line of [...order.lines, ...(order.gifts ?? [])]) {
     by.set(line.variantId, (by.get(line.variantId) ?? 0) + line.quantity);
   }
   return [...by.entries()]

@@ -8,8 +8,8 @@ import type { Locale } from "@/i18n/config";
  * ones the Phase 11 brief named, lettered so a reviewer can say "that sentence
  * is a D with no A behind it" and mean something precise:
  *
- *   A  business-decision  — the owner decided it. "Free shipping from MX$10,000."
- *   B  product-fact       — true of the product and checkable. "5 mg × 10 vials."
+ *   A  business-decision  — the owner decided it. "Shipping is included."
+ *   B  product-fact       — true of the product and checkable. "5 mg · 1 vial."
  *   C  scientific-source  — a statement a published source supports. Needs a
  *                           reference, always.
  *   D  derived-copy       — marketing language built FROM A/B/C. Needs to say

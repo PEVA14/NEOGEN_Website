@@ -1,6 +1,4 @@
 import { Mono } from "@/components/typography";
-import { siteConfig } from "@/config/site";
-import { formatPrice } from "@/data/commerce/format";
 import { fulfilmentFacts, priorityZone, supports } from "@/domain/fulfilment";
 
 import styles from "./ShippingNote.module.css";
@@ -13,7 +11,7 @@ export interface ShippingCopy {
   priority: string;
   /** "Resto del país: hasta {days} días hábiles." */
   standard: string;
-  /** "Envío sin costo desde {amount}." */
+  /** "Incluido en todos los pedidos, sin mínimo de compra." */
   free: string;
   /** The conjunction used to join the priority cities — "y" / "and". */
   and: string;
@@ -28,33 +26,24 @@ export interface ShippingCopy {
  * seven, and same-day does not exist as a service. `domain/fulfilment` refuses
  * both claims structurally, and this component is what the honest version
  * looks like in the interface — a named fast zone, a real estimate for
- * everywhere else, and the free-shipping threshold, which is the line that
- * actually moves a basket.
+ * everywhere else, and the line that moves a basket: it costs nothing.
  *
  * EVERY LINE IS DERIVED. The zone comes from `siteConfig.fulfilment
- * .priorityCities`, the days from `estimateDays`, the threshold from
- * `freeShippingThreshold` — the same values the checkout quotes and the same
+ * .priorityCities`, the days from `estimateDays` — the same values the checkout quotes and the same
  * ones `domain/checkout/delivery.ts` routes on. Confirm a new city and this
  * component says so on every surface it appears on, in the same deploy.
  *
  * A line whose claim is not supported is NOT RENDERED. There is no "estimate
  * pending" row: a fact we do not have is absent (`PROJECT_STATE.md` §4).
  */
-export function ShippingNote({
-  copy,
-  localeTag,
-  className,
-}: {
-  copy: ShippingCopy;
-  localeTag: string;
-  className?: string;
-}) {
+export function ShippingNote({ copy, className }: { copy: ShippingCopy; className?: string }) {
   const facts = fulfilmentFacts();
   const fill = (template: string, values: Record<string, string>) =>
     template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 
   const lines: string[] = [];
   if (supports("national")) lines.push(copy.national);
+  if (supports("shipping-included")) lines.push(copy.free);
   if (supports("next-day-priority")) {
     lines.push(
       fill(copy.priority, {
@@ -64,14 +53,6 @@ export function ShippingNote({
     );
     lines.push(fill(copy.standard, { days: String(facts.nationalDays) }));
   }
-  lines.push(
-    fill(copy.free, {
-      amount: formatPrice(
-        { amount: facts.freeShippingThreshold, currency: siteConfig.market.currency },
-        localeTag,
-      ),
-    }),
-  );
 
   return (
     <div className={[styles.note, className].filter(Boolean).join(" ")}>

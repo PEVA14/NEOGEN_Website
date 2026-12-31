@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Mono } from "@/components/typography";
 import { TextLink, WorldDot } from "@/components/ui";
 import { AreaBadge } from "@/components/ui/AreaBadge";
@@ -11,9 +13,6 @@ import type { ReactNode } from "react";
 import styles from "./CommercePanel.module.css";
 
 export interface CommerceCopy {
-  index: string;
-  section: string;
-  qualifier: string;
   name: string;
   /**
    * An alternative designation for the compound — never a description. Absent
@@ -28,37 +27,19 @@ export interface CommerceCopy {
   descriptor: string | null;
   documentation: string;
   documentationHref: string;
-  placeholder: string;
 }
 
 /**
  * The purchase interface.
  *
- * Follows the reference architecture exactly — breadcrumb, title, SKU,
- * descriptor, variant selector, quantity, price, ADD TO BAG, documentation
- * link, shipping note — with zero radius and charcoal as the only commerce
- * action colour.
- *
- * WHAT IS DELIBERATELY INERT, AND WHY
- * -----------------------------------
- * No verified commerce data exists: no price, no stock, no concentration
- * formats, and no cart. So the ARCHITECTURE is built and the CONTROLS are
- * disabled, with one neutral line explaining the state.
- *
- * The reference fills the variant selector with FORMAT A–E; inventing five
- * concentration formats to populate a control would be fabricating product
- * data, so the selector renders its real structure in a pending state and comes
- * alive the moment `variants` are supplied.
- *
- * The reference also marks stock with a green "Available [PLACEHOLDER]". A
- * positive status over unverified data is exactly what the verified token in
- * tokens.css is forbidden from doing, so the neutral vocabulary is used.
- *
- * A disabled control is honest. A live-looking ADD TO BAG that silently does
- * nothing would be a fake integration that appears production-ready.
+ * The way back (its shelf in the catalogue), the name, what it is, then the
+ * commerce block (`AddToBag`), the documentation and the conditions of sale.
+ * Zero radius, and charcoal as the only commerce action colour.
  */
 export function CommercePanel({
   copy,
+  trail,
+  trailLabel,
   world,
   worldLabel,
   children,
@@ -69,6 +50,9 @@ export function CommercePanel({
   effects,
 }: {
   copy: CommerceCopy;
+  /** Productos / its area: where this product is filed. */
+  trail: readonly { label: string; href: string }[];
+  trailLabel: string;
   /**
    * What the compound is studied for, in plain language (`StudiedFor`,
    * comprehension pass): under the name, so "what is this?" is answered
@@ -93,14 +77,9 @@ export function CommercePanel({
   /** The commerce block — `AddToBag`. */
   children: ReactNode;
   /**
-   * The stated conditions of the sale: fulfilment and research use.
-   *
-   * Passed in rather than built here because both are derived from config and
-   * the dictionary, and this panel is deliberately a dumb server component.
-   * They sit UNDER the buy block, which is where a customer looks once they
-   * have decided — the shipping facts answer "when does it arrive" at the
-   * moment the question occurs, and the research-use line states the
-   * condition at the point of the decision rather than after it.
+   * The stated condition of the sale: research use, at the point of the
+   * decision rather than after it. (Shipping is part of what the purchase
+   * includes — `PackageContents`.)
    */
   conditions?: ReactNode;
   /**
@@ -111,19 +90,15 @@ export function CommercePanel({
 }) {
   return (
     <div className={styles.panel}>
-      <div className={styles.breadcrumb}>
-        <Mono size="2xs" className={styles.index}>
-          {copy.index}
-        </Mono>
-        <Mono size="2xs" className={styles.section}>
-          / {copy.section}
-        </Mono>
-        <Mono size="2xs" className={styles.qualifier}>
-          {/* Braced: a bare `//` in JSX children is parsed as a comment. */}
-          {"// "}
-          {copy.qualifier}
-        </Mono>
-      </div>
+      <nav className={styles.breadcrumb} aria-label={trailLabel}>
+        <ol>
+          {trail.map((step) => (
+            <li key={step.href}>
+              <Link href={step.href}>{step.label}</Link>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       {/* Identity, at the same scale and in the same language as the catalogue
           card's — the one place a product colour is allowed near commerce. */}
@@ -131,11 +106,7 @@ export function CommercePanel({
         <WorldDot world={world} className={styles.identity}>
           {worldLabel}
         </WorldDot>
-      ) : area ? null : (
-        <Mono size="2xs" className={styles.identity}>
-          {worldLabel}
-        </Mono>
-      )}
+      ) : null}
 
       {/* `data-product-name`: a world may set its own name (GLOW's is gold). */}
       {area ? (
@@ -183,20 +154,13 @@ export function CommercePanel({
        * whichever one you picked".
        *
        * Keeping it as `children` is what lets this panel stay a server
-       * component. The identity above — breadcrumb, world dot, name, subtitle,
+       * component. The identity above — trail, world dot, name, subtitle,
        * composition — and the documentation link below never needed the client.
        */}
       <div className={styles.commerceSlot}>{children}</div>
 
       <div className={styles.foot}>
         <TextLink href={copy.documentationHref}>{copy.documentation}</TextLink>
-        {/*
-         * THE SHIPPING LINE RETURNED, because the facts behind it did. It was
-         * removed when there was nothing true to put in it; it now states the
-         * confirmed coverage, the named one-day zone and the free-shipping
-         * threshold, all read from `config/site` — and still no rate, because
-         * there is still no rate model.
-         */}
         {conditions}
       </div>
     </div>

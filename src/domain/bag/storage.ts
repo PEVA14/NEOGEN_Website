@@ -16,7 +16,7 @@ import type { Bag, BagLine } from "./types";
  */
 export const EMPTY_BAG: Bag = { lines: [], count: 0 };
 
-const KEY = "neogen.bag.v1";
+const KEY = "neogen.bag.v2";
 
 /**
  * Bumping this discards stored bags rather than migrating them.
@@ -24,8 +24,10 @@ const KEY = "neogen.bag.v1";
  * Correct for a bag specifically: it is short-lived, low-value state, and a
  * migration path for it would be more code than the data is worth. An ORDER
  * would be the opposite.
+ *
+ * 2 (2026-12-30): a line became one vial. A stored "×1" from before meant ten.
  */
-const VERSION = 1;
+const VERSION = 2;
 
 interface Stored {
   version: number;

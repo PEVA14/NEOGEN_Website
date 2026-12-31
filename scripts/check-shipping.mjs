@@ -647,17 +647,14 @@ const parcel = provider.parcel();
     "a tariff_price_not_found rate is shown as not selectable, and why",
   );
   eq(
-    [byCarrier("fedex").neogen.customerPriceBelowFreeThreshold, byCarrier("sendex").neogen.cost],
+    [byCarrier("fedex").neogen.cost, byCarrier("sendex").neogen.cost],
     [185, 107],
-    "customer prices come from the provider totals, rounded up once",
+    "costs come from the provider totals, rounded up once",
   );
   eq(
-    [
-      byCarrier("sendex").neogen.subsidyAtFreeThreshold,
-      byCarrier("fedex").neogen.subsidyAtFreeThreshold,
-    ],
-    [107, 107],
-    "…and the free-shipping subsidy is the cheapest offered rate",
+    [byCarrier("sendex").neogen.tier, byCarrier("sendex").neogen.customerPays],
+    ["standard", 0],
+    "…and the cheapest offered rate is the one included in the order",
   );
   const out = JSON.stringify(check);
   ok(
@@ -979,12 +976,11 @@ const parcel = provider.parcel();
         error: null,
       },
       { city: "Cuauhtémoc", state: "CMX" },
-      { amount: 10000, currency: "MXN" },
     );
     eq(
-      methods.map((m) => m.subsidy.amount),
-      [119, 119, 119],
-      "…so the free-shipping subsidy is MX$119, not MX$159",
+      [methods[0].tier, methods[0].price.amount],
+      ["standard", 0],
+      "…and the MX$119 rate is the included service",
     );
   }
 
@@ -1103,211 +1099,135 @@ function stored(at = NOW, options) {
   };
 }
 {
-  /* FREE-SHIPPING POLICY (owner, 2026-10-18): the cheapest eligible rate is
-     the subsidy; it is free, and a faster one costs only the difference. */
-  const standard = shipping.selectQuoted(stored(), "r-sendex", ADDRESS, mxn(12500), NOW);
+  /* SHIPPING IS INCLUDED (owner, 2026-12-30): NEOGEN pays the cheapest rate on
+     every order. The customer sees two services at most, and pays only the
+     difference for the faster one. */
+  const opt = (rateId, cost, estimateDays, carrierCode = rateId) => ({
+    rateId,
+    carrier: carrierCode.toUpperCase(),
+    carrierCode,
+    service: rateId,
+    serviceCode: rateId,
+    cost: mxn(cost),
+    estimateDays,
+  });
+  const MANY = [
+    opt("slow", 160, 5),
+    opt("mid", 210, 3),
+    opt("fast-dear", 520, 1),
+    opt("fast", 430, 1),
+  ];
+  const methods = shipping.quotedMethods(stored(NOW, MANY), ADDRESS);
+  eq(
+    methods.map((m) => [m.id, m.tier, m.price.amount]),
+    [
+      ["slow", "standard", 0],
+      ["fast", "priority", 270],
+    ],
+    "four carriers become two services: included, and the fastest for the difference",
+  );
+  ok(
+    methods.every((m) => !("cost" in m) && !("label" in m) && !("subsidy" in m)),
+    "a customer-facing option carries no carrier and no logistics cost",
+  );
+
+  const standard = shipping.selectQuoted(stored(NOW, MANY), "slow", ADDRESS, NOW);
   eq(
     [standard.price, standard.quote.cost, standard.quote.subsidy],
-    [mxn(0), mxn(106), mxn(106)],
-    "≥ MX$10,000: the cheapest option is free — subsidy = its cost",
+    [mxn(0), mxn(160), mxn(160)],
+    "standard: the customer pays nothing, and the real cost is kept",
   );
-  const express = shipping.selectQuoted(stored(), "r-fedex", ADDRESS, mxn(12500), NOW);
+  const priority = shipping.selectQuoted(stored(NOW, MANY), "fast", ADDRESS, NOW);
   eq(
-    [express.price, express.quote.cost, express.quote.subsidy],
-    [mxn(78), mxn(184), mxn(106)],
-    "≥ MX$10,000: a faster option costs the customer only the difference (184 − 106)",
-  );
-  const owner = shipping.selectQuoted(
-    stored(NOW, [
-      {
-        rateId: "std",
-        carrier: "A",
-        carrierCode: "a",
-        service: "Standard",
-        serviceCode: "std",
-        cost: mxn(160),
-        estimateDays: 4,
-      },
-      {
-        rateId: "exp",
-        carrier: "B",
-        carrierCode: "b",
-        service: "Express",
-        serviceCode: "exp",
-        cost: mxn(430),
-        estimateDays: 1,
-      },
-    ]),
-    "exp",
-    ADDRESS,
-    mxn(10000),
-    NOW,
+    [priority.price, priority.quote.cost, priority.quote.subsidy, priority.quote.subsidyBase],
+    [mxn(270), mxn(430), mxn(160), mxn(160)],
+    "priority: the customer pays 430 − 160",
   );
   eq(
-    [owner.quote.cost, owner.quote.subsidy, owner.price],
-    [mxn(430), mxn(160), mxn(270)],
-    "the owner's example: Express 430, subsidy 160, customer 270",
+    [shipping.tierOf(standard), shipping.tierOf(priority)],
+    ["standard", "priority"],
+    "a selection knows which service it is",
   );
-  eq(owner.quote.subsidyBase, mxn(160), "the subsidy's base is kept for audit");
+
+  /* "Faster" is only ever what the carriers' own estimates say. */
+  const tiers = (options) =>
+    shipping.quotedMethods(stored(NOW, options), ADDRESS).map((m) => [m.id, m.tier]);
+  eq(tiers([opt("a", 100, 2), opt("b", 200, 2)]), [["a", "standard"]], "same days: no priority");
+  eq(tiers([opt("a", 100, 1), opt("b", 200, 3)]), [["a", "standard"]], "the cheapest is fastest");
+  eq(tiers([opt("a", 100, 3), opt("b", 200, null)]), [["a", "standard"]], "unknown is not faster");
+  eq(tiers([opt("a", 100, null), opt("b", 200, 1)]), [["a", "standard"]], "faster than unknown?");
+  eq(
+    tiers([opt("a", 100, 4), opt("b", 100, 2)]),
+    [["b", "standard"]],
+    "at one price the faster rate is the included one",
+  );
+  eq(tiers([opt("only", 300, 2)]), [["only", "standard"]], "a single rate is included");
+  eq(tiers([]), [], "no rates, no services");
+
   const lines = [
     {
       variantId: "v1",
       slug: "x",
       name: "X",
       presentation: "1",
-      unitPrice: mxn(12500),
+      unitPrice: mxn(799),
       quantity: 1,
-      lineTotal: mxn(12500),
+      lineTotal: mxn(799),
     },
   ];
-  eq(orderTotals(lines, standard).total, mxn(12500), "free standard: total = products");
-  eq(orderTotals(lines, express).total, mxn(12578), "upgraded: total = products + the difference");
+  eq(orderTotals(lines, standard).total, mxn(799), "included: total = products, on a small order");
+  eq(orderTotals(lines, priority).total, mxn(1069), "priority: total = products + the difference");
 
-  const paid = shipping.selectQuoted(stored(), "r-sendex", ADDRESS, mxn(5000), NOW);
+  /* Nothing posted reaches the price, and only the two services can be chosen. */
+  for (const [id, why] of [
+    ["mid", "a rate that was not offered selects nothing"],
+    ["fast&subsidy=999", "a crafted rate id selects nothing"],
+    ["r-forged", "a rate id not in the stored quote selects nothing"],
+  ]) {
+    eq(shipping.selectQuoted(stored(NOW, MANY), id, ADDRESS, NOW), null, why);
+  }
   eq(
-    [paid.price, paid.quote.subsidy],
-    [mxn(106), mxn(0)],
-    "< MX$10,000: the customer pays the full selected rate, no subsidy",
-  );
-  eq(
-    shipping.selectQuoted(stored(), "r-fedex", ADDRESS, mxn(5000), NOW).price,
-    mxn(184),
-    "< MX$10,000: the full rate for a faster option too",
-  );
-  const smallLines = [{ ...lines[0], unitPrice: mxn(5000), lineTotal: mxn(5000) }];
-  eq(orderTotals(smallLines, paid).total, mxn(5106), "…and it is in the total charged");
-
-  /* Tampering cannot enlarge the subsidy: its base is the stored quote's
-     cheapest rate, and nothing posted reaches it. */
-  ok(
-    shipping.quotedMethods(stored(), ADDRESS, mxn(12500)).every((m) => m.subsidy.amount <= 106),
-    "no option carries a subsidy above the cheapest rate",
-  );
-  eq(express.quote.subsidy, mxn(106), "choosing an expensive rate does not raise the subsidy");
-  eq(
-    shipping.selectQuoted(stored(), "r-fedex&subsidy=999", ADDRESS, mxn(12500), NOW),
-    null,
-    "a crafted rate id selects nothing",
-  );
-
-  eq(
-    shipping.selectQuoted(stored(), "r-forged", ADDRESS, mxn(5000), NOW),
-    null,
-    "a rate id not in the stored quote selects nothing",
-  );
-  eq(
-    shipping.selectQuoted(
-      stored(),
-      "r-sendex",
-      { ...ADDRESS, postalCode: "01000" },
-      mxn(5000),
-      NOW,
-    ),
+    shipping.selectQuoted(stored(NOW, MANY), "slow", { ...ADDRESS, postalCode: "01000" }, NOW),
     null,
     "a quote for another address selects nothing",
   );
+  const later = NOW + 2 * 3600 * 1000;
   eq(
-    shipping.selectQuoted(stored(NOW - 2 * 3600 * 1000), "r-sendex", ADDRESS, mxn(5000), NOW),
+    shipping.selectQuoted(stored(NOW, MANY), "slow", ADDRESS, later),
     null,
     "a stale quote selects nothing",
   );
+
+  eq(shipping.selectionCurrent(standard, ADDRESS, NOW), "ok", "a fresh selection stands");
+  eq(shipping.selectionCurrent(standard, ADDRESS, later), "stale", "an old one is re-quoted");
+  /* A draft begun when small orders paid for shipping. */
+  const earlier = { ...standard, price: mxn(160), quote: { ...standard.quote, subsidy: mxn(0) } };
+  eq(shipping.selectionCurrent(earlier, ADDRESS, NOW), "reprice", "an earlier rule is repriced");
+  eq(shipping.repriceSelection(earlier).price, mxn(0), "…to included");
+
+  /* Re-quoting keeps the SERVICE, whichever carrier now provides it. */
+  const again = (selection, options) =>
+    shipping.requoteSelection(selection, stored(later, options), ADDRESS, later);
   eq(
-    shipping.selectionCurrent(paid, ADDRESS, mxn(11000), NOW),
-    "reprice",
-    "crossing the threshold reprices shipping before placement",
+    [
+      again(standard, [opt("new", 190, 4)]).quote.rateId,
+      again(standard, [opt("new", 190, 4)]).price,
+    ],
+    ["new", mxn(0)],
+    "standard stays included when the cheapest carrier changes",
   );
-  eq(shipping.repriceSelection(paid, mxn(11000)).price, mxn(0), "…to free, from the frozen cost");
+  const re = again(priority, [opt("s2", 150, 4), opt("f2", 400, 1)]);
   eq(
-    shipping.selectionCurrent(paid, ADDRESS, mxn(5000), NOW + 2 * 3600 * 1000),
-    "stale",
-    "an old selection must be re-quoted",
-  );
-  const requoted = shipping.requoteSelection(
-    paid,
-    stored(NOW + 2 * 3600 * 1000, [
-      {
-        rateId: "r-sendex-2",
-        carrier: "Sendex",
-        carrierCode: "sendex",
-        service: "Regular",
-        serviceCode: "reg",
-        cost: mxn(120),
-        estimateDays: 3,
-      },
-    ]),
-    ADDRESS,
-    mxn(5000),
-    NOW + 2 * 3600 * 1000,
+    [re.quote.rateId, re.price, re.quote.subsidy],
+    ["f2", mxn(250), mxn(150)],
+    "priority is re-quoted from the fresh rates",
   );
   eq(
-    [requoted?.quote.rateId, requoted?.price],
-    ["r-sendex-2", mxn(120)],
-    "a re-quote keeps the carrier and service, at the new price",
-  );
-  /* Above the threshold the old cheapest disappears in the re-quote: the
-     subsidy is recomputed from the NEW eligible rates, never kept stale. */
-  const upgradedOld = shipping.selectQuoted(stored(), "r-fedex", ADDRESS, mxn(12500), NOW);
-  const later = NOW + 2 * 3600 * 1000;
-  const reupgraded = shipping.requoteSelection(
-    upgradedOld,
-    stored(later, [
-      {
-        rateId: "r-fedex-2",
-        carrier: "FedEx",
-        carrierCode: "fedex",
-        service: "Express Saver",
-        serviceCode: "express_saver",
-        cost: mxn(200),
-        estimateDays: 2,
-      },
-      {
-        rateId: "r-dhl",
-        carrier: "DHL",
-        carrierCode: "dhl",
-        service: "Standard",
-        serviceCode: "standard",
-        cost: mxn(150),
-        estimateDays: 4,
-      },
-    ]),
-    ADDRESS,
-    mxn(12500),
-    later,
-  );
-  eq(
-    [reupgraded.quote.subsidy, reupgraded.price, reupgraded.quote.cost],
-    [mxn(150), mxn(50), mxn(200)],
-    "a re-quote recomputes the subsidy from the fresh cheapest rate (Sendex gone → DHL 150)",
-  );
-  eq(
-    shipping.repriceSelection(
-      shipping.selectQuoted(stored(), "r-fedex", ADDRESS, mxn(5000), NOW),
-      mxn(12500),
-    ).price,
-    mxn(78),
-    "crossing the threshold applies the subsidy from the frozen base",
-  );
-  eq(
-    shipping.requoteSelection(
-      paid,
-      stored(NOW + 2 * 3600 * 1000, []),
-      ADDRESS,
-      mxn(5000),
-      NOW + 2 * 3600 * 1000,
-    ),
+    again(priority, [opt("s2", 150, 1)]),
     null,
-    "a service that disappeared is not silently replaced",
+    "no faster service left: the customer is asked, not moved to a slower one",
   );
-  const methods = shipping.quotedMethods(stored(), ADDRESS, mxn(5000));
-  eq(
-    methods.map((m) => m.id),
-    ["r-sendex", "r-fedex"],
-    "options are cheapest first",
-  );
-  ok(
-    methods.every((m) => !("cost" in m)),
-    "a customer-facing option carries no logistics cost",
-  );
+  eq(again(standard, []), null, "no rates left: nothing is chosen for the customer");
 }
 
 /* ======================================================================== */
@@ -1334,7 +1254,6 @@ async function order(state = "paid", { subtotal = 12500, quote = true } = {}) {
     },
     rate.rateId,
     ADDRESS,
-    mxn(subtotal),
     Date.now(),
   );
   const o = upgradeOrder({
@@ -1864,7 +1783,7 @@ ok(
   const waitCopy = (d) => d.checkout.steps.delivery.options.quoted;
   eq(
     [waitCopy(es).loading.title, waitCopy(en).loading.title],
-    ["Calculando opciones de envío…", "Calculating shipping options…"],
+    ["Preparando tu envío…", "Preparing your shipping…"],
     "the quote wait says what is happening, in both languages",
   );
   ok(

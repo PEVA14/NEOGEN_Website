@@ -25,7 +25,7 @@ import type { CheckoutDraft, StoredQuote } from "@/domain/checkout";
  * request counts against `RULES.shippingQuote` per address.
  *
  * Returns null when no shipping provider is configured: checkout then keeps
- * its free-threshold-only behaviour, unchanged.
+ * its included-shipping behaviour, unchanged.
  */
 const FAILED_RETRY_MS = 60 * 1000;
 

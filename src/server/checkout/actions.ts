@@ -228,7 +228,7 @@ export async function submitDelivery(form: FormData): Promise<void> {
   if (shippingQuotesEnabled()) {
     const rateId = field(form, "method").slice(0, 100);
     const selection = /^[A-Za-z0-9_-]{1,100}$/.test(rateId)
-      ? selectQuoted(draft.shippingQuote, rateId, address, draft.snapshot.subtotal, Date.now())
+      ? selectQuoted(draft.shippingQuote, rateId, address, Date.now())
       : null;
     const quoted = markAttempted(
       touch(draft, { delivery: selection, deliveryNotice: null }),
@@ -241,15 +241,13 @@ export async function submitDelivery(form: FormData): Promise<void> {
   }
 
   /*
-   * The method is RE-DERIVED from the address and the subtotal, and the posted
-   * id is only matched against the result. Its price never comes from the
-   * form: a posted `price=0` would otherwise buy free shipping.
+   * The method is RE-DERIVED from the address, and the posted id is only
+   * matched against the result. Its price never comes from the
+   * form: a posted `price=0` would otherwise buy priority shipping for nothing.
    */
   const id = field(form, "method");
   const method =
-    id === "local-priority" || id === "national-standard"
-      ? methodById(address, draft.snapshot.subtotal, id)
-      : null;
+    id === "local-priority" || id === "national-standard" ? methodById(address, id) : null;
 
   const next = markAttempted(
     touch(draft, { delivery: method ? select(method) : null }),
@@ -272,15 +270,15 @@ export async function refreshShippingQuote(form: FormData): Promise<void> {
 
 /**
  * A QUOTED SELECTION AT PLACEMENT (D1). Still for this address, still fresh,
- * still priced by the rule for the current subtotal — or it is fixed here,
- * and the customer is shown why before anything is created:
+ * still priced by the rule — or it is fixed here, and the customer is shown why
+ * before anything is created:
  *
- *   reprice  the subtotal crossed the free-shipping threshold: the price is
+ *   reprice  the selection was made under an earlier rule: the price is
  *            recomputed from the frozen cost and the review shown again.
  *   stale    the quote aged out: the provider is asked again for the SAME
- *            carrier and service. Same price → it continues silently on the
- *            fresh rate; a new price → back to review with a notice; gone →
- *            back to delivery with a notice.
+ *            service (standard or priority). Same price → it continues
+ *            silently on the fresh rate; a new price → back to review with a
+ *            notice; gone → back to delivery with a notice.
  *
  * Returns the draft to place, or redirects.
  */
@@ -293,14 +291,13 @@ async function currentDelivery(locale: Locale, draft: CheckoutDraft): Promise<Ch
     redirect(stepPath(locale, "delivery"));
   }
   const address = normaliseAddress(draft.address);
-  const subtotal = draft.snapshot.subtotal;
   const now = Date.now();
-  const status = selectionCurrent(selection, address, subtotal, now);
+  const status = selectionCurrent(selection, address, now);
   if (status === "ok") return draft;
 
   if (status === "reprice") {
     await saveDraft(
-      touch(draft, { delivery: repriceSelection(selection, subtotal), deliveryNotice: "repriced" }),
+      touch(draft, { delivery: repriceSelection(selection), deliveryNotice: "repriced" }),
     );
     redirect(stepPath(locale, "review"));
   }
@@ -310,7 +307,7 @@ async function currentDelivery(locale: Locale, draft: CheckoutDraft): Promise<Ch
     async (d) => void (await saveDraft(d)),
     { force: true, now },
   );
-  const fresh = stored ? requoteSelection(selection, stored, address, subtotal, now) : null;
+  const fresh = stored ? requoteSelection(selection, stored, address, now) : null;
   if (!fresh) {
     await saveDraft(touch(requoted, { delivery: null, deliveryNotice: "unavailable" }));
     redirect(stepPath(locale, "delivery"));

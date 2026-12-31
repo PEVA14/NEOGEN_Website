@@ -18,15 +18,15 @@
   /* Media takes slightly more than half: it is the subject, not a thumbnail. */
   --stage-columns: minmax(0, 1.06fr) minmax(0, 1fr);
   /* 4:5, capped by BOTH axes so the plate keeps its ratio on a short viewport.
-     57.6dvh is 72dvh × 4/5 — the width that makes the height cap exact. */
-  --well-inline: min(100%, 34rem, 57.6dvh);
+     50dvh wide is 62.5dvh tall, which leaves the thumbnails on the screen. */
+  --well-inline: min(100%, 34rem, 50dvh);
   --mark: 1.25rem;
   /*
-   * Room below the plate for its caption, which is positioned out of flow.
+   * Room below the plate for the gallery's thumbnails, which hang out of flow.
    * Applied to the plate AND to the fallback so the two stay concentric —
    * anything that shifts one has to shift the other.
    */
-  --caption-reserve: 0rem;
+  --caption-reserve: var(--gallery-reserve);
 
   position: relative;
   display: grid;
@@ -63,7 +63,7 @@
  * passes in front of the NEOGEN wordmark.
  *
  * ANCHORED TO THE OBJECT, not to the stage: laid out on the composition's own
- * grid, centred on the media column and on the row the frame is centred on.
+ * grid, in a box the media frame's exact size and place, centred in it.
  * Centred on the whole stage, a short name sat between the object and the
  * panel, and on a short laptop screen it rode up and down with a stage taller
  * than the window instead of with the vial. A long name still runs past the
@@ -80,16 +80,20 @@
   display: grid;
   grid-template-columns: var(--stage-columns);
   gap: var(--stage-gap);
-  align-items: center;
-  padding-block: var(--space-xl);
+  align-items: start;
+  padding-block: var(--space-3xl);
   padding-inline: var(--stage-band);
   overflow: hidden;
   pointer-events: none;
 }
 
 .wordmark {
+  display: grid;
   grid-column: 1;
+  place-items: center;
   justify-self: center;
+  inline-size: var(--well-inline);
+  aspect-ratio: 4 / 5;
   font-family: var(--font-display);
   font-stretch: var(--font-stretch-display);
   font-weight: 700;
@@ -114,13 +118,13 @@
   display: grid;
   grid-template-columns: var(--stage-columns);
   gap: var(--stage-gap);
-  align-items: center;
   /*
-   * Tight enough that the whole opening — plate, identity, price and action —
-   * lands inside a 900px laptop viewport. At 3xl the purchase control sat two
-   * pixels below the fold, which is the one place it must never be.
+   * FROM THE TOP, both columns: the panel lists what the purchase includes
+   * and is taller than the window, and a vial centred on it opened the page
+   * on an empty field with the product half below the fold.
    */
-  padding-block: var(--space-xl);
+  align-items: start;
+  padding-block: var(--space-3xl);
   padding-inline: var(--stage-band);
   min-block-size: 100dvh;
 }
@@ -155,7 +159,6 @@
   position: relative;
   grid-column: 1;
   justify-self: center;
-  align-self: center;
   inline-size: var(--well-inline);
   aspect-ratio: 4 / 5;
   margin-block-end: var(--caption-reserve);
@@ -175,7 +178,6 @@
   position: relative;
   grid-column: 1;
   justify-self: center;
-  align-self: center;
   inline-size: var(--well-inline);
   aspect-ratio: 4 / 5;
   margin-block-end: var(--caption-reserve);
@@ -209,45 +211,6 @@
   inset-inline-end: -1px;
   border-block-start: 0;
   border-inline-start: 0;
-}
-
-/*
- * Caption rail beneath the plate — the technical line, on its own rule.
- *
- * Out of flow on purpose: the plate's box has to remain exactly the frame, or
- * the fallback that centres itself in the same column stops lining up with it.
- */
-.caption {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding-block-start: var(--space-xs);
-  border-block-start: 1px solid var(--border-subtle);
-}
-
-.viewerHint {
-  color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-/*
- * Only where there is a cursor to respond to. A pure-CSS gate: no JavaScript
- * decides this, so it cannot disagree with the pointer handler's own gate,
- * which tests the same capability.
- */
-.viewerHint {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .viewerHint {
-    display: block;
-  }
 }
 
 /* --- Commerce ------------------------------------------------------------- */
@@ -299,21 +262,12 @@
     --stage-gap: var(--space-2xl);
     --well-inline: min(100%, 26rem);
     --mark: 1rem;
-    /* Stacked, the caption has commerce directly beneath it rather than the
-       column's slack, so the space has to be reserved explicitly. */
-    --caption-reserve: var(--space-xl);
   }
 
   .composition,
   .canvasLayer {
     min-block-size: 0;
     padding-block: var(--space-2xl) var(--space-3xl);
-    align-items: start;
-  }
-
-  .media,
-  .mediaWell {
-    align-self: start;
   }
 
   .commerce {
@@ -330,16 +284,10 @@
    * across the controls — which is why it used to be hidden here.
    */
   .wordmarkLayer {
-    align-items: start;
     padding-block: var(--space-2xl) var(--space-3xl);
   }
 
   .wordmark {
-    display: grid;
-    place-items: center;
-    align-self: start;
-    inline-size: var(--well-inline);
-    aspect-ratio: 4 / 5;
     font-size: clamp(5rem, 30vw, 9rem);
   }
 }

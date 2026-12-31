@@ -764,8 +764,8 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     status: "approved",
     term: { es: "Presentación", en: "Presentation" },
     definition: {
-      es: "La cantidad declarada en cada vial y el número de viales por empaque. Es el dato que define qué se compra, y el nivel al que se vincula la documentación.",
-      en: "The amount declared in each vial and the number of vials per pack. It defines what is being bought, and it is the level documentation attaches to.",
+      es: "La cantidad declarada en cada vial. Es el dato que define qué se compra, y el nivel al que se vincula la documentación.",
+      en: "The amount declared in each vial. It defines what is being bought, and it is the level documentation attaches to.",
     },
     matches: { es: ["presentacion", "presentaciones"], en: ["presentation", "presentations"] },
     seeAlso: ["lote", "vial"],

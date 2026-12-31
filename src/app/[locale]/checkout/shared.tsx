@@ -12,6 +12,7 @@ import {
   progression,
   provisionalShipping,
 } from "@/domain/checkout";
+import { giftsFor } from "@/domain/gift";
 import { isLocale, localeTags, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
@@ -147,15 +148,12 @@ export function CheckoutShell({
   const checkout = dict.checkout;
   const steps = progression(draft, step);
 
-  /*
-   * A chosen method's price wins; before one is chosen, the threshold rule
-   * still answers the question. Null only when it is genuinely unknown, in
-   * which case no total is printed at all.
-   */
-  const shipping = draft.delivery?.price ?? provisionalShipping(draft.snapshot.subtotal);
-  const total = shipping
-    ? { amount: draft.snapshot.subtotal.amount + shipping.amount, currency: "MXN" as const }
-    : null;
+  /* Included, unless the customer chose to pay for the priority service. */
+  const shipping = draft.delivery?.price ?? provisionalShipping();
+  const total = {
+    amount: draft.snapshot.subtotal.amount + shipping.amount,
+    currency: "MXN" as const,
+  };
 
   return (
     <Section mode="quiet" rhythm="record" aria-labelledby="checkout-title">
@@ -192,10 +190,12 @@ export function CheckoutShell({
             <OrderSummary
               lines={draft.snapshot.lines}
               subtotal={draft.snapshot.subtotal}
+              gifts={giftsFor(draft.snapshot.lines, ctx.locale)}
               delivery={draft.delivery}
               shipping={shipping}
               total={total}
               copy={checkout.summary}
+              giftCopy={dict.offer.line}
               localeTag={tag}
               bagHref={path(routes.cart)}
             />
@@ -260,10 +260,12 @@ export function OrderShell({
             <OrderSummary
               lines={order.lines}
               subtotal={order.totals.subtotal}
+              gifts={order.gifts ?? []}
               delivery={order.delivery}
               shipping={order.totals.shipping}
               total={order.totals.total}
               copy={checkout.summary}
+              giftCopy={dict.offer.line}
               localeTag={tag}
               bagHref={path(routes.cart)}
             />

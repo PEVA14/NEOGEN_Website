@@ -2,7 +2,6 @@ import "server-only";
 
 import { quotedMethods } from "@/domain/checkout/shipping";
 import { MX_STATES } from "@/domain/checkout/types";
-import { siteConfig } from "@/config/site";
 
 import { carrierAllowed, readSkydropxConfig } from "./config";
 import { createSkydropxProvider, destinationFor } from "./index";
@@ -145,7 +144,6 @@ export async function runQuoteCheck(
   let quotation: unknown = null;
   let refusal: unknown = null;
   const clock = deps.now ?? Date.now;
-  const threshold = siteConfig.fulfilment.freeShippingThreshold;
   const address = { postalCode: input.postalCode, state: input.state, city: input.city };
 
   /* What each answer about the quotation said, as time passed — no ids. */
@@ -179,27 +177,13 @@ export async function runQuoteCheck(
     const options = rateOptions(b).filter((o) =>
       carrierAllowed(cfg!, o.carrierCode, o.serviceCode),
     );
-    const methods = options.length
-      ? quotedMethods(
-          {
-            destinationKey: "check",
-            quotedAt: "",
-            quote: { provider: "skydropx", quotationId: "", expiresAt: "", options },
-            error: null,
-          },
-          address,
-          { amount: threshold - 1, currency: "MXN" },
-        )
-      : [];
     const moment: Moment = {
       afterMs,
       poll: polls,
       completed: b.is_completed === true,
       rateCount: raw.length,
-      selectableCount: methods.length,
-      cheapestSelectable: methods.length
-        ? Math.min(...methods.map((m) => m.price?.amount ?? Infinity))
-        : null,
+      selectableCount: options.length,
+      cheapestSelectable: options.length ? Math.min(...options.map((o) => o.cost.amount)) : null,
       quotationRequiresOriginVerification: b.requires_origin_verification ?? null,
     };
     const last = timeline.at(-1);
@@ -317,19 +301,14 @@ export async function runQuoteCheck(
         error: null,
       }
     : null;
-  const below = stored
-    ? quotedMethods(stored, address, { amount: threshold - 1, currency: "MXN" })
-    : [];
-  const atThreshold = stored
-    ? quotedMethods(stored, address, { amount: threshold, currency: "MXN" })
-    : [];
+  const shownMethods = stored ? quotedMethods(stored, address) : [];
 
   const q = (quotation ?? {}) as Record<string, unknown>;
   const rawRates = Array.isArray(q.rates) ? (q.rates as Record<string, unknown>[]) : [];
   const rates = rawRates.map((r) => {
     const id = typeof r.id === "string" ? r.id : "";
     const option = offered.find((o) => o.rateId === id);
-    const shown = below.find((m) => m.id === id);
+    const shown = shownMethods.find((m) => m.id === id);
     const notSelectable: string[] = [];
     if (r.success !== true) notSelectable.push("success_not_true");
     if (!(Number(r.total) > 0)) notSelectable.push("no_positive_total");
@@ -342,7 +321,7 @@ export async function runQuoteCheck(
     ) {
       notSelectable.push("carrier_allow_deny");
     }
-    if (option && !shown) notSelectable.push("duplicate_carrier_service");
+    if (option && !shown) notSelectable.push("not_cheapest_nor_fastest");
     return {
       provider: flat(r, redact),
       customerSelectable: Boolean(shown),
@@ -350,8 +329,8 @@ export async function runQuoteCheck(
       neogen: option
         ? {
             cost: option.cost.amount,
-            customerPriceBelowFreeThreshold: shown?.price?.amount ?? null,
-            subsidyAtFreeThreshold: atThreshold.find((m) => m.id === id)?.subsidy?.amount ?? null,
+            tier: shown?.tier ?? null,
+            customerPays: shown?.price.amount ?? null,
           }
         : null,
     };
@@ -392,9 +371,8 @@ export async function runQuoteCheck(
     refusal: refusal ? refusalOf(refusal, redact) : null,
     quotation: flat(q, redact, ["rates"]),
     rateCount: rawRates.length,
-    selectableCount: below.length,
+    selectableCount: offered.length,
     rates,
     neogenAssumedExpiry: result.ok ? result.value.expiresAt : null,
-    freeShippingThreshold: threshold,
   };
 }

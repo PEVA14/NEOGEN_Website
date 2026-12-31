@@ -19,10 +19,9 @@
   --bench-stone: color-mix(in oklab, #e9e5dc 94%, var(--area-hue, #e9e5dc));
   --bench-band: max(var(--gutter), calc((100vw - var(--container-max)) / 2));
   --bench-gap: var(--space-4xl);
-  /* Capped by the height too, so the caption rail is in the first screen of
+  /* Capped by the height too, so the thumbnails are in the first screen of
      a laptop (the frame is 5:4 tall: 50dvh wide is 62.5dvh high). */
   --bench-well: min(100%, 34rem, 50dvh);
-  --mark: 1.25rem;
 
   position: relative;
   display: grid;
@@ -76,39 +75,15 @@
 }
 
 /*
- * THE FRAME: open. Registration marks at two corners and a caption rail —
- * the instrument's marks, with no box drawn round the specimen and no fill
- * behind it; the bench is the ground.
+ * THE FRAME: open. No box drawn round the specimen and no fill behind it; the
+ * bench is the ground. Its margin holds the gallery's thumbnails.
  */
 .frame {
   position: relative;
   justify-self: center;
   inline-size: var(--bench-well);
   aspect-ratio: 4 / 5;
-}
-
-.frame::before,
-.frame::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inline-size: var(--mark);
-  block-size: var(--mark);
-  border: 1px solid var(--area-line, var(--border-default));
-}
-
-.frame::before {
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  border-block-end: 0;
-  border-inline-end: 0;
-}
-
-.frame::after {
-  inset-block-end: 0;
-  inset-inline-end: 0;
-  border-block-start: 0;
-  border-inline-start: 0;
+  margin-block-end: var(--gallery-reserve);
 }
 
 .fit {
@@ -205,38 +180,6 @@
   transform-origin: 50% 1%;
 }
 
-/* --- The caption rail -------------------------------------------------- */
-
-.rail {
-  position: absolute;
-  inset-block-start: calc(100% + var(--space-xs));
-  inset-inline: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding-block-start: var(--space-xs);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--area-ink, var(--ink-muted));
-  font-variant-numeric: tabular-nums;
-}
-
-.rail::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  block-size: 1px;
-  background-color: var(--area-line, var(--border-subtle));
-}
-
-.reading {
-  color: var(--ink-primary);
-}
-
 /* --- Commerce ---------------------------------------------------------- */
 
 .commerce {
@@ -263,36 +206,16 @@
   /* Just after contact: before it, the set's baked footprint would show
      under a vial still a few pixels up. */
   --bench-at-set: 760ms;
-  --bench-at-marks: 820ms;
-  --bench-at-rail: 700ms;
 }
 
 .stage[data-arrival="direct"] {
   --bench-at-touch: 0ms;
   --bench-at-set: 160ms;
-  --bench-at-marks: 300ms;
-  --bench-at-rail: 200ms;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .set {
     animation: bench-set 720ms var(--ease-settle) var(--bench-at-set) both;
-  }
-
-  .frame::before {
-    animation: bench-register-start 600ms var(--ease-settle) var(--bench-at-marks) both;
-  }
-
-  .frame::after {
-    animation: bench-register-end 600ms var(--ease-settle) var(--bench-at-marks) both;
-  }
-
-  .rail::before {
-    animation: bench-draw 700ms var(--ease-settle) var(--bench-at-rail) both;
-  }
-
-  .rail > * {
-    animation: bench-expose 420ms var(--ease-standard) var(--bench-at-marks) both;
   }
 
   /* A drawing's set: its contact shadow spreads from under the foot, its
@@ -305,11 +228,6 @@
 
   .stage[data-specimen="drawn"] :global([data-part="reflection"]) {
     animation: bench-expose 640ms var(--ease-standard) var(--bench-at-set) both;
-  }
-
-  /* A new presentation's reading comes up in place of the last. */
-  .reading {
-    animation: bench-read 320ms var(--ease-standard) both;
   }
 
   /* Set down: the last few millimetres onto the bench, as its floor forms. */
@@ -337,36 +255,9 @@
   }
 }
 
-@keyframes bench-register-start {
-  from {
-    opacity: 0;
-    translate: 0.5rem 0.5rem;
-  }
-}
-
-@keyframes bench-register-end {
-  from {
-    opacity: 0;
-    translate: -0.5rem -0.5rem;
-  }
-}
-
-@keyframes bench-draw {
-  from {
-    scale: 0 1;
-  }
-}
-
 @keyframes bench-expose {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes bench-read {
-  from {
-    opacity: 0;
-    translate: 0 0.35em;
   }
 }
 
@@ -375,7 +266,6 @@
 @media (min-width: 48rem) and (max-width: 63.999rem) {
   .stage {
     --bench-gap: var(--space-xl);
-    --mark: 1rem;
   }
 
   .commerce {
@@ -389,7 +279,6 @@
   .stage {
     --bench-gap: var(--space-xl);
     --bench-well: min(100%, 26rem);
-    --mark: 1rem;
   }
 
   .composition {
@@ -406,7 +295,6 @@
      the first presentations arrive with the object. */
   .frame {
     aspect-ratio: 1 / 1;
-    margin-block-end: var(--space-md);
   }
 
   .fit {

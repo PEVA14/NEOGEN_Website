@@ -284,12 +284,12 @@ async function captureStage(slug) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${base}/es/productos/${slug}`, { waitUntil: "load" });
-  await page.waitForSelector("canvas", { timeout: 180_000 });
+  await page.waitForSelector("canvas[data-engine]", { timeout: 180_000 });
   await page.addStyleTag({
     content:
       "html,body{background:transparent!important}" +
       "body *{visibility:hidden!important;transition:none!important}" +
-      "canvas{visibility:visible!important}",
+      "canvas[data-engine]{visibility:visible!important}",
   });
 
   // Wait for the vial to be drawn and to hold still.
@@ -297,7 +297,7 @@ async function captureStage(slug) {
   let previous = null;
   for (let attempt = 0; attempt < 40; attempt += 1) {
     await page.waitForTimeout(1000);
-    const shot = await page.locator("canvas").screenshot({ omitBackground: true });
+    const shot = await page.locator("canvas[data-engine]").screenshot({ omitBackground: true });
     const alpha = await sharp(shot).ensureAlpha().extractChannel(3).raw().toBuffer();
     const covered = alpha.reduce((n, a) => n + (a > EDGE ? 1 : 0), 0);
     if (covered > 0 && previous !== null && Math.abs(covered - previous) <= covered * 0.001) {

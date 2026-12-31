@@ -37,9 +37,9 @@
   position: relative;
   display: grid;
   grid-template-areas: "hero";
-  /* Full viewport minus the sticky header, so the composition is never cropped
-     by the bar sitting over it. */
-  min-block-size: calc(100dvh - 4rem);
+  /* Full viewport minus the offer strip and the sticky header, so the
+     composition is never cropped by the bars above it. */
+  min-block-size: calc(100dvh - 4rem - var(--benefits-height));
   overflow: hidden;
 }
 

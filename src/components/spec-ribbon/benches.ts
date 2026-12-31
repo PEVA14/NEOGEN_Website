@@ -42,7 +42,7 @@ const V5_BARE: BenchVial = {
   src: "/images/containers/v5-traced.webp",
   width: 960,
   height: 2404,
-  model: "/models/reta-v11.glb",
+  model: "/models/reta-v12.glb",
   bodyTop: 0.35,
   bodyBottom: 0.955,
   radius: 0.1997,
@@ -63,7 +63,7 @@ const GHK_BENCH: Bench = {
   vial: {
     ...V5_BARE,
     src: "/images/containers/v5-traced-ghk-cu.webp",
-    model: "/models/ghk-cu-v9.glb",
+    model: "/models/ghk-cu-v10.glb",
   },
 };
 

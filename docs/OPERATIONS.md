@@ -256,21 +256,31 @@ With no complete Skydropx configuration the provider is `none` and checkout
 keeps its old free-threshold-only rule; operators can always record a
 `manual` shipment.
 
-**Checkout.** After the address, the delivery step asks Skydropx for rates
-for that address (origin and parcel from configuration) and keeps them on
-the server-side draft. The customer chooses a rate by id; carrier, cost and
-price are read from the stored quote. **Free shipping (owner,
-2026-10-18):** at a merchandise subtotal of MX$10,000 or more, the CHEAPEST
-eligible rate in the quote is NEOGEN's subsidy — that option is free, and a
-faster one costs the customer only the difference (Standard 160 → 0;
-Express 430 → 270). Below the threshold the customer pays the selected
-rate. The order keeps the real cost (`delivery.quote.cost`, then
-`booking.cost`), the subsidy and its base (`subsidy`, `subsidyBase`) and the
-customer's charge (`delivery.price` = `totals.shipping`); a re-quote
-recomputes the subsidy from the fresh rates. A quote is
-offered for 60 minutes; at placement a stale rate is re-quoted for the same
-carrier and service — same price continues, a new price goes back to
-review with a notice, a vanished service back to delivery. Failures (bad
+**Checkout (owner, 2026-12-30: shipping is always included).** After the
+address, the delivery step asks Skydropx for rates for that address (origin
+and parcel from configuration) and keeps them on the server-side draft. The
+customer sees at most two services and no carrier names:
+
+- **Envío estándar** — the cheapest eligible rate. The customer pays nothing.
+- **Envío prioritario** — the fastest rate, offered only when its estimate is
+  shorter than the included one. The customer pays the difference (430 − 160 =
+  270).
+
+The order keeps the real cost (`delivery.quote.cost`, then `booking.cost`),
+what NEOGEN pays (`subsidy`, `subsidyBase`) and the customer's charge
+(`delivery.price` = `totals.shipping`). A quote is offered for 60 minutes; at
+placement a stale one is re-quoted for the same SERVICE (another carrier may
+now provide it) — same price continues, a new price goes back to review with a
+notice, no faster service left goes back to delivery.
+
+**Free water.** Orders carry `gifts`: one 3 ml bacteriostatic water per vial
+sold, none for the waters. It is on the order page and the packing slip, and
+it is deducted from the stock of `bac-water-3ml` when that SKU is counted. If
+it runs out, orders still go through and show "Falta producto".
+
+**Stock is counted in vials** since 2026-12-30 (it was boxes of ten).
+
+Failures (bad
 address, no coverage, timeout, outage, too many quotes) show a message in
 the customer's language with "quote again" or "correct the address". Quotes
 count against `RULES.shippingQuote` (20 per 15 minutes per address).

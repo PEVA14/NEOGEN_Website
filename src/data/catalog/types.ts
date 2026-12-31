@@ -47,11 +47,11 @@ export interface ProductVariant {
   id: string;
   strength: Strength;
   /**
-   * Vials per pack, as NEOGEN sells it.
+   * Vials in what one unit buys. ONE, for every product, since the owner's
+   * price list of 2026-12-30: NEOGEN sells by the vial.
    *
    * Null where the source states no presentation — those variants cannot be
    * sold until it is confirmed, and the commerce layer refuses to price them.
-   * Not every product is ten: Cerebrolysin ships six.
    */
   vials: number | null;
 }

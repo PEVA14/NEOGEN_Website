@@ -1,31 +1,31 @@
 {
   "hero": {
     "full": {
-      "src": "/images/home/hero-full-reta-v11.webp",
-      "width": 1354,
-      "height": 1136,
+      "src": "/images/home/hero-full-reta-v12.webp",
+      "width": 1296,
+      "height": 1088,
       "anchorX": 0.19,
-      "x": -0.86715,
-      "y": -0.45295,
-      "w": 1.07974,
-      "h": 0.9059,
-      "model": "/models/reta-v11.glb"
+      "x": -0.882,
+      "y": -0.45333,
+      "w": 1.08,
+      "h": 0.90667,
+      "model": "/models/reta-v12.glb"
     },
     "compact": {
-      "src": "/images/home/hero-compact-reta-v11.webp",
+      "src": "/images/home/hero-compact-reta-v12.webp",
       "width": 553,
-      "height": 1101,
+      "height": 1053,
       "anchorX": 0.02,
-      "x": -0.2375,
-      "y": -0.45309,
-      "w": 0.45514,
-      "h": 0.90617,
-      "model": "/models/reta-v11.glb"
+      "x": -0.24854,
+      "y": -0.45349,
+      "w": 0.47631,
+      "h": 0.90698,
+      "model": "/models/reta-v12.glb"
     }
   },
   "glow": {
     "full": {
-      "src": "/images/home/glow-full-glow-v8.webp",
+      "src": "/images/home/glow-full-glow-v9.webp",
       "width": 492,
       "height": 830,
       "anchorX": 0,
@@ -33,10 +33,10 @@
       "y": -0.45501,
       "w": 0.53994,
       "h": 0.91087,
-      "model": "/models/glow-v8.glb"
+      "model": "/models/glow-v9.glb"
     },
     "compact": {
-      "src": "/images/home/glow-full-glow-v8.webp",
+      "src": "/images/home/glow-full-glow-v9.webp",
       "width": 492,
       "height": 830,
       "anchorX": 0,
@@ -44,12 +44,12 @@
       "y": -0.45501,
       "w": 0.53994,
       "h": 0.91087,
-      "model": "/models/glow-v8.glb"
+      "model": "/models/glow-v9.glb"
     }
   },
   "ghk-cu": {
     "full": {
-      "src": "/images/home/ghk-cu-full-ghk-cu-v9.webp",
+      "src": "/images/home/ghk-cu-full-ghk-cu-v10.webp",
       "width": 373,
       "height": 627,
       "anchorX": 0,
@@ -57,10 +57,10 @@
       "y": -0.45767,
       "w": 0.54442,
       "h": 0.91514,
-      "model": "/models/ghk-cu-v9.glb"
+      "model": "/models/ghk-cu-v10.glb"
     },
     "compact": {
-      "src": "/images/home/ghk-cu-full-ghk-cu-v9.webp",
+      "src": "/images/home/ghk-cu-full-ghk-cu-v10.webp",
       "width": 373,
       "height": 627,
       "anchorX": 0,
@@ -68,13 +68,13 @@
       "y": -0.45767,
       "w": 0.54442,
       "h": 0.91514,
-      "model": "/models/ghk-cu-v9.glb"
+      "model": "/models/ghk-cu-v10.glb"
     }
   },
   "reta": {
     "full": null,
     "compact": {
-      "src": "/images/home/reta-compact-reta-v11.webp",
+      "src": "/images/home/reta-compact-reta-v12.webp",
       "width": 553,
       "height": 572,
       "anchorX": 0,
@@ -82,7 +82,7 @@
       "y": -0.45833,
       "w": 0.88625,
       "h": 0.9167,
-      "model": "/models/reta-v11.glb"
+      "model": "/models/reta-v12.glb"
     }
   }
 }

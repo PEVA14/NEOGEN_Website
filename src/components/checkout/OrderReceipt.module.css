@@ -321,3 +321,7 @@
 .secondary:hover {
   color: var(--ink-primary);
 }
+
+.gift {
+  color: var(--status-verified-ink);
+}

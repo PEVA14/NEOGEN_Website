@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 
-import { SpecimenPlate } from "@/components/ui/SpecimenPlate";
+import { FrontPicture } from "@/components/product/gallery/ProductGallery";
+import { frontFile, frontGround } from "@/content/media/presentationStills";
 import { formatPrice } from "@/data/commerce/format";
 import { useBag } from "@/domain/bag";
-import { perVial, reachesThreshold } from "@/domain/storefront";
+import { perVial } from "@/domain/storefront";
 
 import styles from "./FlagshipShop.module.css";
 
@@ -31,10 +32,8 @@ export interface FlagshipShopCopy {
   presentation: string;
   /** "{price} por vial · empaque de {n}". */
   unit: string;
-  /** "Con este empaque, el pedido alcanza el envío gratis". */
-  freeReached: string;
-  /** "Envío gratis en pedidos desde {price}". */
-  freeFrom: string;
+  /** What every purchase includes (`dict.offer.strip`). */
+  included: readonly string[];
   add: string;
   added: string;
   view: string;
@@ -47,13 +46,13 @@ export interface FlagshipShopCopy {
  * Every other homepage appearance of RETA, GLOW and GHK-Cu is an Experience
  * beat or a card that sends you away. This is the one place the homepage lets
  * a customer choose: pick a world, pick a presentation, see the price change,
- * see the unit price and whether the pack alone reaches free shipping, and
+ * see what comes included, and
  * act on it without leaving the page.
  *
- * WORLD IN THE PLATE, NEUTRAL IN THE COUNTER. The specimen plate carries the
- * world (its ground, its light); the tabs, the radios, the price and the
- * action stay Quiet — CONVENTIONS §3 and §11. The tab marker is the world dot,
- * the one sanctioned place a product colour touches a control.
+ * THE PICTURE IS THE PRESENTATION: the vial with the selected strength on its
+ * label, as on its own page. The tabs, the radios, the price and the action
+ * stay Quiet — CONVENTIONS §3 and §11. The tab marker is the world dot, the
+ * one sanctioned place a product colour touches a control.
  *
  * THE ACTION IS GATED ON THE SERVER. `bagEnabled` is decided once by
  * `bagEnabled()`; with it false (today) the counter offers the product page
@@ -62,14 +61,12 @@ export interface FlagshipShopCopy {
 export function FlagshipShop({
   products,
   initial,
-  threshold,
   bagEnabled,
   copy,
   localeTag,
 }: {
   products: readonly FlagshipShopProduct[];
   initial?: WorldId;
-  threshold: number | null;
   bagEnabled: boolean;
   copy: FlagshipShopCopy;
   localeTag: string;
@@ -92,7 +89,6 @@ export function FlagshipShop({
     product.variants.find((v) => v.id === selected[product.slug]) ?? product.variants[0];
   const money = (amount: number) => formatPrice({ amount, currency: "MXN" }, localeTag);
   const unit = variant ? perVial(variant.amount, variant.vials) : null;
-  const free = variant ? reachesThreshold(variant.amount, threshold) : false;
 
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const last = products.length - 1;
@@ -163,14 +159,15 @@ export function FlagshipShop({
       >
         {/* Keyed by product so the plate re-enters when the world changes. */}
         <div key={product.slug} className={styles.stage}>
-          <SpecimenPlate
-            world={product.world}
-            areaId={product.areaId}
-            name={product.name}
-            presentations={product.variants.length}
-            annotation={variant?.label}
-            size="plate"
-          />
+          {variant ? (
+            <FrontPicture
+              ground={frontGround(product.slug)}
+              front={frontFile(product.slug, variant.id)}
+              alt={`${product.name}, ${variant.label}`}
+              sizes="(min-width: 64rem) 34rem, 100vw"
+              cutSizes="14rem"
+            />
+          ) : null}
         </div>
 
         <div className={styles.counter}>
@@ -226,12 +223,12 @@ export function FlagshipShop({
             </div>
           ) : null}
 
-          {threshold !== null ? (
-            <p className={styles.shipping} data-reached={free || undefined}>
+          {copy.included.map((line) => (
+            <p key={line} className={styles.shipping}>
               <span className={styles.shippingMark} aria-hidden="true" />
-              {free ? copy.freeReached : copy.freeFrom.replace("{price}", money(threshold))}
+              {line}
             </p>
-          ) : null}
+          ))}
 
           <div className={styles.actions}>
             {bagEnabled && variant?.amount !== null ? (

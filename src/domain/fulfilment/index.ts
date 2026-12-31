@@ -56,8 +56,8 @@ export type ShippingClaimId =
   | "dispatch-window"
   /** A named carrier. */
   | "courier"
-  /** A shipping cost below the free-shipping threshold. */
-  | "rates-below-threshold"
+  /** Shipping costs the customer nothing, on every order. */
+  | "shipping-included"
   /** Temperature-controlled transport. */
   | "cold-chain"
   /** Collection in person. */
@@ -98,8 +98,8 @@ export function supports(claim: ShippingClaimId): boolean {
       return false;
     case "courier":
       return tbd.nationalCourier !== null;
-    case "rates-below-threshold":
-      return tbd.shippingRates !== null;
+    case "shipping-included":
+      return fulfilment.included;
     case "cold-chain":
       return tbd.coldChain !== null;
     case "pickup":
@@ -120,8 +120,6 @@ export interface FulfilmentFacts {
   priorityDays: number;
   nationalDays: number;
   madeToOrderDays: number;
-  /** MXN subtotal at or above which shipping costs nothing. */
-  freeShippingThreshold: number;
 }
 
 export function fulfilmentFacts(): FulfilmentFacts {
@@ -132,7 +130,6 @@ export function fulfilmentFacts(): FulfilmentFacts {
     priorityDays: fulfilment.estimateDays.priority,
     nationalDays: fulfilment.estimateDays.national,
     madeToOrderDays: fulfilment.estimateDays.madeToOrder,
-    freeShippingThreshold: fulfilment.freeShippingThreshold,
   };
 }
 

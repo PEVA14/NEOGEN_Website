@@ -95,20 +95,9 @@ export const MX_STATES: readonly { code: string; name: string }[] = [
   { code: "ZAC", name: "Zacatecas" },
 ];
 
-/**
- * WHY A METHOD CARRIES A NULLABLE PRICE.
- *
- * The owner's answer on rates was "unsure, calculated probably". That is not a
- * rate. So a method whose cost is not known says so — `price: null` — and the
- * checkout refuses to total an order it cannot total, rather than printing a
- * plausible figure. Free shipping above MX$10,000 IS confirmed, so that path
- * resolves to zero and works today.
- *
- * `handling` is the cold-chain seam. Null means UNDETERMINED, not "none":
- * whether any compound here needs temperature control is a product-integrity
- * question nobody has answered, and a method that quietly claimed "standard"
- * would be answering it.
- */
+/** Standard is included in every order. Priority is faster and costs the difference. */
+export type DeliveryTier = "standard" | "priority";
+
 export type DeliveryMethodId = "local-priority" | "national-standard" | "quoted";
 
 /**
@@ -128,14 +117,13 @@ export interface FrozenQuote {
   /** What the provider quoted NEOGEN — the logistics cost. */
   cost: Money;
   /**
-   * The cheapest eligible rate in the quote this selection was made from —
-   * the free-shipping subsidy's base (owner, 2026-10-18). Kept so the
-   * subsidy can be recomputed when the subtotal crosses the threshold.
+   * The cheapest rate in the quote this selection was made from: what NEOGEN
+   * pays at most (owner, 2026-12-30). Kept so the split can be audited.
    */
   subsidyBase: Money;
   /**
-   * What NEOGEN pays of `cost` as free shipping: `subsidyBase` at or above
-   * the threshold, 0 below. The customer pays `cost − subsidy`.
+   * What NEOGEN pays of `cost`. The customer pays `cost − subsidy`: nothing on
+   * the standard service, the difference on the priority one.
    */
   subsidy: Money;
   quotedAt: string;
@@ -171,6 +159,7 @@ export interface DeliveryMethod {
   /** A route id, or — for a quoted option — the provider's rate id. */
   id: string;
   kind: DeliveryMethodId;
+  tier: DeliveryTier;
   /** Matches `Order["route"]`, so fulfilment and pricing agree by construction. */
   route: "priority" | "national";
   /**
@@ -178,22 +167,10 @@ export interface DeliveryMethod {
    * estimate for a quoted rate — null when it gave none, never guessed.
    */
   estimateDays: number | null;
-  /**
-   * What the CUSTOMER pays for THIS order. Null when no rate applies and the
-   * free threshold has not been met — genuinely unknown, never a number.
-   */
-  price: Money | null;
-  /** Why the price is what it is, for honest UI copy. Never a marketing claim. */
-  basis: "free-threshold" | "rate-model-pending" | "quoted";
+  /** What the CUSTOMER pays: zero for the standard service. */
+  price: Money;
   /** Special handling. Null = not determined. */
   handling: null;
-  /** A quoted rate's carrier and service, as the provider names them. */
-  label?: { carrier: string; service: string };
-  /**
-   * Free shipping applied to this option: the whole price for the cheapest
-   * option, part of it for a faster one (the customer pays the difference).
-   */
-  subsidy?: Money;
 }
 
 export interface DeliverySelection {

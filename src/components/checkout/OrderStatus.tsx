@@ -40,6 +40,7 @@ export function OrderStatus({
   order,
   view,
   copy,
+  giftTag,
   localeTag,
   helpPhone,
   showPostalCode = true,
@@ -47,6 +48,8 @@ export function OrderStatus({
   order: Order;
   view: CustomerView;
   copy: OrderStatusCopy;
+  /** "De regalo" (`dict.offer.line`). */
+  giftTag: string;
   localeTag: string;
   helpPhone: { href: string; display: string };
   /** False when the browser only looked the order up (`/rastrear`). */
@@ -160,6 +163,18 @@ export function OrderStatus({
                 <span className={styles.muted}> · {line.presentation}</span>
               </span>
               <span className={styles.qty}>×{line.quantity}</span>
+            </li>
+          ))}
+          {(order.gifts ?? []).map((gift) => (
+            <li key={`gift-${gift.variantId}`} className={styles.line}>
+              <span>
+                {gift.name}
+                <span className={styles.muted}>
+                  {" "}
+                  · {gift.presentation} · {giftTag}
+                </span>
+              </span>
+              <span className={styles.qty}>×{gift.quantity}</span>
             </li>
           ))}
         </ul>

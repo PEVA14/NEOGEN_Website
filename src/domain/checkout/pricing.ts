@@ -159,7 +159,8 @@ export async function priceLines(
       variantId: variant.id,
       slug: product.slug,
       name: product.name,
-      presentation: formatStrength(variant.strength),
+      /* What one unit is, frozen in words: orders before 2026-12-30 were tens. */
+      presentation: `${formatStrength(variant.strength)} · ${variant.vials ?? 1} vial`,
       unitPrice: price,
       quantity,
       lineTotal: mxn(price.amount * quantity),

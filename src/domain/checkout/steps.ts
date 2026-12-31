@@ -84,8 +84,7 @@ export function placementBlock(draft: CheckoutDraft): PlacementBlock | null {
   if (!stepComplete(draft, "contact")) return "contact_incomplete";
   if (!stepComplete(draft, "shipping")) return "shipping_incomplete";
   if (!draft.delivery) return "delivery_missing";
-  /* No rate model below the free-shipping threshold — a hard stop, not a
-     guessed number. The delivery screen explains it; this is the enforcement. */
+  /* A delivery without a price is a hard stop, never a guessed total. */
   if (!isQuotable(draft.delivery)) return "delivery_unquotable";
   if (missingAcknowledgements(draft).length > 0) return "acknowledgements_missing";
   return null;

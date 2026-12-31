@@ -14,6 +14,7 @@ import {
   normaliseContact,
   placementBlock,
 } from "@/domain/checkout";
+import { giftsFor } from "@/domain/gift";
 import { quote } from "@/domain/order";
 import { paymentAvailable } from "@/payments";
 import { placeOrder } from "@/server/checkout/actions";
@@ -174,6 +175,8 @@ export default async function ReviewStep({
 
         <ReviewPanel
           lines={draft.snapshot.lines}
+          gifts={giftsFor(draft.snapshot.lines, ctx.locale)}
+          giftCopy={dict.offer.line}
           contact={contact}
           address={address}
           delivery={delivery}

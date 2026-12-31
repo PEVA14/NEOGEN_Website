@@ -10,8 +10,7 @@
  * WHAT IT REFUSES TO DO. It never ranks by popularity, never invents a
  * discount, never estimates stock and never states what anything is for. The
  * derivations are the ones a careful shop assistant could do with the price
- * list and a calculator: a price per vial, whether one pack alone crosses the
- * free-shipping line the owner confirmed, and which strengths a set of
+ * list and a calculator: a price per vial, and which strengths a set of
  * products shares.
  */
 
@@ -20,15 +19,13 @@
 /**
  * Price per vial, rounded to the peso. Null when either side is unknown — a
  * pack with no stated vial count has no unit price, it does not have "one".
+ *
+ * Null for a single vial too, which is how NEOGEN sells since 2026-12-30: the
+ * price per vial IS the price, and printing it twice says nothing.
  */
 export function perVial(amount: number | null, vials: number | null): number | null {
-  if (amount === null || vials === null || vials <= 0) return null;
+  if (amount === null || vials === null || vials <= 1) return null;
   return Math.round(amount / vials);
-}
-
-/** Whether a single pack at this price already reaches the free-shipping threshold. */
-export function reachesThreshold(amount: number | null, threshold: number | null): boolean {
-  return amount !== null && threshold !== null && amount >= threshold;
 }
 
 /* ---- the presentation register ------------------------------------------- */

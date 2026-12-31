@@ -13,6 +13,7 @@ import {
   publishedProducts,
   type Product,
 } from "@/data/catalog";
+import { siteConfig } from "@/config/site";
 import { formatPrice, getPrices, type Money } from "@/data/commerce";
 import {
   productsInArea,
@@ -100,6 +101,8 @@ export interface HomeData {
   };
   /** The catalogue's lowest entry price, formatted. */
   lowestPrice: string | null;
+  /** What the free water costs on its own. */
+  giftPrice: string | null;
   /**
    * The product the catalogue is shown by: the first non-flagship product in
    * catalogue order with a real image (a photograph or a studio still of its
@@ -186,6 +189,7 @@ export async function homeData(locale: Locale): Promise<HomeData> {
   const path = (to: string) => localizePath(to, locale);
   const published = publishedProducts;
   const prices = await getPrices(published.flatMap((p) => p.variants.map((v) => v.id)));
+  const water = prices.get(siteConfig.gift.variantId) ?? null;
 
   const cheapest = (product: Product): Money | null =>
     product.variants
@@ -296,6 +300,7 @@ export async function homeData(locale: Locale): Promise<HomeData> {
       references,
     },
     lowestPrice: lowest ? formatPrice(lowest, tag) : null,
+    giftPrice: water ? formatPrice(water, tag) : null,
     catalogFace,
     flagships: flagships.map((p) => {
       const packs = new Set(p.variants.map((v) => v.vials ?? null));

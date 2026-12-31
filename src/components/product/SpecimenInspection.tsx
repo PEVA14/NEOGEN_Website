@@ -48,7 +48,7 @@ export function SpecimenInspection({
   probe,
   onTurn,
 }: {
-  /** What reading the label yields: verified product facts only. */
+  /** What reading the label yields: verified facts only; empty, no reading. */
   reading: string[];
   probe: RefObject<SpecimenProbe>;
   /** Turns the vial by this many radians (a finger's drag). */
@@ -163,14 +163,18 @@ export function SpecimenInspection({
         <span ref={spanDown} className={styles.spanDown} />
         <span ref={markTop} className={styles.markDown} />
         <span ref={markBottom} className={styles.markDown} />
-        <span ref={index} className={styles.index} />
-        <span ref={reading} className={styles.reading}>
-          <span ref={readingText} className={styles.readingText}>
-            {lines.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </span>
-        </span>
+        {lines.length > 0 ? (
+          <>
+            <span ref={index} className={styles.index} />
+            <span ref={reading} className={styles.reading}>
+              <span ref={readingText} className={styles.readingText}>
+                {lines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </span>
+            </span>
+          </>
+        ) : null}
       </span>
     </div>
   );

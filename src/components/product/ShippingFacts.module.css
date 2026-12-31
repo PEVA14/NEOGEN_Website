@@ -1,0 +1,41 @@
+/* Shipping, as four answers — see ShippingFacts.tsx. */
+
+.facts {
+  display: grid;
+  gap: var(--space-lg) var(--space-xl);
+  margin: 0;
+}
+
+.fact {
+  border-block-start: 1px solid var(--border-default);
+  padding-block-start: var(--space-sm);
+}
+
+.fact dt {
+  margin-block-end: var(--space-3xs);
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.fact dd {
+  margin: 0;
+  color: var(--ink-secondary);
+  line-height: var(--leading-relaxed);
+  text-wrap: pretty;
+}
+
+.track {
+  margin: var(--space-lg) 0 0;
+}
+
+@media (min-width: 48rem) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

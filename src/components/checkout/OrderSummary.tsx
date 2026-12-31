@@ -3,12 +3,12 @@ import Link from "next/link";
 import { deliveryEstimate } from "./days";
 import { Mono } from "@/components/typography";
 import { formatPrice } from "@/data/commerce/format";
-import { siteConfig } from "@/config/site";
 
 import styles from "./OrderSummary.module.css";
 
 import type { Money } from "@/data/commerce";
 import type { DeliverySelection, PricedLine } from "@/domain/checkout";
+import type { OrderGift } from "@/domain/gift";
 
 export interface SummaryCopy {
   title: string;
@@ -18,16 +18,11 @@ export interface SummaryCopy {
   subtotal: string;
   shipping: string;
   shippingFree: string;
-  shippingPending: string;
   total: string;
-  totalPending: string;
   estimate: string;
   /** "{n} día hábil" / "{n} días hábiles". */
   estimateDays: { one: string; many: string };
   carrierDays: { one: string; many: string };
-  /** "{amount} más para envío gratis" */
-  freeShippingRemaining: string;
-  freeShippingReached: string;
   note: string;
   editBag: string;
 }
@@ -41,49 +36,37 @@ export interface SummaryCopy {
  * SERVER'S priced snapshot — never the browser's bag — and every step renders
  * the same one.
  *
- * THE FREE-SHIPPING METER CARRIES OVER FROM THE BAG deliberately. It is the
- * only merchandising in this flow, it rests on a confirmed business fact
- * (MX$10,000), and dropping it at the checkout boundary would break the one
- * piece of momentum the bag builds.
- *
- * WHAT IT REFUSES TO PRINT. A total, when there is no shipping rate. Below the
- * threshold the rate model does not exist, so the shipping row says so and the
- * total row says so — rather than showing a goods-only figure that a customer
- * would reasonably read as the amount they will pay.
+ * WHAT IS INCLUDED IS LISTED WITH WHAT WAS BOUGHT: the free water as a line of
+ * its own at no charge, and shipping as "included" (owner, 2026-12-30).
  */
 export function OrderSummary({
   lines,
   subtotal,
+  gifts,
   delivery,
   shipping,
   total,
   copy,
+  giftCopy,
   localeTag,
   bagHref,
 }: {
   lines: readonly PricedLine[];
   subtotal: Money;
+  /** The free water (`domain/gift`). */
+  gifts: readonly OrderGift[];
   /** The chosen method, once there is one — for the estimate row. */
   delivery: DeliverySelection | null;
-  /**
-   * Shipping, or null when genuinely unknown.
-   *
-   * Passed in rather than derived from `delivery`, because free shipping is a
-   * property of the SUBTOTAL and is therefore knowable before a method is
-   * chosen. See `provisionalShipping`.
-   */
-  shipping: Money | null;
-  /** Null when shipping is unknown — a goods-only figure would read as the total. */
-  total: Money | null;
+  /** Zero unless the priority service is chosen. */
+  shipping: Money;
+  total: Money;
   copy: SummaryCopy;
+  /** `dict.offer.line`. */
+  giftCopy: { tag: string; price: string };
   localeTag: string;
   bagHref: string;
 }) {
   const units = lines.reduce((n, l) => n + l.quantity, 0);
-  const threshold = siteConfig.fulfilment.freeShippingThreshold;
-  const remaining = Math.max(0, threshold - subtotal.amount);
-  const progress =
-    threshold > 0 ? Math.min(100, Math.round((subtotal.amount / threshold) * 100)) : 100;
 
   return (
     <section className={styles.panel} aria-labelledby="checkout-summary">
@@ -124,29 +107,20 @@ export function OrderSummary({
               </Mono>
             </li>
           ))}
+          {gifts.map((gift) => (
+            <li key={`gift-${gift.variantId}`} className={styles.line}>
+              <div className={styles.lineMain}>
+                <span className={styles.lineName}>{gift.name}</span>
+                <Mono size="2xs" className={styles.giftMeta}>
+                  {giftCopy.tag} · {gift.presentation} · {copy.quantity} {gift.quantity}
+                </Mono>
+              </div>
+              <Mono size="2xs" className={styles.giftPrice}>
+                {giftCopy.price}
+              </Mono>
+            </li>
+          ))}
         </ul>
-      </div>
-
-      {/* --- free shipping ------------------------------------------------ */}
-      <div className={styles.freeShip} data-reached={progress >= 100 ? "true" : undefined}>
-        <div
-          className={styles.meter}
-          role="progressbar"
-          aria-valuenow={progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={copy.shippingFree}
-        >
-          <span className={styles.meterFill} style={{ inlineSize: `${progress}%` }} />
-        </div>
-        <Mono size="2xs" className={styles.freeShipNote}>
-          {remaining > 0
-            ? copy.freeShippingRemaining.replace(
-                "{amount}",
-                formatPrice({ amount: remaining, currency: "MXN" }, localeTag),
-              )
-            : copy.freeShippingReached}
-        </Mono>
       </div>
 
       <dl className={styles.totals}>
@@ -164,13 +138,7 @@ export function OrderSummary({
             {copy.shipping}
           </Mono>
           <Mono as="dd" size="2xs" className={styles.value}>
-            {/* Zero once the threshold is met — a confirmed fact. Otherwise no
-                figure at all: no rate model has been chosen. */}
-            {shipping
-              ? shipping.amount === 0
-                ? copy.shippingFree
-                : formatPrice(shipping, localeTag)
-              : copy.shippingPending}
+            {shipping.amount === 0 ? copy.shippingFree : formatPrice(shipping, localeTag)}
           </Mono>
         </div>
 
@@ -189,13 +157,7 @@ export function OrderSummary({
           <Mono as="dt" size="2xs" className={styles.key}>
             {copy.total}
           </Mono>
-          {total ? (
-            <dd className={styles.grandValue}>{formatPrice(total, localeTag)}</dd>
-          ) : (
-            <Mono as="dd" size="2xs" className={styles.pending}>
-              {copy.totalPending}
-            </Mono>
-          )}
+          <dd className={styles.grandValue}>{formatPrice(total, localeTag)}</dd>
         </div>
       </dl>
 

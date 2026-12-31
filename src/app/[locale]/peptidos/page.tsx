@@ -283,7 +283,7 @@ export default async function PeptidesPage({ params }: { params: Promise<{ local
             <Body size="lg" className={styles.prose}>
               {s.handling.body}
             </Body>
-            <ShippingNote copy={dict.shipping} localeTag={tag} className={styles.shipping} />
+            <ShippingNote copy={dict.shipping} className={styles.shipping} />
           </div>
         </Container>
       </Section>

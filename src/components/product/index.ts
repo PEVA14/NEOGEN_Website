@@ -5,3 +5,5 @@ export { FlagshipInterlude } from "./FlagshipInterlude";
 export { MediaStrip } from "./MediaStrip";
 export { PresentationLadder, ladderStep, type LadderStep } from "./PresentationLadder";
 export { WorldMaterial } from "./WorldMaterial";
+export { PresentationTable } from "./PresentationTable";
+export { ShippingFacts } from "./ShippingFacts";

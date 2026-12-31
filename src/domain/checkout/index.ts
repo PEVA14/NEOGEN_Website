@@ -20,6 +20,7 @@ export {
   type DeliveryMethod,
   type DeliveryMethodId,
   type DeliverySelection,
+  type DeliveryTier,
   type FrozenQuote,
   type IssueCode,
   type LineAdjustment,
@@ -55,8 +56,6 @@ export {
 } from "./delivery";
 
 export {
-  cheapestCost,
-  customerShipping,
   destinationKey,
   QUOTE_FRESH_MS,
   quotedMethods,
@@ -65,7 +64,9 @@ export {
   requoteSelection,
   selectionCurrent,
   selectQuoted,
+  serviceTiers,
   shippingSplit,
+  tierOf,
 } from "./shipping";
 
 export {

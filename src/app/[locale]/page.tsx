@@ -1,3 +1,4 @@
+import { OfferBand } from "@/components/commerce/Offer";
 import { notFound } from "next/navigation";
 
 import { AreaShelf } from "@/components/catalog/Storefront";
@@ -366,6 +367,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             },
           }}
         />
+        {/* What every purchase includes: said once, large, before the shelves. */}
+        <OfferBand copy={dict.offer} giftPrice={data.giftPrice} />
       </Passage>
 
       {/* Into RETA: the store dusks behind it, and RETA arrives calibrated. */}

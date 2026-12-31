@@ -21,6 +21,8 @@ export interface EmailCopy {
   subtotal: string;
   shipping: string;
   shippingFree: string;
+  /** Where a line's price would be, for the free water. */
+  gift: string;
   total: string;
   statusLink: string;
   statusLinkAbsent: string;
@@ -45,7 +47,8 @@ const es: EmailCopy = {
   itemsLabel: "Artículos",
   subtotal: "Subtotal",
   shipping: "Envío",
-  shippingFree: "Gratis",
+  shippingFree: "Incluido",
+  gift: "De regalo",
   total: "Total",
   statusLink: "Ver el estado del pedido",
   statusLinkAbsent: "Conserva la referencia: es la forma de identificar tu pedido.",
@@ -112,7 +115,8 @@ const en: EmailCopy = {
   itemsLabel: "Items",
   subtotal: "Subtotal",
   shipping: "Shipping",
-  shippingFree: "Free",
+  shippingFree: "Included",
+  gift: "Free gift",
   total: "Total",
   statusLink: "View your order status",
   statusLinkAbsent: "Keep the reference: it is how your order is identified.",

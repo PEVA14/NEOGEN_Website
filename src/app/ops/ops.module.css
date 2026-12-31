@@ -1669,7 +1669,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Long labels ("Pagó NEOGEN (envío gratis)") need the room on a phone. */
+/* Long labels ("Pagó NEOGEN (envío incluido)") need the room on a phone. */
 @media (max-width: 35.99rem) {
   .foldBody .facts {
     gap: 0;

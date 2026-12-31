@@ -33,11 +33,9 @@ export function count(n: number, plural: string, singular: string): string {
   return n === 1 ? singular : fill(plural, { n });
 }
 
-/** "5 mg × 10" — strength as the source states it, then the pack size. */
+/** "5 mg" — strength as the source states it. Every presentation is one vial. */
 export function presentationLabels(product: Product): readonly string[] {
-  return product.variants.map(
-    (v) => `${formatStrength(v.strength)}${v.vials ? ` × ${v.vials}` : ""}`,
-  );
+  return product.variants.map((v) => formatStrength(v.strength));
 }
 
 /** How many public documents a product has, across every presentation. */

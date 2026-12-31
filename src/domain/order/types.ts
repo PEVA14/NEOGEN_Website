@@ -1,3 +1,4 @@
+import type { OrderGift } from "@/domain/gift";
 import type { Money } from "@/data/commerce";
 import type {
   AcceptedAcknowledgement,
@@ -512,6 +513,12 @@ export interface Order {
   notes: readonly InternalNote[];
   acks: readonly AttentionAck[];
   lines: readonly OrderLine[];
+  /**
+   * What goes in the box for free (`domain/gift`). Apart from `lines` so that
+   * no sum, charge or lot can include it. Absent on orders placed before
+   * 2026-12-30, which came with none.
+   */
+  gifts?: readonly OrderGift[];
   totals: OrderTotals;
   /** Frozen at order time. Never re-read from the draft or the registry. */
   contact: Contact;

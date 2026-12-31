@@ -9,18 +9,13 @@ const mxn = (amount: number): Money => ({ amount, currency: "MXN" });
  * DELIVERY — the model, built to the confirmed facts and no further.
  *
  * WHAT IS CONFIRMED: national shipping exists; Guadalajara and Durango are
- * next-day; free shipping at MX$10,000. All three are in `siteConfig`, stated
- * by the owner.
+ * next-day; shipping is included in every order (owner, 2026-12-30). All three
+ * are in `siteConfig`.
  *
- * WHAT IS NOT: the rate model ("calculated probably"), the courier, and
- * whether anything needs cold chain. So this module derives a method's price
- * ONLY from the free-shipping threshold. Below it, `price` is null and the
- * checkout cannot total the order — which is the honest outcome, and one the
- * delivery screen explains rather than a dead end the customer has to guess at.
+ * WHAT IS NOT: whether anything needs cold chain.
  *
- * NO COURIER NAMES ANYWHERE. A method is a service level NEOGEN offers, not a
- * carrier it has contracted, and printing a carrier before one is chosen would
- * be the same fabrication as printing a rate.
+ * NO COURIER NAMES IN CHECKOUT. A method is a service level NEOGEN offers. The
+ * customer learns the carrier when there is a parcel to track.
  */
 
 /** Cities the owner named as next-day, matched accent- and case-insensitively. */
@@ -53,65 +48,41 @@ export function routeForAddress(
 }
 
 /**
- * The methods available for one address at one subtotal.
- *
- * Exactly one is returned today, because the routes are mutually exclusive:
- * an address is either in the priority zone or it is not, and offering a
- * customer a slower option for the same (unknown) price would be a choice
- * without a reason. The signature returns a LIST so that adding a genuine
- * second service level — express, pickup, a courier tier — needs no call-site
- * change.
+ * WHAT SHIPPING COSTS BEFORE A SERVICE IS CHOSEN: nothing. It is included in
+ * every order, so the summary can show a real total from the first step. Only
+ * choosing the priority service changes it.
  */
-/**
- * WHAT SHIPPING COSTS BEFORE A METHOD IS CHOSEN.
- *
- * Free shipping is a property of the SUBTOTAL, not of the route: at or above
- * MX$10,000 it is free wherever the package goes. So the amount is knowable
- * from the first step of checkout, and the summary can show a real total
- * rather than deferring it.
- *
- * That matters because the alternative was actively contradictory: the
- * free-shipping meter said "reached" while the shipping row beside it said
- * "to be confirmed". Both were technically defensible — the meter reads the
- * subtotal, the row read the unselected method — and together they were
- * nonsense to a customer.
- *
- * Below the threshold this is still null, because that is still unknown.
- */
-export function provisionalShipping(subtotal: Money): Money | null {
-  return subtotal.amount >= siteConfig.fulfilment.freeShippingThreshold ? mxn(0) : null;
+export function provisionalShipping(): Money {
+  return mxn(0);
 }
 
-export function methodsFor(
-  address: Pick<MxAddress, "city" | "state">,
-  subtotal: Money,
-): readonly DeliveryMethod[] {
+/**
+ * The service without a shipping provider: one, included, decided by the
+ * address. Priority needs a carrier's quote (`./shipping`), so it is not
+ * offered here.
+ */
+export function methodsFor(address: Pick<MxAddress, "city" | "state">): readonly DeliveryMethod[] {
   const route = routeForAddress(address);
-  /* One definition of the threshold rule, shared with the summary. */
-  const price = provisionalShipping(subtotal);
-
   const id = route === "priority" ? "local-priority" : "national-standard";
-  const method: DeliveryMethod = {
-    id,
-    kind: id,
-    route,
-    estimateDays: siteConfig.fulfilment.estimateDays[route],
-    /* The ONLY rate this system knows. Everything else is null. */
-    price,
-    basis: price ? "free-threshold" : "rate-model-pending",
-    /* Cold chain undetermined — see siteConfig.tbd.coldChain. */
-    handling: null,
-  };
-
-  return [method];
+  return [
+    {
+      id,
+      kind: id,
+      tier: "standard",
+      route,
+      estimateDays: siteConfig.fulfilment.estimateDays[route],
+      price: provisionalShipping(),
+      /* Cold chain undetermined — see siteConfig.tbd.coldChain. */
+      handling: null,
+    },
+  ];
 }
 
 export function methodById(
   address: Pick<MxAddress, "city" | "state">,
-  subtotal: Money,
   id: DeliveryMethodId,
 ): DeliveryMethod | null {
-  return methodsFor(address, subtotal).find((m) => m.id === id) ?? null;
+  return methodsFor(address).find((m) => m.id === id) ?? null;
 }
 
 /**

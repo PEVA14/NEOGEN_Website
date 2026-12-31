@@ -1,3 +1,4 @@
+import { giftsFor } from "@/domain/gift";
 import { siteConfig } from "@/config/site";
 import { routeForAddress } from "@/domain/checkout/delivery";
 
@@ -92,14 +93,12 @@ const mxn = (amount: number): Money => ({ amount, currency: "MXN" });
 /**
  * WHAT AN ORDER COSTS.
  *
- * Returns NULL when it cannot be answered, which is the whole design. The
- * owner's shipping answer was "unsure, calculated probably" — so below the
- * confirmed MX$10,000 free-shipping threshold there is no rate, and this
- * refuses to produce a total rather than inventing one. The delivery step
- * explains that to the customer; `placementBlock` enforces it.
+ * Returns NULL when the delivery has no price yet, rather than a guessed total.
+ * Shipping is zero unless the customer chose the priority service, and the free
+ * water never appears here: a gift has no price to add.
  *
- * NO TAX LINE. IVA is to be INCLUDED in displayed prices once they are final,
- * so adding it here would charge it twice.
+ * NO TAX LINE. IVA is INCLUDED in the displayed prices (owner, 2026-12-30), so
+ * adding it here would charge it twice.
  */
 export function quote(
   lines: readonly PricedLine[],
@@ -184,6 +183,7 @@ export function createOrder(
     notes: [],
     acks: [],
     lines: draft.snapshot.lines.map(freeze),
+    gifts: giftsFor(draft.snapshot.lines, locale),
     totals,
     contact,
     shipping,

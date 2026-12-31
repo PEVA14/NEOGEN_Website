@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { formatPrice } from "@/data/commerce/format";
+import { PRICES } from "@/data/commerce/prices";
 import { publishedProducts } from "@/data/catalog";
 import { fulfilmentFacts, priorityZone } from "@/domain/fulfilment";
 import { localeTags, type Locale } from "@/i18n/config";
@@ -19,8 +20,8 @@ export type { FaqEntry, FaqLinkId, FaqStatus, FaqTopic, FaqValueId } from "./typ
  * reaches the browser.
  *
  * The answer a customer reads is assembled here, from the facts, at render
- * time. That is the whole point of the token layer: change the free-shipping
- * threshold in `config/site.ts` and this page changes with the checkout, in
+ * time. That is the whole point of the token layer: change a delivery
+ * estimate in `config/site.ts` and this page changes with the checkout, in
  * the same commit, with no chance of the two disagreeing.
  */
 
@@ -42,15 +43,13 @@ export interface ResolvedFaqEntry {
 function values(locale: Locale, and: string): Record<FaqValueId, string> {
   const facts = fulfilmentFacts();
   const tag = localeTags[locale];
+  const giftPrice = PRICES[siteConfig.gift.variantId];
   return {
     priorityZone: priorityZone(and),
     priorityDays: String(facts.priorityDays),
     nationalDays: String(facts.nationalDays),
     madeToOrderDays: String(facts.madeToOrderDays),
-    freeShipping: formatPrice(
-      { amount: facts.freeShippingThreshold, currency: siteConfig.market.currency },
-      tag,
-    ),
+    giftPrice: giftPrice ? formatPrice(giftPrice, tag) : "",
     phone: siteConfig.contact.phoneDisplay,
     catalogueCount: String(publishedProducts.length),
   };

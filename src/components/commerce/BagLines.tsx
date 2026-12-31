@@ -9,6 +9,7 @@ import { SpecimenPlate } from "@/components/ui/SpecimenPlate";
 import { ORDER_LIMITS } from "@/data/commerce/limits";
 import { formatPrice } from "@/data/commerce/format";
 import { useBag } from "@/domain/bag";
+import { giftsFor } from "@/domain/gift";
 import { beginCheckout } from "@/server/checkout/actions";
 
 import type { Locale } from "@/i18n/config";
@@ -30,11 +31,9 @@ export interface BagCopy {
   subtotal: string;
   shipping: string;
   shippingFree: string;
-  shippingPending: string;
   total: string;
-  /** "{amount} más para envío gratis" */
-  freeShippingRemaining: string;
-  freeShippingReached: string;
+  /** The free water. */
+  gift: { tag: string; price: string };
   checkout: string;
   checkoutBusy: string;
   checkoutPending: string;
@@ -45,14 +44,12 @@ export interface BagCopy {
  * THE BAG.
  *
  * One client island covering the whole page body, because every part of it —
- * lines, quantities, totals, the free-shipping meter — reads the same live
- * state, and splitting it would mean several islands re-deriving one bag.
+ * lines, quantities, totals, the free water — reads the same live state, and
+ * splitting it would mean several islands re-deriving one bag.
  *
- * FREE-SHIPPING PROGRESS IS THE MERCHANDISING HERE, and it is the only
- * merchandising on the page that rests on a confirmed business fact: the
- * MX$10,000 threshold. No discounts, no bundles, no invented urgency — those
- * need data that does not exist. A meter toward a real threshold is honest and
- * it is the strongest lever available.
+ * THE FREE WATER IS A LINE. It has the vial's picture, its count and "Gratis"
+ * where a price goes, and no controls: the count follows what is in the bag
+ * (`domain/gift`), so there is nothing to add and nothing to forget.
  */
 export function BagLines({
   copy,
@@ -144,7 +141,7 @@ export function BagLines({
     );
   }
 
-  const progress = Math.round(totals.freeShippingProgress * 100);
+  const gifts = giftsFor(bag.lines, locale);
 
   return (
     <div className={styles.layout}>
@@ -231,6 +228,40 @@ export function BagLines({
               </div>
             </li>
           ))}
+          {gifts.map((gift) => (
+            <li key={`gift-${gift.variantId}`} className={styles.line} data-gift="">
+              <Link
+                href={`${productBase}/${gift.slug}`}
+                className={styles.thumb}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <SpecimenPlate
+                  areaId={null}
+                  world={null}
+                  name={gift.name}
+                  annotation={gift.presentation}
+                />
+              </Link>
+              <div className={styles.lineMain}>
+                <Link href={`${productBase}/${gift.slug}`} className={styles.lineName}>
+                  {gift.name}
+                </Link>
+                <Mono size="2xs" className={styles.lineMeta}>
+                  {copy.presentation} · {gift.presentation}
+                </Mono>
+                <Mono size="2xs" className={styles.giftTag}>
+                  {copy.gift.tag}
+                </Mono>
+              </div>
+              <div className={styles.lineControls}>
+                <span className={styles.giftCount} aria-live="polite">
+                  × {gift.quantity}
+                </span>
+                <span className={styles.lineTotal}>{copy.gift.price}</span>
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
 
@@ -238,28 +269,6 @@ export function BagLines({
         <Mono size="2xs" className={styles.summaryTitle} id="bag-summary">
           {copy.total}
         </Mono>
-
-        {/* --- Free shipping ------------------------------------------- */}
-        <div className={styles.freeShip} data-reached={progress >= 100 ? "true" : undefined}>
-          <div
-            className={styles.meter}
-            role="progressbar"
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={copy.shippingFree}
-          >
-            <span className={styles.meterFill} style={{ inlineSize: `${progress}%` }} />
-          </div>
-          <Mono size="2xs" className={styles.freeShipNote}>
-            {totals.freeShippingRemaining
-              ? copy.freeShippingRemaining.replace(
-                  "{amount}",
-                  formatPrice(totals.freeShippingRemaining, localeTag),
-                )
-              : copy.freeShippingReached}
-          </Mono>
-        </div>
 
         <dl className={styles.totals}>
           <div className={styles.totalRow}>
@@ -275,9 +284,7 @@ export function BagLines({
               {copy.shipping}
             </Mono>
             <Mono as="dd" size="2xs" className={styles.totalValue}>
-              {/* Zero once the threshold is met — a confirmed fact. Below it,
-                  no figure at all: no rate model has been chosen. */}
-              {totals.shipping ? copy.shippingFree : copy.shippingPending}
+              {copy.shippingFree}
             </Mono>
           </div>
           <div className={`${styles.totalRow} ${styles.grand}`}>

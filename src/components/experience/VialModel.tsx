@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { Box3, Group, MathUtils, Mesh, MeshStandardMaterial, Source, Vector3 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -11,6 +11,7 @@ import {
   finishMaterial,
   refractionOnly,
 } from "./studio/optics";
+import { drawSheetLabel, type StudioLabel } from "./studio/label";
 import type { StudioRig } from "./studio/rig";
 import type { StageTier } from "@/hooks/useStageTier";
 
@@ -246,6 +247,26 @@ function shrinkMap(material: MeshStandardMaterial, size: number): void {
   material.map = small;
 }
 
+/** Prints another label on a vial; returns what puts its own back. */
+function wearLabel(mesh: Mesh, label: StudioLabel, size: number | null): (() => void) | undefined {
+  const { material } = mesh;
+  if (!(material instanceof MeshStandardMaterial)) return;
+  const own = material.map;
+  const family =
+    getComputedStyle(document.documentElement).getPropertyValue("--font-instrument-sans") ||
+    "sans-serif";
+  const sheet = drawSheetLabel(label, family);
+  if (own) sheet.anisotropy = own.anisotropy;
+  material.map = sheet;
+  if (size !== null) shrinkMap(material, size);
+  const worn = material.map;
+  return () => {
+    material.map = own;
+    worn.dispose();
+    sheet.dispose();
+  };
+}
+
 interface VialModelProps {
   modelPath: string;
   /**
@@ -276,6 +297,12 @@ interface VialModelProps {
   anchor?: RefObject<StageAnchor | null>;
   /** Cursor over the stage. Presenter variant only; absent on touch. */
   pointer?: RefObject<PointerState>;
+  /**
+   * The label to wear instead of the one the model carries: the presentation
+   * selected on a product page. The brand artwork must be loaded first
+   * (`loadBrandArtwork`), or it is set without its lockup.
+   */
+  label?: StudioLabel;
   /** Presenter only: reports where the specimen stands, while enabled. */
   probe?: RefObject<SpecimenProbe | null>;
 }
@@ -290,6 +317,7 @@ export function VialModel({
   anchor,
   pointer,
   probe,
+  label,
   detached = false,
 }: VialModelProps) {
   const gltf = useLoader(GLTFLoader, modelPath);
@@ -341,6 +369,22 @@ export function VialModel({
   useEffect(() => {
     invalidate();
   }, [invalidate, viewport.width, viewport.height]);
+
+  /*
+   * THE SELECTED PRESENTATION'S LABEL. The prepared vial is shared with other
+   * canvases, so what it carried is put back on the way out.
+   */
+  const { name: printedName, line: printedLine, verbatim } = label ?? {};
+  useLayoutEffect(() => {
+    if (!printedName || !printedLine || !model.label) return;
+    const restore = wearLabel(
+      model.label,
+      { name: printedName, line: printedLine, verbatim },
+      labelSize(variant, tier),
+    );
+    invalidate();
+    return restore;
+  }, [model, printedName, printedLine, verbatim, variant, tier, invalidate]);
 
   // An inspection opened on a still frame (reduced motion) asks for one.
   useEffect(() => {

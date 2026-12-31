@@ -14,9 +14,15 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { products } from "../src/data/catalog/index.ts";
+import { formatStrength, products } from "../src/data/catalog/index.ts";
 import { DEMO_ARTWORK, MEDIA } from "../src/content/media/registry.ts";
 import { CATALOGUE_STILLS, catalogueFiles } from "../src/content/media/catalogueStills.ts";
+import {
+  CLOSURE_FILE,
+  frontFile,
+  frontGround,
+  labelFile,
+} from "../src/content/media/presentationStills.ts";
 import { LIVE_FRAME_MARGIN } from "../src/components/product/liveFrame.ts";
 import { BENCH, benchFor } from "../src/components/spec-ribbon/benches.ts";
 
@@ -410,6 +416,40 @@ for (const draft of DEMO_ARTWORK) {
       "DEMO_ARTWORK names something no product declares",
       `${subject} — remove the entry, or point a product at it`,
     );
+  }
+}
+
+/* ---------------------------------------------- the product page's gallery --- */
+
+/*
+ * Every presentation has its own label picture, a front that carries its
+ * strength, and a record of what was printed on them — equal to the
+ * catalogue's. A price list that changes a strength fails here until the
+ * picture is shot again (`npm run capture:presentations`).
+ */
+const printed = JSON.parse(readFileSync("src/content/media/presentationStills.json", "utf8"));
+const onDisk = (src) => existsSync(path.join("public", src));
+if (!onDisk(CLOSURE_FILE)) fail("the gallery's closure picture is missing", CLOSURE_FILE);
+for (const product of products) {
+  const flagship = Boolean(product.world);
+  if (flagship && !onDisk(frontGround(product.slug))) {
+    fail("a flagship's gallery has no set", frontGround(product.slug));
+  }
+  for (const { id, strength } of product.variants) {
+    const files = [labelFile(product.slug, id)];
+    if (flagship || product.variants.length > 1) files.push(frontFile(product.slug, id));
+    for (const file of files) if (!onDisk(file)) fail("a presentation has no picture", file);
+    if (printed[id] !== formatStrength(strength)) {
+      fail(
+        "a presentation's picture prints another strength",
+        `${id}: the label says ${printed[id] ?? "nothing"}, the catalogue ${formatStrength(strength)}`,
+      );
+    }
+  }
+}
+for (const id of Object.keys(printed)) {
+  if (!products.some((product) => product.variants.some((v) => v.id === id))) {
+    fail("a picture shows a presentation the catalogue does not list", id);
   }
 }
 

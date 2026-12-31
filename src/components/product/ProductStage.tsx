@@ -17,7 +17,8 @@ import type { RetaCanvasProps } from "@/components/experience/RetaCanvas";
 import { useVialStage } from "@/components/experience/useVialStage";
 import { VialFallback } from "@/components/experience/VialFallback";
 import type { PointerState, StageAnchor } from "@/components/experience/VialModel";
-import { Mono } from "@/components/typography";
+import { useSelectedPresentation } from "@/components/commerce/usePresentation";
+import type { StudioLabel } from "@/components/experience/studio/labelText";
 import type { ProductImage } from "@/content/media";
 import { getWorld, type WorldEnvironment, type WorldId } from "@/config/worlds";
 import { useFinePointer } from "@/hooks/useFinePointer";
@@ -32,6 +33,12 @@ import { BurnishField, useBurnishArrival } from "./ghk/BurnishField";
 import { GlowLamp, useGlowArrival } from "./glow/GlowLight";
 import reta from "./reta/reta.module.css";
 import { LIVE_FRAME_MARGIN } from "./liveFrame";
+import {
+  ProductGallery,
+  type GalleryCopy,
+  type GalleryMedia,
+  type GalleryView,
+} from "./gallery/ProductGallery";
 import { SpecimenInspection } from "./SpecimenInspection";
 import styles from "./ProductStage.module.css";
 
@@ -39,6 +46,9 @@ import styles from "./ProductStage.module.css";
 async function loadViewer(modelPath: string): Promise<ComponentType<RetaCanvasProps>> {
   const [canvas] = await Promise.all([
     import("@/components/experience/RetaCanvas"),
+    // The label is drawn on arrival: its lockup and its face must be in hand.
+    import("@/components/experience/studio/label").then((m) => m.loadBrandArtwork()),
+    document.fonts.ready,
     import("@/components/experience/preloadVial").then((m) => m.vialReady(modelPath)),
   ]);
   return canvas.default;
@@ -73,8 +83,11 @@ interface ProductStageProps {
   loadingLabel: string;
   staticLabel: string;
 
-  /** Notes that the media responds to the cursor. Desktop pointers only. */
-  viewerHint: string;
+  /** The gallery laid over the frame; its first view is this live vial. */
+  gallery: GalleryMedia;
+  galleryCopy: GalleryCopy;
+  /** The name the vial prints (`labelFor`); its strength follows the buy box. */
+  printed: Pick<StudioLabel, "name" | "verbatim">;
   /**
    * The world's environment study, drawn behind the static still — see
    * `WorldMaterial`. Server-rendered and passed in, so this client component
@@ -157,7 +170,9 @@ export function ProductStage({
   posterAlt,
   loadingLabel,
   staticLabel,
-  viewerHint,
+  gallery,
+  galleryCopy,
+  printed,
   material,
   frameMarks,
   wordmark,
@@ -165,6 +180,9 @@ export function ProductStage({
   slug,
   inspection,
 }: ProductStageProps) {
+  const [selected] = useSelectedPresentation(gallery.presentations.map((p) => p.id));
+  const [view, setView] = useState<GalleryView>("live");
+  const strength = gallery.presentations.find((p) => p.id === selected)?.strength;
   const stage = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   /*
@@ -351,6 +369,15 @@ export function ProductStage({
     };
   }, [finePointer, reducedMotion]);
 
+  /*
+   * THE PICTURE MUST BE OF WHAT IS SELECTED. The live vial re-letters itself;
+   * the stand-in is a photograph of the first presentation, so without a live
+   * vial (no WebGL) another choice is shown on its own photograph instead.
+   */
+  const running = viewer !== null && handoff.live;
+  const mislabelled = !running && !canRender3D && selected !== gallery.presentations[0]?.id;
+  const shownView = view === "live" && mislabelled ? "front" : view;
+
   /* The name printed on the fallback object's label. */
   const objectName = wordmark;
 
@@ -477,6 +504,7 @@ export function ProductStage({
                        the frame turns the vial too (the inspection). */
                     pointer={finePointer || inspectable ? pointer : undefined}
                     probe={inspectable ? probe : undefined}
+                    label={strength ? { ...printed, line: strength } : undefined}
                     onFirstFrame={standIn ? handoff.onFirstFrame : undefined}
                   />
                 </div>
@@ -489,8 +517,8 @@ export function ProductStage({
       </div>
       <div className={styles.composition} data-stage-layer="">
         {/*
-         * The media plate. Its box is EXACTLY the frame's box — the caption is
-         * an absolutely positioned satellite — so the plate and the canvas
+         * The media plate. Its box is EXACTLY the frame's box — the gallery's
+         * thumbnails hang below it, out of flow — so the plate and the canvas
          * layer's static fallback, centred in the same column at the same size,
          * cannot drift apart.
          *
@@ -512,18 +540,18 @@ export function ProductStage({
             </span>
           ) : null}
           {frameMarks}
-          {inspection && inspectable && viewer && handoff.live ? (
+          {inspection && inspectable && viewer && handoff.live && shownView === "live" ? (
             <SpecimenInspection reading={inspection} probe={probe} onTurn={turnSpecimen} />
           ) : null}
-          <div className={styles.caption}>
-            {/* Two gates: a live viewer to respond, and (in CSS) a cursor to
-                respond to. */}
-            {viewer ? (
-              <Mono size="2xs" className={styles.viewerHint}>
-                {viewerHint}
-              </Mono>
-            ) : null}
-          </div>
+          <ProductGallery
+            media={gallery}
+            copy={galleryCopy}
+            selected={selected}
+            first="live"
+            live={running}
+            view={shownView}
+            onView={setView}
+          />
         </div>
 
         <div className={styles.commerce} data-stage-commerce="">

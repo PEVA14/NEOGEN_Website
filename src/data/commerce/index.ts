@@ -1,5 +1,5 @@
 import { AVAILABILITY } from "./availability";
-import { generatedPrices } from "./prices.generated";
+import { PRICES } from "./prices";
 
 import type { Availability, Money, VariantCommerce } from "./types";
 
@@ -25,13 +25,13 @@ export { ORDER_LIMITS } from "./limits";
 
 export async function getVariantCommerce(variantId: string): Promise<VariantCommerce> {
   return {
-    price: generatedPrices[variantId] ?? null,
+    price: PRICES[variantId] ?? null,
     availability: AVAILABILITY[variantId] ?? null,
   };
 }
 
 export async function getPrices(variantIds: readonly string[]): Promise<Map<string, Money | null>> {
-  return new Map(variantIds.map((id) => [id, generatedPrices[id] ?? null]));
+  return new Map(variantIds.map((id) => [id, PRICES[id] ?? null]));
 }
 
 /**

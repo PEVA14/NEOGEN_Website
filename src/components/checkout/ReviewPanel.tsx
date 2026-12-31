@@ -7,9 +7,16 @@ import { deliveryEstimate, type DayCount } from "./days";
 
 import styles from "./ReviewPanel.module.css";
 
-import { formatPhoneDisplay } from "@/domain/checkout";
+import { formatPhoneDisplay, tierOf } from "@/domain/checkout";
 
-import type { Contact, MxAddress, DeliverySelection, PricedLine } from "@/domain/checkout";
+import type {
+  Contact,
+  DeliverySelection,
+  DeliveryTier,
+  MxAddress,
+  PricedLine,
+} from "@/domain/checkout";
+import type { OrderGift } from "@/domain/gift";
 import type { OrderTotals } from "@/domain/order";
 import { siteConfig } from "@/config/site";
 
@@ -31,10 +38,9 @@ export interface ReviewCopy {
     cost: string;
     free: string;
     pending: string;
-    freeApplied: string;
     upgrade: string;
   };
-  methodNames: Record<Exclude<DeliverySelection["methodId"], "quoted">, string>;
+  tiers: Record<DeliveryTier, string>;
   totals: { subtotal: string; shipping: string; total: string; pending: string; note: string };
   edit: string;
   /** Singular and plural — see `formatDays`. */
@@ -66,17 +72,22 @@ export interface ReviewCopy {
  */
 export function ReviewPanel({
   lines,
+  gifts,
   contact,
   address,
   delivery,
   totals,
   pricedAt,
   copy,
+  giftCopy,
   localeTag,
   editHrefs,
   formatAddressLine,
 }: {
   lines: readonly PricedLine[];
+  /** The free water (`domain/gift`). */
+  gifts: readonly OrderGift[];
+  giftCopy: { tag: string; price: string };
   contact: Contact;
   address: MxAddress;
   delivery: DeliverySelection;
@@ -142,6 +153,17 @@ export function ReviewPanel({
                   <td className={styles.numeric}>{line.quantity}</td>
                   <td className={styles.numeric}>{formatPrice(line.unitPrice, localeTag)}</td>
                   <td className={styles.numeric}>{formatPrice(line.lineTotal, localeTag)}</td>
+                </tr>
+              ))}
+              {gifts.map((gift) => (
+                <tr key={`gift-${gift.variantId}`} className={styles.gift}>
+                  <th scope="row" className={styles.productCell}>
+                    {gift.name}
+                  </th>
+                  <td>{gift.presentation}</td>
+                  <td className={styles.numeric}>{gift.quantity}</td>
+                  <td className={styles.numeric}>{giftCopy.tag}</td>
+                  <td className={styles.numeric}>{giftCopy.price}</td>
                 </tr>
               ))}
             </tbody>
@@ -235,11 +257,7 @@ export function ReviewPanel({
             rows={[
               {
                 key: copy.delivery.method,
-                value: delivery.quote
-                  ? `${delivery.quote.carrier} · ${delivery.quote.service}`
-                  : copy.methodNames[
-                      delivery.methodId as Exclude<typeof delivery.methodId, "quoted">
-                    ],
+                value: copy.tiers[tierOf(delivery)],
               },
               ...(deliveryEstimate(delivery, copy) !== null
                 ? [{ key: copy.delivery.estimate, value: deliveryEstimate(delivery, copy)! }]
@@ -248,15 +266,9 @@ export function ReviewPanel({
                 key: copy.delivery.cost,
                 value: !delivery.price
                   ? copy.delivery.pending
-                  : delivery.quote && delivery.quote.subsidy.amount > 0
-                    ? delivery.price.amount === 0
-                      ? `${copy.delivery.free} — ${copy.delivery.freeApplied}`
-                      : `${formatPrice(delivery.price, localeTag)} — ${copy.delivery.upgrade
-                          .replace("{subsidy}", formatPrice(delivery.quote.subsidy, localeTag))
-                          .replace("{cost}", formatPrice(delivery.quote.cost, localeTag))}`
-                    : delivery.price.amount === 0
-                      ? copy.delivery.free
-                      : formatPrice(delivery.price, localeTag),
+                  : delivery.price.amount === 0
+                    ? copy.delivery.free
+                    : `${formatPrice(delivery.price, localeTag)} — ${copy.delivery.upgrade}`,
               },
             ]}
           />

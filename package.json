@@ -25,6 +25,7 @@
     "capture:specimen": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/capture-specimen.mjs",
     "capture:home": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/capture-home.mjs",
     "capture:catalogue": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/capture-catalogue.mjs",
+    "capture:presentations": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/capture-presentations.mjs",
     "check:quality": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-quality.mjs",
     "check:content": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-content.mjs",
     "check:effects": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-effects.mjs",

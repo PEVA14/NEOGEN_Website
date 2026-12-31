@@ -100,6 +100,9 @@ export function renderEmail(message: NotificationMessage, ctx: RenderContext): R
         `- ${l.name} · ${l.presentation} × ${l.quantity} — ${money(l.lineTotal.amount, message.locale)}`,
       );
     }
+    for (const g of f.gifts ?? []) {
+      text.push(`- ${g.name} · ${g.presentation} × ${g.quantity} — ${copy.gift}`);
+    }
     text.push(
       `${copy.subtotal}: ${money(f.subtotal.amount, message.locale)}`,
       `${copy.shipping}: ${f.shipping.amount === 0 ? copy.shippingFree : money(f.shipping.amount, message.locale)}`,
@@ -143,6 +146,13 @@ export function renderEmail(message: NotificationMessage, ctx: RenderContext): R
           (l) =>
             `<tr><td style="padding:10px 0;border-bottom:1px solid ${RULE};font-family:${SANS};font-size:14px;">${e(l.name)}<br><span style="color:${MUTED};font-size:13px;">${e(l.presentation)} × ${l.quantity}</span></td>` +
             `<td align="right" valign="top" style="padding:10px 0;border-bottom:1px solid ${RULE};font-family:${SANS};font-size:14px;">${e(money(l.lineTotal.amount, message.locale))}</td></tr>`,
+        )
+        .join("") +
+      (f.gifts ?? [])
+        .map(
+          (g) =>
+            `<tr><td style="padding:10px 0;border-bottom:1px solid ${RULE};font-family:${SANS};font-size:14px;">${e(g.name)}<br><span style="color:${MUTED};font-size:13px;">${e(g.presentation)} × ${g.quantity}</span></td>` +
+            `<td align="right" valign="top" style="padding:10px 0;border-bottom:1px solid ${RULE};font-family:${SANS};font-size:14px;">${e(copy.gift)}</td></tr>`,
         )
         .join("") +
       row(copy.subtotal, money(f.subtotal.amount, message.locale)) +

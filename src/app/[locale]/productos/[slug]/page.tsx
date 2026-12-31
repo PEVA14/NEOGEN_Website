@@ -6,16 +6,15 @@ import { MarkField } from "@/components/brand/MarkField";
 import { SectionHeader } from "@/components/layout";
 import { Container, Section } from "@/components/primitives";
 import { TrackOnce } from "@/analytics/TrackOnce";
-import { AddToBag, ResearchUseNotice, ShippingNote } from "@/components/commerce";
+import { AddToBag, ResearchUseNotice } from "@/components/commerce";
 import {
   CommercePanel,
-  FlagshipInterlude,
   MediaStrip,
-  PresentationLadder,
+  PresentationTable,
   ProductStage,
+  ShippingFacts,
   SpecTable,
   WorldMaterial,
-  ladderStep,
 } from "@/components/product";
 import { QualityRecord } from "@/components/quality";
 import { CitationMarks, CitationRail } from "@/components/research";
@@ -26,12 +25,21 @@ import { Body, Mono } from "@/components/typography";
 import { TextLink } from "@/components/ui";
 import { AreaTag } from "@/components/ui/AreaSignet";
 import { PageTransition } from "@/components/vial-transition/PageTransition";
-import { benchFor } from "@/components/spec-ribbon/benches";
-import { RibbonBench } from "@/components/spec-ribbon/RibbonBench";
 import { FlagshipShop } from "@/components/storefront";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { getWorld } from "@/config/worlds";
+import { labelFor } from "@/components/experience/studio/labelText";
+import type { GalleryMedia } from "@/components/product/gallery/ProductGallery";
+import {
+  CLOSURE_FILE,
+  frontFile,
+  frontGround,
+  inRenderedVial,
+  labelFile,
+} from "@/content/media/presentationStills";
+import { comesWithGift } from "@/domain/gift";
+import { fulfilmentFacts, priorityZone, supports } from "@/domain/fulfilment";
 import { commerceStill, galleryImages, productMedia, resolveStageStill } from "@/content/media";
 import { ProductBench, type BenchSpecimen } from "@/components/product/bench/ProductBench";
 import { CatalogueDirectory, type DirectoryGroup } from "@/components/product/CatalogueDirectory";
@@ -166,7 +174,6 @@ export default async function ProductPage({
 
   const dict = await getDictionary(locale);
   const pdp = dict.pdp;
-  const placeholder = dict.status.placeholder;
   const path = (to: string) => localizePath(to, locale);
 
   /* Only the three flagships have an Experience world. Whether one also has a
@@ -192,8 +199,9 @@ export default async function ProductPage({
   const presentationLabels = product.variants.map((v) => ({
     variantId: v.id,
     label: `${formatStrength(v.strength)}${
-      v.vials ? ` ${dict.products.card.pack.replace("{n}", String(v.vials))}` : ""
+      v.vials ? ` · ${dict.products.card.pack.replace("{n}", String(v.vials))}` : ""
     }`,
+    strength: formatStrength(v.strength),
   }));
   const overview = publicOverview(product.slug, locale);
   /*
@@ -224,16 +232,43 @@ export default async function ProductPage({
   const citationIndex = (id: string) => references.findIndex((r) => r.id === id) + 1;
   /** `ref-01` — the profile's rail entry a citation marker points at. */
   const refAnchor = (n: number) => `ref-${String(n).padStart(2, "0")}`;
-  const worldStatement = world
-    ? world.id === "reta"
-      ? dict.home.reta.statement
-      : world.id === "glow"
-        ? dict.home.glow.statement
-        : dict.home.ghkcu.statement
-    : "";
 
   const variantIds = product.variants.map((v) => v.id);
   const commerce = await getPrices(variantIds);
+  /* What the free water costs on its own, from the same price list. */
+  const waterPrice = (await getPrices([siteConfig.gift.variantId])).get(siteConfig.gift.variantId);
+  const giftPrice = waterPrice ? formatPrice(waterPrice, localeTags[locale]) : null;
+  /*
+   * EACH PRESENTATION'S OWN PICTURES (`content/media/presentationStills`). A
+   * product sold in one presentation, and no flagship, is already cut out with
+   * that strength on its label: the catalogue's own still.
+   */
+  const cut = specimenFor(product.slug);
+  const ownFront = product.variants.length === 1 && !world ? cut?.specimen : null;
+  const gift = comesWithGift(product.slug) ? siteConfig.gift : null;
+  const giftImage = frontFile(siteConfig.gift.slug, siteConfig.gift.variantId);
+  const frontOf = (variantId: string) => ownFront ?? frontFile(product.slug, variantId);
+  const galleryMedia: GalleryMedia = {
+    name: product.name,
+    presentations: product.variants.map((v) => ({
+      id: v.id,
+      strength: formatStrength(v.strength),
+      front: frontOf(v.id),
+      label: labelFile(product.slug, v.id),
+      sameVial: inRenderedVial(v.strength),
+    })),
+    ground: world || !cut ? frontGround(product.slug) : cut.ground,
+    closure: CLOSURE_FILE,
+    gift: gift
+      ? {
+          image: giftImage,
+          name: gift.name[locale],
+          presentation: gift.presentation,
+          tag: pdp.commerce.gift,
+        }
+      : null,
+  };
+  const fulfilment = fulfilmentFacts();
   const availability = await availabilityFor(variantIds);
   /*
    * THE SPECIMEN IN ITS PLACE (finishing pass). "Related" was three picks —
@@ -332,24 +367,17 @@ export default async function ProductPage({
     ? (await shopProducts(locale, dict)).filter((item) => item.slug !== product.slug)
     : [];
 
-  /*
-   * SECTION NUMBERING FOLLOWS WHAT RENDERS.
-   *
-   * The profile exists only for products with approved sourced content, and
-   * materials and related only when there is something to list. Hardcoded
-   * indices left gaps — "02, 04, 05" — wherever a section was absent, so the
-   * spine is numbered from the sections that actually render.
-   */
+  /* The sections that render, in order. */
   const renderedSections = [
     "specifications",
     /* With a sourced profile, the research routes live inside it: a separate
        section holding one link under a heading was the thinnest on the page. */
     ...(overview ? ["overview"] : ["research"]),
     "quality",
+    "shipping",
     ...(otherFlagships.length > 0 ? ["worlds"] : []),
     ...(directory.length > 0 ? ["related"] : []),
   ];
-  const sectionIndex = (id: string) => String(renderedSections.indexOf(id) + 2).padStart(2, "0");
   /*
    * THE RECORD ALTERNATES ITS GROUND — stone, paper, stone — by rendered
    * position, so every section boundary is visible without a rule or a box,
@@ -546,39 +574,32 @@ export default async function ProductPage({
             }
           : undefined
       }
-      /*
-       * THE EYEBROW, IN PRIORITY ORDER.
-       *
-       *   1. the world's character label, for the three flagships;
-       *   2. the product's discovery area — the commercial framing a customer
-       *      is actually shopping along;
-       *   3. the supplier category, as the fallback for the two products with
-       *      no approved area.
-       */
-      worldLabel={
-        product.world
-          ? dict.home.products.worldLabels[product.world]
-          : (areas[0] && dict.discovery.areas[areas[0].id].title) ||
-            dict.products.catalog.categoryLabels[product.category]
-      }
+      /* The world's character label, for the three flagships; the trail names
+         every other product's area. */
+      worldLabel={product.world ? dict.home.products.worldLabels[product.world] : ""}
+      trailLabel={pdp.commerce.trailLabel}
+      trail={[
+        { label: pdp.commerce.trail, href: path(routes.products) },
+        ...areas.slice(0, 1).map((area) => ({
+          label: dict.discovery.areas[area.id].short,
+          href: path(routes.area(area.slug)),
+        })),
+      ]}
       copy={{
-        ...pdp.commerce,
         name: product.name,
         subtitle: product.subtitle,
         /* Composition where the source states one; otherwise nothing. The old
            copy described the glass vial, which is packaging, not product. */
         descriptor: product.composition,
+        documentation: pdp.commerce.documentation,
         documentationHref: "#calidad",
-        placeholder,
       }}
       conditions={
-        <>
-          <ShippingNote copy={dict.shipping} localeTag={localeTags[locale]} />
-          <ResearchUseNotice
-            copy={dict.researchUse}
-            href={path(routes.article("uso-exclusivo-en-investigacion"))}
-          />
-        </>
+        <ResearchUseNotice
+          variant="panel"
+          copy={dict.researchUse}
+          href={path(routes.article("uso-exclusivo-en-investigacion"))}
+        />
       }
     >
       <TrackOnce event={{ name: "product_viewed", product: product.slug, sku: null }} />
@@ -588,6 +609,7 @@ export default async function ProductPage({
         variants={product.variants.map((v) => ({
           variantId: v.id,
           presentation: formatStrength(v.strength),
+          image: frontOf(v.id),
           pack: v.vials ? dict.products.card.pack.replace("{n}", String(v.vials)) : null,
           price: commerce.get(v.id) ?? null,
           availability: availability.get(v.id) ?? null,
@@ -596,6 +618,10 @@ export default async function ProductPage({
           variantLabel: pdp.commerce.variantLabel,
           quantityLabel: pdp.commerce.quantityLabel,
           priceLabel: pdp.commerce.priceLabel,
+          totalLabel: pdp.commerce.totalLabel,
+          perVial: pdp.commerce.perVial,
+          tax: pdp.commerce.tax,
+          noPrice: pdp.commerce.noPrice,
           add: dict.commerceUi.add,
           added: dict.commerceUi.added,
           soldOut: dict.commerceUi.soldOut,
@@ -609,18 +635,43 @@ export default async function ProductPage({
            it is never re-derived in the browser. */
         enabled={bagEnabled()}
         localeTag={localeTags[locale]}
+        gift={
+          gift
+            ? {
+                image: giftImage,
+                name: gift.name[locale],
+                presentation: gift.presentation,
+                price: giftPrice,
+              }
+            : null
+        }
+        contents={{
+          title: dict.offer.label,
+          vial: pdp.commerce.vial,
+          vials: pdp.commerce.vials,
+          gift: pdp.commerce.gift,
+          giftValue: pdp.commerce.giftValue,
+          shipping: dict.offer.product.shipping,
+          estimate: supports("next-day-priority")
+            ? fill(pdp.commerce.estimate, {
+                zone: priorityZone(dict.shipping.and),
+                priority: fulfilment.priorityDays,
+                national: fulfilment.nationalDays,
+              })
+            : null,
+          shippingLink: { label: pdp.commerce.shippingLink, href: "#envio" },
+        }}
       />
     </CommercePanel>
   );
 
   /* The bench: the split render the card travels from, or the drawing. */
-  const benchRender = specimenFor(product.slug);
   const bench: BenchSpecimen | null = world
     ? null
-    : benchRender
+    : cut
       ? {
           kind: "render",
-          specimen: benchRender,
+          specimen: cut,
           alt: commerceStill(product.slug, locale)?.alt ?? product.name,
         }
       : { kind: "drawn", name: product.name, annotation: presentationRange(product) };
@@ -655,13 +706,15 @@ export default async function ProductPage({
             /* The split studio still stands in here, and receives the card's
                specimen (the vial transition). */
             slug={product.slug}
-            /* What the frame reads off the label: the compound and its
-               status, both already on this page — nothing measured or
-               invented. */
-            inspection={[product.name, dict.researchUse.label]}
+            /* RETA's frame follows the vial as it turns (and a finger turns
+               it). It prints no reading: the label itself is legible, and the
+               name and its condition of use stand in the panel beside it. */
+            inspection={[]}
             loadingLabel={dict.home.reta.loadingLabel}
             staticLabel={dict.home.reta.staticLabel}
-            viewerHint={pdp.viewerHint}
+            gallery={galleryMedia}
+            galleryCopy={pdp.gallery}
+            printed={labelFor(product.slug, product.name, "")}
           >
             {commercePanel}
           </ProductStage>
@@ -674,12 +727,8 @@ export default async function ProductPage({
             slug={product.slug}
             areaId={areas[0]?.id ?? null}
             specimen={bench}
-            presentations={product.variants.map((v) => ({
-              id: v.id,
-              label: `${formatStrength(v.strength)}${
-                v.vials ? ` ${dict.products.card.pack.replace("{n}", String(v.vials))}` : ""
-              }`,
-            }))}
+            gallery={galleryMedia}
+            galleryCopy={pdp.gallery}
           >
             {commercePanel}
           </ProductBench>
@@ -696,12 +745,10 @@ export default async function ProductPage({
       ) : null}
 
       {/*
-       * SPECIFICATIONS — led by the presentation ladder.
-       *
-       * The ladder sets the catalogue's own facts as figures; the table below
-       * keeps the full technical record. The rows that only a verified source
-       * could fill — purity, storage, molecular mass — are not rendered at
-       * all rather than shown empty.
+       * SPECIFICATIONS — every presentation with its contents and price, then
+       * the facts true of all of them. The rows only a verified source could
+       * fill — purity, storage, molecular mass — are not rendered at all
+       * rather than shown empty.
        *
        * "Clasificación de catálogo", not "Categoría": the value is where the
        * compound is filed, and several compounds filed under Péptidos are not
@@ -715,89 +762,71 @@ export default async function ProductPage({
         className={ground("specifications")}
       >
         <Container width="full">
-          {(() => {
-            const header = (
-              <SectionHeader
-                scale="record"
-                index={sectionIndex("specifications")}
-                label={`${pdp.specifications.label} // ${pdp.specifications.qualifier}`}
-                title={pdp.specifications.title}
-                id="spec-title"
-              />
-            );
-            const section = (
-              <>
-                <div className="mb-(--space-xl)">
-                  <PresentationLadder
-                    label={pdp.specifications.ladder}
-                    packLabel={pdp.specifications.pack}
-                    steps={product.variants.map((v) => ladderStep(v.strength, v.vials))}
-                  />
-                </div>
-                <SpecTable
-                  rows={[
-                    { key: pdp.specifications.compound, value: product.name },
-                    {
-                      key: pdp.specifications.classification,
-                      value: dict.products.catalog.categoryLabels[product.category],
-                    },
-                    {
-                      key: pdp.specifications.presentation,
-                      value: product.variants
-                        .map(
-                          (v) => `${formatStrength(v.strength)}${v.vials ? ` × ${v.vials}` : ""}`,
-                        )
-                        .join(" · "),
-                    },
-                    ...(product.composition
-                      ? [{ key: pdp.specifications.composition, value: product.composition }]
-                      : []),
-                  ]}
-                />
-              </>
-            );
-            /* The specifications ribbon (components/spec-ribbon): a band
-               unwound off the vial becomes the panel that holds this section,
-               on every product. Without it — reduced motion, no WebGL — the
-               section as it is, under its heading. */
-            return (
-              <RibbonBench
-                bench={benchFor(product.slug)}
-                heading={header}
-                name={product.name}
-                range={presentationRange(product)}
-                stepsLabel={pdp.specifications.ladder}
-                steps={product.variants.map((v, index) => {
-                  const step = ladderStep(v.strength, v.vials);
+          <SectionHeader scale="record" title={pdp.specifications.title} id="spec-title" />
+          <div className="grid gap-(--space-xl) lg:grid-cols-12">
+            <div className="flex flex-col gap-(--space-xs) lg:col-span-7">
+              <PresentationTable
+                rows={product.variants.map((v) => {
+                  const price = commerce.get(v.id);
+                  const stock = availability.get(v.id);
+                  const contents = {
+                    n: v.vials ?? 1,
+                    gift: gift?.name[locale].toLowerCase() ?? "",
+                    size: gift?.presentation ?? "",
+                  };
                   return {
-                    index: `P-${String(index + 1).padStart(2, "0")}`,
-                    value: step.value,
-                    unit: step.unit,
-                    pack: step.vials
-                      ? pdp.specifications.pack.replace("{n}", String(step.vials))
-                      : null,
+                    id: v.id,
+                    strength: formatStrength(v.strength),
+                    contents: fill(
+                      gift ? pdp.specifications.contentsGift : pdp.specifications.contents,
+                      contents,
+                    ),
+                    price: price ? formatPrice(price, localeTags[locale]) : null,
+                    availability: stock ? dict.commerce.availability[stock] : null,
                   };
                 })}
+                copy={{
+                  ...pdp.specifications.table,
+                  caption: fill(pdp.specifications.table.caption, { name: product.name }),
+                }}
+              />
+              <p className="text-(length:--text-xs) text-(--ink-secondary)">
+                {pdp.specifications.priceNote}
+              </p>
+            </div>
+            <div className="lg:col-span-5">
+              <SpecTable
                 rows={[
+                  { key: pdp.specifications.compound, value: product.name },
+                  ...(product.subtitle
+                    ? [{ key: pdp.specifications.alias, value: product.subtitle }]
+                    : []),
+                  ...(product.composition
+                    ? [{ key: pdp.specifications.composition, value: product.composition }]
+                    : []),
                   {
                     key: pdp.specifications.classification,
                     value: dict.products.catalog.categoryLabels[product.category],
                   },
-                  ...(product.composition
-                    ? [{ key: pdp.specifications.composition, value: product.composition }]
+                  /* Described where it is known: the 3 ml vial (`inRenderedVial`). */
+                  ...(product.variants.every((v) => inRenderedVial(v.strength))
+                    ? [
+                        {
+                          key: pdp.specifications.packaging,
+                          value: pdp.specifications.packagingValue,
+                        },
+                      ]
                     : []),
+                  { key: pdp.specifications.labelled, value: dict.researchUse.label },
                 ]}
-                notice={dict.researchUse.label}
-              >
-                {section}
-              </RibbonBench>
-            );
-          })()}
+              />
+            </div>
+          </div>
         </Container>
       </Section>
 
-      {/* Impact — the flagship's world, once more, between trust and reference.
-          GLOW's is its composition, separated by its light (`product/glow`). */}
+      {/* GLOW's composition, separated by its light (`product/glow`): the one
+          flagship moment below the opening that says something about the product. */}
       {world && constituents && glowStill ? (
         <Section
           mode="impact"
@@ -808,8 +837,8 @@ export default async function ProductPage({
         >
           <GlowComposition
             titleId="interlude-title"
-            eyebrow={pdp.shop.composition}
-            title={worldStatement}
+            eyebrow={product.name}
+            title={pdp.shop.composition}
             vial={{ ...glowStill, alt: product.name }}
             parts={constituents.map((part) => {
               return {
@@ -825,23 +854,6 @@ export default async function ProductPage({
             totalLabel={`${product.name} · ${soleStrength} mg`}
           />
         </Section>
-      ) : world ? (
-        <FlagshipInterlude
-          world={world.id}
-          titleId="interlude-title"
-          eyebrow={dict.home.products.worldLabels[world.id]}
-          statement={worldStatement}
-          facts={[
-            { key: pdp.interlude.range, value: presentationRange(product) },
-            {
-              key: pdp.interlude.presentations,
-              value: String(product.variants.length).padStart(2, "0"),
-            },
-            ...(areas[0]
-              ? [{ key: pdp.interlude.area, value: dict.discovery.areas[areas[0].id].title }]
-              : []),
-          ]}
-        />
       ) : null}
 
       {/*
@@ -886,22 +898,12 @@ export default async function ProductPage({
               ) : null}
               <SectionHeader
                 scale="record"
-                index={sectionIndex("overview")}
-                label={`${pdp.overview.label} // ${pdp.overview.qualifier}`}
                 title={pdp.overview.title}
                 id="overview-title"
                 lede={overview.summary ?? undefined}
                 action={
-                  /* The profile here is the product page's cut of the record;
-                   the record is the whole of it, numbered and indexed. */
-                  hasRecord(product.slug) ? (
-                    <TextLink
-                      href={path(routes.compound(product.slug))}
-                      transitionTypes={[RECORD_NAVIGATION]}
-                    >
-                      {pdp.research.record}
-                    </TextLink>
-                  ) : (
+                  /* Where there is a full record, the profile ends on it. */
+                  hasRecord(product.slug) ? undefined : (
                     <TextLink href={path(routes.research)}>{pdp.research.hub}</TextLink>
                   )
                 }
@@ -1048,8 +1050,6 @@ export default async function ProductPage({
           <Container width="full">
             <SectionHeader
               scale="record"
-              index={sectionIndex("research")}
-              label={`${pdp.research.label} // ${pdp.research.qualifier}`}
               title={pdp.research.title}
               id="research-title"
               lede={pdp.research.lede}
@@ -1077,13 +1077,7 @@ export default async function ProductPage({
         className={ground("quality")}
       >
         <Container width="full">
-          <SectionHeader
-            scale="record"
-            index={sectionIndex("quality")}
-            label={`${pdp.quality.label} // ${pdp.quality.qualifier}`}
-            title={pdp.quality.title}
-            id="quality-title"
-          />
+          <SectionHeader scale="record" title={pdp.quality.title} id="quality-title" />
           <QualityRecord
             presentations={presentationLabels}
             evidence={evidence}
@@ -1103,6 +1097,25 @@ export default async function ProductPage({
         </Container>
       </Section>
 
+      {/* SHIPPING — where, how much, how long, and what if it is needed sooner. */}
+      <Section
+        mode="quiet"
+        rhythm="record"
+        aria-labelledby="shipping-title"
+        data-area={areaContext}
+        id="envio"
+        className={ground("shipping")}
+      >
+        <Container width="full">
+          <SectionHeader scale="record" title={pdp.shipping.title} id="shipping-title" />
+          <ShippingFacts
+            copy={{ ...pdp.shipping, and: dict.shipping.and }}
+            /* With purchasing off there is no order to track (as the footer). */
+            trackHref={bagEnabled() ? path(routes.orderLookup) : null}
+          />
+        </Container>
+      </Section>
+
       {/*
        * THE OTHER WORLDS — the flagship counter, with this product's siblings.
        * Quiet: the worlds appear in the plate and the tab dots, never in the
@@ -1118,15 +1131,12 @@ export default async function ProductPage({
           <Container width="full">
             <SectionHeader
               scale="record"
-              index={sectionIndex("worlds")}
-              label={`${pdp.shop.label} // ${pdp.shop.qualifier}`}
               title={pdp.shop.title}
               id="worlds-title"
               lede={pdp.shop.lede}
             />
             <FlagshipShop
               products={otherFlagships}
-              threshold={siteConfig.fulfilment.freeShippingThreshold}
               bagEnabled={bagEnabled()}
               localeTag={localeTags[locale]}
               copy={{
@@ -1136,8 +1146,7 @@ export default async function ProductPage({
                 presentation: pdp.shop.presentation,
                 presentations: pdp.shop.presentations,
                 unit: pdp.shop.unit,
-                freeReached: pdp.shop.freeReached,
-                freeFrom: pdp.shop.freeFrom,
+                included: [dict.offer.strip.shipping, dict.offer.strip.gift],
                 add: pdp.shop.add,
                 added: pdp.shop.added,
                 view: pdp.shop.view,
@@ -1160,8 +1169,6 @@ export default async function ProductPage({
           <Container width="full">
             <SectionHeader
               scale="record"
-              index={sectionIndex("related")}
-              label={`${pdp.related.label} // ${pdp.related.qualifier}`}
               title={pdp.related.title}
               id="related-title"
               lede={pdp.related.lede}

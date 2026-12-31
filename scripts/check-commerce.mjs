@@ -28,6 +28,7 @@ import {
   TRANSITIONS,
 } from "../src/domain/order/index.ts";
 import { ORDER_LIMITS } from "../src/data/commerce/limits.ts";
+import { giftsFor, giftUnits } from "../src/domain/gift/index.ts";
 import { siteConfig } from "../src/config/site.ts";
 import {
   activeProvider,
@@ -93,28 +94,28 @@ eq(bag.lines[0].quantity, ORDER_LIMITS.max, "setQuantity respects the ceiling");
 eq(removeLine(bag, "a-5mg").count, 0, "remove empties the bag");
 eq(removeLine(bag, "nope").count, bag.count, "removing an absent line is a no-op");
 
-/* ---- free shipping ----------------------------------------------------- */
+/* ---- totals: shipping is always included ------------------------------- */
 
-const threshold = siteConfig.fulfilment.freeShippingThreshold;
-const below = addLine(EMPTY_BAG, line("b-5mg", threshold - 1000), 1);
-const above = addLine(EMPTY_BAG, line("b-5mg", threshold), 1);
-
-const tBelow = totals(below);
-const tAbove = totals(above);
-
-if (tBelow.shipping !== null) {
-  fail("shipping must be null below the threshold", `got ${JSON.stringify(tBelow.shipping)}`);
+for (const amount of [99, 150, 1249, 250_000]) {
+  const t = totals(addLine(EMPTY_BAG, line("b-5mg", amount), 1));
+  eq(t.shipping.amount, 0, `shipping is included at MX$${amount}`);
+  eq(t.total.amount, amount, `the total is the goods at MX$${amount}`);
 }
-eq(tBelow.freeShippingRemaining?.amount, 1000, "remaining to free shipping");
-if (tBelow.freeShippingProgress >= 1)
-  fail("progress must be < 1 below the threshold", tBelow.freeShippingProgress);
 
-eq(tAbove.shipping?.amount, 0, "shipping is free at the threshold");
-if (tAbove.freeShippingRemaining !== null) fail("nothing remaining once reached", "not null");
-eq(tAbove.freeShippingProgress, 1, "progress caps at 1");
+/* ---- the free water ----------------------------------------------------- */
 
-/* Totals never include a shipping figure we do not have. */
-eq(tBelow.total.amount, tBelow.subtotal.amount, "total is goods-only below the threshold");
+const units = (...lines) => giftUnits(lines.map(([slug, quantity]) => ({ slug, quantity })));
+eq(units(["reta", 1]), 1, "one vial, one water");
+eq(units(["reta", 3], ["glow", 2]), 5, "one water per vial, across lines");
+for (const slug of siteConfig.gift.notWith) {
+  eq(units([slug, 4]), 0, `${slug} comes without another water`);
+}
+eq(units(["reta", 2], ["bac-water", 5]), 2, "waters bought alongside do not add gifts");
+eq(giftsFor([], "es").length, 0, "an empty bag has no gift line");
+const [water] = giftsFor([{ slug: "reta", quantity: 2 }], "es");
+eq(water.quantity, 2, "the gift line carries its count");
+eq(water.variantId, "bac-water-3ml", "the gift is the 3 ml bacteriostatic water");
+if ("unitPrice" in water || "lineTotal" in water) fail("a gift must carry no money", "it does");
 
 /* ---- reconciliation ---------------------------------------------------- */
 
@@ -365,6 +366,6 @@ if (failures.length) {
 }
 console.log(
   `commerce check passed — ${STATES.length} payment states, ` +
-    `free shipping at MX$${threshold.toLocaleString("en-US")}, ` +
+    `shipping included, one free water per vial, ` +
     `quantities ${ORDER_LIMITS.min}-${ORDER_LIMITS.max}, payment ${paymentAvailable() ? "ENABLED" : "disabled"}`,
 );

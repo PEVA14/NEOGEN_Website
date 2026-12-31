@@ -1225,7 +1225,7 @@ const FAQ_TOKENS = [
   "priorityDays",
   "nationalDays",
   "madeToOrderDays",
-  "freeShipping",
+  "giftPrice",
   "phone",
   "catalogueCount",
 ];
@@ -1370,7 +1370,7 @@ for (const entry of FAQ_ENTRIES) {
       const term = forbiddenTermIn(`${entry.question[locale]} ${entry.answer[locale]}`);
       if (term) fail("forbidden vocabulary in the FAQ", `"${term}" in \`${entry.id}\``);
       /* Every token an answer uses has to resolve, or a customer reads a
-         literal `{freeShipping}`. */
+         literal `{giftPrice}`. */
       for (const token of tokensIn(entry.answer[locale])) {
         ok(
           FAQ_TOKENS.includes(token),
@@ -1415,7 +1415,7 @@ ok(!supports("same-day"), "same-day delivery is NOT supported and may never be s
 ok(!supports("nationwide-24h"), "24 hours nationwide is NOT supported and may never be stated");
 ok(!supports("dispatch-window"), "no dispatch window has been stated by anyone");
 ok(!supports("courier"), "no courier is chosen, so none may be named");
-ok(!supports("rates-below-threshold"), "no rate model exists below the free-shipping threshold");
+ok(supports("shipping-included"), "shipping is included in every order");
 ok(!supports("cold-chain"), "cold chain is undetermined and may not be claimed");
 
 /*

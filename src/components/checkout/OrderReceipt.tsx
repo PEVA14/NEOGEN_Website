@@ -7,7 +7,7 @@ import { deliveryEstimate, type DayCount } from "./days";
 
 import styles from "./OrderReceipt.module.css";
 
-import { formatPhoneDisplay } from "@/domain/checkout";
+import { formatPhoneDisplay, tierOf } from "@/domain/checkout";
 
 import type { FulfilmentState, Order, PaymentState } from "@/domain/order";
 import { siteConfig } from "@/config/site";
@@ -72,12 +72,15 @@ export interface ReceiptCopy {
 export function OrderReceipt({
   order,
   copy,
+  giftCopy,
   localeTag,
   addressLine,
   links,
 }: {
   order: Order;
   copy: ReceiptCopy;
+  /** `dict.offer.line`. */
+  giftCopy: { tag: string; price: string };
   localeTag: string;
   addressLine: string;
   links: { catalogue: string; research: string };
@@ -161,6 +164,19 @@ export function OrderReceipt({
                 </Mono>
               </li>
             ))}
+            {(order.gifts ?? []).map((gift) => (
+              <li key={`gift-${gift.variantId}`} className={styles.line}>
+                <div className={styles.lineMain}>
+                  <span className={styles.lineName}>{gift.name}</span>
+                  <Mono size="2xs" className={styles.gift}>
+                    {giftCopy.tag} · {gift.presentation} · {copy.items.quantity} {gift.quantity}
+                  </Mono>
+                </div>
+                <Mono size="2xs" className={styles.gift}>
+                  {giftCopy.price}
+                </Mono>
+              </li>
+            ))}
           </ul>
 
           <dl className={styles.totals}>
@@ -182,14 +198,9 @@ export function OrderReceipt({
                   : formatPrice(order.totals.shipping, localeTag)}
               </Mono>
             </div>
-            {order.delivery.quote &&
-            order.delivery.quote.subsidy.amount > 0 &&
-            order.totals.shipping.amount > 0 ? (
+            {tierOf(order.delivery) === "priority" ? (
               <Mono size="2xs" className={styles.lineMeta}>
-                {copy.totals.shippingUpgrade.replace(
-                  "{subsidy}",
-                  formatPrice(order.delivery.quote.subsidy, localeTag),
-                )}
+                {copy.totals.shippingUpgrade}
               </Mono>
             ) : null}
             <div className={`${styles.totalRow} ${styles.grand}`}>

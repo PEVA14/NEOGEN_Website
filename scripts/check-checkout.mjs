@@ -76,7 +76,7 @@ import { forbiddenTermIn } from "../src/content/lifecycle.ts";
 import { DOCUMENTS, INTERNAL_ONLY_TYPES } from "../src/content/documents.ts";
 import { resolveEvidence } from "../src/domain/quality/index.ts";
 import { publishedProducts } from "../src/data/catalog/index.ts";
-import { generatedPrices } from "../src/data/commerce/prices.generated.ts";
+import { PRICES } from "../src/data/commerce/prices.ts";
 import { ORDER_LIMITS } from "../src/data/commerce/limits.ts";
 import { siteConfig } from "../src/config/site.ts";
 import { checkoutSegments } from "../src/config/routes.ts";
@@ -103,11 +103,11 @@ const deepEq = (actual, expected, what) => {
    the tests cannot drift from the catalogue. */
 const priced = publishedProducts
   .flatMap((p) => p.variants.map((v) => ({ product: p, variant: v })))
-  .filter(({ variant }) => generatedPrices[variant.id]);
+  .filter(({ variant }) => PRICES[variant.id]);
 if (priced.length < 2) fail("fixture", "need at least two priced variants in the registry");
 const A = priced[0];
 const B = priced.find(({ product }) => product.slug !== A.product.slug) ?? priced[1];
-const priceA = generatedPrices[A.variant.id].amount;
+const priceA = PRICES[A.variant.id].amount;
 
 const ADDRESS = {
   recipient: "Ana Ruiz",
@@ -285,7 +285,6 @@ eq(
 
 /* ---- delivery ----------------------------------------------------------- */
 
-const threshold = siteConfig.fulfilment.freeShippingThreshold;
 eq(routeForAddress(ADDRESS), "priority", "Guadalajara is the priority route");
 eq(
   routeForAddress({ city: "GUADALAJARA", state: "JAL" }),
@@ -303,37 +302,29 @@ eq(
   "the priority state widens to its metro area",
 );
 
-const below = methodsFor(ADDRESS, { amount: threshold - 1, currency: "MXN" });
-eq(below.length, 1, "one method is offered per address");
+const [included, ...others] = methodsFor(ADDRESS);
+eq(others.length, 0, "one service without a carrier's quote");
+eq(included.price.amount, 0, "shipping is included: the customer pays nothing");
+eq(included.tier, "standard", "and it is the standard service");
+eq(included.handling, null, "cold chain is undetermined, never claimed as standard");
 eq(
-  below[0].price,
-  null,
-  "below the threshold there is NO shipping price — the rate model does not exist",
-);
-eq(below[0].basis, "rate-model-pending", "the reason is stated, not implied");
-eq(below[0].handling, null, "cold chain is undetermined, never claimed as standard");
-
-const above = methodsFor(ADDRESS, { amount: threshold, currency: "MXN" });
-eq(above[0].price.amount, 0, "at the threshold shipping is free — the one confirmed rate");
-eq(above[0].basis, "free-threshold", "the free basis is stated");
-eq(
-  above[0].estimateDays,
+  included.estimateDays,
   siteConfig.fulfilment.estimateDays.priority,
   "the estimate comes from config",
 );
 
 /* ---- quoting ------------------------------------------------------------ */
 
-eq(quote([], select(above[0])), null, "an empty order cannot be quoted");
+eq(quote([], select(included)), null, "an empty order cannot be quoted");
 eq(quote(one.snapshot.lines, null), null, "no delivery selection means no total");
 eq(
-  quote(one.snapshot.lines, select(below[0])),
+  quote(one.snapshot.lines, { ...select(included), price: null }),
   null,
   "an unpriced method means no total — never a guess",
 );
-const quoted = quote(one.snapshot.lines, select(above[0]));
+const quoted = quote(one.snapshot.lines, select(included));
 eq(quoted.subtotal.amount, priceA * 2, "the quoted subtotal matches the lines");
-eq(quoted.shipping.amount, 0, "free shipping is zero, not null");
+eq(quoted.shipping.amount, 0, "included shipping is zero, not null");
 eq(quoted.total.amount, priceA * 2, "the total is subtotal plus shipping");
 
 /* ---- draft progression -------------------------------------------------- */
@@ -360,15 +351,14 @@ draft = touch(draft, { address: ADDRESS });
 ok(stepComplete(draft, "shipping"), "a valid address completes shipping");
 eq(firstIncomplete(draft), "delivery", "delivery is next");
 
-/* A changed subtotal invalidates the delivery selection. */
+/* Shipping does not depend on the subtotal, so the choice outlives a change. */
 const bigEnough = await priceLines([{ variantId: A.variant.id, quantity: ORDER_LIMITS.max }]);
 let quotable = withSnapshot(draft, bigEnough.snapshot, []);
-const method = methodsFor(ADDRESS, bigEnough.snapshot.subtotal)[0];
+const method = methodsFor(ADDRESS)[0];
 quotable = touch(quotable, { delivery: select(method) });
 ok(quotable.delivery !== null, "a delivery selection is stored");
 const resnapped = withSnapshot(quotable, one.snapshot, []);
-eq(resnapped.delivery, null, "a changed subtotal clears the delivery selection");
-ok(!resnapped.attempted.delivery, "and re-opens the delivery step");
+eq(resnapped.delivery, quotable.delivery, "a changed subtotal keeps the delivery selection");
 
 /* ---- placement gates ---------------------------------------------------- */
 
@@ -390,16 +380,16 @@ const noDelivery = touch(
 eq(placementBlock(noDelivery), "delivery_missing", "no delivery selection blocks placement");
 eq(
   placementBlock(
-    touch(noDelivery, { delivery: select(methodsFor(ADDRESS, one.snapshot.subtotal)[0]) }),
+    touch(noDelivery, { delivery: { ...select(methodsFor(ADDRESS)[0]), price: null } }),
   ),
-  one.snapshot.subtotal.amount >= threshold ? null : "delivery_unquotable",
-  "an unquotable delivery blocks placement",
+  "delivery_unquotable",
+  "a delivery without a price blocks placement",
 );
 
 /* A fully valid, quotable draft passes every gate. */
 let ready = withSnapshot(createDraft("ready"), bigEnough.snapshot, []);
 ready = touch(ready, { contact: CONTACT, address: ADDRESS });
-ready = touch(ready, { delivery: select(methodsFor(ADDRESS, bigEnough.snapshot.subtotal)[0]) });
+ready = touch(ready, { delivery: select(methodsFor(ADDRESS)[0]) });
 ready = markAttempted(ready, "payment");
 
 /*

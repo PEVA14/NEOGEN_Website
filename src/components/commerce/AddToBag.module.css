@@ -11,9 +11,14 @@
 }
 
 .legend {
-  color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.legend strong {
+  color: var(--ink-primary);
+  font-weight: 600;
 }
 
 /* --- Presentation selector ------------------------------------------------ */
@@ -28,9 +33,13 @@
 
 .options {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   gap: var(--space-2xs);
+}
+
+.options[data-long] {
+  grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr));
 }
 
 /*
@@ -61,27 +70,39 @@
 }
 
 /*
- * A chip, not a select. With up to seven presentations the whole ladder should
+ * A card, not a select: the strength, and what it costs. With up to seven presentations the whole ladder should
  * be visible at once — seeing that RETA runs 5 mg to 60 mg is itself a reason
  * to buy, and a closed dropdown hides the range.
  */
 .variant {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-sm);
+  display: grid;
+  align-content: center;
+  gap: 0.15rem;
+  min-block-size: 3.5rem;
+  padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--border-default);
   color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
   cursor: pointer;
   transition:
     border-color var(--motion-duration-fast) var(--ease-standard),
     color var(--motion-duration-fast) var(--ease-standard),
     background-color var(--motion-duration-fast) var(--ease-standard);
+}
+
+.strength {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.variant:not(:has(input:checked)) .strength {
+  color: var(--ink-primary);
+}
+
+.optionPrice {
+  font-size: var(--text-xs);
 }
 
 .variant input {
@@ -122,35 +143,14 @@
 /* A presentation we cannot currently supply stays visible and selectable —
    the format is real information — but reads as dimmed. */
 .variant[data-availability="unavailable"] {
-  opacity: 0.5;
+  opacity: 0.6;
 }
 
-.single {
-  display: grid;
-  gap: var(--space-3xs);
-}
-
-.singleValue {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--ink-primary);
-}
-
-/* --- Quantity + price ---------------------------------------------------- */
+/* --- Price, then quantity + action ---------------------------------------------------- */
 
 .purchase {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding-block-start: var(--space-xs);
-  border-block-start: 1px solid var(--border-subtle);
-}
-
-.quantity {
-  display: grid;
-  gap: var(--space-3xs);
+  gap: var(--space-2xs);
 }
 
 .stepper {
@@ -161,7 +161,7 @@
 
 .step {
   inline-size: 2.75rem;
-  min-block-size: 2.75rem;
+  min-block-size: 3.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -186,69 +186,63 @@
 }
 
 .count {
-  min-inline-size: 3rem;
+  min-inline-size: 2.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-inline: 1px solid var(--border-default);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
   color: var(--ink-primary);
 }
 
 .price {
-  display: grid;
-  gap: var(--space-3xs);
-  justify-items: end;
-  /* Stays on the right edge even when a narrow column wraps it under the
-     quantity — right-aligned text floating mid-column read as a mistake. */
-  margin-inline-start: auto;
-  text-align: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem var(--space-xs);
 }
 
-/*
- * THE FIGURE THE PAGE EXISTS TO DELIVER.
- *
- * Display face, condensed, at a scale nothing else in the panel competes with.
- * The previous version set it at body size beside four other mono rows, which
- * is how a shop looks when it is embarrassed about its prices.
- */
+.priceLabel {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* THE FIGURE THE PAGE EXISTS TO DELIVER: nothing else here competes with it. */
 .priceValue {
-  font-family: var(--font-display);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 700;
-  font-size: var(--text-3xl);
-  line-height: 0.9;
-  letter-spacing: var(--tracking-display);
   color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-stretch: var(--font-stretch-display);
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
 }
 
-.pack {
+.priceNote,
+.availability,
+.noPrice {
   color: var(--ink-secondary);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-sm);
 }
 
-.priceValue[data-pending="true"] {
-  color: var(--ink-muted);
+.noPrice {
+  color: var(--ink-primary);
+  font-size: var(--text-lg);
 }
 
 .availability {
-  color: var(--ink-secondary);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.availability[data-availability="unavailable"] {
-  color: var(--ink-muted);
+  margin-inline-start: auto;
 }
 
 /* --- The action ---------------------------------------------------------- */
 
 .add {
-  inline-size: 100%;
+  flex: 1;
   min-block-size: 3.25rem;
   display: inline-flex;
   align-items: center;
@@ -301,9 +295,9 @@
 }
 
 .note {
-  color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
   text-wrap: pretty;
 }
 

@@ -10,7 +10,8 @@ const en: Dictionary = {
   meta: {
     siteName: "NEOGEN",
     tagline: "Living Laboratory",
-    description: "Research compounds with technical documentation. The NEOGEN catalog for Mexico.",
+    description:
+      "Research compounds with technical documentation. Shipping included anywhere in Mexico and free bacteriostatic water with every product.",
     /**
      * Per-page description templates.
      *
@@ -23,7 +24,7 @@ const en: Dictionary = {
      */
     descriptions: {
       product:
-        "{name} — {classification}. Presentations: {presentations}. NEOGEN Mexico catalogue.",
+        "{name} — {classification}. Presentations: {presentations}. Shipping included anywhere in Mexico and free bacteriostatic water.",
       catalog:
         "{count} research compounds across four categories: metabolic, peptides, blends and solvents. NEOGEN Mexico catalogue.",
       researchReferences:
@@ -182,7 +183,7 @@ const en: Dictionary = {
         over: "Over your budget",
         unknown: "No published price",
         method:
-          "The sum of each product's suggested presentation, at catalogue prices. Shipping not included.",
+          "The sum of each product's suggested presentation, at catalogue prices. Shipping included.",
       },
       detail: { show: "Show the map and your topics", hide: "Hide the map and your topics" },
       next: { title: "Next steps" },
@@ -478,7 +479,7 @@ const en: Dictionary = {
         },
         {
           title: "Precise",
-          body: "Amount per vial, vials per presentation, and composition where the source states it. Nothing is inferred from a name.",
+          body: "Amount per vial, and composition where the source states it. Nothing is inferred from a name.",
         },
         {
           title: "Documented",
@@ -508,7 +509,7 @@ const en: Dictionary = {
         what: {
           label: "What it is",
           title: "Retatrutide, for research",
-          body: "A research compound in the {area} area, sold in packs of {pack} vials.",
+          body: "A research compound in the {area} area, sold by the vial.",
           bodyNoPack: "A research compound in the {area} area.",
         },
         packaging: {
@@ -579,7 +580,7 @@ const en: Dictionary = {
       },
       presentation: {
         label: "The presentation",
-        pack: "{strength} × {n} vials",
+        pack: "{strength} · {n} vial",
         perVial: "{price} per vial",
       },
       cta: "View GLOW",
@@ -622,7 +623,7 @@ const en: Dictionary = {
       strata: {
         presentations: {
           label: "Presentations",
-          pack: "× {n} vials",
+          pack: "{n} vial",
           perVial: "{price} per vial",
         },
         areas: { label: "Areas" },
@@ -791,27 +792,54 @@ const en: Dictionary = {
      */
     inspectionLabel: "Product media",
     /** Notes that the media responds to the cursor. Desktop pointers only. */
-    viewerHint: "Cursor-responsive view",
+    gallery: {
+      label: "Images of {name}",
+      views: {
+        live: "3D",
+        front: "Front",
+        label: "Label",
+        closure: "Closure",
+        included: "Included",
+      },
+      captions: {
+        live: "{name}, {strength}. Turn it with your cursor or finger.",
+        front: "{name} vial, {strength}",
+        label: "Label of the {strength} presentation",
+        closure: "Blue cap and aluminium collar",
+        included: "What you receive with each vial. Sizes not to scale.",
+      },
+      note: "3D renders of the packaging. The physical product may vary.",
+      otherContainer:
+        "3D renders of the 3 ml vial: this presentation ships in a different container.",
+      zoom: "Enlarge",
+      close: "Close",
+      previous: "Previous",
+      next: "Next",
+      magnify: "Zoom in",
+      reduce: "Zoom out",
+    },
     commerce: {
-      index: "01",
-      section: "Product",
-      qualifier: "Research compound",
-      variantLabel: "Select format",
-      variantPending: "Formats pending verification",
+      trailLabel: "Place in the catalogue",
+      trail: "Products",
+      variantLabel: "Presentation",
       quantityLabel: "Quantity",
       priceLabel: "Price",
-      pricePending: "Price pending",
-      addToBag: "Add to bag",
-      commercePending: "Purchase not enabled — pending regulatory and processor review",
+      totalLabel: "Total",
+      perVial: "per vial",
+      tax: "IVA included",
+      noPrice: "No published price",
       documentation: "View quality and documentation",
-      shippingLabel: "Shipping",
+      vial: "Vial",
+      vials: "Vials",
+      gift: "free",
+      giftValue: "Sold separately for {price}.",
+      estimate: "{zone}: {priority} business day. Rest of Mexico: up to {national} business days.",
+      shippingLink: "View shipping",
     },
     specifications: {
-      index: "02",
-      label: "Specifications",
-      qualifier: "Technical sheet",
-      title: "Product specifications",
+      title: "Presentations and specifications",
       compound: "Compound",
+      alias: "Also called",
       /*
        * "Classification", not "Category". The value is the catalogue bucket a
        * compound is filed under — one of four — and labelling it "Category"
@@ -820,10 +848,39 @@ const en: Dictionary = {
        * peptides.
        */
       classification: "Catalogue classification",
-      presentation: "Presentations",
       composition: "Composition",
-      ladder: "Presentation range",
-      pack: "× {n} vials",
+      packaging: "Container",
+      packagingValue: "Glass vial with a blue cap and aluminium collar",
+      labelled: "Condition of use",
+      table: {
+        caption: "{name} presentations and prices",
+        presentation: "Presentation",
+        contents: "Each purchase contains",
+        price: "Price per vial",
+        availability: "Availability",
+        noPrice: "No published price",
+        choose: "Choose",
+        chosen: "Chosen",
+      },
+      contents: "{n} vial",
+      contentsGift: "{n} vial + free {size} {gift}",
+      priceNote: "Prices in MXN, IVA included.",
+    },
+    shipping: {
+      title: "Shipping",
+      coverage: { term: "Coverage", value: "We ship anywhere in Mexico." },
+      cost: { term: "Cost", value: "Included on every order, with no minimum." },
+      time: {
+        term: "Estimated time",
+        priority: "{zone}: {days} business day.",
+        standard: "Rest of the country: up to {days} business days.",
+      },
+      faster: {
+        term: "Need it sooner?",
+        value:
+          "Choose priority shipping at checkout, where available for your address, and pay only the difference.",
+      },
+      track: "Track my order",
     },
     research: {
       label: "Research",
@@ -878,15 +935,13 @@ const en: Dictionary = {
     shop: {
       label: "Shop",
       qualifier: "Flagship compounds",
-      title: "The other worlds",
-      lede: "The other flagship compounds, with every presentation and price.",
+      title: "Other flagship products",
+      lede: "With every presentation and price.",
       tabsLabel: "Flagship compounds",
       composition: "Composition",
       presentation: "Presentation",
       presentations: "{n} in catalog",
       unit: "{price} per vial · pack of {n}",
-      freeReached: "With this pack, your order reaches free shipping",
-      freeFrom: "Free shipping on orders from {price}",
       add: "Add to bag",
       added: "Added",
       view: "View product",
@@ -918,7 +973,7 @@ const en: Dictionary = {
       close: "Hide details for {name}",
       presentations: "Presentations",
       composition: "Composition",
-      pack: "× {n} vials",
+      pack: "{n} vial",
       perVial: "{price} per vial",
     },
     catalog: {
@@ -974,7 +1029,7 @@ const en: Dictionary = {
           iu: "Units (IU)",
           blend: "Blend",
         },
-        vialsValue: "× {n} vials",
+        vialsValue: "{n} vial",
         active: "Active filters",
         remove: "Remove filter",
         clearAll: "Clear all",
@@ -1586,7 +1641,7 @@ const en: Dictionary = {
           { term: "Container", value: "Sealed glass vial" },
           {
             term: "Presentation",
-            value: "Amount per vial and vials per pack, as the product page states",
+            value: "One vial, with the amount the product page states",
           },
           {
             term: "Documentation",
@@ -1795,7 +1850,7 @@ const en: Dictionary = {
       shipping: "Shipping",
       taxes: "Taxes",
       total: "Total",
-      note: "Shipping and tax amounts will be calculated once ordering is enabled.",
+      note: "Shipping and IVA included.",
     },
     checkout: "Continue to payment",
     /* Shown while the server reprices the bag and opens the checkout draft. */
@@ -1882,7 +1937,7 @@ const en: Dictionary = {
       view: "View document",
       external: "opens in a new tab",
       inHand: {
-        label: "Under inspection",
+        label: "Presentation",
         choose: "Presentation to inspect",
         documents: "Public documents",
         /** With nothing published: the policy, not a zero. */
@@ -2035,17 +2090,14 @@ const en: Dictionary = {
       delivery: {
         index: "03",
         title: "Delivery",
-        note: "The service is determined by the address you entered.",
+        note: "Shipping is included in your order.",
         options: {
           legend: "Delivery service",
-          methods: {
-            "local-priority": {
-              title: "Priority delivery",
-              detail: "Guadalajara and Durango. Next day, not same day.",
-            },
-            "national-standard": {
-              title: "National shipping",
-              detail: "Everywhere else in the country.",
+          tiers: {
+            standard: { title: "Standard shipping", detail: "NEOGEN covers the cost." },
+            priority: {
+              title: "Priority shipping",
+              detail: "The fastest service for your address. You pay only the difference.",
             },
           },
           estimate: "Estimate",
@@ -2055,25 +2107,19 @@ const en: Dictionary = {
             many: "{n} days (carrier's estimate)",
           },
           cost: "Cost",
-          free: "Free",
-          ratePending: "To be confirmed",
-          ratePendingNote:
-            "No shipping rate has been set for orders below MX$10,000, so the order cannot be totalled. At that amount shipping is free.",
+          free: "Included",
           handlingPending:
             "Special handling (cold chain) has not been determined and is not applied yet.",
           none: "No service is available for this address.",
           /* Real carrier rates (D1, Skydropx). */
           quoted: {
-            note: "Carrier options for your address, with their shipping price.",
-            freeNote:
-              "Your order ships free: the most economical option costs nothing. If you choose a faster one, you pay only the difference.",
-            upgrade: "You pay only the difference: free shipping covers {subsidy}.",
+            note: "Shipping is included. If you need it sooner, choose priority.",
             errors: {
               invalid_address:
                 "We could not quote shipping for this address. Check the postal code, neighbourhood and city.",
               no_coverage: "No carrier serves this address at the moment.",
               timeout: "The quote took too long. Please try again in a moment.",
-              provider_error: "We could not get shipping rates right now. Please try again.",
+              provider_error: "We could not check shipping right now. Please try again.",
               rate_limited: "You asked for many quotes in a row. Wait a few minutes and try again.",
             },
             retry: "Quote again",
@@ -2081,8 +2127,8 @@ const en: Dictionary = {
             unavailable:
               "The shipping service you had chosen is no longer available. Choose another option.",
             loading: {
-              title: "Calculating shipping options…",
-              note: "We are checking the available carriers and their prices for your address.",
+              title: "Preparing your shipping…",
+              note: "We are checking delivery times for your address.",
             },
             shipTo: "Ship to",
             changeAddress: "Change address",
@@ -2115,8 +2161,7 @@ const en: Dictionary = {
           contact_incomplete: "Contact details are incomplete.",
           shipping_incomplete: "The shipping address is incomplete.",
           delivery_missing: "A delivery service has not been chosen.",
-          delivery_unquotable:
-            "The order cannot be totalled: no shipping rate has been set for this amount.",
+          delivery_unquotable: "The order cannot be totalled: the delivery service is missing.",
           acknowledgements_missing: "Required declarations are missing.",
           already_placed: "This order has already been registered.",
           payment_unavailable:
@@ -2125,9 +2170,9 @@ const en: Dictionary = {
             "Too many orders were placed from this connection in a short time. Wait a few minutes and try again.",
           action: "Go to step",
         },
-        /* The chosen rate expired and was re-quoted, or the subtotal crossed the free-shipping threshold. */
+        /* The priority rate expired and was re-quoted. */
         shippingRepriced:
-          "The shipping cost changed since you chose it (the rate was re-quoted or the subtotal changed). Check the total before continuing.",
+          "The shipping cost changed since you chose it (the rate was re-quoted). Check the total before continuing.",
       },
 
       payment: {
@@ -2248,16 +2293,13 @@ const en: Dictionary = {
       quantity: "×",
       subtotal: "Subtotal",
       shipping: "Shipping",
-      shippingFree: "Free",
-      shippingPending: "To be confirmed",
+      shippingFree: "Included",
       total: "Total",
       totalPending: "To be confirmed",
       estimate: "Delivery estimate",
       estimateDays: { one: "{n} business day", many: "{n} business days" },
       carrierDays: { one: "{n} day (carrier's estimate)", many: "{n} days (carrier's estimate)" },
-      freeShippingRemaining: "{amount} more for free shipping",
-      freeShippingReached: "Free shipping reached",
-      note: "Prices will include IVA once confirmed. No tax is added separately.",
+      note: "Prices in MXN, IVA included.",
       editBag: "Edit the bag",
     },
 
@@ -2371,10 +2413,9 @@ const en: Dictionary = {
       totals: {
         subtotal: "Subtotal",
         shipping: "Shipping",
-        free: "Free",
+        free: "Included",
         total: "Total",
-        shippingUpgrade:
-          "Free shipping covered {subsidy}; you paid only the difference for a faster service.",
+        shippingUpgrade: "You paid only the difference for priority shipping.",
       },
       estimateDays: { one: "{n} business day", many: "{n} business days" },
       carrierDays: { one: "{n} day (carrier's estimate)", many: "{n} days (carrier's estimate)" },
@@ -2507,21 +2548,17 @@ const en: Dictionary = {
         method: "Service",
         estimate: "Estimate",
         cost: "Cost",
-        free: "Free",
+        free: "Included",
         pending: "To be confirmed",
-        freeApplied: "free shipping applied",
-        upgrade: "you pay the difference: free shipping covers {subsidy} of {cost}",
+        upgrade: "you pay only the difference",
       },
-      methodNames: {
-        "local-priority": "Priority delivery",
-        "national-standard": "National shipping",
-      },
+      tiers: { standard: "Standard shipping", priority: "Priority shipping" },
       totals: {
         subtotal: "Subtotal",
         shipping: "Shipping",
         total: "Total",
         pending: "To be confirmed",
-        note: "Prices will include IVA once confirmed. No tax is added separately.",
+        note: "Prices in MXN, IVA included.",
       },
       edit: "Edit",
       estimateDays: { one: "{n} business day", many: "{n} business days" },
@@ -2533,9 +2570,8 @@ const en: Dictionary = {
   /**
    * BAG — the live bag surface.
    *
-   * Free-shipping copy states the MX$10,000 threshold, which is an
-   * owner-confirmed fact. Shipping COST is never stated below the threshold:
-   * no rate model has been chosen.
+   * Shipping is included in every order and IVA in every price (owner,
+   * 2026-12-30). Both are facts, not offers with a condition.
    */
   bagUi: {
     presentation: "Presentation",
@@ -2545,12 +2581,8 @@ const en: Dictionary = {
     remove: "Remove",
     decrease: "Decrease quantity",
     increase: "Increase quantity",
-    shippingFree: "Free shipping",
-    shippingPending: "Calculated at checkout",
-    freeShippingRemaining: "{amount} more for free shipping",
-    freeShippingReached: "Free shipping unlocked",
-    totalsNote:
-      "Amounts in MXN. Prices will include VAT once they are confirmed; no tax is added separately.",
+    shippingFree: "Included",
+    totalsNote: "Prices in MXN, IVA included. Shipping anywhere in Mexico is on us.",
   },
 
   /** Commerce controls on a product page. */
@@ -2586,13 +2618,50 @@ const en: Dictionary = {
     readMore: "What this means",
   },
 
+  /**
+   * WHAT COMES INCLUDED (owner, 2026-12-30): shipping, and a free vial of
+   * bacteriostatic water. Said the same way across the shop. `{price}` comes
+   * from the price list. Never says what the water is for or how to use it.
+   */
+  offer: {
+    label: "Included with your purchase",
+    strip: {
+      shipping: "Shipping included anywhere in Mexico",
+      shippingShort: "Shipping included",
+      gift: "Free bacteriostatic water with every product",
+      giftShort: "Free water",
+    },
+    band: {
+      title: "Every purchase includes more",
+      shipping: {
+        figure: "$0",
+        title: "Shipping included, always",
+        body: "On every order, anywhere in Mexico, with no minimum. Need it sooner? Choose priority shipping at checkout and cover only the difference.",
+      },
+      gift: {
+        title: "Free bacteriostatic water",
+        body: "One 3 ml vial with every product you buy. It is added to your order automatically.",
+        value: "On its own: {price}",
+        free: "Free",
+        alt: "NEOGEN vial of bacteriostatic water.",
+      },
+    },
+    product: {
+      gift: "Free 3 ml bacteriostatic water",
+      giftNote: "One with every vial. {price} on its own.",
+      shipping: "Shipping included anywhere in Mexico",
+      shippingNote: "No minimum purchase.",
+    },
+    line: { tag: "Free gift", price: "Free", quantity: "Quantity" },
+  },
+
   /** Shipping templates. Values are filled from `config/site` — see `es.ts`. */
   shipping: {
     label: "Shipping",
     national: "We ship anywhere in Mexico.",
     priority: "{zone}: estimated delivery in {days} business day.",
     standard: "Rest of the country: up to {days} business days.",
-    free: "Free shipping from {amount}.",
+    free: "Included in every order, with no minimum.",
     and: "and",
   },
 
@@ -2817,7 +2886,7 @@ const en: Dictionary = {
         qualifier: "{n} of {total}",
         title: "Entry compounds",
         presentations: "Presentations",
-        pack: "× {n} vials",
+        pack: "{n} vial",
         documentation: "Documentation",
         alsoIn: "Also in",
         cta: "View compound",

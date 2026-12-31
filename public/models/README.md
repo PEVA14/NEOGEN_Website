@@ -15,9 +15,12 @@ longer served.
 
 ## The V5 vial (2026-12-21) — what the site serves now
 
-`reta-v11.glb`, `glow-v8.glb`, `ghk-cu-v9.glb`, and `semaglutide-v5.glb` for its
-studio still: one new container, modelled in code from photographs of the real
-product, each with the label sheet it already wore. The sections below describe
+`reta-v12.glb`, `glow-v9.glb` and `ghk-cu-v10.glb`: one new container, modelled
+in code from photographs of the real product. Since 2026-12-30 each wears the
+registry label (name, strength, research-use line and nothing else:
+`3d assets/*-registry-label.png`), and the product page redraws it with the
+strength selected. `reta-v11`, `glow-v8`, `ghk-cu-v9` and `semaglutide-v5` are
+the same vial with the draft label; they stay on disk, unserved. The sections below describe
 the V4 files it replaced; those stay on disk, unserved.
 
 ```bash
@@ -116,7 +119,7 @@ exist for any product, and the volume matches no presentation in the catalogue
 being designed and is easier to judge in place, and the site is not public. It
 is declared in `DEMO_ARTWORK` (`content/media/registry.ts`) so `check:media`
 names it on every run, and it is launch blocker §6.6a. **Replace it before the
-site goes public** — either re-export from Blender, or put the drawn sheet on
+site goes public** (done 2026-12-30) — either re-export from Blender, or put the drawn sheet on
 this same geometry:
 
 ```bash

@@ -272,52 +272,20 @@
   border-block-end: 1px solid var(--border-default);
 }
 
-/* --- Free-shipping meter -------------------------------------------------
- *
- * The one piece of merchandising on the page, and it rests on a confirmed
- * business fact rather than invented urgency. Charcoal filling a hairline
- * track — an instrument reading, not a progress bar with a gradient.
- */
+/* --- The free water ------------------------------------------------------ */
 
-.freeShip {
-  display: grid;
-  gap: var(--space-2xs);
+.giftTag {
+  color: var(--status-verified-ink);
 }
 
-.meter {
-  block-size: 2px;
-  background-color: var(--border-default);
-  position: relative;
-  overflow: hidden;
-}
-
-.meterFill {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  display: block;
-  background-color: var(--ink-primary);
-  transition: inline-size var(--motion-duration-slow) var(--ease-standard);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .meterFill {
-    transition: none;
-  }
-}
-
-.freeShip[data-reached="true"] .meterFill {
-  background-color: var(--status-verified);
-}
-
-.freeShipNote {
+.giftCount {
   color: var(--ink-secondary);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  text-wrap: pretty;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
-.freeShip[data-reached="true"] .freeShipNote {
+.line[data-gift] .lineTotal {
   color: var(--status-verified-ink);
 }
 

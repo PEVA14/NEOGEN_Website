@@ -21,7 +21,8 @@ export const metadata: Metadata = { title: "Hoja de empaque" };
  *
  * What a packer needs and nothing else: the NEOGEN order number, who it goes
  * to, and each line as SKU, product, presentation and quantity, with the lots
- * assigned so far and a box to tick. No prices (a slip travels with the
+ * assigned so far and a box to tick. The free water is a row too: it goes in the
+ * box like everything else. No prices (a slip travels with the
  * parcel), and no warehouse locations — NEOGEN has not defined any, so the
  * slip does not invent a bin.
  */
@@ -31,7 +32,8 @@ export default async function PackingSlip({ params }: { params: Promise<{ id: st
   if (!isOrderId(id)) notFound();
   const order = await orderRepository().get(id);
   if (!order) notFound();
-  const units = order.lines.reduce((n, l) => n + l.quantity, 0);
+  const gifts = order.gifts ?? [];
+  const units = [...order.lines, ...gifts].reduce((n, l) => n + l.quantity, 0);
 
   return (
     <main id="main-content" className={slip.page}>
@@ -48,7 +50,7 @@ export default async function PackingSlip({ params }: { params: Promise<{ id: st
           <h1 className={slip.reference}>{order.id}</h1>
           <p className={styles.hint}>
             {dateTime.format(new Date(order.createdAt))} · {units} unidades · {order.lines.length}{" "}
-            SKU
+            SKU{gifts.length > 0 ? " y el regalo" : ""}
           </p>
         </div>
         <p className={slip.state}>
@@ -112,6 +114,20 @@ export default async function PackingSlip({ params }: { params: Promise<{ id: st
               </tr>
             );
           })}
+          {gifts.map((gift) => (
+            <tr key={`gift-${gift.variantId}`}>
+              <td>
+                <span className={slip.box} aria-hidden="true" />
+              </td>
+              <td className={slip.sku}>{gift.variantId}</td>
+              <td>
+                {gift.name} <strong>(de regalo)</strong>
+              </td>
+              <td>{gift.presentation}</td>
+              <td className={slip.qty}>{gift.quantity}</td>
+              <td className={slip.sku}>________________</td>
+            </tr>
+          ))}
         </tbody>
       </table>
 

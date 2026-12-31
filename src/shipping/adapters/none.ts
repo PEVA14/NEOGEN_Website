@@ -7,7 +7,7 @@ import type { ShippingProvider } from "../types";
  * plausible one would be exactly the invented logistics data this project
  * forbids. Tests use their own scripted provider; a deployment without
  * Skydropx configuration has this, and checkout falls back to the
- * free-threshold-only rule (`domain/checkout/delivery`).
+ * included-shipping rule (`domain/checkout/delivery`).
  */
 const unconfigured = async () => ({ ok: false as const, error: { code: "unconfigured" as const } });
 

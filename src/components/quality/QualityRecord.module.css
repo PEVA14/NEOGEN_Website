@@ -32,8 +32,6 @@
   }
 }
 
-/* Framed by its registration marks (below) rather than a heavy rule. */
-
 /*
  * Full measure, statement beside its explanation (V1 PDP pass). A half-width
  * box left the other half of the section empty, which read as something
@@ -104,53 +102,6 @@
 
 .emptyPlate {
   position: relative;
-}
-
-/* Registration marks, as the bench frames its specimen. */
-.registration {
-  position: absolute;
-  inline-size: 0.9rem;
-  block-size: 0.9rem;
-  border: 0 solid var(--ink-primary);
-  pointer-events: none;
-}
-
-.registration[data-corner="tl"] {
-  inset-block-start: -1px;
-  inset-inline-start: -1px;
-  border-block-start-width: 1px;
-  border-inline-start-width: 1px;
-}
-
-.registration[data-corner="br"] {
-  inset-block-end: -1px;
-  inset-inline-end: -1px;
-  border-block-end-width: 1px;
-  border-inline-end-width: 1px;
-}
-
-/* Arriving from the buy box's "quality and documentation" link (the section
-   is its target): the marks close on the file once. */
-:global(:target) .registration[data-corner="tl"] {
-  animation: quality-lock-tl 620ms var(--ease-settle) 420ms both;
-}
-
-:global(:target) .registration[data-corner="br"] {
-  animation: quality-lock-br 620ms var(--ease-settle) 420ms both;
-}
-
-@keyframes quality-lock-tl {
-  from {
-    translate: -0.75rem -0.75rem;
-    opacity: 0;
-  }
-}
-
-@keyframes quality-lock-br {
-  from {
-    translate: 0.75rem 0.75rem;
-    opacity: 0;
-  }
 }
 
 .inHand {
@@ -346,9 +297,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :global(:target) .registration[data-corner] {
-    animation: none;
-  }
   .codeMark {
     transition: none;
   }

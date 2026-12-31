@@ -261,8 +261,7 @@ scripted Orders API and PGlite. It runs inside `npm run check`.
    - the webhook secret
    - optionally `DATABASE_URL`
 2. Restart `npm run dev`. The commerce flag is read at build or dev start.
-3. Add products totalling **at least MX$10,000**. Below that, no shipping rate
-   exists and review refuses to total the order (blocker 4).
+3. Add any product. Shipping is included in every order.
 4. Checkout:
    1. At contact, any valid email works. In test mode the server sends
       Mercado Pago's required sandbox payer email, `test@testuser.com`.
@@ -296,9 +295,8 @@ payment-specific background.
    without one. _Neon is provisioned (`staging` for Preview, `main` for
    Production); `main` still needs its migrations (`LAUNCH_PLAN.md` C3)._
 4. **Regulatory classification review**, which also gates the commerce flag.
-5. **Final prices**, and with them tax handling (IVA is to be included in
-   displayed prices).
-6. **Shipping rates below MX$10,000.** Such orders cannot be totalled today.
+5. ✅ Final prices, IVA included (owner, 2026-12-30).
+6. ✅ Shipping is included in every order (owner, 2026-12-30).
 7. **Legal texts:** Terms, Privacy notice (including the 2025 LFPDPPP
    international-transfer question), returns and refunds. None are approved.
 8. **Email provider**, for customer and operator messages. Messages are

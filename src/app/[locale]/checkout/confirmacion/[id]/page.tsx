@@ -170,6 +170,7 @@ export default async function ConfirmationPage({
             ...copy,
             declarations: dict.checkout.steps.review.acknowledgements.declarations,
           }}
+          giftCopy={dict.offer.line}
           localeTag={localeTags[locale]}
           addressLine={formatAddress(order.shipping)}
           links={{

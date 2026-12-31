@@ -712,11 +712,18 @@ incomplete, **on the server at render time**. Hiding a link is not access
 control. There is no stored error list either — errors are re-derived every
 render, so a fixed field cannot keep showing a stale message.
 
-**A total is refused rather than guessed.** Free shipping above MX$10,000 is
-confirmed, so `provisionalShipping` answers from the subtotal alone. Below it
-there is no rate model: `quote` returns null, `placementBlock` returns
-`delivery_unquotable`, and the delivery step explains it. Never print a
-plausible shipping figure.
+**Shipping is included; priority costs the difference** (owner, 2026-12-30).
+`provisionalShipping` is zero. With a carrier configured, `serviceTiers` turns
+its rates into at most two services: the cheapest (NEOGEN pays) and, only when
+the carriers' own estimates say it arrives sooner, a faster one for the
+difference. The customer never sees a carrier or a logistics cost. `quote`
+still returns null for a delivery without a price: never print a guess.
+
+**The free water is a gift, not a line** (owner, 2026-12-30). `domain/gift`
+derives it from the bag: one 3 ml bacteriostatic water per vial, none with the
+waters. It is frozen on the order as `gifts`, comes off the shelf, and never
+enters a total. It never blocks a sale: a paid order without water in stock is
+flagged in `/ops`. The site never says what it is for or how to use it.
 
 **Payment: Mercado Pago behind the adapter boundary.** Full reference:
 `docs/PAYMENTS.md`. `bagEnabled()` is the business flag; `paymentAvailable()`
@@ -1155,7 +1162,11 @@ to a file.
   `check:media` prints on every run and which `PROJECT_STATE.md` §6 carries as
   a launch blocker. Draft artwork may ship on a site nobody can reach; it may
   not go public, and the way it stays visible is a declaration rather than
-  somebody's memory.
+  somebody's memory. (Cleared 2026-12-30: nothing served carries it.)
+- **The product page shows the strength selected, never a range**
+  (`presentationStills.ts`; `check:media` compares every label with the
+  catalogue). Where the container drawn is not the one that ships, the page
+  says so (`inRenderedVial`).
 - **When a label has to be corrected in code, it is baked into the file**
   (`export-label.mjs`, then `prepare-model.mjs --label`), never overridden per
   render path: four surfaces read that texture and only the studio has a

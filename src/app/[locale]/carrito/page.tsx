@@ -40,12 +40,9 @@ export async function generateMetadata({
  * rendered on the server, and there is nothing here worth prerendering beyond
  * the shell.
  *
- * WHAT CHANGED FROM THE INERT VERSION. It works. Lines, quantities, removal,
- * a real subtotal and a free-shipping meter against the owner-confirmed
- * MX$10,000 threshold. What has NOT changed is the honesty of the money: no
- * shipping figure is printed below the threshold because no rate model exists,
- * and CONTINUE TO PAYMENT stays inert because `paymentAvailable()` is false —
- * `none` is the only registered adapter and it is never configured.
+ * Shipping is included and the free water is listed as a line (owner,
+ * 2026-12-30), so the total here is the total at checkout unless the customer
+ * picks the priority service.
  */
 export default async function CartPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -91,10 +88,8 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
             subtotal: cart.summary.subtotal,
             shipping: cart.summary.shipping,
             shippingFree: bagUi.shippingFree,
-            shippingPending: bagUi.shippingPending,
             total: cart.summary.total,
-            freeShippingRemaining: bagUi.freeShippingRemaining,
-            freeShippingReached: bagUi.freeShippingReached,
+            gift: dict.offer.line,
             checkout: cart.checkout,
             checkoutBusy: cart.checkoutBusy,
             checkoutPending: cart.checkoutPending,
@@ -125,7 +120,7 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
          * stated once more before the step that asks them to accept it.
          */}
         <div className={styles.conditions}>
-          <ShippingNote copy={dict.shipping} localeTag={tag} />
+          <ShippingNote copy={dict.shipping} />
           <ResearchUseNotice
             copy={dict.researchUse}
             href={localizePath(routes.article("uso-exclusivo-en-investigacion"), locale)}

@@ -65,7 +65,7 @@ export function RegisterMatrix({
   const money = (amount: number) => formatPrice({ amount, currency: "MXN" }, localeTag);
   const figure = (p: RegisterPresentation | null) => {
     if (!p) return null;
-    const amount = unit === "pack" ? p.amount : perVial(p.amount, p.vials);
+    const amount = unit === "pack" ? p.amount : (perVial(p.amount, p.vials) ?? p.amount);
     return amount === null ? null : money(amount);
   };
   const packs = new Set(
@@ -93,32 +93,36 @@ export function RegisterMatrix({
 
   return (
     <div className={styles.matrix}>
-      <div className={styles.controls}>
-        <span className={styles.controlLabel} id={unitLabelId}>
-          {copy.unitLabel}
-        </span>
-        <div className={styles.segmented} role="group" aria-labelledby={unitLabelId}>
-          {(
-            [
-              ["pack", copy.perPack],
-              ["vial", copy.perVial],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={styles.segment}
-              aria-pressed={unit === key}
-              onClick={() => setUnit(key)}
-            >
-              {label}
-            </button>
-          ))}
+      {/* Two readings of one price list, so only while a pack holds several
+          vials. Sold by the vial, there is one figure and nothing to switch. */}
+      {uniformPack === 1 ? null : (
+        <div className={styles.controls}>
+          <span className={styles.controlLabel} id={unitLabelId}>
+            {copy.unitLabel}
+          </span>
+          <div className={styles.segmented} role="group" aria-labelledby={unitLabelId}>
+            {(
+              [
+                ["pack", copy.perPack],
+                ["vial", copy.perVial],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={styles.segment}
+                aria-pressed={unit === key}
+                onClick={() => setUnit(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {uniformPack ? (
+            <span className={styles.note}>{copy.packNote.replace("{n}", String(uniformPack))}</span>
+          ) : null}
         </div>
-        {uniformPack ? (
-          <span className={styles.note}>{copy.packNote.replace("{n}", String(uniformPack))}</span>
-        ) : null}
-      </div>
+      )}
 
       {layout.mode === "aligned" ? (
         <>

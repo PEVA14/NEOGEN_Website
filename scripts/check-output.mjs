@@ -155,7 +155,7 @@ const SERVER_ONLY_MARKERS = [
   /* A variant id: only ever produced by the generated catalogue. */
   "semaglutide-5mg",
   "generatedProducts",
-  "generatedPrices",
+  "PRICES",
   /* The discovery assignment map — server-side merchandising data. */
   "owner-confirmed",
 ];

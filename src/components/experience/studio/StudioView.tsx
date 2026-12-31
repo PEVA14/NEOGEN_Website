@@ -46,8 +46,8 @@ const FLAGSHIPS: Record<string, StudioRig> = {
  * The studio's viewfinder — development only.
  *
  * A fixed 4:5 frame (the catalogue's product frame) at a known pixel size, so
- * a capture is deterministic. `?yaw=`, `?exp=`, `?fov=`, `?cy=` and `?cz=`
- * override the rig while iterating; the committed rig is what ships.
+ * a capture is deterministic. `?yaw=`, `?exp=`, `?fov=`, `?cy=`, `?cz=` and
+ * `?ty=` (where it looks) override the rig while iterating; the committed rig is what ships.
  */
 export function StudioView({
   slug,
@@ -64,7 +64,9 @@ export function StudioView({
   model: string | null;
 }) {
   const params = useSearchParams();
-  const flagship = FLAGSHIPS[slug];
+  /* `?rig=neutral` stands a flagship on the shop's light set: the product
+     page's gallery is one set for every product (`capture-presentations`). */
+  const flagship = params.get("rig") === "neutral" ? undefined : FLAGSHIPS[slug];
   /*
    * TWO DEVELOPMENT OVERRIDES, for trying an export before committing to it:
    *
@@ -115,6 +117,7 @@ export function StudioView({
       exposure: num("exp", base.exposure),
       fov: num("fov", base.fov),
       camera: [base.camera[0], num("cy", base.camera[1]), num("cz", base.camera[2])],
+      target: [base.target[0], num("ty", base.target[1]), base.target[2]],
     } satisfies StudioRig;
   }, [entry.rig, params]);
 

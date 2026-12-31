@@ -108,46 +108,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* --- free shipping ------------------------------------------------------- */
+/* --- the free water ------------------------------------------------------ */
 
-.freeShip {
-  border-block-start: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3xs);
-  padding-block-start: var(--space-sm);
-}
-
-.meter {
-  background: var(--neogen-chalk);
-  block-size: 2px;
-  inline-size: 100%;
-  overflow: hidden;
-}
-
-.meterFill {
-  background: var(--ink-secondary);
-  display: block;
-  block-size: 100%;
-  transition: inline-size var(--motion-duration-base) var(--ease-standard);
-}
-
-.freeShip[data-reached="true"] .meterFill {
-  background: var(--status-verified);
-}
-
-.freeShip[data-reached="true"] .freeShipNote {
+.giftMeta,
+.giftPrice {
   color: var(--status-verified-ink);
 }
 
-.freeShipNote {
-  color: var(--ink-muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .meterFill {
-    transition: none;
-  }
+.giftPrice {
+  flex-shrink: 0;
 }
 
 /* --- totals -------------------------------------------------------------- */

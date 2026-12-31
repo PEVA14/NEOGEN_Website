@@ -10,6 +10,9 @@ records why it is the second exception to the static product page.
 
 ## What it does
 
+> Not on the product page since 2026-12-30: `PresentationTable` answers the same
+> question with every price side by side. Kept, unused, until the redesign settles.
+
 A full-width bench on the page's own paper, nearly a screen tall
 (`RibbonBench`). A vial stands against its left edge, half off the page — a
 still, not a 3D scene. Wound round its body is the band, its free end rolled
@@ -94,9 +97,9 @@ WebGL fails after all, an error boundary shows the panel at once.
     unit of more than a word ("mg / 10 ml") goes under its figure. Upright,
     the columns are as wide as the longest figure needs, as many to a line as
     fit.
-  Audited 2026-10-01 on all 85 products at 375, 390, 768, 1024, 1440 and 1920
-  wide (in iframes, the layout only): no overflow, no overlap, nothing into
-  the hairline or the stripe.
+    Audited 2026-10-01 on all 85 products at 375, 390, 768, 1024, 1440 and 1920
+    wide (in iframes, the layout only): no overflow, no overlap, nothing into
+    the hairline or the stripe.
 - **Geometry** (`ribbon.ts`, `layRibbon`): one strip, three parts — a spiral
   round the vial (outermost turn leaving at its back, heading right; upstream
   it passes the front, so on the visible half it is seen wrapped round the
@@ -160,8 +163,8 @@ ends in `scripts/build-vial.py`, over the vial's height.
 below the band (`benchFor`). Everything below is about all the others.
 
 **One still for every other product.** Every product ships in the V5 container: the
-flagships differ only in the label's picture (`reta-v11.glb`, `glow-v8.glb`,
-`ghk-cu-v9.glb` are byte-identical in geometry and materials), and every
+flagships differ only in the label's picture (`reta-v12.glb`, `glow-v9.glb`,
+`ghk-cu-v10.glb` are byte-identical in geometry and materials), and every
 other product is shot on RETA's model (the studio reads `MEDIA.reta.model`).
 The still does not show the label, so a render from any of them is the same
 picture. They also wear one label design, re-lettered, so the band's stripe

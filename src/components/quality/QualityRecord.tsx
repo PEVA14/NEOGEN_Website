@@ -46,7 +46,10 @@ export interface QualityGuides {
 
 export interface QualityPresentation {
   variantId: string;
+  /** "10 mg · 1 vial". */
   label: string;
+  /** "10 mg". */
+  strength: string;
 }
 
 /* A distinct SHAPE per state, so the ledger reads in greyscale. Shared with the
@@ -105,7 +108,7 @@ export function QualityRecord({
      * THE FILE, INSPECTED AS IT IS (owner, finishing pass: "inspecting
      * evidence associated with the specimen", never fabricated). The absence
      * is stated once, as before. Under it, the presentation being bought is
-     * held up to the record — its code, strength and pack, and the count of
+     * held up to the record — its strength and pack, and the count of
      * public documents that name it, which is the resolver's own 0 — and the
      * two pages that explain what such a document is and how NEOGEN binds it
      * close the file. Registration marks frame it as the bench frames its
@@ -114,14 +117,13 @@ export function QualityRecord({
     const inHand = presentations.map((p) => ({
       variantId: p.variantId,
       label: p.label,
+      strength: p.strength,
       documents:
         evidence.presentations.find((e) => e.variantId === p.variantId)?.records.length ?? 0,
     }));
     return (
       <div className={styles.record} data-empty="true">
         <div className={styles.emptyPlate}>
-          <span className={styles.registration} data-corner="tl" aria-hidden="true" />
-          <span className={styles.registration} data-corner="br" aria-hidden="true" />
           <Mono size="2xs" className={styles.panelLabel}>
             {copy.panelLabel}
           </Mono>

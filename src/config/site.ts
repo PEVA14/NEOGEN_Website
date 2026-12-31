@@ -52,10 +52,28 @@ export const siteConfig = {
       national: 7,
       madeToOrder: 14,
     },
-    /** Order total in MXN at or above which shipping is free. */
-    freeShippingThreshold: 10000,
+    /**
+     * Shipping is ALWAYS included (owner, 2026-12-30): NEOGEN pays the standard
+     * service on every order, whatever its size. A customer in a hurry can pay
+     * the difference for a faster one. See `domain/checkout/shipping.ts`.
+     */
+    included: true,
     /** No local pickup. */
     pickup: false,
+  },
+
+  /**
+   * THE FREE WATER (owner, 2026-12-30): one with every vial sold, except with
+   * the waters themselves. Sold on its own too, at the price in
+   * `data/commerce/prices.ts`. Counted in `domain/gift`.
+   */
+  gift: {
+    variantId: "bac-water-3ml",
+    slug: "bac-water",
+    presentation: "3 ml",
+    name: { es: "Agua bacteriostática", en: "Bacteriostatic water" },
+    perUnit: 1,
+    notWith: ["bac-water", "sterile-water", "aa-water"],
   },
 
   /**
@@ -65,11 +83,6 @@ export const siteConfig = {
    * than anyone inventing a value. See docs/NEOGEN_MVP_SCOPE.md.
    */
   tbd: {
-    /**
-     * Rate model. The owner's answer was "unsure, calculated probably", which
-     * is not a rate — so no shipping cost is quoted anywhere yet.
-     */
-    shippingRates: null,
     /** National courier not selected. */
     nationalCourier: null,
     /**
@@ -81,12 +94,6 @@ export const siteConfig = {
     coldChain: null,
     /** Payment processor pending product/regulatory review. Never activate here. */
     paymentProvider: null,
-    /**
-     * Tax handling. IVA is to be INCLUDED in the displayed price once prices
-     * are final, so no tax line is added at checkout — but the prices on the
-     * site today are provisional, so this is not yet settled.
-     */
-    taxHandling: null,
     /** No support email yet; the phone number below is the only channel. */
     supportEmail: null,
   },

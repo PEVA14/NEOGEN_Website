@@ -5,7 +5,7 @@ import type { Parcel } from "../../types";
  *
  * Nothing here is a default for NEOGEN's business: the origin address, the
  * parcel and the Carta Porte codes are the owner's facts, and until they are
- * set the adapter is unconfigured and checkout keeps its free-threshold-only
+ * set the adapter is unconfigured and checkout keeps its included-shipping
  * behaviour. Read on every call, so a test can configure and unconfigure it.
  *
  *   SKYDROPX_MODE              "sandbox" or "live". Explicit, never inferred.

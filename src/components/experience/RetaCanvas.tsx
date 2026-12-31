@@ -30,6 +30,7 @@ import { scrollPace } from "./scrollQuiet";
 import { studioEnvironment } from "./studio/optics";
 import { WORLD_RIGS, type StudioRig } from "./studio/rig";
 import type { SpecimenProbe } from "./specimenProbe";
+import type { StudioLabel } from "./studio/labelText";
 import { VialModel, type PointerState, type StageAnchor } from "./VialModel";
 import type { WorldPalette } from "./worldPalette";
 
@@ -253,6 +254,8 @@ export interface RetaCanvasProps {
   anchor?: RefObject<StageAnchor | null>;
   /** Cursor over the stage. Product page only; absent on touch. */
   pointer?: RefObject<PointerState>;
+  /** Product page: the selected presentation's label (`VialModel`). */
+  label?: StudioLabel;
   /** Product page: where the specimen stands, for its inspection. */
   probe?: RefObject<SpecimenProbe | null>;
   /**
@@ -419,6 +422,7 @@ export function SceneContents({
   anchor,
   pointer,
   probe,
+  label,
   detached = false,
 }: Omit<RetaCanvasProps, "fill" | "onFirstFrame"> & {
   /** A scene built only to be prepared: shows a copy of the vial. */
@@ -481,6 +485,7 @@ export function SceneContents({
         anchor={anchor}
         pointer={pointer}
         probe={probe}
+        label={label}
         detached={detached}
       />
     </>

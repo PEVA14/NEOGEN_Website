@@ -112,6 +112,7 @@ export default async function OrderStatusPage({
         <OrderStatus
           order={order}
           view={view}
+          giftTag={dict.offer.line.tag}
           localeTag={localeTags[locale]}
           showPostalCode={owner}
           helpPhone={{

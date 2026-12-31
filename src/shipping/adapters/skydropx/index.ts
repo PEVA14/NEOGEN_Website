@@ -62,7 +62,7 @@ import type { SkydropxConfig } from "./config";
  * So checkout stops at the FIRST of:
  *   - Skydropx says the quotation is complete;
  *   - the SELECTABLE set — each rate's id, carrier/service and NEOGEN cost,
- *     hence the cheapest, which sets the free-shipping subsidy — has not
+ *     hence the cheapest, which is the included service — has not
  *     changed for QUOTE_STABLE_MS (twice the gap seen between arrivals);
  *   - QUOTE_HARD_TIMEOUT_MS. Then only a set that is ALREADY stable is
  *     offered; a set still changing is a timeout, never a guess at the

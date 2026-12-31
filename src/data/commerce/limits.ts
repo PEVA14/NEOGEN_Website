@@ -3,7 +3,7 @@
  *
  * The bag store, the quantity stepper and the bag page all need these, and all
  * three are client code. Importing them from `./index` pulls
- * `prices.generated.ts` — the whole 147-variant price map — into the browser
+ * `prices.ts` — the whole 147-variant price map — into the browser
  * bundle, which is exactly what was happening before this split.
  *
  * Owner-set: no minimum beyond one pack, and a ceiling of 99 — a provisional

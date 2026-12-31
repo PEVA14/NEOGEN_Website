@@ -1730,7 +1730,7 @@ const PROFILES = {
       priorities: ["documentation", "overlap"],
       size: "largest",
       supplies: true,
-      budget: 40000,
+      budget: 6000,
       horizon: "over-time",
     },
   ),

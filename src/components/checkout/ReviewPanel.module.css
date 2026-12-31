@@ -230,3 +230,8 @@
   line-height: var(--leading-normal);
   max-inline-size: 60ch;
 }
+
+/* The free water: in the table with what was bought, at no charge. */
+.gift td {
+  color: var(--status-verified-ink);
+}

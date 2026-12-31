@@ -74,6 +74,8 @@ export interface OrderFacts {
   /** Stated plainly in both messages. With no processor this is `created`. */
   paymentState: PaymentState;
   lines: readonly { name: string; presentation: string; quantity: number; lineTotal: Money }[];
+  /** What goes in the box for free. Absent on messages queued before 2026-12-30. */
+  gifts?: readonly { name: string; presentation: string; quantity: number }[];
   subtotal: Money;
   shipping: Money;
   total: Money;

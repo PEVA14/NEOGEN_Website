@@ -4,7 +4,7 @@ import type { Money } from "./types";
  * MONEY FORMATTING — deliberately in its own module.
  *
  * Client islands need this (the bag and the commerce block both render
- * prices), and importing it from `./index` would drag `prices.generated.ts`
+ * prices), and importing it from `./index` would drag `prices.ts`
  * — the whole 147-variant price map — into the browser bundle along with it.
  *
  * It is also why the formatter cannot simply be passed down as a prop:

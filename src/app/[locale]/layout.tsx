@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 
+import { BenefitsStrip } from "@/components/commerce/Offer";
 import { FragmentLanding, SiteFooter, SiteHeader } from "@/components/layout";
 import { SkipLink } from "@/components/primitives";
 import { siteConfig } from "@/config/site";
@@ -129,6 +130,7 @@ export default async function LocaleLayout({
         {/* Re-makes a fragment jump the browser resolved against a document
             that had not finished laying out — see the component. */}
         <FragmentLanding />
+        <BenefitsStrip copy={dict.offer} />
         <SiteHeader locale={typedLocale} dict={dict} />
         {/* `tabIndex={-1}` makes the skip-link target programmatically focusable. */}
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">

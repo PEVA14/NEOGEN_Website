@@ -50,14 +50,15 @@ export const TERMS: PolicyBody = {
     {
       heading: "Productos y documentación",
       paragraphs: [
-        "Lo que compras es lo que indican el nombre, la cantidad por vial y el número de viales de la presentación elegida. Las imágenes son ilustrativas.",
+        "Lo que compras es lo que indican el nombre y la cantidad por vial de la presentación elegida. Cada unidad es un vial. Las imágenes son ilustrativas.",
+        "Con cada vial va de regalo un vial de agua bacteriostática de 3 ml, salvo con las aguas del catálogo.",
         "Los certificados y la documentación de validación están disponibles bajo solicitud después de la compra.",
       ],
     },
     {
       heading: "Precios y pago",
       paragraphs: [
-        "Los precios están en pesos mexicanos. Antes de pagar ves el total del pedido, con el envío incluido.",
+        "Los precios están en pesos mexicanos e incluyen IVA. Antes de pagar ves el total del pedido.",
         "Si un precio cambia antes de que registres el pedido, te mostramos el cambio y no se cobra nada hasta que lo confirmes.",
         "El pago se hace con tarjeta a través de un procesador de pagos. NEOGEN no recibe ni guarda el número de tu tarjeta.",
       ],
@@ -72,9 +73,9 @@ export const TERMS: PolicyBody = {
     {
       heading: "Envío y entrega",
       paragraphs: [
-        "Enviamos solo a direcciones dentro de México. El costo y el tiempo estimado aparecen antes de pagar.",
+        "Enviamos solo a direcciones dentro de México. El envío está incluido en todos los pedidos.",
         "Los tiempos son estimaciones, no plazos garantizados. Como referencia, la entrega tarda hasta {nationalDays} días hábiles, o hasta {madeToOrderDays} cuando la presentación se prepara por pedido.",
-        "En pedidos de {freeShipping} o más en productos, el servicio de envío más económico disponible no tiene costo. Si eliges otro, pagas la diferencia.",
+        "Elegimos la paquetería y cubrimos su costo. Si hay un servicio más rápido para tu dirección, puedes elegir el envío prioritario y pagar la diferencia, que ves antes de pagar.",
         "Revisa el paquete al recibirlo. Si llega dañado, incompleto o equivocado, llámanos al {phone}.",
       ],
     },
@@ -148,14 +149,15 @@ export const TERMS: PolicyBody = {
     {
       heading: "Products and documentation",
       paragraphs: [
-        "What you buy is what the name, the amount per vial and the number of vials of the chosen presentation state. Images are illustrative.",
+        "What you buy is what the name and the amount per vial of the chosen presentation state. Each unit is one vial. Images are illustrative.",
+        "Every vial comes with a free 3 ml vial of bacteriostatic water, except the waters in the catalogue.",
         "Certificates and validation documentation are available on request after purchase.",
       ],
     },
     {
       heading: "Prices and payment",
       paragraphs: [
-        "Prices are in Mexican pesos. Before paying you see the order total, with shipping included.",
+        "Prices are in Mexican pesos and include IVA. Before paying you see the order total.",
         "If a price changes before you register the order, we show you the change and nothing is charged until you confirm it.",
         "Payment is by card through a payment processor. NEOGEN does not receive or store your card number.",
       ],
@@ -170,9 +172,9 @@ export const TERMS: PolicyBody = {
     {
       heading: "Shipping and delivery",
       paragraphs: [
-        "We ship only to addresses in Mexico. The cost and the estimated time appear before you pay.",
+        "We ship only to addresses in Mexico. Shipping is included in every order.",
         "Times are estimates, not guaranteed windows. As a guide, delivery takes up to {nationalDays} business days, or up to {madeToOrderDays} when the presentation is made to order.",
-        "On orders with {freeShipping} or more in products, the cheapest available shipping service is free. If you choose another, you pay the difference.",
+        "We choose the carrier and cover its cost. If there is a faster service for your address, you can choose priority shipping and pay the difference, which you see before paying.",
         "Check the package when you receive it. If it arrives damaged, incomplete or wrong, call us on {phone}.",
       ],
     },

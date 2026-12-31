@@ -1,11 +1,10 @@
-import { siteConfig } from "@/config/site";
-
 import { routeForAddress } from "./delivery";
 
 import type { Money } from "@/data/commerce";
 import type {
   DeliveryMethod,
   DeliverySelection,
+  DeliveryTier,
   FrozenQuote,
   MxAddress,
   StoredQuote,
@@ -42,37 +41,55 @@ export function destinationKey(
 }
 
 /**
- * WHAT THE CUSTOMER PAYS — server-authoritative (owner, 2026-10-18).
+ * WHAT THE CUSTOMER PAYS — server-authoritative (owner, 2026-12-30).
  *
- * At or above the free-shipping threshold (MX$10,000 merchandise subtotal,
- * `siteConfig`) NEOGEN subsidises shipping up to the CHEAPEST eligible rate
- * in the quote: that option is free, and a faster one costs the customer
- * only the difference. Below the threshold there is no subsidy and the
- * customer pays the selected rate. The real cost is always kept.
+ * NEOGEN always pays for shipping, up to the CHEAPEST rate in the quote. That
+ * rate is the standard service and costs the customer nothing. The priority
+ * service costs the difference. The real cost is always kept.
  *
- *   Standard 160, Express 430, subtotal ≥ 10,000:
- *     Standard → subsidy 160, customer 0
- *     Express  → subsidy 160, customer 270
+ *   Standard 160, faster 430:
+ *     Standard → NEOGEN 160, customer 0
+ *     Priority → NEOGEN 160, customer 270
  */
-export function shippingSplit(
-  subtotal: Money,
-  cost: Money,
-  cheapest: Money,
-): { subsidy: Money; charge: Money } {
-  const eligible = subtotal.amount >= siteConfig.fulfilment.freeShippingThreshold;
-  const subsidy = eligible ? Math.min(cheapest.amount, cost.amount) : 0;
+export function shippingSplit(cost: Money, cheapest: Money): { subsidy: Money; charge: Money } {
+  const subsidy = Math.min(cheapest.amount, cost.amount);
   return { subsidy: mxn(subsidy), charge: mxn(cost.amount - subsidy) };
 }
 
-/** The customer's charge alone. */
-export function customerShipping(subtotal: Money, cost: Money, cheapest: Money = cost): Money {
-  return shippingSplit(subtotal, cost, cheapest).charge;
+type QuoteOption = NonNullable<StoredQuote["quote"]>["options"][number];
+
+/**
+ * THE TWO SERVICES A CUSTOMER SEES, whatever the number of carriers quoted.
+ *
+ *   standard  the cheapest rate; between equals, the fastest
+ *   priority  the fastest rate, only when the carriers' own estimates say it is
+ *             faster than the standard one; between equals, the cheapest
+ *
+ * An estimate that is missing proves nothing, so it never makes a rate
+ * "priority" and never lets another be sold as faster than it.
+ */
+export function serviceTiers(stored: StoredQuote): {
+  standard: QuoteOption | null;
+  priority: QuoteOption | null;
+} {
+  const options = [...(stored.quote?.options ?? [])];
+  const days = (o: QuoteOption) => o.estimateDays ?? Number.POSITIVE_INFINITY;
+  /* Not a subtraction: Infinity − Infinity is NaN, which is no order at all. */
+  const byDays = (a: QuoteOption, b: QuoteOption) =>
+    days(a) === days(b) ? 0 : days(a) < days(b) ? -1 : 1;
+  const standard =
+    [...options].sort((a, b) => a.cost.amount - b.cost.amount || byDays(a, b))[0] ?? null;
+  if (!standard || standard.estimateDays === null) return { standard, priority: null };
+  const priority =
+    options
+      .filter((o) => days(o) < days(standard))
+      .sort((a, b) => byDays(a, b) || a.cost.amount - b.cost.amount)[0] ?? null;
+  return { standard, priority };
 }
 
-/** The cheapest eligible rate in a stored quote — the subsidy's base. */
-export function cheapestCost(stored: StoredQuote): Money | null {
-  const costs = stored.quote?.options.map((o) => o.cost.amount) ?? [];
-  return costs.length ? mxn(Math.min(...costs)) : null;
+/** Which of the two a selection is. A customer pays for shipping only on priority. */
+export function tierOf(selection: Pick<DeliverySelection, "price">): DeliveryTier {
+  return (selection.price?.amount ?? 0) > 0 ? "priority" : "standard";
 }
 
 /** Is this stored quote for this address, and still fresh enough to offer? */
@@ -86,65 +103,45 @@ export function quoteUsable(
   return Date.parse(stored.quote.expiresAt) > now;
 }
 
-/**
- * The options a customer sees: cheapest first, then fastest, one per
- * carrier and service (a provider can return near-duplicates).
- */
+/** The options a customer sees: the included service, and the faster one if there is one. */
 export function quotedMethods(
   stored: StoredQuote,
   address: Pick<MxAddress, "city" | "state">,
-  subtotal: Money,
 ): DeliveryMethod[] {
-  if (!stored.quote) return [];
-  const cheapest = cheapestCost(stored);
-  if (!cheapest) return [];
+  const { standard, priority } = serviceTiers(stored);
+  if (!standard) return [];
   const route = routeForAddress(address);
-  const seen = new Set<string>();
-  return [...stored.quote.options]
-    .sort(
-      (a, b) => a.cost.amount - b.cost.amount || (a.estimateDays ?? 99) - (b.estimateDays ?? 99),
-    )
-    .filter((o) => {
-      const key = `${o.carrierCode}:${o.serviceCode}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .map((o) => {
-      const split = shippingSplit(subtotal, o.cost, cheapest);
-      return {
-        id: o.rateId,
-        kind: "quoted" as const,
-        route,
-        estimateDays: o.estimateDays,
-        price: split.charge,
-        basis: "quoted" as const,
-        handling: null,
-        label: { carrier: o.carrier, service: o.service },
-        subsidy: split.subsidy,
-      };
-    });
+  const method = (o: QuoteOption, tier: DeliveryTier): DeliveryMethod => ({
+    id: o.rateId,
+    kind: "quoted",
+    tier,
+    route,
+    estimateDays: o.estimateDays,
+    price: shippingSplit(o.cost, standard.cost).charge,
+    handling: null,
+  });
+  return [method(standard, "standard"), ...(priority ? [method(priority, "priority")] : [])];
 }
 
 /**
- * Freeze the chosen rate — or nothing, when the id is not in the stored
- * quote, the quote is for another address, or it is no longer usable.
+ * Freeze the chosen rate — or nothing, when the id is not one of the two
+ * services offered from the stored quote, the quote is for another address, or
+ * it is no longer usable.
  */
 export function selectQuoted(
   stored: StoredQuote | null | undefined,
   rateId: string,
   address: MxAddress,
-  subtotal: Money,
   now: number,
 ): DeliverySelection | null {
   if (!quoteUsable(stored, address, now)) return null;
   const quote = stored!.quote!;
-  const option = quote.options.find((o) => o.rateId === rateId);
-  const cheapest = cheapestCost(stored!);
-  if (!option || !cheapest) return null;
+  const { standard, priority } = serviceTiers(stored!);
+  const option = [standard, priority].find((o) => o?.rateId === rateId);
+  if (!option || !standard) return null;
   /* The subsidy comes from THIS server-side quote's cheapest rate — never
      from anything posted, so no form can enlarge it. */
-  const split = shippingSplit(subtotal, option.cost, cheapest);
+  const split = shippingSplit(option.cost, standard.cost);
   const frozen: FrozenQuote = {
     provider: quote.provider,
     quotationId: quote.quotationId,
@@ -154,7 +151,7 @@ export function selectQuoted(
     service: option.service,
     serviceCode: option.serviceCode,
     cost: option.cost,
-    subsidyBase: cheapest,
+    subsidyBase: standard.cost,
     subsidy: split.subsidy,
     quotedAt: stored!.quotedAt,
     expiresAt: quote.expiresAt,
@@ -171,13 +168,12 @@ export function selectQuoted(
 
 /**
  * IS A SELECTION STILL GOOD AT PLACEMENT? It must be for this address, its
- * quote fresh, and its customer price what the rule gives for the current
- * subtotal (a bag edited across the threshold changes it).
+ * quote fresh, and its price what the rule gives. `reprice` is for a draft
+ * started under the earlier rule, when small orders paid for shipping.
  */
 export function selectionCurrent(
   selection: DeliverySelection,
   address: MxAddress,
-  subtotal: Money,
   now: number,
 ): "ok" | "stale" | "reprice" {
   const q = selection.quote;
@@ -186,35 +182,31 @@ export function selectionCurrent(
   if (now - Date.parse(q.quotedAt) > QUOTE_FRESH_MS || Date.parse(q.expiresAt) <= now) {
     return "stale";
   }
-  const price = customerShipping(subtotal, q.cost, q.subsidyBase);
-  return selection.price?.amount === price.amount ? "ok" : "reprice";
+  const { charge } = shippingSplit(q.cost, q.subsidyBase);
+  return selection.price?.amount === charge.amount ? "ok" : "reprice";
 }
 
 /**
- * RE-QUOTE A STALE SELECTION: the same carrier and service in a fresh quote,
- * at its new cost — and the subsidy recomputed from the FRESH set of
- * eligible rates (the old cheapest may be gone). Null when the service is
- * no longer offered.
+ * RE-QUOTE A STALE SELECTION: the same SERVICE in a fresh quote. Standard is
+ * included whichever carrier it falls to. Priority takes its new price, which
+ * the customer is shown. Null when no faster service is left: a customer who
+ * paid for speed is asked again, never moved to the slower one in silence.
  */
 export function requoteSelection(
   selection: DeliverySelection,
   fresh: StoredQuote,
   address: MxAddress,
-  subtotal: Money,
   now: number,
 ): DeliverySelection | null {
-  const q = selection.quote;
-  if (!q || !fresh.quote) return null;
-  const same = fresh.quote.options.find(
-    (o) => o.carrierCode === q.carrierCode && o.serviceCode === q.serviceCode,
-  );
-  return same ? selectQuoted(fresh, same.rateId, address, subtotal, now) : null;
+  if (!selection.quote) return null;
+  const option = serviceTiers(fresh)[tierOf(selection)];
+  return option ? selectQuoted(fresh, option.rateId, address, now) : null;
 }
 
-/** The same rate, priced by the rule for this subtotal (the threshold moved). */
-export function repriceSelection(selection: DeliverySelection, subtotal: Money): DeliverySelection {
+/** The same rate, priced by the current rule. */
+export function repriceSelection(selection: DeliverySelection): DeliverySelection {
   const q = selection.quote;
   if (!q) return selection;
-  const split = shippingSplit(subtotal, q.cost, q.subsidyBase);
+  const split = shippingSplit(q.cost, q.subsidyBase);
   return { ...selection, price: split.charge, quote: { ...q, subsidy: split.subsidy } };
 }

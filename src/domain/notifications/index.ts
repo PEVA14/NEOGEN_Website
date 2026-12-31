@@ -39,6 +39,11 @@ function factsFor(order: Order): OrderFacts {
       quantity: l.quantity,
       lineTotal: l.lineTotal,
     })),
+    gifts: order.gifts?.map((g) => ({
+      name: g.name,
+      presentation: g.presentation,
+      quantity: g.quantity,
+    })),
     subtotal: order.totals.subtotal,
     shipping: order.totals.shipping,
     total: order.totals.total,

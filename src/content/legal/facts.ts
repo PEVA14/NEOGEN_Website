@@ -1,11 +1,10 @@
 import { siteConfig } from "@/config/site";
-import { formatPrice } from "@/data/commerce/format";
-import { localeTags, type Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 
 /**
  * THE FACTS A LEGAL TEXT STATES, resolved from `config/site.ts`.
  *
- * Same idea as the FAQ's tokens: a policy writes `{freeShipping}`, never the
+ * Same idea as the FAQ's tokens: a policy writes `{nationalDays}`, never the
  * number, so the document and the checkout cannot disagree. The difference is
  * the null half. Some facts only the owner can supply (who the seller legally
  * is, the returns rule); until they exist the token has no value, the draft
@@ -13,7 +12,6 @@ import { localeTags, type Locale } from "@/i18n/config";
  */
 export type LegalFactId =
   | "phone"
-  | "freeShipping"
   | "nationalDays"
   | "madeToOrderDays"
   | "sellerName"
@@ -22,13 +20,9 @@ export type LegalFactId =
   | "venue";
 
 export function legalFacts(locale: Locale): Record<LegalFactId, string | null> {
-  const { contact, fulfilment, legal, market } = siteConfig;
+  const { contact, fulfilment, legal } = siteConfig;
   return {
     phone: contact.phoneDisplay,
-    freeShipping: formatPrice(
-      { amount: fulfilment.freeShippingThreshold, currency: market.currency },
-      localeTags[locale],
-    ),
     nationalDays: String(fulfilment.estimateDays.national),
     madeToOrderDays: String(fulfilment.estimateDays.madeToOrder),
     sellerName: legal.sellerName,

@@ -34,8 +34,8 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
       en: "What exactly does NEOGEN sell?",
     },
     answer: {
-      es: "Compuestos de investigación en presentaciones definidas: {catalogueCount} compuestos publicados, cada uno con su nombre exacto, su cantidad declarada por vial y el número de viales por empaque. No vendemos medicamentos, suplementos ni productos cosméticos.",
-      en: "Research compounds in defined presentations: {catalogueCount} published compounds, each with its exact name, the amount declared per vial and the number of vials per pack. We do not sell medicines, supplements or cosmetic products.",
+      es: "Compuestos de investigación en presentaciones definidas: {catalogueCount} compuestos publicados, cada uno con su nombre exacto y su cantidad declarada por vial. Se venden por vial. No vendemos medicamentos, suplementos ni productos cosméticos.",
+      en: "Research compounds in defined presentations: {catalogueCount} published compounds, each with its exact name and the amount declared per vial. They are sold by the vial. We do not sell medicines, supplements or cosmetic products.",
     },
     links: ["products"],
   },
@@ -177,9 +177,23 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
       en: "How much does shipping cost?",
     },
     answer: {
-      es: "Los pedidos de {freeShipping} o más no pagan envío. Por debajo de ese monto, el checkout no cierra un pedido con un costo de envío que no pueda mostrarte antes de cobrarlo.",
-      en: "Orders of {freeShipping} or more ship at no cost. Below that amount, the checkout will not close an order with a shipping cost it cannot show you before charging it.",
+      es: "Nada: el envío está incluido en todos los pedidos, a todo México y sin mínimo de compra. Si lo necesitas antes, al pagar puedes elegir envío prioritario cuando haya un servicio más rápido para tu dirección; ahí pagas solo la diferencia.",
+      en: "Nothing: shipping is included in every order, anywhere in Mexico, with no minimum. If you need it sooner, you can choose priority shipping at checkout when there is a faster service for your address; you then pay only the difference.",
     },
+  },
+  {
+    id: "free-water",
+    topic: "ordering",
+    status: "approved",
+    question: {
+      es: "¿Mi compra incluye agua bacteriostática?",
+      en: "Does my purchase include bacteriostatic water?",
+    },
+    answer: {
+      es: "Sí. Con cada vial que compras va un vial de agua bacteriostática de 3 ml de regalo. Se agrega solo a tu pedido y no tiene costo. Las aguas del catálogo no incluyen otra de regalo. Si quieres más, por separado cuesta {giftPrice}. Es material de laboratorio, igual que el resto del catálogo.",
+      en: "Yes. Every vial you buy comes with a free 3 ml vial of bacteriostatic water. It is added to your order automatically, at no charge. The waters in the catalogue do not come with another one. If you want more, it costs {giftPrice} on its own. It is laboratory material, like the rest of the catalogue.",
+    },
+    links: ["products"],
   },
   {
     id: "payment-security",
@@ -257,18 +271,6 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     answer: { es: "", en: "" },
     blockedOn:
       "The owner's answer was 'a simple one, +18 for now, maybe in the ToS' — a decision to make a rule, not a rule. It needs the final wording, the place it lives (Terms or its own declaration at checkout), and whether anything verifies it.",
-  },
-  {
-    id: "shipping-rate",
-    topic: "shipping",
-    status: "owner-review",
-    question: {
-      es: "¿Cuál es la tarifa de envío exacta para mi dirección?",
-      en: "What is the exact shipping rate for my address?",
-    },
-    answer: { es: "", en: "" },
-    blockedOn:
-      "No rate model and no national courier. `siteConfig.tbd.shippingRates` and `nationalCourier` are null, and the checkout refuses to quote below the free-shipping threshold rather than guess. Needs a carrier and a rate table, or a flat rate the owner sets.",
   },
   {
     id: "cold-chain",

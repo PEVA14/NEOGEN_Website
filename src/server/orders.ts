@@ -25,6 +25,21 @@ import type { OpRefusal, OpResult, Order } from "@/domain/order";
  */
 
 /**
+ * Hold everything the order needs, or, when that fails, what was PAID FOR.
+ *
+ * A gift never blocks a sale: running out of free water must not stop someone
+ * from buying. `giftShort` then says the promise cannot be kept from the shelf,
+ * and a paid order is flagged so a person sees it.
+ */
+async function holdOrder(order: Order, at: string): Promise<HoldResult & { giftShort?: boolean }> {
+  const store = inventoryStore();
+  const all = await store.hold(order.id, holdLines(order), at);
+  if (all.ok || !order.gifts?.length) return all;
+  const sold = await store.hold(order.id, holdLines({ lines: order.lines }), at);
+  return sold.ok ? { ...sold, giftShort: true } : sold;
+}
+
+/**
  * HOLD STOCK FOR A PAYMENT — before the provider is called.
  *
  * All tracked lines or none. `short` means a tracked SKU has fewer units
@@ -33,11 +48,7 @@ import type { OpRefusal, OpResult, Order } from "@/domain/order";
  */
 export async function holdForPayment(order: Order): Promise<"ok" | "short" | "error"> {
   try {
-    const result: HoldResult = await inventoryStore().hold(
-      order.id,
-      holdLines(order),
-      new Date().toISOString(),
-    );
+    const result = await holdOrder(order, new Date().toISOString());
     if (result.ok) return "ok";
     signal("inventory.short", "info", { orderId: order.id, count: result.short.length });
     return "short";
@@ -64,9 +75,15 @@ async function syncInventory(order: Order): Promise<Order> {
         await store.release(order.id, at);
         return order;
       case "held": {
-        const held = await store.hold(order.id, holdLines(order), at);
-        if (held.ok || attentionReasons(order).includes("stock_short")) return order;
-        signal("inventory.short", "warn", { orderId: order.id, count: held.short.length });
+        const held = await holdOrder(order, at);
+        const giftShort = held.ok && held.giftShort === true && order.state === "paid";
+        if ((held.ok && !giftShort) || attentionReasons(order).includes("stock_short")) {
+          return order;
+        }
+        const missing = held.ok
+          ? (order.gifts ?? []).map((g) => g.variantId)
+          : held.short.map((s) => s.variantId);
+        signal("inventory.short", "warn", { orderId: order.id, count: missing.length });
         const flagged = await mutate(orderRepository(), order.id, (current) =>
           attentionReasons(current).includes("stock_short")
             ? null
@@ -76,7 +93,7 @@ async function syncInventory(order: Order): Promise<Order> {
                   kind: "inventory_short",
                   axis: "inventory",
                   note: "hold_failed",
-                  meta: { skus: held.short.map((s) => s.variantId).join(",") },
+                  meta: { skus: missing.join(",") },
                 },
                 SYSTEM,
                 at,

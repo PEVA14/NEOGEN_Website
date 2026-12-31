@@ -80,8 +80,7 @@ function resolveLinks(
  *
  * WHAT MAKES THIS PAGE DIFFERENT FROM EVERY OTHER SHOP'S FAQ: the answers are
  * assembled from the same values the checkout quotes. The delivery estimates
- * come from `config/site`, the free-shipping threshold from the same constant
- * the bag's meter reads, the catalogue count from the registry. Nothing on
+ * come from `config/site`, the price of the water from the price list, the catalogue count from the registry. Nothing on
  * this page is a copy of a fact that could outlive it.
  *
  * AND WHAT IS NOT HERE. Returns, cancellation, the age rule and the shipping

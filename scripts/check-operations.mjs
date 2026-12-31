@@ -919,6 +919,23 @@ await inventorySuite(memoryInventoryStore, "memory");
     [{ variantId: "reta-10mg", quantity: 3 }],
     "a SKU listed twice is held as one",
   );
+  const water = { variantId: "bac-water-3ml", slug: "bac-water", quantity: 2 };
+  eq(
+    holdLines({ lines: o.lines, gifts: [water] }),
+    [
+      { variantId: "bac-water-3ml", quantity: 2 },
+      { variantId: "reta-10mg", quantity: 2 },
+    ],
+    "the free water comes off the shelf too",
+  );
+  eq(
+    holdLines({
+      lines: [...o.lines, { ...o.lines[0], variantId: "bac-water-3ml", quantity: 1 }],
+      gifts: [water],
+    }).find((l) => l.variantId === "bac-water-3ml").quantity,
+    3,
+    "…added to any water that was bought",
+  );
 }
 
 /* ======================================================================== */

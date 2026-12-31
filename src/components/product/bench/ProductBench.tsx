@@ -9,7 +9,16 @@ import { scaleSizes } from "@/components/vial-transition/SpecimenLayers";
 import { PLATE_SIZES } from "@/content/media";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
+import { useSelectedPresentation } from "@/components/commerce/usePresentation";
+
 import { useArrival } from "../arrival";
+import {
+  ProductGallery,
+  SwapImage,
+  type GalleryCopy,
+  type GalleryMedia,
+  type GalleryView,
+} from "../gallery/ProductGallery";
 import styles from "./ProductBench.module.css";
 
 import type { DiscoveryAreaId } from "@/data/discovery";
@@ -42,13 +51,6 @@ const TOUCHDOWN_MS = { specimen: 760, direct: 140 } as const;
 
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 
-export interface BenchPresentation {
-  /** The variant's id: the value of its radio in the commerce panel. */
-  id: string;
-  /** "5 mg × 10 viales" — the presentation as the price line prints it. */
-  label: string;
-}
-
 /** What stands on the bench: a render (split into set and object), or the drawing. */
 export type BenchSpecimen =
   | { kind: "render"; specimen: Specimen; alt: string }
@@ -60,22 +62,22 @@ export type BenchSpecimen =
  * A flagship is a specimen in a dark world of its own (`ProductStage`). Every
  * other product stands on the bench: the studio its picture was made in,
  * extended across the whole stage — not a picture in a box beside a form.
- * Light stone, the area's own tone in the lamp overhead, the instrument's
- * registration marks and caption rail, and the specimen standing in it.
+ * Light stone, the area's own tone in the lamp overhead, and the specimen
+ * standing in it, with the rest of its gallery below (`ProductGallery`).
  *
  * It is alive the way an object on a bench is, not the way a world is:
  *
  *   ARRIVAL    the specimen lands (the vial transition carries it from the
  *              card) and is SET DOWN: the last millimetres onto the bench,
  *              then its floor, shadow and reflection form from where it
- *              touches, and the marks register. Direct entry: the same,
+ *              touches. Direct entry: the same,
  *              shorter, from the first paint.
  *   RESPONSE   under a cursor it leans, a couple of degrees, on its own base.
  *              A liquid inside keeps its surface level as it does, and
  *              settles when the vial is set down — the one place the
  *              product's form (sold by volume) changes how it behaves.
- *   STATE      the rail reads the presentation the panel has selected, and a
- *              change of presentation sets the specimen down again.
+ *   STATE      its label prints the presentation the panel has selected, and
+ *              a change of presentation sets the specimen down again.
  *   REST       then nothing moves.
  *
  * Images, SVG and CSS: no canvas, no 3D — that is a flagship's.
@@ -84,13 +86,16 @@ export function ProductBench({
   slug,
   areaId,
   specimen,
-  presentations,
+  gallery,
+  galleryCopy,
   children,
 }: {
   slug: string;
   areaId: DiscoveryAreaId | null;
   specimen: BenchSpecimen;
-  presentations: BenchPresentation[];
+  /** The product's pictures, one set per presentation. */
+  gallery: GalleryMedia;
+  galleryCopy: GalleryCopy;
   /** The commerce panel, server-rendered. */
   children: ReactNode;
 }) {
@@ -98,7 +103,8 @@ export function ProductBench({
   const stage = useRef<HTMLDivElement>(null);
   const lean = useRef<HTMLSpanElement>(null);
   const settle = useRef<HTMLSpanElement>(null);
-  const [selected, setSelected] = useState(0);
+  const [selected] = useSelectedPresentation(gallery.presentations.map((p) => p.id));
+  const [view, setView] = useState<GalleryView>("front");
   /** Gives the liquid a push (a set-down); set by the physics effect. */
   const slosh = useRef<(speed: number) => void>(() => undefined);
 
@@ -193,7 +199,7 @@ export function ProductBench({
     window.setTimeout(() => slosh.current(SET_DOWN_SLOSH * 0.6), 120);
   }, [selected]);
 
-  const current = presentations[selected] ?? presentations[0];
+  const current = gallery.presentations.find((p) => p.id === selected) ?? gallery.presentations[0];
   const render = specimen.kind === "render" ? specimen.specimen : null;
 
   /* Where the specimen stands, and where it touches the floor (frame fractions). */
@@ -245,10 +251,9 @@ export function ProductBench({
                 >
                   <span ref={settle} className={styles.settle}>
                     {specimen.kind === "render" ? (
-                      <Image
-                        src={specimen.specimen.specimen}
+                      <SwapImage
+                        src={current?.front ?? specimen.specimen.specimen}
                         alt={specimen.alt}
-                        fill
                         sizes={scaleSizes(PLATE_SIZES, box.w)}
                         className={styles.cutout}
                         priority
@@ -269,31 +274,17 @@ export function ProductBench({
             </ViewTransition>
           </span>
 
-          {/* The instrument's caption: the presentation on the bench now. */}
-          <div className={styles.rail} aria-hidden="true">
-            <span key={current?.id} className={styles.reading}>
-              {current?.label}
-            </span>
-            {presentations.length > 1 ? (
-              <span className={styles.index}>
-                P-{String(selected + 1).padStart(2, "0")} /{" "}
-                {String(presentations.length).padStart(2, "0")}
-              </span>
-            ) : null}
-          </div>
+          <ProductGallery
+            media={gallery}
+            copy={galleryCopy}
+            selected={selected}
+            first="front"
+            view={view}
+            onView={setView}
+          />
         </div>
 
-        <div
-          className={styles.commerce}
-          onChange={(event) => {
-            const input = event.target;
-            if (!(input instanceof HTMLInputElement) || input.type !== "radio") return;
-            const index = presentations.findIndex((p) => p.id === input.value);
-            if (index >= 0) setSelected(index);
-          }}
-        >
-          {children}
-        </div>
+        <div className={styles.commerce}>{children}</div>
       </div>
     </div>
   );

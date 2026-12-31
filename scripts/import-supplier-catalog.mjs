@@ -616,7 +616,8 @@ for (const p of products) {
        we assigned. Null for all but one product today. */
     subtitle: RESOLVED_SUBTITLE[firstCode] ?? null,
     world: flag?.world ?? null,
-    variants: unique.map(({ id, strength, vials }) => ({ id, strength, vials })),
+    /* NEOGEN sells ONE VIAL (owner, 2026-12-30), whatever the source packs. */
+    variants: unique.map(({ id, strength, vials }) => ({ id, strength, vials: vials && 1 })),
   });
 
   for (const v of unique) {
@@ -658,7 +659,7 @@ for (const p of OWNER_RESOLVED) {
     composition: p.composition,
     subtitle: p.subtitle,
     world: p.world,
-    variants: variants.map(({ id, strength, vials }) => ({ id, strength, vials })),
+    variants: variants.map(({ id, strength, vials }) => ({ id, strength, vials: vials && 1 })),
   });
 
   for (const v of variants)
@@ -680,19 +681,12 @@ writeFileSync(
     `import type { Product } from "./types";\n\nexport const generatedProducts: Product[] = ${JSON.stringify(catalog, null, 2)};\n`,
 );
 
-writeFileSync(
-  "src/data/commerce/prices.generated.ts",
-  header(
-    "Retail prices in MXN, computed once at authoring time. The supplier cost they\n * derive from is not in this repository and never reaches the application.",
-  ) +
-    `import type { Money } from "./types";\n\nexport const generatedPrices: Record<string, Money | null> = ${JSON.stringify(
-      Object.fromEntries(
-        commerce.map((c) => [c.id, c.price === null ? null : { amount: c.price, currency: "MXN" }]),
-      ),
-      null,
-      2,
-    )};\n`,
-);
+/*
+ * PRICES ARE NOT WRITTEN HERE. Since 2026-12-30 they are the owner's own list,
+ * kept by hand in `src/data/commerce/prices.ts`, and an import must not be able
+ * to overwrite it. A presentation this run adds has no price until the owner
+ * gives one: `check:catalog` names it.
+ */
 
 console.log(
   `\nemitted ${catalog.length} products / ${catalog.flatMap((p) => p.variants).length} variants`,

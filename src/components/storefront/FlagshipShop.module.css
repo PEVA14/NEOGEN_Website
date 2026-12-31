@@ -108,17 +108,15 @@
     grid-row: 1;
   }
 
-  /* Visually hidden, not removed: the tab must still be named by its product. */
+  /* The product's name is the tab; its world is the line that gives way. */
   .tabName {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    max-inline-size: 100%;
+    white-space: normal;
+    text-align: start;
   }
 
   .tabWorld {
-    grid-column: 1;
+    display: none;
   }
 }
 
@@ -139,22 +137,12 @@
 }
 
 .stage {
+  position: relative;
+  align-self: start;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #e4e0d7;
   animation: stage-in var(--motion-duration-slow) var(--ease-standard) both;
-}
-
-/*
- * Square beside the counter, so the plate and the purchase column share a
- * height instead of the plate towering over it; landscape on a phone, so the
- * counter starts near the fold.
- */
-.stage > * {
-  aspect-ratio: 1 / 1;
-}
-
-@media (max-width: 63.99rem) {
-  .stage > * {
-    aspect-ratio: 5 / 4;
-  }
 }
 
 @keyframes stage-in {
@@ -341,14 +329,6 @@
 .shippingMark {
   inline-size: 0.625rem;
   block-size: 0.625rem;
-  border: 1px solid currentColor;
-}
-
-.shipping[data-reached] {
-  color: var(--ink-primary);
-}
-
-.shipping[data-reached] .shippingMark {
   background: currentColor;
 }
 

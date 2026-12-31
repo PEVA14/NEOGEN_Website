@@ -91,8 +91,8 @@ export const ARTICLES: readonly Article[] = [
           {
             term: { es: "Presentación", en: "Presentation" },
             definition: {
-              es: "La cantidad declarada en cada vial y el número de viales por empaque. Es el dato que define lo que se compra.",
-              en: "The amount declared in each vial and the number of vials per pack. It is the figure that defines what is being bought.",
+              es: "La cantidad declarada en cada vial. Es el dato que define lo que se compra.",
+              en: "The amount declared in each vial. It is the figure that defines what is being bought.",
             },
           },
           {

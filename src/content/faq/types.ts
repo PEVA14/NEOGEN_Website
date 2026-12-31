@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/config";
  *
  * THE HARD PART OF AN FAQ IS NOT WRITING IT. It is refusing to write the four
  * or five entries whose answers nobody has decided yet — returns, cancellation
- * windows, the age rule, the shipping rate below the free threshold. Those
+ * windows, the age rule, returns. Those
  * questions are exactly the ones a customer most wants answered, which is
  * precisely why an invented answer does the most damage.
  *
@@ -42,8 +42,8 @@ export type FaqValueId =
   | "nationalDays"
   /** Business days for a made-to-order presentation. */
   | "madeToOrderDays"
-  /** The free-shipping threshold, formatted as currency. */
-  | "freeShipping"
+  /** What the free water costs on its own, formatted as currency. */
+  | "giftPrice"
   /** The one contact number, formatted for reading. */
   | "phone"
   /** How many compounds the catalogue publishes. */

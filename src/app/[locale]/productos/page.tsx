@@ -8,12 +8,14 @@ import {
   type StoreArea,
 } from "@/components/catalog/Storefront";
 import { HideWhileSearching } from "@/components/catalog/StoreSearch";
-import { ResearchUseNotice, ShippingNote } from "@/components/commerce";
+import { OfferNote, ResearchUseNotice, ShippingNote } from "@/components/commerce";
 import { PageTransition } from "@/components/vial-transition/PageTransition";
 import { routes } from "@/config/routes";
+import { siteConfig } from "@/config/site";
 import { worldIds } from "@/config/worlds";
 import { commerceStill } from "@/content/media";
 import { isPublishable, products, publishedProducts } from "@/data/catalog";
+import { formatPrice, getPrices } from "@/data/commerce";
 import { publicAreas } from "@/data/discovery";
 import { isLocale, localeTags } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
@@ -135,6 +137,9 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
     areas: String(areas.length),
   });
 
+  const water = (await getPrices([siteConfig.gift.variantId])).get(siteConfig.gift.variantId);
+  const giftPrice = water ? formatPrice(water, localeTags[locale]) : null;
+
   return (
     <PageTransition>
       <StoreMasthead
@@ -154,7 +159,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
         resultsId={RESULTS_ID}
         conditions={
           <>
-            <ShippingNote copy={dict.shipping} localeTag={localeTags[locale]} />
+            <OfferNote copy={dict.offer} giftPrice={giftPrice} />
+            <ShippingNote copy={dict.shipping} />
             <ResearchUseNotice
               copy={dict.researchUse}
               href={localizePath(routes.article("uso-exclusivo-en-investigacion"), locale)}

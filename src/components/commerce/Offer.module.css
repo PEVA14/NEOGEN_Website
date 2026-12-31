@@ -1,0 +1,205 @@
+/*
+ * WHAT EVERY PURCHASE INCLUDES. Quiet Mode, neutral: an offer is a fact about
+ * the shop, not about a product, so it never takes a world's colour.
+ */
+
+/* --- the strip above the header ------------------------------------------ */
+
+/* Not sticky: it is read once, then gives its line back to the page. Its height
+   is a token because the hero fills exactly what is left of the screen. */
+.strip {
+  align-items: center;
+  background-color: var(--neogen-charcoal);
+  border-block-end: 1px solid color-mix(in oklab, var(--neogen-paper) 14%, transparent);
+  color: var(--neogen-paper);
+  display: flex;
+  justify-content: center;
+  min-block-size: var(--benefits-height);
+  padding-inline: var(--gutter);
+}
+
+.stripList {
+  display: flex;
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stripItem + .stripItem {
+  border-inline-start: 1px solid color-mix(in oklab, var(--neogen-paper) 32%, transparent);
+  margin-inline-start: var(--space-sm);
+  padding-inline-start: var(--space-sm);
+}
+
+.full {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .full {
+    display: inline;
+  }
+
+  .short {
+    display: none;
+  }
+
+  .stripItem + .stripItem {
+    margin-inline-start: var(--space-md);
+    padding-inline-start: var(--space-md);
+  }
+}
+
+/* --- the homepage band ---------------------------------------------------- */
+
+.band {
+  background-color: var(--surface-base);
+  color: var(--ink-primary);
+  padding-block: var(--section-pad-record);
+}
+
+.eyebrow {
+  color: var(--ink-muted);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-stretch: var(--font-stretch-display);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-snug);
+  margin-block: var(--space-2xs) var(--space-lg);
+  text-wrap: balance;
+}
+
+.panels {
+  border-block: 1px solid var(--border-default);
+  display: grid;
+}
+
+.panel {
+  padding-block: var(--space-lg);
+}
+
+.panel + .panel {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.giftPanel {
+  align-items: start;
+  display: flex;
+  gap: var(--space-lg);
+  justify-content: space-between;
+}
+
+.giftText {
+  min-inline-size: 0;
+}
+
+.figure {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-stretch: var(--font-stretch-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+}
+
+.panelTitle {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin-block-start: var(--space-sm);
+}
+
+.body {
+  color: var(--ink-secondary);
+  margin-block-start: var(--space-2xs);
+  max-inline-size: 44ch;
+  text-wrap: pretty;
+}
+
+.value {
+  color: var(--ink-muted);
+  margin-block-start: var(--space-sm);
+}
+
+.vial {
+  block-size: auto;
+  flex: none;
+  inline-size: clamp(5rem, 3.5rem + 6vw, 8rem);
+}
+
+@media (min-width: 60rem) {
+  .panels {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .panel {
+    padding-block: var(--space-xl);
+  }
+
+  .panel + .panel {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--border-default);
+    padding-inline-start: var(--space-xl);
+  }
+}
+
+/* --- beside the price ------------------------------------------------------ */
+
+.note {
+  border: 1px solid var(--border-default);
+  display: grid;
+  list-style: none;
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+}
+
+.noteItem {
+  align-items: center;
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.noteItem + .noteItem {
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.notePlate {
+  align-items: center;
+  block-size: 3rem;
+  display: flex;
+  flex: none;
+  inline-size: 2.25rem;
+  justify-content: center;
+}
+
+.noteVial {
+  block-size: 100%;
+  inline-size: auto;
+}
+
+.noteFigure {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-stretch: var(--font-stretch-display);
+}
+
+.noteText {
+  color: var(--ink-secondary);
+  display: grid;
+  font-size: var(--text-xs);
+  gap: 0.1rem;
+  line-height: var(--leading-snug);
+}
+
+.noteText strong {
+  color: var(--ink-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}

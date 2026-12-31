@@ -50,23 +50,13 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    * label design again. Its label has UVs and a 2048² sheet;
    * the preparation step is `--jpeg 92` and nothing else.
    *
-   * ITS PRINTED LABEL IS A MOCK-UP, AND IT IS NOT PUBLISHABLE COPY. It reads
-   * "RETATRUTIDE · 70 MG · INJECTABLE PEPTIDE • 99% PURITY · SUBCUTANEOUS USE",
-   * with a lot number, an expiry date, a storage instruction and a US flag.
-   * Routes of administration for human use; a purity figure, lot and expiry no
-   * record supports; a strength the catalogue does not sell (5–60 MG); a
-   * storage condition nobody has determined; an origin nobody has stated.
-   *
-   * It ships anyway, on purpose: the owner is designing the packaging and
-   * asked to see the artwork in place while it is still a draft (2026-09-21).
-   * THE SITE IS NOT PUBLIC — no domain, no processor, classification review
-   * outstanding — so nobody is reading it but the owner.
-   *
-   * It is declared in `DEMO_ARTWORK` below, which is what keeps it from
-   * becoming permanent by inattention: `check:media` names it on every run,
-   * and it is a launch blocker in `PROJECT_STATE.md` §6. One command puts a
-   * compliant label on the same geometry when the draft is settled —
-   * `public/models/README.md`, "the printed strip, replaced".
+   * THE LABEL IS SET FROM THE REGISTRY (2026-12-30). Until `reta-v11.glb`
+   * the three flagships wore the packaging draft: 70 MG on a product sold
+   * from 5 to 60 mg, and a purity figure, a route of use, a lot, an expiry, a
+   * storage line and a flag that no record supports. From v12 they wear the
+   * sheet every other product wears (`studio/label.ts`, `drawSheetLabel`), and
+   * the product page re-letters it to the presentation selected. The draft
+   * models stay on disk, unserved.
    *
    * `reta-v2.glb` STAYS: it is the canonical container every non-flagship
    * product is rendered on, and the label geometry `studio/label.ts` is
@@ -80,7 +70,7 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    * which is why this is null rather than a rough render.
    */
   reta: {
-    model: "/models/reta-v11.glb",
+    model: "/models/reta-v12.glb",
     /*
      * THE STUDIO STILL (prototype, 2026-09-18, awaiting owner approval).
      *
@@ -105,59 +95,10 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
      * flagship rigs; GLOW and GHK-Cu were re-captured with it (v5).
      */
     studio: {
-      src: "/images/products/reta/studio-v14.jpg",
+      src: "/images/products/reta/studio-v15.jpg",
       alt: {
         es: "Vial RETA de NEOGEN: render de estudio del modelo 3D, etiqueta al frente, sobre fondo azul oscuro.",
         en: "NEOGEN RETA vial: studio render of the 3D model, label facing forward, on a dark blue background.",
-      },
-      width: 1600,
-      height: 2000,
-    },
-  },
-
-  /*
-   * SEMAGLUTIDE — the NEUTRAL studio prototype (2026-09-18, awaiting owner
-   * approval; not yet propagated).
-   *
-   * No model of its own: it ships in the canonical NEOGEN container, whose
-   * real geometry is `reta-v2.glb` (owner, 2026-09-18). Rendered by NEUTRAL_RIG
-   * with a label drawn from its registry name and presentation range in the
-   * real RETA label's layout (`components/experience/studio/label.ts`).
-   *
-   * v5 (2026-09-20): the drawn label now prints the brand LOCKUP — the mark and
-   * NEOGEN / PEPTIDES, from `public/branding/` — where it used to set the word
-   * "NEOGEN" in the site's face, at a size the still can actually carry. The flagships already carried the lockup in
-   * their baked artwork; this is what closes the gap for every product that
-   * wears a generated label.
-   */
-  /*
-   * SEMAGLUTIDE — the generic-product still, on the V4 crimp-top under
-   * NEUTRAL_RIG. Bright-field: the glass is defined by thin dark contours from
-   * refraction-only flags, the cap by black negative fill (`rig.ts`).
-   *
-   * IT WEARS THE OWNER'S OWN LABEL ARTWORK, re-lettered (owner, 2026-09-22:
-   * "swap the name and strength, keep the design"). `relabel-sheet.mjs` takes
-   * the V4 sheet and replaces exactly two lines — the compound name and the
-   * presentation — measured off the artwork so they land on the same baselines
-   * in the same colour; everything else is the design as drawn. The result is
-   * baked into `semaglutide-v5.glb`, which is the V4 container carrying that
-   * sheet. Shot STRAIGHT ON (owner, 2026-09-22: "center the render so it goes
-   * straight forward"): `yaw=0` overrides the rig's −0.17 turn, and at 0 the
-   * label paper is centred on the vial's axis to the pixel. Re-capture with:
-   *
-   *   node scripts/capture-studio.mjs semaglutide --name studio-v<N+1> \
-   *     --query "model=/models/semaglutide-v5.glb&label=printed&yaw=0"
-   *
-   * The rest of that artwork is still the RETA mock-up — a route of
-   * administration, a purity figure, a lot, an expiry, a storage line and a
-   * flag — so the still is declared in `DEMO_ARTWORK` below.
-   */
-  semaglutide: {
-    studio: {
-      src: "/images/products/semaglutide/studio-v14.jpg",
-      alt: {
-        es: "Vial de Semaglutide de NEOGEN: render de estudio del envase NEOGEN, etiqueta al frente, sobre fondo neutro.",
-        en: "NEOGEN Semaglutide vial: studio render of the NEOGEN container, label facing forward, on a neutral background.",
       },
       width: 1600,
       height: 2000,
@@ -169,19 +110,14 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
    * (2026-09-25). Until then it was the owner's export on the wide jar
    * (`ghk-cu.glb`, 2026-09-19) with its own artwork.
    *
-   * Owner, 2026-09-25: "put the label from the newest vial, just change the
-   * name but keep everything else the same". `relabel-sheet.mjs` replaced the
-   * name with GHK-Cu and — because the catalogue sells 50 and 100 mg, not the
-   * sheet's 70 — the strength with "50 – 100 MG". Everything else is the V4
-   * artwork as drawn, so it is declared in `DEMO_ARTWORK` below. Sheet:
-   * `3d assets/ghk-cu-label.png`.
+   * Since 2026-12-30 its label is set from the registry, as RETA's is (above).
    */
   "ghk-cu": {
-    model: "/models/ghk-cu-v9.glb",
+    model: "/models/ghk-cu-v10.glb",
     /* Its own vial on the copper rig (GHK_RIG): a neutral key so the label
        stays true, and copper laid down the right edge of the glass. */
     studio: {
-      src: "/images/products/ghk-cu/studio-v10.jpg",
+      src: "/images/products/ghk-cu/studio-v11.jpg",
       alt: {
         es: "Vial GHK-Cu de NEOGEN: render de estudio del modelo 3D, etiqueta al frente, sobre fondo cobre oscuro.",
         en: "NEOGEN GHK-Cu vial: studio render of the 3D model, label facing forward, on a dark copper background.",
@@ -192,22 +128,18 @@ export const MEDIA: Readonly<Record<string, Partial<SourceMedia>>> = {
   },
 
   /*
-   * GLOW — the V4 crimp-top wearing the RETA label design with only the name
-   * re-lettered (2026-09-25; before, the jar export `glow.glb`). GLOW is sold
-   * only as 70 mg, which is what the sheet already prints, so the strength is
-   * the artwork's own lettering (`relabel-sheet.mjs` without `--line`). Sheet:
-   * `3d assets/glow-label.png`. Declared in `DEMO_ARTWORK`. Inside the amber
-   * world.
+   * GLOW — one presentation, 70 mg. Its label is set from the registry, as
+   * RETA's is (above). Inside the amber world.
    *
    * All three flagships ship a model; the rest of the catalogue is shot on the
    * shared container (`catalogueStills.ts`).
    */
   glow: {
-    model: "/models/glow-v8.glb",
+    model: "/models/glow-v9.glb",
     /* Its own vial on the amber rig (GLOW_RIG): the pool behind the glass lights
        it from behind, and the cap takes the world's gold. */
     studio: {
-      src: "/images/products/glow/studio-v9.jpg",
+      src: "/images/products/glow/studio-v10.jpg",
       alt: {
         es: "Vial GLOW de NEOGEN: render de estudio del modelo 3D, etiqueta al frente, sobre fondo ámbar oscuro.",
         en: "NEOGEN GLOW vial: studio render of the 3D model, label facing forward, on a dark amber background.",
@@ -238,48 +170,4 @@ export const DEMO_ARTWORK: readonly {
   image?: string;
   says: string;
   why: string;
-}[] = [
-  {
-    image: "/images/products/semaglutide/studio-v14.jpg",
-    says:
-      "SEMAGLUTIDE · 5 – 30 MG (correct) over the RETA mock-up's remaining lines: " +
-      "INJECTABLE PEPTIDE • 99% PURITY · SUBCUTANEOUS USE · LOT NUMBER 064 · " +
-      "EXP 12/2028 · REFRIGERATE 2-8°C · US flag",
-    why:
-      "The name and presentation were re-lettered from the registry; everything else " +
-      "is still the RETA draft artwork and belongs to no Semaglutide record. Replace " +
-      "when the label design is finalised - `relabel-sheet.mjs`, then " +
-      "`prepare-model.mjs --label`.",
-  },
-  ...(["/models/glow-v8.glb", "/images/products/glow/studio-v9.jpg"] as const).map((src) => ({
-    [src.endsWith(".glb") ? "model" : "image"]: src,
-    says:
-      "GLOW · 70 MG (correct: GLOW is sold as 70 mg) over the RETA mock-up's remaining " +
-      "lines: INJECTABLE PEPTIDE • 99% PURITY · SUBCUTANEOUS USE · LOT NUMBER 064 · " +
-      "EXP 12/2028 · REFRIGERATE 2-8°C · US flag",
-    why:
-      "Only the name was re-lettered (owner, 2026-09-25); the rest is the RETA draft " +
-      "artwork and belongs to no GLOW record. Replace with the finalised label design.",
-  })),
-  ...(["/models/ghk-cu-v9.glb", "/images/products/ghk-cu/studio-v10.jpg"] as const).map((src) => ({
-    [src.endsWith(".glb") ? "model" : "image"]: src,
-    says:
-      "GHK-Cu · 50 – 100 MG (correct) over the RETA mock-up's remaining lines: " +
-      "INJECTABLE PEPTIDE • 99% PURITY · SUBCUTANEOUS USE · LOT NUMBER 064 · " +
-      "EXP 12/2028 · REFRIGERATE 2-8°C · US flag",
-    why:
-      "The name and strength were re-lettered (owner, 2026-09-25); the rest is the RETA " +
-      "draft artwork and belongs to no GHK-Cu record. Replace with the finalised label design.",
-  })),
-  {
-    model: "/models/reta-v11.glb",
-    says:
-      "RETATRUTIDE · 70 MG · INJECTABLE PEPTIDE • 99% PURITY · SUBCUTANEOUS USE · " +
-      "LOT NUMBER 064 · EXP 12/2028 · REFRIGERATE 2-8°C · US flag",
-    why:
-      "Routes of administration for human use; a purity figure, lot and expiry no " +
-      "record supports; a strength the catalogue does not sell (5-60 MG); a storage " +
-      "condition and an origin nobody has confirmed. Owner is iterating on the " +
-      "packaging (2026-09-21); replace the strip before the site is public.",
-  },
-];
+}[] = [];

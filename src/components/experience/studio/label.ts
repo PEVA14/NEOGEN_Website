@@ -1,5 +1,9 @@
 import { CanvasTexture, SRGBColorSpace, type Texture } from "three";
 
+import type { StudioLabel } from "./labelText";
+
+export type { StudioLabel } from "./labelText";
+
 /**
  * A NEOGEN LABEL, DRAWN FROM REGISTRY DATA — for products that share the
  * canonical container (`reta-v2.glb`) but have no printed label artwork of their
@@ -31,13 +35,6 @@ import { CanvasTexture, SRGBColorSpace, type Texture } from "three";
  * range. The RETA label's "[LOT] [PRODUCT ID] [FORMAT]" placeholders are left
  * out — there is no lot to print.
  */
-
-export interface StudioLabel {
-  /** The registry name, printed as the label's headline. */
-  name: string;
-  /** The secondary line — the presentation range, e.g. "5 mg – 30 mg". */
-  line: string;
-}
 
 const SHEET = 2048;
 const STRIP = 458;
@@ -428,7 +425,7 @@ export function drawSheetLabel(label: StudioLabel, family: string): Texture {
   /* The name, on one line while it stays large; otherwise broken in two —
      before a "+" or a bracket where there is one, else where the lines come
      out most even — growing upward from the same baseline. */
-  const name = label.name.toUpperCase();
+  const name = label.verbatim ? label.name : label.name.toUpperCase();
   const WIDTH = 1372;
   let lines = [name];
   let size = sizeFor(name, 500, 108, 0.06, WIDTH);

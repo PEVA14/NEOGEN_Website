@@ -88,7 +88,7 @@ export async function renderAreaPage({
   const presentationLabel = (product: Product, variantId: string | null) => {
     const variant = product.variants.find((v) => v.id === variantId);
     return variant
-      ? `${formatStrength(variant.strength)}${variant.vials ? ` × ${variant.vials}` : ""}`
+      ? `${formatStrength(variant.strength)}${variant.vials ? ` · ${dict.products.card.pack.replace("{n}", String(variant.vials))}` : ""}`
       : dict.quality.record.compoundLevel;
   };
 

@@ -52,7 +52,7 @@ export interface CardDetails {
   composition: string | null;
   /** Every presentation, with its pack price where one is set. */
   ladder: readonly { label: string; price: string | null }[];
-  /** "10 viales por empaque". */
+  /** "1 vial". */
   pack: string | null;
   /** Unit price of the cheapest pack — "$390 por vial". */
   perVial: string | null;
@@ -204,11 +204,7 @@ export function ProductCard({
    * catalogue.
    */
   const image =
-    variant === "store"
-      ? commerceStill(slug, locale)
-      : still.kind === "image"
-        ? still.image
-        : null;
+    variant === "store" ? commerceStill(slug, locale) : still.kind === "image" ? still.image : null;
   const Heading = `h${headingLevel}` as "h2" | "h3";
   /* A studio still that has been split into set + object. Never a
      photograph: only renders are split. */

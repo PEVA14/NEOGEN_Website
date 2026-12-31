@@ -58,14 +58,14 @@ import {
 import {
   cheapestPresentation,
   perVial,
-  reachesThreshold,
   registerLayout,
   REGISTER_MAX_COLUMNS,
 } from "../src/domain/storefront/index.ts";
-import { generatedPrices } from "../src/data/commerce/prices.generated.ts";
+import { PRICES } from "../src/data/commerce/prices.ts";
 import { AVAILABILITY } from "../src/data/commerce/availability.ts";
 import { getAvailability, getPrices, ORDER_LIMITS } from "../src/data/commerce/index.ts";
 import { routes } from "../src/config/routes.ts";
+import { siteConfig } from "../src/config/site.ts";
 import { locales } from "../src/i18n/config.ts";
 import { localizePath } from "../src/i18n/routing.ts";
 
@@ -128,7 +128,24 @@ for (const p of products.filter((p) => !isPublishable(p))) {
   if (p.variants.some((v) => v.vials !== null)) fail("publishability is inconsistent", p.slug);
 }
 
+/* ---- the free water ---------------------------------------------------- */
+
+{
+  const { variantId, slug, presentation, notWith } = siteConfig.gift;
+  const water = products.find((p) => p.slug === slug);
+  const vial = water?.variants.find((v) => v.id === variantId);
+  if (!vial) fail("the free water is not in the catalogue", variantId);
+  else if (formatStrength(vial.strength) !== presentation)
+    fail("the free water is described with another size", presentation);
+  if (!PRICES[variantId]) fail("the free water has no price of its own", variantId);
+  for (const s of notWith)
+    if (!products.some((p) => p.slug === s)) fail("a water without a gift is unknown", s);
+}
+
 /* ---- prices ------------------------------------------------------------ */
+
+/** Shown and not sold: missing from the owner's price list of 2026-12-30. */
+const UNPRICED = new Set(["dermorphin-10mg"]);
 
 const prices = await getPrices(products.flatMap((p) => p.variants.map((v) => v.id)));
 
@@ -137,19 +154,23 @@ for (const p of products) {
     const money = prices.get(v.id);
     if (money === undefined) fail("variant unknown to the commerce layer", v.id);
     if (money === null) {
-      // Legitimate only while the presentation is unconfirmed — a variant we
-      // can describe but not sell.
-      if (v.vials !== null) fail("sellable variant has no price", v.id);
+      // Legitimate while the presentation is unconfirmed, or when the owner's
+      // list has no price for it: named here, so that a price that goes missing
+      // by accident still fails.
+      if (v.vials !== null && !UNPRICED.has(v.id)) fail("sellable variant has no price", v.id);
       continue;
     }
     if (v.vials === null) fail("unsellable variant carries a price", v.id);
+    if (UNPRICED.has(v.id)) fail("now priced: take it off UNPRICED", v.id);
+    // Prices are per vial. A pack of ten at one of them sells nine for free.
+    if (v.vials !== null && v.vials !== 1) fail("not sold by the vial", `${v.id} × ${v.vials}`);
     if (money.currency !== "MXN") fail("price is not in MXN", `${v.id} ${money.currency}`);
     if (!Number.isInteger(money.amount) || money.amount <= 0) {
       fail("malformed price", `${v.id} = ${JSON.stringify(money)}`);
     }
     // A sanity band, not a business rule: catches an FX or markup slip by an
     // order of magnitude, which is the way this has failed before.
-    if (money.amount < 100 || money.amount > 200_000)
+    if (money.amount < 50 || money.amount > 20_000)
       fail("price out of band", `${v.id} = ${money.amount}`);
   }
 
@@ -749,12 +770,7 @@ for (const area of AREAS) {
     "no unit price without both sides",
   );
   check(perVial(1000, 0) === null, "a zero-vial pack has no unit price");
-  check(reachesThreshold(10000, 10000), "the free-shipping threshold is inclusive");
-  check(!reachesThreshold(9999, 10000), "below the threshold does not reach it");
-  check(
-    !reachesThreshold(null, 10000) && !reachesThreshold(20000, null),
-    "unknowns never reach it",
-  );
+  check(perVial(1000, 1) === null, "a single vial has no second price to print");
 
   const pres = (label, mg, amount, vials = 10) => ({ label, mg, amount, vials });
   const item = (slug, list) => ({ slug, presentationList: list });
@@ -795,7 +811,7 @@ for (const area of AREAS) {
   );
 
   /* The real registries: every aligned cell is that variant's registry price. */
-  const price = (id) => generatedPrices[id]?.amount ?? null;
+  const price = (id) => PRICES[id]?.amount ?? null;
   for (const area of publicAreas()) {
     const rows = productsInAreaForCheck(area.id)
       .filter(isPublishable)

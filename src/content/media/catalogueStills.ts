@@ -2,8 +2,8 @@ import type { SourceMedia } from "./types";
 
 /**
  * EVERY PRODUCT SHOT ON THE NEOGEN CONTAINER (owner, 2026-12-22: "we need
- * renders for the whole catalogue") — all but the flagships and Semaglutide,
- * which have models of their own (`registry.ts`).
+ * renders for the whole catalogue") — all but the flagships, which have models
+ * of their own (`registry.ts`).
  *
  * One container, one rig, one camera, turned straight on: only the label
  * differs, and it is set from the registry (`drawSheetLabel`). So one version
@@ -25,6 +25,7 @@ export const PAD = 6;
 
 /** slug → the name printed on the label. */
 export const CATALOGUE_STILLS: Readonly<Record<string, string>> = {
+  semaglutide: "Semaglutide",
   tirzepatide: "Tirzepatide",
   cagrilintide: "Cagrilintide",
   survodutide: "Survodutide",

@@ -10,7 +10,9 @@ import { Mono } from "@/components/typography";
 import { ORDER_LIMITS } from "@/data/commerce/limits";
 import { formatPrice } from "@/data/commerce/format";
 import { useBag } from "@/domain/bag";
+import { giftUnits } from "@/domain/gift";
 
+import { PackageContents, type PackageContentsCopy, type PackageGift } from "./PackageContents";
 import styles from "./AddToBag.module.css";
 
 import type { Availability, Money } from "@/data/commerce";
@@ -18,8 +20,10 @@ import type { Availability, Money } from "@/data/commerce";
 export interface AddToBagVariant {
   variantId: string;
   presentation: string;
+  /** This presentation's vial, cut out: what the package list pictures. */
+  image?: string | null;
   /**
-   * What one pack holds — "× 10 viales". Shown under the price and carried
+   * What one pack holds — "· 1 vial". Shown under the price and carried
    * into the bag line, because the price is for the pack, not for one vial.
    */
   pack?: string | null;
@@ -30,7 +34,15 @@ export interface AddToBagVariant {
 export interface AddToBagCopy {
   variantLabel: string;
   quantityLabel: string;
+  /** "Precio" for one vial, "Total" once there are more. */
   priceLabel: string;
+  totalLabel: string;
+  /** "por vial". */
+  perVial: string;
+  /** "IVA incluido". */
+  tax: string;
+  /** For a presentation the catalogue lists without a price. */
+  noPrice: string;
   add: string;
   added: string;
   /** Rendered instead of the button when purchasing is switched off. */
@@ -42,15 +54,15 @@ export interface AddToBagCopy {
 }
 
 /**
- * PRESENTATION → QUANTITY → PRICE → ADD TO BAG.
+ * PRESENTATION → PRICE → QUANTITY + ADD TO BAG → WHAT IT INCLUDES.
  *
  * The commerce block, and the only client island on a product page. It owns
  * the selected presentation because price and availability both follow from it
  * — a server component cannot express "the price of whichever one you picked".
  *
- * PRICE IS THE LOUDEST THING HERE. It is set at display scale next to a
- * charcoal button, because this is the moment the page asks for a decision and
- * the previous version buried the figure in a row of mono labels.
+ * EVERY PRESENTATION SHOWS ITS OWN PRICE, so comparing them takes no taps. The
+ * selected one's TOTAL is the loudest thing here: for the quantity chosen,
+ * with the price of one vial beside it.
  *
  * `enabled` is the master switch, passed from the server so the decision is
  * made once (`paymentAvailable()`) rather than re-derived in the browser.
@@ -64,6 +76,8 @@ export function AddToBag({
   copy,
   enabled,
   localeTag,
+  gift,
+  contents,
 }: {
   slug: string;
   name: string;
@@ -76,6 +90,9 @@ export function AddToBag({
    * 147 prices to the browser.
    */
   localeTag: string;
+  /** The free water that comes with each vial; null where none does. */
+  gift: PackageGift | null;
+  contents: PackageContentsCopy;
 }) {
   const groupId = useId();
   const [selectedId, setSelectedId] = useState(variants[0]?.variantId ?? "");
@@ -115,6 +132,10 @@ export function AddToBag({
   const markRef = useRef<HTMLSpanElement>(null);
   useIndicator(optionsRef, markRef, "label:has(input:checked)", selectedId);
 
+  const total: Money | null = selected?.price
+    ? { ...selected.price, amount: selected.price.amount * quantity }
+    : null;
+  const priced = variants.some((variant) => variant.price);
   const soldOut = selected?.availability === "unavailable";
   const canAdd = enabled && Boolean(selected?.price) && !soldOut;
 
@@ -129,7 +150,7 @@ export function AddToBag({
         slug,
         name,
         presentation: selected.pack
-          ? `${selected.presentation} ${selected.pack}`
+          ? `${selected.presentation} · ${selected.pack}`
           : selected.presentation,
         unitPrice: selected.price,
       },
@@ -149,14 +170,26 @@ export function AddToBag({
 
   if (variants.length === 0) return null;
 
+  const priceOf = (variant: AddToBagVariant) =>
+    variant.availability === "unavailable"
+      ? copy.soldOut
+      : variant.price
+        ? formatPrice(variant.price, localeTag)
+        : copy.noPrice;
+
   return (
     <div className={styles.block} ref={blockRef}>
       {variants.length > 1 ? (
         <fieldset className={styles.variants}>
           <legend className={styles.legend}>
-            <Mono size="2xs">{copy.variantLabel}</Mono>
+            {copy.variantLabel}: <strong>{selected?.presentation}</strong>
           </legend>
-          <div className={styles.options} ref={optionsRef}>
+          <div
+            className={styles.options}
+            ref={optionsRef}
+            /* "200 mg / 10 ml" needs a wider card than "5 mg". */
+            data-long={variants.some((v) => v.presentation.length > 10) ? "" : undefined}
+          >
             <span ref={markRef} className={styles.mark} aria-hidden="true" />
             {variants.map((variant) => (
               <label
@@ -171,26 +204,49 @@ export function AddToBag({
                   checked={variant.variantId === selectedId}
                   onChange={() => setSelectedId(variant.variantId)}
                 />
-                <span>{variant.presentation}</span>
+                <span className={styles.strength}>{variant.presentation}</span>
+                <span className={styles.optionPrice}>{priceOf(variant)}</span>
               </label>
             ))}
           </div>
         </fieldset>
       ) : (
-        <div className={styles.single}>
-          <Mono size="2xs" className={styles.legend}>
-            {copy.variantLabel}
-          </Mono>
-          <span className={styles.singleValue}>{variants[0].presentation}</span>
-        </div>
+        <p className={styles.legend}>
+          {copy.variantLabel}: <strong>{variants[0].presentation}</strong>
+        </p>
       )}
 
-      <div className={styles.purchase}>
-        <div className={styles.quantity}>
-          <Mono size="2xs" className={styles.legend}>
-            {copy.quantityLabel}
-          </Mono>
-          <div className={styles.stepper}>
+      <div className={styles.price}>
+        <span className={styles.priceLabel}>
+          {quantity > 1 ? copy.totalLabel : copy.priceLabel}
+        </span>
+        {total && selected?.price ? (
+          <>
+            {/* `data-price-value`: a world may set its price in its own material. */}
+            <span className={styles.priceValue} data-price-value="">
+              <ValueRoll value={formatPrice(total, localeTag)} />
+            </span>
+            <span className={styles.priceNote}>
+              {quantity > 1
+                ? `${quantity} × ${formatPrice(selected.price, localeTag)} ${copy.perVial}`
+                : copy.perVial}{" "}
+              · {copy.tax}
+            </span>
+          </>
+        ) : (
+          <span className={styles.noPrice}>{copy.noPrice}</span>
+        )}
+        {selected?.availability ? (
+          <span className={styles.availability} data-availability={selected.availability}>
+            {copy.availability[selected.availability]}
+          </span>
+        ) : null}
+      </div>
+
+      {/* Listed without a price, nothing here can be bought: no controls. */}
+      {priced ? (
+        <div className={styles.purchase}>
+          <div className={styles.stepper} role="group" aria-label={copy.quantityLabel}>
             <button
               type="button"
               className={styles.step}
@@ -201,7 +257,7 @@ export function AddToBag({
               −
             </button>
             {/* A live region: a screen reader hears the new number without
-                the focused button's own label changing. */}
+              the focused button's own label changing. */}
             <output className={styles.count} aria-live="polite">
               {quantity}
             </output>
@@ -215,52 +271,30 @@ export function AddToBag({
               +
             </button>
           </div>
+          <button
+            type="button"
+            className={styles.add}
+            onClick={onAdd}
+            disabled={!canAdd}
+            data-added={justAdded ? "true" : undefined}
+          >
+            {soldOut ? copy.soldOut : justAdded ? <Added label={copy.added} /> : copy.add}
+          </button>
         </div>
-
-        <div className={styles.price}>
-          <Mono size="2xs" className={styles.legend}>
-            {copy.priceLabel}
-          </Mono>
-          {selected?.price ? (
-            <>
-              {/* `data-price-value`: a world may set its price in its own material. */}
-              <span className={styles.priceValue} data-price-value="">
-                <ValueRoll value={formatPrice(selected.price, localeTag)} />
-              </span>
-              {selected.pack ? (
-                <Mono size="2xs" className={styles.pack}>
-                  <ValueRoll value={`${selected.presentation} ${selected.pack}`} />
-                </Mono>
-              ) : null}
-            </>
-          ) : (
-            <span className={styles.priceValue} data-pending="true">
-              —
-            </span>
-          )}
-        </div>
-      </div>
-
-      {selected?.availability ? (
-        <Mono size="2xs" className={styles.availability} data-availability={selected.availability}>
-          {copy.availability[selected.availability]}
-        </Mono>
       ) : null}
 
-      <button
-        type="button"
-        className={styles.add}
-        onClick={onAdd}
-        disabled={!canAdd}
-        data-added={justAdded ? "true" : undefined}
-      >
-        {soldOut ? copy.soldOut : justAdded ? <Added label={copy.added} /> : copy.add}
-      </button>
+      {!enabled ? <p className={styles.note}>{copy.unavailable}</p> : null}
 
-      {!enabled ? (
-        <Mono size="2xs" className={styles.note}>
-          {copy.unavailable}
-        </Mono>
+      {priced ? (
+        <PackageContents
+          name={name}
+          presentation={selected?.presentation ?? ""}
+          image={selected?.image ?? null}
+          quantity={quantity}
+          gift={gift}
+          giftQuantity={giftUnits([{ slug, quantity }])}
+          copy={contents}
+        />
       ) : null}
 
       {/*
@@ -271,19 +305,20 @@ export function AddToBag({
        * painted over it on a phone and took its taps. After hydration only:
        * it is never docked before then.
        */}
-      {enabled && browser
+      {enabled && priced && browser
         ? createPortal(
             <div className={styles.dock} data-docked={docked ? "true" : undefined} inert={!docked}>
               <div className={styles.dockRecord}>
                 <span className={styles.dockName}>{name}</span>
                 <Mono size="2xs" className={styles.dockMeta}>
                   {selected?.presentation}
-                  {selected?.pack ? ` ${selected.pack}` : ""}
+                  {selected?.pack ? ` · ${selected.pack}` : ""}
+                  {quantity > 1 ? ` × ${quantity}` : ""}
                 </Mono>
               </div>
-              {selected?.price ? (
+              {total ? (
                 <span className={styles.dockPrice}>
-                  <ValueRoll value={formatPrice(selected.price, localeTag)} />
+                  <ValueRoll value={formatPrice(total, localeTag)} />
                 </span>
               ) : null}
               <button

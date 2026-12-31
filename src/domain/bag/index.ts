@@ -1,5 +1,4 @@
 import { ORDER_LIMITS } from "@/data/commerce/limits";
-import { siteConfig } from "@/config/site";
 
 import type { Money } from "@/data/commerce";
 import type { Bag, BagLine, BagTotals } from "./types";
@@ -72,21 +71,7 @@ export function clearBag(): Bag {
  */
 export function totals(bag: Bag): BagTotals {
   const subtotal = bag.lines.reduce((n, line) => n + line.unitPrice.amount * line.quantity, 0);
-  const threshold = siteConfig.fulfilment.freeShippingThreshold;
-  const reached = subtotal >= threshold;
-
-  return {
-    subtotal: mxn(subtotal),
-    /*
-     * Free once the threshold is met — a real, owner-confirmed fact. Below it,
-     * NULL rather than a number: no rate model has been chosen, so the amount
-     * is genuinely unknown and the UI must not print one.
-     */
-    shipping: reached ? mxn(0) : null,
-    total: mxn(subtotal),
-    freeShippingRemaining: reached ? null : mxn(threshold - subtotal),
-    freeShippingProgress: threshold > 0 ? Math.min(1, subtotal / threshold) : 1,
-  };
+  return { subtotal: mxn(subtotal), shipping: mxn(0), total: mxn(subtotal) };
 }
 
 /**

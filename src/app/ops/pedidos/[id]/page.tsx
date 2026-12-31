@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 
-import { formatAddress, formatPhoneDisplay } from "@/domain/checkout";
+import { formatAddress, formatPhoneDisplay, tierOf } from "@/domain/checkout";
 import {
   ACKNOWLEDGEABLE,
   activeShipment,
@@ -548,6 +548,20 @@ export default async function OrderPage({
                   </li>
                 );
               })}
+              {(order.gifts ?? []).map((gift) => (
+                <li key={`gift-${gift.variantId}`} className={styles.item}>
+                  <div className={styles.itemMain}>
+                    <span className={styles.itemQty}>{gift.quantity}</span>
+                    <span>
+                      <span className={styles.itemName}>
+                        {gift.name} · {gift.presentation}
+                      </span>
+                      <span className={styles.itemSku}>{gift.variantId}</span>
+                    </span>
+                    <span className={styles.itemPrice}>De regalo</span>
+                  </div>
+                </li>
+              ))}
             </ul>
             {registryEmpty ? (
               <p className={styles.hint}>
@@ -579,7 +593,7 @@ export default async function OrderPage({
                 {f === "cancelled"
                   ? "No se envió: el pedido está cancelado."
                   : order.delivery.quote
-                    ? `El cliente eligió ${order.delivery.quote.carrier} · ${order.delivery.quote.service}. La guía se compra sola al confirmarse el pago.`
+                    ? `${tierOf(order.delivery) === "priority" ? "Envío prioritario: el cliente pagó la diferencia" : "Envío incluido"}. Sale por ${order.delivery.quote.carrier} · ${order.delivery.quote.service}. La guía se compra sola al confirmarse el pago.`
                     : "Aquí registrarás el envío cuando el pedido esté empacado."}
               </p>
             ) : null}
@@ -592,7 +606,7 @@ export default async function OrderPage({
                   label="Comprar la guía"
                   variant="primary"
                   effects={[
-                    "Con la paquetería que eligió el cliente",
+                    "Con el servicio cotizado para este pedido",
                     "Nunca compra dos guías para un pedido",
                     E.noNotice,
                   ]}
@@ -849,7 +863,7 @@ export default async function OrderPage({
                             <dd>{money(s.booking.cost.amount)}</dd>
                             <dt>Pagó el cliente</dt>
                             <dd>{money(order.totals.shipping.amount)}</dd>
-                            <dt>Pagó NEOGEN (envío gratis)</dt>
+                            <dt>Pagó NEOGEN (envío incluido)</dt>
                             <dd>{money(order.delivery.quote?.subsidy.amount ?? 0)}</dd>
                             <dt>Guía</dt>
                             <dd>

@@ -5,10 +5,14 @@ import { Display, Mono } from "@/components/typography";
 import styles from "./SectionHeader.module.css";
 
 interface SectionHeaderProps {
-  /** Two-digit position in the Quiet spine — "01", "04", "06". */
-  index: string;
+  /**
+   * Two-digit position in the Quiet spine — "01", "04", "06" — with its
+   * category label. Both absent on a product page: a shop's section says what
+   * it is once, in its title.
+   */
+  index?: string;
   /** Mono category label — "NEOGEN", "DISCOVERY", "RESEARCH". */
-  label: string;
+  label?: string;
   title: string;
   /** Heading id, so the section can be `aria-labelledby` it. */
   id?: string;
@@ -61,18 +65,22 @@ export function SectionHeader({
     <header className={styles.header} data-scale={scale}>
       <div className={styles.rule} />
 
-      <div className={styles.row}>
-        <div className={styles.identity}>
-          <Mono size="2xs" className={styles.index}>
-            {index}
-          </Mono>
-          <Mono size="2xs" className={styles.label}>
-            / {label}
-          </Mono>
-        </div>
+      {index || action ? (
+        <div className={styles.row}>
+          {index ? (
+            <div className={styles.identity}>
+              <Mono size="2xs" className={styles.index}>
+                {index}
+              </Mono>
+              <Mono size="2xs" className={styles.label}>
+                / {label}
+              </Mono>
+            </div>
+          ) : null}
 
-        {action ? <div className={styles.action}>{action}</div> : null}
-      </div>
+          {action ? <div className={styles.action}>{action}</div> : null}
+        </div>
+      ) : null}
 
       <Display id={id} as={as} size={scale === "record" ? "3xl" : "4xl"} className={styles.title}>
         {title}

@@ -1,6 +1,8 @@
 # NEOGEN — Project state and handoff
 
-Last updated **2026-12-21**: **a brand-new 3D vial (V5), built from photographs
+Last updated **2026-12-30**: **product pages redesigned — a picture per
+strength, prices on every presentation, package contents, shipping; the draft
+label lines are gone** (§8cc). 2026-12-21: **a brand-new 3D vial (V5), built from photographs
 of the real product by `scripts/build-vial.py`, on RETA, GLOW, GHK-Cu and
 Semaglutide; it holds liquid — blue in GHK-Cu, clear in the rest — and the
 glass's shader traces light through it and sloshes its surface as the vial
@@ -488,7 +490,8 @@ Since this list was written: Neon is provisioned and isolated per environment
 6. **Legal policies:** the Terms are written, with the 18+ line, and wait on
    four facts and approval (§8by). Privacy and returns do not exist. None are
    approved, so none render in Production.
-   6a. **Draft label artwork on a served model.** `reta-v7.glb` (the V4
+   6a. ✅ **Resolved 2026-12-30** (§8cc): no served model or still carries it.
+   Was: **Draft label artwork on a served model.** `reta-v7.glb` (the V4
    crimp-top) carries a mock-up strip reading "70 MG · INJECTABLE PEPTIDE •
    99% PURITY · SUBCUTANEOUS USE", with a lot number, an expiry, a storage
    instruction and a US flag — routes of administration, evidence nothing
@@ -5360,3 +5363,47 @@ pages and the homepage's product cards.
 - **Liquid is confirmed** as what the pictures should show (owner, 2026-12-22).
 - The flagships and Semaglutide keep their draft labels for now (owner,
   2026-12-22); still a launch blocker (§6).
+
+## 8cb. Prices with IVA, shipping included, free water (2026-12-30)
+
+Owner's new commercial terms, meant as the shop's main selling point.
+
+- **Prices:** the owner's list, IVA included, **per vial** (the shop sold packs
+  of ten before). `data/commerce/prices.ts`, by hand from now on. Dermorphin
+  10 mg is not in the list: shown without a price, not for sale.
+- **Shipping is always included.** No carrier choice. "Envío prioritario"
+  appears when a carrier quotes something faster, for the difference
+  (`domain/checkout/shipping.ts`).
+- **One free 3 ml bacteriostatic water per vial**, none with the waters
+  (`domain/gift`). Sold on its own at MX$150.
+- **Where it is said** (`dict.offer`, `components/commerce/Offer`): a strip on
+  every page, a band on the homepage, beside the price, the catalogue opening,
+  the bag, checkout, receipt, order emails, FAQ, terms and page descriptions.
+- **Guardrail:** never what the water is for, never how to use it.
+- **Open:** recount `/ops` stock in vials (it was boxes); counsel should see
+  the gift and the new shipping clauses; the owner's list has presentations
+  the shop does not carry.
+
+## 8cc. The product page, redesigned (2026-12-30)
+
+Owner's request, product pages only, from `docs/redesign/masterbrief.md`. What
+was decided and what was checked: `docs/redesign/DECISIONS.md` and
+`PROGRESS.md`, "Product pages". Uncommitted.
+
+- **One selection.** `useSelectedPresentation` (`components/commerce`) listens
+  to the buy box's radios; the gallery, the live label, the table and the
+  documentation block read it. The radios are the only state.
+- **Pictures:** `content/media/presentationStills.ts`, shot by
+  `npm run capture:presentations` (needs a dev server). A strength that changes
+  in the catalogue fails `check:media` until its picture is shot again; raise
+  `VERSION` for anything that has shipped.
+- **Live label:** `VialModel` takes `label` and redraws the sheet in place.
+- **Order:** opening, presentations and specifications, (GLOW's composition),
+  science, documentation (`#calidad`), shipping (`#envio`), other flagships,
+  catalogue.
+- **Unused, kept:** `RibbonBench`, `PresentationLadder`, `FlagshipInterlude`,
+  `OfferNote`.
+- **Decided by the owner (2026-12-30):** the three flagships keep their dark
+  openings.
+- **Open:** a creative direction is waiting for approval; homepage and cards
+  still print a range.

@@ -81,6 +81,7 @@
 
 .body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-3xs);
   /* Row height comes from here: the label is the target and it must clear
