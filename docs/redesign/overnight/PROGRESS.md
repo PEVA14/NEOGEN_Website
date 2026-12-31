@@ -39,10 +39,17 @@ the 10 ml container and the three 3 ml waters.
 
 ## After the review
 
-- **Explora: the owner chose B, "Cantera", on 31 December 2026.** It is the default
-  of `HomeView`, so it is on `/es` and `/en`. The mosaic it replaced is kept as
-  `/es/exploracion/mosaico`, and untouched on the baseline (port 3110).
-- Still open: NEOGEN's lettering, and whether the catalogue row uses "Lámpara".
+Chosen by the owner on 31 December 2026 and live on `/es` and `/en` of this branch:
+
+- **Explora NEOGEN** (`src/components/explora/Explora.tsx`): "Cantera" on a computer or
+  tablet, "Políptico" on a phone, upright or on its side. Both are in the HTML and CSS
+  shows one; the hidden one downloads no picture.
+- **Catalogue row**: "Lámpara" is the default of `RowScene`. A pointer already over the
+  row when the page loads lights nothing until it moves.
+- **Lettering**: the logo's, as approved earlier.
+
+Kept as review pages: `/es/exploracion/mosaico`, `movimiento-previo`, and every
+direction on its own. The baseline (port 3110) is untouched.
 
 ## Creative decisions
 
@@ -55,7 +62,7 @@ the 10 ml container and the three 3 ml waters.
   into the shadow. "Etiqueta" now shows the whole label evenly lit, and "Ángulo"
   takes the free place.
 - **Nothing plays by itself in the catalogue.** The owner's rule of 31 December
-  stands; the three motion experiments are separate previews.
+  stands; "Lámpara" keeps it.
 
 ## Found and fixed on the way
 

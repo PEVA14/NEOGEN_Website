@@ -27,6 +27,7 @@ const VIEWS: Record<
   "tipografia-b": { lettering: "relieve" },
   "tipografia-c": { lettering: "molecula" },
   "tipografia-d": { lettering: "materia" },
+  "movimiento-previo": { motion: "cursor" },
   "movimiento-a": { motion: "encendido" },
   "movimiento-b": { motion: "lampara" },
   "movimiento-c": { motion: "travelling" },

@@ -22,12 +22,21 @@ import type { GatewayCopy, GatewayData } from "@/components/home/HomeGateway";
  * the glass and what it holds comes forward. All of it is CSS (`:has`), so it
  * works before hydration; the keyboard opens the same panels.
  */
-export function Polyptych({ copy, data }: { copy: GatewayCopy; data: GatewayData }) {
+export function Polyptych({
+  copy,
+  data,
+  titleId = "gateway-title",
+}: {
+  copy: GatewayCopy;
+  data: GatewayData;
+  /** Its own where another Explora is in the same page. */
+  titleId?: string;
+}) {
   const { counts, links } = data;
   return (
-    <section className={styles.section} aria-labelledby="gateway-title">
+    <section className={styles.section} aria-labelledby={titleId}>
       <header className={styles.head}>
-        <h2 id="gateway-title" className={styles.title}>
+        <h2 id={titleId} className={styles.title}>
           {copy.label} <Wordmark label="NEOGEN" />
         </h2>
         <p>{copy.lede}</p>

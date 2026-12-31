@@ -178,7 +178,7 @@ function bloque(v, nivel = "h2") {
       "div",
       { class: "cabeza" },
       $(nivel, {}, v.titulo),
-      v.elegida ? $("span", { class: "sello" }, "Elegida") : null,
+      v.elegida ? $("span", { class: "sello" }, v.elegida) : null,
       v.recomendada ? $("span", { class: "sello" }, "Recomendada") : null,
       v.sello ? $("span", { class: "sello", "data-base": true }, v.sello) : null,
     ),
@@ -402,7 +402,7 @@ main.append(
     $(
       "p",
       { class: "entrada" },
-      "Cada alternativa, viva y en capturas, con su intención y su límite. Explora ya está decidida: Cantera. Faltan la letra de NEOGEN y el movimiento del catálogo; la versión integrada lo reúne todo.",
+      "Cada alternativa, viva y en capturas, con su intención y su límite. Ya elegiste Explora y el movimiento del catálogo; la versión integrada los reúne.",
     ),
     $(
       "p",

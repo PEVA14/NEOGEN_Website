@@ -64,6 +64,7 @@ export const VISTAS = [
     origen: SITIO,
     ruta: "/es/exploracion/explora-a",
     ancla: "#gateway-title",
+    elegida: "Elegida para teléfono",
     nota: "Un solo vial, más grande que la pantalla, cruza cinco paneles. Cada panel lo fotografía con otra luz y es una puerta distinta. Al pasar el cursor, el panel se abre y la luz avanza sobre el vidrio.",
     limite: "En el teléfono los paneles se apilan y el vial se ve de pie, no acostado.",
   },
@@ -74,8 +75,8 @@ export const VISTAS = [
     origen: SITIO,
     ruta: "/es/exploracion/explora-b",
     ancla: "#gateway-title",
-    elegida: true,
-    nota: "Los bloques que pediste, pero de verdad: travertino, basalto, yeso, ocho pigmentos y los tres mundos, con los viales encima. De día se ve todo; al pasar el cursor cae la noche y una lámpara alumbra solo lo que eliges. La elegiste el 31 de diciembre y ya está en la portada de la propuesta.",
+    elegida: "Elegida para computadora y tableta",
+    nota: "Los bloques que pediste, pero de verdad: travertino, basalto, yeso, ocho pigmentos y los tres mundos, con los viales encima. De día se ve todo; al pasar el cursor cae la noche y una lámpara alumbra solo lo que eliges. Ya está en la portada de la propuesta.",
     limite:
       "En escritorio son seis fotografías grandes, que se descargan al acercarte a la sección; en teléfono es una sola y no hay noche.",
   },
@@ -114,8 +115,8 @@ export const VISTAS = [
     corto: "Movimiento B",
     origen: SITIO,
     ruta: "/es/exploracion/movimiento-b",
-    recomendada: true,
-    nota: "El cursor es la única luz. El cuarto baja, el vial que señalas se enciende y se levanta. Nada pasa hasta que mueves el ratón, como pediste.",
+    elegida: "Elegida",
+    nota: "El cursor es la única luz. El cuarto baja, el vial que señalas se enciende y se levanta. Nada pasa hasta que mueves el ratón, como pediste. Ya está en el catálogo de la propuesta.",
     limite: "En teléfono no hay cursor: queda la fotografía fija.",
   },
   {
@@ -135,7 +136,7 @@ export const VISTAS = [
     ruta: "/es",
     ancla: "#line-title",
     recomendada: true,
-    nota: "Todo junto, en la portada, el catálogo y las fichas. Explora es Cantera, la que elegiste. Tu mosaico anterior sigue vivo en el punto de partida.",
+    nota: "Todo junto, en la portada, el catálogo y las fichas. Explora es Cantera en computadora y tableta, y el Políptico en teléfono; la entrada del catálogo usa la Lámpara. Tu mosaico anterior sigue vivo en el punto de partida.",
   },
 ];
 

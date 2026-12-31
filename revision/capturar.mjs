@@ -47,7 +47,8 @@ async function pagina(width, height, movil = false) {
 /** Scroll until the section that holds `ancla` starts under the header. */
 const llegar = (page, ancla) =>
   page.evaluate((selector) => {
-    const mark = document.querySelector(selector);
+    /* The homepage holds two Exploras and shows one. */
+    const mark = [...document.querySelectorAll(selector)].find((n) => n.offsetParent);
     if (!mark) throw new Error(`no ${selector}`);
     const section = mark.closest("section") ?? mark;
     const header = document.querySelector("header")?.getBoundingClientRect().height ?? 64;
@@ -100,6 +101,11 @@ async function capturar(v) {
       await llegar(page, "#gateway-title");
       await page.waitForTimeout(1400);
       await foto(page, `${v.id}-extra-2`);
+    }
+    if (v.id === "integrada" && sufijo === "390") {
+      await llegar(page, "#gateway-title-phone");
+      await page.waitForTimeout(1400);
+      await foto(page, `${v.id}-extra-3`);
     }
     if (CURSOR[v.id] && sufijo === "1440") {
       await page.locator(CURSOR[v.id]).first().hover();

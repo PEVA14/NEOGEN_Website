@@ -17,17 +17,17 @@ publicó. Precios, pagos, base de datos y restricciones de compra no se tocaron.
 | Punto de partida, intacto                      | http://localhost:3110 |
 | Direcciones anteriores con scroll, conservadas | http://localhost:3111 |
 
-## Qué recomiendo
+## Lo que elegiste, y ya está en la propuesta
 
-- **Explora B, Cantera. Elegida por ti el 31 de diciembre; ya está en la portada.** Es tu idea de los bloques, hecha con piedra, pigmento y
-  viales de verdad. En escritorio cabe en una pantalla y al pasar el cursor cae la noche y se
-  ilumina lo que eliges.
-- **Tipografía A, Tinta.** Es la letra de tu logotipo, la que ya elegiste. Las
-  otras tres llaman más la atención y le quitan fuerza a los viales.
-- **Movimiento B, Lámpara.** Nada se mueve hasta que mueves el ratón, como pediste.
+- **Explora: Cantera en computadora y tableta, Políptico en teléfono.** Cantera es tu
+  idea de los bloques, hecha con piedra, pigmento y viales; al pasar el cursor cae la
+  noche y se ilumina lo que eliges. En teléfono, un vial de pie cruza los paneles.
+- **Catálogo: Lámpara.** El cuarto baja de luz y se enciende el vial que señalas.
+  Nada se mueve al cargar ni hasta que mueves el ratón.
+- **NEOGEN: la letra de tu logotipo** (Tipografía A, Tinta), que ya habías aprobado.
 
-La versión integrada ya lleva la tipografía A y Cantera en Explora. Conserva
-la fila del catálogo como estaba, hasta que decidas.
+Las alternativas siguen vivas en el centro de revisión, y tu mosaico en
+http://localhost:3120/es/exploracion/mosaico.
 
 ## Qué cambió
 
@@ -95,10 +95,7 @@ Espacio usado: 3.6 GB en total (3.5 GB del lote principal). Quedan 30 GB libres 
 - `CLAUDE.md` todavía dice que el lote de fotos está en pausa. Lo dejé para que lo
   actualices tú.
 
-## Decisiones tuyas
+## Lo que falta de ti
 
-1. ~~¿Explora A, B, C o tu mosaico?~~ Cantera.
-2. ¿Qué tipografía para NEOGEN?
-3. ¿La fila del catálogo se queda como está o usa la Lámpara?
-4. Etiquetas impresas, para compararlas con las fotos.
-5. Medidas y fotos del envase de 10 ml, y el texto de las tres aguas de 3 ml.
+1. Etiquetas impresas, para compararlas con las fotos.
+2. Medidas y fotos del envase de 10 ml, y el texto de las tres aguas de 3 ml.

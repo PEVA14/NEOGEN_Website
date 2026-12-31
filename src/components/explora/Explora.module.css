@@ -1,0 +1,20 @@
+/* Which "Explora NEOGEN" a window shows — see Explora.tsx. */
+
+.phone {
+  display: none;
+}
+
+.wide {
+  display: contents;
+}
+
+/* A phone, upright or on its side. */
+@media (max-width: 47.999rem), (max-width: 63.999rem) and (max-height: 30rem) {
+  .phone {
+    display: contents;
+  }
+
+  .wide {
+    display: none;
+  }
+}

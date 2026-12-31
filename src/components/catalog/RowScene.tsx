@@ -19,12 +19,12 @@ const REACH = 0.85; // in vials
 const FOLLOW = 0.13; // of the distance left, per 60 Hz frame
 
 /**
- * How the row moves. "cursor" is the page's own; the other three are the
- * review's experiments (`/exploracion/movimiento-*`) and are not linked.
+ * How the row moves. "lampara" is the page's own (owner, 2026-12-31); the other
+ * three are review pages (`/exploracion/movimiento-*`) and are not linked.
  *
- *   cursor     nothing by itself; the vial under the pointer answers
- *   encendido  once, on arrival: the light runs back along the row
  *   lampara    the pointer IS the light: the room goes down, it carries a lamp
+ *   cursor     what the page had before: the vial under the pointer answers
+ *   encendido  once, on arrival: the light runs back along the row
  *   travelling the scroll is a camera going down the row, past the first vials
  */
 export type RowMotion = "cursor" | "encendido" | "lampara" | "travelling";
@@ -77,13 +77,14 @@ const place = ([l, t, r, b]: number[], pad = 0): CSSProperties => ({
  *
  * Over it, for a mouse, lies its own depth. The same frame was taken apart into
  * the table and nine vials (`scripts/photo/scenes/export-row.py`), which at rest
- * rebuild the photograph. The vial under the pointer lifts, leans and lights up,
- * its neighbours a little less, the light on the ring sits where the pointer is,
- * and the focus leaves the front vial as the pointer goes back along the row.
- * Leaving puts everything down again. Nothing plays by itself (owner,
- * 2026-12-31), and it runs only while something is still settling.
+ * rebuild the photograph. The pointer carries the only lamp: the table and the
+ * other vials go down, the one it finds lifts, leans and lights up, the light on
+ * the ring sits where the pointer is, and the focus leaves the front vial as the
+ * pointer goes back along the row. Leaving brings the room back. Nothing plays by
+ * itself (owner, 2026-12-31): arriving with the pointer already over the row
+ * lights nothing until it moves. It runs only while something is still settling.
  */
-export function RowScene({ alt, motion = "cursor" }: { alt: string; motion?: RowMotion }) {
+export function RowScene({ alt, motion = "lampara" }: { alt: string; motion?: RowMotion }) {
   /** The layers are decoded and there is a mouse to follow. */
   const [live, setLive] = useState(false);
   const scene = useRef<HTMLDivElement>(null);
@@ -221,8 +222,14 @@ export function RowScene({ alt, motion = "cursor" }: { alt: string; motion?: Row
       before = performance.now();
       raf = requestAnimationFrame(tick);
     };
+    /* A browser reports a pointer that has not moved when the page moves under
+       it; only a place different from the last one is the reader's hand. */
+    let last: { x: number; y: number } | null = null;
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
+      const still = !last || (last.x === event.clientX && last.y === event.clientY);
+      last = { x: event.clientX, y: event.clientY };
+      if (still) return;
       const box = frame.getBoundingClientRect();
       const x = (event.clientX - box.left) / box.width;
       const y = (event.clientY - box.top) / box.height;
