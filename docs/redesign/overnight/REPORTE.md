@@ -20,7 +20,7 @@ publicó. Precios, pagos, base de datos y restricciones de compra no se tocaron.
 ## Qué recomiendo
 
 - **Explora B, Cantera.** Es tu idea de los bloques, hecha con piedra, pigmento y
-  viales de verdad. Cabe en una pantalla y al pasar el cursor cae la noche y se
+  viales de verdad. En escritorio cabe en una pantalla y al pasar el cursor cae la noche y se
   ilumina lo que eliges.
 - **Tipografía A, Tinta.** Es la letra de tu logotipo, la que ya elegiste. Las
   otras tres llaman más la atención y le quitan fuerza a los viales.
@@ -36,7 +36,8 @@ la fila del catálogo como estaba, hasta que decidas.
   sus propias macros.
 - **Orden del catálogo.** Antes la cuadrícula movía productos para tapar huecos.
   Ahora el orden que eliges se respeta exacto y las filas quedan llenas.
-- **Tarjetas.** Todas las concentraciones están a la vista. Foto, etiqueta, precio
+- **Tarjetas.** Las concentraciones se eligen en la tarjeta. En teléfono, si no caben
+  todas, la última se desvanece y la fila se desliza. Foto, etiqueta, precio
   y enlace cambian juntos, y al buscar «60 mg» la tarjeta abre en 60 mg.
 - **Nombres largos.** La vista «Detalle» los perdía en la sombra. Ahora «Etiqueta»
   muestra la etiqueta completa con luz pareja y hay una vista nueva, «Ángulo».
