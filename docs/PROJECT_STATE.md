@@ -5448,7 +5448,7 @@ followed by this checkpoint. No application code changed in it.
 - **Accepted for prototypes only (owner):** the current name typeface and the
   shortened blend names.
 - **Pending (owner):** whether the pictured labels match the physical ones, and
-  references with measurements for the 10 ml vial. The 147-presentation render
-  batch does not start until the owner says so.
+  references with measurements for the 10 ml vial. A draft batch of 132
+  pictures was authorized the same day; none is final until these are settled.
 - **Next:** `docs/redesign/PROGRESS.md`, "Order of work". Frontend work has not
   started.

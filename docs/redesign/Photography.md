@@ -3,15 +3,15 @@
 2026-12-30. RETA in three sets, then five trial products. Nothing on the site
 uses these pictures yet.
 
-| Item                           | Status (owner, 30 December 2026) |
-| ------------------------------ | -------------------------------- |
-| Photography visual direction   | **Approved**                     |
-| Blender materials and lighting | **Approved**                     |
-| Product name typography        | **Approved for prototypes**      |
-| Five-product trial             | Pending final review             |
-| Physical label accuracy        | Pending verification             |
-| 10 ml vial geometry            | Pending physical references      |
-| Full production render batch   | **Not authorized yet**           |
+| Item                           | Status (owner, 30 December 2026)                   |
+| ------------------------------ | -------------------------------------------------- |
+| Photography visual direction   | **Approved**                                       |
+| Blender materials and lighting | **Approved**                                       |
+| Product name typography        | **Approved for prototypes**                        |
+| Five-product trial             | Pending final review                               |
+| Physical label accuracy        | Pending verification                               |
+| 10 ml vial geometry            | Pending physical references                        |
+| Full render batch (132 of 147) | **Authorized as a draft set**, running since 22:02 |
 
 The labels must not be assumed to match the physical ones.
 
@@ -167,16 +167,17 @@ full catalogue name. The owner accepts it for prototypes; final use waits for th
 so it can be stopped and started. `--labels` prints the labels only; `--slug`
 does one product.
 
-**Not authorized yet.** Do not run the command without `--labels` until the owner
-says so. It waits for the trial review and the physical labels (Q3).
+**Authorized by the owner on 2026-12-30 as a draft set**, before the trial review
+and the physical-label check (Q3). If either changes something, the affected
+pictures are rendered again. Nothing goes on the site until both are done.
 
-**Technically ready: 132 of 147 presentations, 78 of 85 products.** About 50 seconds each,
+**In the run: 132 of 147 presentations, 78 of 85 products.** About 50 seconds each,
 so up to 1 hour 50 minutes. Every label was printed and checked by eye:
 
 ![All 132 labels](photography/labels.jpg)
 
 Names use the site's font, Instrument Sans, approved by the owner on 2026-12-30
-for prototypes. Compare with the physical labels (Q3) before the full run.
+for prototypes. Compare with the physical labels (Q3) before treating any picture as final.
 RETATRUTIDE, GLOW and GHK-Cu keep the owner's artwork. A long name takes two
 lines, never three: a third runs into the logo.
 
