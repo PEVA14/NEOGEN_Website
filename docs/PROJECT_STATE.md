@@ -5476,7 +5476,7 @@ The owner: "rediseñar toda la parte de debajo de la vista de cada producto… p
 
 ## 8cg. Explora: Productos on the page's white, and panels that wait for the pointer (2026-12-31)
 
-The owner: "que el fondo sea el mismo blanco de la página para que sea seamless", and the panels felt odd "cuando haces scroll dependiendo de la ubicación del mouse". Built on `noche/2026-12-31`; waiting for their approval.
+The owner: "que el fondo sea el mismo blanco de la página para que sea seamless", and the panels felt odd "cuando haces scroll dependiendo de la ubicación del mouse". Built on `noche/2026-12-31`; **approved by the owner the same day**.
 
 - **The picture.** `explora.py --scene poly --light page` is photographed with the vial and without it (`--bare`); `scripts/photo/page-light.mjs` divides one by the other and leaves the vial and its shadow on a transparent ground. Same camera as the other six lights, so the cuts still meet. Exported as `poly-page-v1` and `poly-page-tall-v1`.
 - **The pointer.** `:hover` opened whatever scrolled under a still mouse. `explora/PolyptychStage` sets `data-open` from real pointer movements on a page at rest; a scroll leaves the panels as they are. The keyboard still opens them by `:focus-within`, in CSS.
