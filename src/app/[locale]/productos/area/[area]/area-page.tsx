@@ -4,32 +4,34 @@ import { CatalogBrowser } from "@/components/catalog";
 import {
   AreaContext,
   AreaEvidence,
+  AreaOpening,
   AreaResearch,
-  ContinueExploring,
-  EntryCompounds,
+  AreaSection,
+  ContinueDoors,
+  Plate,
   PreviewBanner,
   RelatedAreas,
   type AreaEvidenceRow,
   type ContinueDestination,
 } from "@/components/discovery";
-import { SectionHeader } from "@/components/layout";
-import { Container, Section } from "@/components/primitives";
-import { ladderStep } from "@/components/product";
-import { AreaMasthead, TextLink, type AreaFact, type ProductCardProps } from "@/components/ui";
+import { Container } from "@/components/primitives";
+import { TextLink } from "@/components/ui";
 import { PageTransition } from "@/components/vial-transition/PageTransition";
 import { routes } from "@/config/routes";
 import { publicAreaOverview } from "@/content/areas";
 import { hasRecord } from "@/content/compendium";
 import { areaResearch } from "@/content/research";
-import { formatStrength, presentationRange, publishedProducts, type Product } from "@/data/catalog";
+import { frontFile } from "@/content/media/presentationStills";
+import { formatStrength, publishedProducts, type Product } from "@/data/catalog";
 import { formatPrice, getPrices } from "@/data/commerce";
-import { areaBySlug, productsInArea, publicAreas, publicAreasFor } from "@/data/discovery";
-import { continuePlan, entryOrder, featuredInArea, relatedAreas } from "@/domain/discovery";
-import { evidenceCoverage, publicEvidenceIndex, resolveEvidence } from "@/domain/quality";
+import { areaBySlug, productsInArea, publicAreas } from "@/data/discovery";
+import { continuePlan, entryOrder, relatedAreas } from "@/domain/discovery";
+import { evidenceCoverage, publicEvidenceIndex } from "@/domain/quality";
 import { localeTags, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
 import { catalogCopy, catalogEntries } from "@/server/catalog";
+import { count } from "@/server/knowledge";
 
 import type { AreaPreviewSources } from "@/content/preview/areaPreview";
 
@@ -46,6 +48,9 @@ export interface AreaSources {
   research: AreaPreviewSources["research"];
   quality: AreaPreviewSources["quality"];
 }
+
+/** How many of the area's vials its opening stands up; narrower screens show fewer. */
+const STANDING = 5;
 
 /**
  * THE AREA PAGE — rendered by the live route and by the design preview.
@@ -81,10 +86,6 @@ export async function renderAreaPage({
       .map((v) => prices.get(v.id))
       .filter((m): m is NonNullable<typeof m> => Boolean(m))
       .sort((a, b) => a.amount - b.amount)[0] ?? null;
-  const from = (product: Product) => {
-    const money = cheapest(product);
-    return money ? formatPrice(money, tag) : null;
-  };
   const presentationLabel = (product: Product, variantId: string | null) => {
     const variant = product.variants.find((v) => v.id === variantId);
     return variant
@@ -92,62 +93,22 @@ export async function renderAreaPage({
       : dict.quality.record.compoundLevel;
   };
 
-  /* ---- 01 masthead facts ------------------------------------------------ */
+  /* ---- the opening ------------------------------------------------------- */
 
-  const entry = entryOrder(items);
-  const entryPrice =
+  const lowest =
     items
       .map(cheapest)
       .filter((m): m is NonNullable<typeof m> => Boolean(m))
       .sort((a, b) => a.amount - b.amount)[0] ?? null;
-
-  const facts: AreaFact[] = [
-    { key: dict.discovery.countLabel, value: String(items.length).padStart(2, "0") },
-    ...(entryPrice
-      ? [{ key: dict.products.catalog.from, value: formatPrice(entryPrice, tag) }]
-      : []),
-    {
-      /*
-       * The same order the entry section below uses — flagship first, then
-       * catalogue order — so the names in the masthead are the compounds that
-       * lead the page, not a second list that disagrees with it.
-       */
-      key: dict.discovery.masthead.examples,
-      value: entry
-        .slice(0, 3)
-        .map((p) => p.name)
-        .join(" · "),
-      kind: "text",
-    },
-  ];
-
-  /* ---- entry compounds -------------------------------------------------- */
-
-  const featured = featuredInArea(items);
-  const [leadProduct, ...otherProducts] = featured;
-  const recordLabel = (product: Product) => {
-    const evidence = resolveEvidence(product, sources?.quality);
-    const n = evidence.product.length + evidence.presentations.flatMap((p) => p.records).length;
-    if (n === 0) return null;
-    return n === 1 ? page.entry.record : page.entry.records.replace("{n}", String(n));
-  };
-  const cardFor = (product: Product): ProductCardProps => ({
-    slug: product.slug,
-    locale,
-    world: product.world,
-    worldLabel: product.world ? dict.home.products.worldLabels[product.world] : undefined,
-    areaId: area.id,
-    eyebrow: dict.products.catalog.categoryLabels[product.category],
-    name: product.name,
-    subtitle: product.subtitle,
-    href: path(routes.product(product.slug)),
-    price: from(product),
-    priceFrom: dict.products.catalog.from,
-    presentationRange: presentationRange(product),
-    presentations: product.variants.length,
-    ctaLabel: dict.home.products.cta,
-    format: product.world ? "flagship" : "standard",
-  });
+  const vials = entryOrder(items)
+    .filter((product) => product.variants.length > 0)
+    .slice(0, STANDING)
+    .map((product) => ({
+      slug: product.slug,
+      name: product.name,
+      href: path(routes.product(product.slug)),
+      image: frontFile(product.slug, product.variants[0].id),
+    }));
 
   /* ---- sourced sections: context, research, evidence -------------------- */
 
@@ -208,7 +169,8 @@ export async function renderAreaPage({
     related.map((r) => r.area.id),
   );
   const areaCount = (id: typeof area.id) => productsInArea(id).length;
-  const countLabel = (n: number) => page.continue.count.replace("{n}", String(n));
+  const counts = dict.knowledge.counts;
+  const countLabel = (n: number) => count(n, counts.compounds, counts.compound);
 
   const destinations: ContinueDestination[] = [
     ...(plan.nextArea
@@ -259,28 +221,6 @@ export async function renderAreaPage({
     overviews: sources?.research.overviews,
   });
 
-  /* ---- the spine, numbered from what renders ----------------------------- */
-
-  const sections = [
-    ...(leadProduct ? ["entry"] : []),
-    ...(context ? ["context"] : []),
-    "compounds",
-    ...(research.length > 0 ? ["research"] : []),
-    ...(evidenceRecords.length > 0 ? ["evidence"] : []),
-    ...(related.length > 0 ? ["related"] : []),
-    "continue",
-  ];
-  const index = (id: string) => String(sections.indexOf(id) + 1).padStart(2, "0");
-  const label = (section: string, qualifier: string) => `${section} // ${qualifier}`;
-  /*
-   * Surfaces alternate by RENDERED position, paper then warm stone, so two
-   * adjacent sections never share a ground whichever of the optional sections
-   * exist. Hard-coding a surface per section put research and evidence on the
-   * same stone the moment both rendered, and they read as one block.
-   */
-  const surface = (id: string) =>
-    sections.indexOf(id) % 2 === 1 ? "bg-(--surface-raised)" : undefined;
-
   return (
     /* Its catalogue grid is a vial-transition origin, so the page gives way
        as the main catalogue does. */
@@ -293,124 +233,42 @@ export async function renderAreaPage({
           backHref={path(routes.area(area.slug))}
         />
       ) : null}
-      <AreaMasthead
+      <AreaOpening
         areaId={area.id}
-        index={String(area.order).padStart(2, "0")}
-        eyebrow={dict.discovery.label}
-        short={copy.short}
+        tabsLabel={dict.discovery.label}
+        tabs={publicAreas().map((other) => ({
+          id: other.id,
+          href: path(routes.area(other.slug)),
+          label: dict.discovery.areas[other.id].short,
+        }))}
+        name={copy.short}
         framing={copy.title}
         body={copy.body}
-        facts={facts}
+        count={countLabel(items.length)}
+        from={
+          lowest ? { label: dict.products.catalog.from, price: formatPrice(lowest, tag) } : null
+        }
+        all={{ label: dict.discovery.all, href: path(routes.products) }}
+        vials={vials}
         titleId="area-title"
       />
 
-      {leadProduct ? (
-        <Section
-          mode="quiet"
-          id="area-entry"
-          className={surface("entry")}
-          aria-labelledby="area-entry-title"
-        >
-          <Container width="full">
-            <SectionHeader
-              index={index("entry")}
-              label={label(
-                page.entry.label,
-                page.entry.qualifier
-                  .replace("{n}", String(featured.length))
-                  .replace("{total}", String(items.length)),
-              )}
-              title={page.entry.title}
-              id="area-entry-title"
-            />
-            <EntryCompounds
-              lead={{
-                slug: leadProduct.slug,
-                name: leadProduct.name,
-                subtitle: leadProduct.subtitle,
-                href: path(routes.product(leadProduct.slug)),
-                world: leadProduct.world,
-                worldLabel: leadProduct.world
-                  ? dict.home.products.worldLabels[leadProduct.world]
-                  : undefined,
-                areaId: area.id,
-                classification: dict.products.catalog.categoryLabels[leadProduct.category],
-                range: presentationRange(leadProduct),
-                presentationCount: leadProduct.variants.length,
-                ladder: leadProduct.variants.map((v) => ladderStep(v.strength, v.vials)),
-                price: from(leadProduct),
-                alsoIn: publicAreasFor(leadProduct.slug)
-                  .filter((other) => other.id !== area.id)
-                  .map((other) => ({
-                    id: other.id,
-                    label: dict.discovery.areas[other.id].short,
-                    href: path(routes.area(other.slug)),
-                  })),
-                records: recordLabel(leadProduct),
-              }}
-              others={otherProducts.map(cardFor)}
-              copy={{
-                presentations: page.entry.presentations,
-                pack: page.entry.pack,
-                documentation: page.entry.documentation,
-                alsoIn: page.entry.alsoIn,
-                from: dict.products.catalog.from,
-                cta: page.entry.cta,
-              }}
-            />
-          </Container>
-        </Section>
-      ) : null}
-
-      {context ? (
-        <Section
-          mode="quiet"
-          id="area-context"
-          className={surface("context")}
-          aria-labelledby="area-context-title"
-        >
-          <Container width="full">
-            <SectionHeader
-              index={index("context")}
-              label={label(page.context.label, page.context.qualifier)}
-              title={page.context.title}
-              id="area-context-title"
-            />
-            <AreaContext
-              overview={context}
-              copy={{ themes: page.context.themes, pathways: page.context.pathways }}
-              citations={dict.citations}
-            />
-          </Container>
-        </Section>
-      ) : null}
-
       {/*
-       * EVERY COMPOUND — the primary shopping surface, before any research.
-       *
-       * Every area gets the catalogue's own faceted browser scoped to the area.
-       * Its area facet becomes "also in" — the other areas this area's
-       * compounds are filed under — and any facet that cannot discriminate in
-       * this scope is omitted by the browser itself. Server-rendered in full;
-       * the browser only adds controls.
+       * EVERY COMPOUND, first: the catalogue's own shelf, scoped to the area.
+       * Its area facet becomes "also in" — the other areas these compounds are
+       * filed under — and any facet that cannot discriminate here is omitted by
+       * the browser itself. Server-rendered in full; the browser only adds
+       * controls. Its heading is for the outline, as in the catalogue.
        */}
-      <Section
-        mode="quiet"
+      <section
         id="area-compounds"
-        className={surface("compounds")}
         aria-labelledby="area-compounds-title"
+        className="pt-(--space-md) pb-(--section-pad-record)"
       >
         <Container width="full">
-          <SectionHeader
-            index={index("compounds")}
-            label={label(
-              page.compounds.label,
-              page.compounds.qualifier.replace("{n}", String(items.length)),
-            )}
-            title={page.compounds.title}
-            id="area-compounds-title"
-            action={<TextLink href={path(routes.products)}>{dict.discovery.all}</TextLink>}
-          />
+          <h2 id="area-compounds-title" className="sr-only">
+            {page.compounds.title}
+          </h2>
           <CatalogBrowser
             cardHeadingLevel={3}
             products={catalog}
@@ -418,61 +276,63 @@ export async function renderAreaPage({
             localeTag={tag}
             areaFacet="alsoIn"
             variant="store"
+            search={false}
             areaOrder={publicAreas()
               .filter((other) => other.id !== area.id)
               .map((other) => other.id)}
           />
         </Container>
-      </Section>
+      </section>
+
+      {context ? (
+        <AreaSection id="area-context" areaId={area.id} title={page.context.title}>
+          <AreaContext
+            overview={context}
+            copy={{
+              themes: page.context.themes,
+              pathways: page.context.pathways,
+              references: dict.discovery.research.references,
+            }}
+            citations={dict.citations}
+          />
+        </AreaSection>
+      ) : null}
 
       {research.length > 0 ? (
-        <Section
-          mode="quiet"
+        <AreaSection
           id="area-research"
-          className={surface("research")}
-          aria-labelledby="area-research-title"
+          areaId={area.id}
+          wash
+          title={dict.discovery.research.title}
+          detail={count(research.length, counts.references, counts.reference)}
+          lede={dict.discovery.research.lede}
+          action={
+            <TextLink href={`${path(routes.compendium)}?area=${area.id}`}>
+              {dict.discovery.research.hub}
+            </TextLink>
+          }
         >
-          <Container width="full">
-            <SectionHeader
-              index={index("research")}
-              label={label(dict.discovery.research.label, dict.discovery.research.qualifier)}
-              title={dict.discovery.research.title}
-              id="area-research-title"
-              lede={dict.discovery.research.lede}
-              action={
-                <TextLink href={`${path(routes.compendium)}?area=${area.id}`}>
-                  {dict.discovery.research.hub}
-                </TextLink>
-              }
-            />
-            <AreaResearch
-              references={researchReferences}
-              compounds={citingCompounds}
-              copy={{
-                references: dict.discovery.research.references,
-                citingCompounds: dict.discovery.research.citingCompounds,
-              }}
-              citations={dict.citations}
-            />
-          </Container>
-        </Section>
+          <AreaResearch
+            references={researchReferences}
+            compounds={citingCompounds}
+            copy={{
+              references: dict.discovery.research.references,
+              citingCompounds: dict.discovery.research.citingCompounds,
+              more: dict.discovery.research.more,
+            }}
+            citations={dict.citations}
+          />
+        </AreaSection>
       ) : null}
 
       {evidenceRecords.length > 0 ? (
-        <Section
-          mode="quiet"
+        <AreaSection
           id="area-evidence"
-          className={surface("evidence")}
-          aria-labelledby="area-evidence-title"
+          areaId={area.id}
+          title={page.evidence.title}
+          lede={page.evidence.lede}
         >
-          <Container width="full">
-            <SectionHeader
-              index={index("evidence")}
-              label={label(page.evidence.label, page.evidence.qualifier)}
-              title={page.evidence.title}
-              id="area-evidence-title"
-              lede={page.evidence.lede}
-            />
+          <Plate>
             <AreaEvidence
               rows={evidenceRows}
               coverage={coverage}
@@ -492,68 +352,32 @@ export async function renderAreaPage({
                 external: dict.quality.record.external,
               }}
             />
-          </Container>
-        </Section>
+          </Plate>
+        </AreaSection>
       ) : null}
 
-      {related.length > 0 ? (
-        <Section
-          mode="quiet"
-          id="area-related"
-          className={surface("related")}
-          aria-labelledby="area-related-title"
-        >
-          <Container width="full">
-            <SectionHeader
-              index={index("related")}
-              label={label(dict.discovery.related.label, dict.discovery.related.qualifier)}
-              title={dict.discovery.related.title}
-              id="area-related-title"
-            />
-            <RelatedAreas
-              total={items.length}
-              entries={related.map(({ area: other, shared }) => ({
-                id: other.id,
-                href: path(routes.area(other.slug)),
-                short: dict.discovery.areas[other.id].short,
-                framing: dict.discovery.areas[other.id].title,
-                shared: shared.length,
-                compounds: shared.map((subject) => {
-                  const product = items.find((p) => p.slug === subject.slug)!;
-                  return {
-                    slug: product.slug,
-                    name: product.name,
-                    href: path(routes.product(product.slug)),
-                  };
-                }),
-              }))}
-              copy={{
-                shared: dict.discovery.related.shared,
-                ofTotal: dict.discovery.related.ofTotal,
-                sharedCompounds: dict.discovery.related.sharedCompounds,
-                enter: dict.discovery.related.enter,
-              }}
-            />
-          </Container>
-        </Section>
-      ) : null}
-
-      <Section
-        mode="quiet"
-        id="area-continue"
-        className={surface("continue")}
-        aria-labelledby="area-continue-title"
-      >
-        <Container width="full">
-          <SectionHeader
-            index={index("continue")}
-            label={label(page.continue.label, page.continue.qualifier)}
-            title={page.continue.title}
-            id="area-continue-title"
+      <AreaSection id="area-continue" areaId={area.id} title={page.continue.title}>
+        {related.length > 0 ? (
+          <RelatedAreas
+            title={dict.discovery.related.title}
+            entries={related.map(({ area: other, shared }) => ({
+              id: other.id,
+              href: path(routes.area(other.slug)),
+              name: dict.discovery.areas[other.id].short,
+              shared: dict.discovery.related.shared.replace("{n}", String(shared.length)),
+              compounds: shared.map((subject) => {
+                const product = items.find((p) => p.slug === subject.slug)!;
+                return {
+                  slug: product.slug,
+                  name: product.name,
+                  href: path(routes.product(product.slug)),
+                };
+              }),
+            }))}
           />
-          <ContinueExploring destinations={destinations} />
-        </Container>
-      </Section>
+        ) : null}
+        <ContinueDoors destinations={destinations} />
+      </AreaSection>
     </PageTransition>
   );
 }

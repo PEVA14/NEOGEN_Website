@@ -3069,7 +3069,6 @@ const es = {
     productLabel: "Área de investigación",
     all: "Todo el catálogo",
     countLabel: "Compuestos",
-    /** Copia de la portada de área — ver `components/ui/AreaMasthead`. */
     /**
      * EL ÁREA COMO ALCANCE (pase de identidad de áreas, 2026-10-05): lo que
      * una lista muestra al acotarse a un área — su signo, su nombre, cuánto
@@ -3082,10 +3081,6 @@ const es = {
       toProducts: "Productos del área",
       toResearch: "Investigación del área",
       productsOf: "Productos · {area}",
-    },
-    masthead: {
-      compounds: "Compuestos en esta área",
-      examples: "Punto de entrada",
     },
     /**
      * VISTA PREVIA DE DISEÑO — solo en desarrollo.
@@ -3106,63 +3101,36 @@ const es = {
      * simplemente no la muestra.
      */
     research: {
-      label: "Investigación",
-      qualifier: "Referencias públicas",
       title: "Investigación conectada",
       lede: "Las referencias que citan los compuestos de esta área y su contexto.",
       references: "Referencias",
       citingCompounds: "Compuestos que citan",
       hub: "Índice de NEOGEN Research",
+      /** The sources folded after the first ones. */
+      more: "Ver las {n} referencias restantes",
     },
     related: {
-      label: "Áreas",
-      qualifier: "Compuestos compartidos",
       title: "Áreas relacionadas",
       /* "{n} compuestos en común" */
       shared: "{n} en común",
-      /* "de 16 en esta área" */
-      ofTotal: "de {total} en esta área",
-      sharedCompounds: "Compuestos compartidos",
-      enter: "Entrar al área",
     },
     /**
      * LA PÁGINA DE ÁREA — secciones después de la portada.
      *
      * Cada sección aparece solo cuando sus datos existen. Ningún texto de esta
      * sección dice que un compuesto sea popular, recomendado o más vendido: no
-     * existe dato que lo respalde. El orden de entrada es "insignia primero,
-     * luego orden de catálogo", y la sección lo llama por lo que es.
+     * existe dato que lo respalde.
      */
     page: {
-      entry: {
-        label: "Entrada",
-        /* "3 de 16" */
-        qualifier: "{n} de {total}",
-        title: "Compuestos de entrada",
-        presentations: "Presentaciones",
-        pack: "{n} vial",
-        documentation: "Documentación",
-        alsoIn: "También en",
-        cta: "Ver compuesto",
-        records: "{n} registros públicos",
-        record: "1 registro público",
-      },
       context: {
-        label: "Contexto",
-        qualifier: "Con fuentes publicadas",
         title: "Contexto del área",
         themes: "Temas de investigación",
         pathways: "Vías estudiadas",
       },
       compounds: {
-        label: "Índice",
-        /* "16 compuestos" */
-        qualifier: "{n} compuestos",
         title: "Todos los compuestos",
       },
       evidence: {
-        label: "Calidad",
-        qualifier: "Registros públicos",
         title: "Documentación en esta área",
         lede: "Cada documento cubre únicamente la presentación o el lote que examina. Un registro no se extiende al resto del área.",
         records: "Registros públicos",
@@ -3172,8 +3140,6 @@ const es = {
         explorer: "Explorar la documentación",
       },
       continue: {
-        label: "Continuar",
-        qualifier: "Desde esta área",
         title: "Seguir explorando",
         nextArea: "Siguiente área",
         catalogue: "Catálogo",
@@ -3181,9 +3147,7 @@ const es = {
         research: "Investigación",
         researchName: "NEOGEN Research",
         researchMeta: "Índice de compuestos y áreas",
-        materials: "Materiales",
-        /* "16 compuestos" */
-        count: "{n} compuestos",
+        materials: "Consumibles",
       },
     },
     /**

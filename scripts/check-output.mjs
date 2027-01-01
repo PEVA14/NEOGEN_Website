@@ -19,7 +19,7 @@ import { lineIds, recordSlugs } from "../src/content/compendium.ts";
 import { areaResearch, researchReferenceIndex } from "../src/content/research.ts";
 import { publishedProducts } from "../src/data/catalog/index.ts";
 import { productsInArea, publicAreas } from "../src/data/discovery/index.ts";
-import { featuredInArea, relatedAreas } from "../src/domain/discovery/index.ts";
+import { relatedAreas } from "../src/domain/discovery/index.ts";
 import { publicEvidenceIndex, resolveEvidence } from "../src/domain/quality/index.ts";
 
 const OUT = ".next";
@@ -292,14 +292,13 @@ if (renderedStates !== expectedStates) {
  *
  * A discovery area page renders a section exactly when its derivation returns
  * something. Read back from the build, in both locales: a context, research or
- * evidence section that appears with no source behind it — or an entry or
- * related section that silently vanished — fails here. The area ledger's
+ * evidence section that appears with no source behind it — or a related section
+ * that silently vanished — fails here. The area ledger's
  * states are counted against the resolver separately from the product pages.
  */
 for (const area of publicAreas()) {
   const items = productsInArea(area.id);
   const expected = {
-    "area-entry": featuredInArea(items).length > 0,
     "area-context": ["es", "en"].some((l) => publicAreaOverview(area.id, l) !== null),
     "area-compounds": true,
     "area-research": areaResearch(area.id).length > 0,

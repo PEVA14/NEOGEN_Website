@@ -942,19 +942,30 @@ pending — nothing is emailed.
 
 ## 14. Discovery area pages (Phase 12.1)
 
-**A section renders because a function returned something.** The derivations
-live in `domain/discovery` (`featuredCount`, `entryOrder`, `featuredInArea`,
-`relatedAreas`, `continuePlan`), `content/areas` (`publicAreaOverview`),
-`content/research` (`areaResearch`) and `domain/quality`
-(`evidenceCoverage`). The page never decides visibility inline, has no empty
-states for context, research or evidence, and numbers its Quiet spine from
-what rendered. `check:output` reads each built area page back and fails if a
-section's presence disagrees with its derivation.
+**They speak the homepage's language** (redesigned 2027-01-01). An area page is
+the "Explora por área" panel opened out: `discovery/AreaOpening` is the area's
+wash, its symbol on a plate, the eight areas as tabs (`AreaTabs`, links with
+`aria-current`) and up to five of its own vials, each a link. The catalogue's
+shelf comes right after, then the sourced sections on paper plates
+(`AreaPlates`), then one closing block (`KeepExploring`). No section numbers, no
+dark slabs, and no second showing of a product above the shelf that holds it.
 
-**Variation comes from data only:** how many entry compounds (area size),
-the lead's surface (a flagship's world, else the area wash), related-area
-layout (count of relations), which continuation rows exist, and browser
-controls (≥ 8 compounds). There is no per-area configuration.
+**The vials' shadow is the ledge's photograph**, multiplied onto the wash and cut
+where the ledge's wall begins: nothing between it and the ground may isolate it.
+
+**A section renders because a function returned something.** The derivations
+live in `domain/discovery` (`entryOrder`, `relatedAreas`, `continuePlan`),
+`content/areas` (`publicAreaOverview`), `content/research` (`areaResearch`) and
+`domain/quality` (`evidenceCoverage`). The page never decides visibility inline
+and has no empty states for context, research or evidence. `check:output` reads
+each built area page back and fails if a section's presence disagrees with its
+derivation.
+
+**Long source lists fold.** Three references stand open and the rest are in a
+native `<details>`, in the HTML and in one numbering.
+
+**Variation comes from data only:** how many vials stand, how many areas are
+related and which doors exist. There is no per-area configuration.
 
 **Evidence is counted, never generalised.** An area may show how many public
 records exist among its compounds, how many compounds and presentations they
@@ -965,8 +976,8 @@ that turns one presentation's document into a property of the area.
 asserts it. Area-ledger states carry `data-area-evidence-state`, counted
 separately from the product page's `data-evidence-state`.
 
-**No ranking language.** Entry order is "flagship first, then catalogue
-order", labelled as entry compounds. Popularity, recommendation and sales
+**No ranking language.** The vials stand "flagship first, then catalogue
+order", and nothing calls them featured. Popularity, recommendation and sales
 vocabulary is banned from the dictionaries by `check:content`.
 
 ## 15. Catalogue filtering and the design preview

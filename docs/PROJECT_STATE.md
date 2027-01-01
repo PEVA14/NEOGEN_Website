@@ -5648,3 +5648,16 @@ Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in 
 - **What is gone with the page:** the table comparing amino acid, peptide and protein, and the chain diagram. The rest is said elsewhere: the condition of sale in its own guide and in the questions, the documents on request in the questions and the terms, handling in its page.
 - Removed with it, because nothing else used them: `PeptideDiagram`, `RouteList`, `NoteIndex` and the page's texts.
 - Removing a page changed the order in which the stylesheets load, and with it the spacing of three labels in `ContinueExploring` on the area pages. They no longer depend on it (the rule in `CONVENTIONS` §17d).
+
+## 8cr. The area pages, redesigned (2027-01-01)
+
+The owner: "las pestañas de cada categoría siguen estando en un estado muy antiguo, hay que actualizarlas". Built in the main checkout, committed to local `main` at the owner's request the same day; not pushed.
+
+- **What was old:** `/productos/area/<area>` still had the October look: a dark masthead, numbered sections, the drawn vial in "Compuestos de entrada", and every reference in one list. Metabolismo was 12,916 px tall at 1440; it is 5,400 now.
+- **The opening** is the homepage's "Explora por área" opened out: the eight areas as tabs, the area's symbol and name, its count and lowest price, and up to five of its own vials (three on a phone), each a link to its product.
+- **The products come right after**, with the catalogue's shelf and its filters. "Compuestos de entrada" is gone: it repeated products of the shelf. The search field is gone too: the largest area has 16 products; the catalogue keeps its own.
+- **Research** stands on two plates; three sources are open and the rest unfold.
+- **The close** is one block: the areas that share products, and the doors onward.
+- **No scientific text changes.** Headings above titles and section numbers left; the door to Materiales now says "Consumibles" above its name.
+- **Removed, used nowhere else:** `AreaMasthead`, `EntryCompounds`, the old `RelatedAreas` and `ContinueExploring`, `featuredCount` and `featuredInArea`. `PresentationLadder` is now unused and kept; its `ladderStep` is used.
+- **Checked** in Chrome: the eight areas at 1440 and 390, others at 1920, 1024, 768 and 360, English, and the design preview. Not tested: Safari, a real phone, a screen reader.
