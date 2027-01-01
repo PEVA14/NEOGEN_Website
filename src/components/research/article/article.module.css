@@ -586,6 +586,50 @@
   }
 }
 
+/* …and there the texts take turns in one place, so none crosses the molecule:
+   every step is as tall as the whole way, and its text holds all along it.
+   Without script they still follow one another. */
+@media (max-width: 60rem) and (max-aspect-ratio: 105/100) and (scripting: enabled) {
+  /* Read by `MoleculeScroll`. */
+  .steps {
+    --swap: 1;
+    block-size: calc(var(--scene) * var(--steps));
+  }
+
+  .step,
+  .step:last-child {
+    position: absolute;
+    inset: 0;
+    min-block-size: 0;
+  }
+
+  .still,
+  .words {
+    opacity: 0;
+    transition: opacity 0.16s;
+  }
+
+  .veil {
+    opacity: 0;
+  }
+
+  .step[data-shown] .veil,
+  .step[data-shown] .still,
+  .step[data-shown] .words {
+    opacity: 1;
+  }
+
+  /* One is gone before the next one comes. */
+  .step[data-shown] .still,
+  .step[data-shown] .words {
+    transition: opacity 0.28s 0.16s;
+  }
+
+  .step:not([data-shown]) .words > * {
+    pointer-events: none;
+  }
+}
+
 /* A short phone: the first words reach the picture, so its edge goes further back. */
 @media (max-width: 60rem) and (max-aspect-ratio: 105/100) and (max-height: 47rem) {
   .step:first-child .veil {
@@ -639,7 +683,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .chain,
-  .slot {
+  .slot,
+  .step .still,
+  .step .words,
+  .step[data-shown] .still,
+  .step[data-shown] .words {
     transition: none;
   }
 }
@@ -653,10 +701,16 @@
   }
 
   .steps {
+    block-size: auto;
     margin-block-start: 0;
   }
 
+  .words {
+    opacity: 1;
+  }
+
   .step,
+  .step:last-child,
   .held {
     position: static;
     block-size: auto;

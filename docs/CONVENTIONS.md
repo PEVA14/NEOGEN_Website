@@ -1389,6 +1389,10 @@ block a figure needs is gone.
 - **The molecule** is `experience/molecule`: plain `three`, two instanced
   meshes moved by one number (0 to 5), loaded by dynamic import. It draws only
   when that number or a hand moves it; at rest it asks for no frames.
+- **On a phone the texts take turns in one place** (the owner's correction,
+  2027-01-01): they stand below the molecule, and one sliding away would cross
+  it. The stylesheet decides with `--swap`; the scroll then moves only the
+  molecule. Beside the molecule, on a wide screen, they still pass.
 - **The stills** (`/images/research/peptide-1…6-v1.webp`) are that same scene at
   each step. They paint first and are all there is without script, without
   WebGL or with reduced motion. `mount.ts` and `.still` frame the scene with
