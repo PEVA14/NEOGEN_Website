@@ -5465,7 +5465,7 @@ The owner: "ya quedó esto por ahora, hay que integrarlo como la versión actual
 
 ## 8cf. The product page below the product view, redesigned (2026-12-31)
 
-The owner: "rediseñar toda la parte de debajo de la vista de cada producto… para que quede más con el estilo que tenemos en la home page y el catálogo", and bring back the vial the label comes out of. Built on `noche/2026-12-31`; **waits for the owner's approval**. The dark openings, the buy box and GLOW's composition are unchanged.
+The owner: "rediseñar toda la parte de debajo de la vista de cada producto… para que quede más con el estilo que tenemos en la home page y el catálogo", and bring back the vial the label comes out of. Built on `noche/2026-12-31`; **approved by the owner the same day**. The dark openings, the buy box and GLOW's composition are unchanged.
 
 - **The label** (`spec-ribbon/RibbonBench`) replaces the table and the specifications list. See its README.
 - **The science** (`product/ScienceSummary`) stands on its area's wash with the mark behind it, as "Explora por área" does: statements on one plate, sources on the other. Same sentences, same citations. The list of glossary terms went; each term is still marked and defined in the text. On a phone the sources fold, and a citation unfolds them (`PhoneCollapse`).
