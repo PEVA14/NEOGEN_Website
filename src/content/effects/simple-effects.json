@@ -634,13 +634,13 @@
         "recuperacion"
       ],
       "description": {
-        "es": "Mezcla de péptidos pensada para mejorar la apariencia de la piel y ayudar a reparar tejidos. La composición exacta puede variar.",
-        "en": "A peptide blend intended to improve skin appearance and help repair tissues. The exact composition may vary."
+        "es": "Mezcla de GHK-Cu, TB-500 y BPC-157, pensada para mejorar la apariencia de la piel y ayudar a reparar tejidos.",
+        "en": "A blend of GHK-Cu, TB-500 and BPC-157, intended to improve skin appearance and help repair tissues."
       },
-      "notes": "",
-      "source": "import",
-      "revision": 5,
-      "updatedAt": "2026-10-07T16:56:52.741Z",
+      "notes": "Composición confirmada por el propietario el 2026-12-31: la del catálogo, GHK-CU 50mg + TB-500 10mg + BPC-157 10mg.",
+      "source": "manual",
+      "revision": 6,
+      "updatedAt": "2027-01-01T00:05:54.711Z",
       "updatedBy": "pablo"
     },
     "glutathione": {
