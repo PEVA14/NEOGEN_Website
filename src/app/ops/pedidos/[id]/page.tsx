@@ -7,6 +7,7 @@ import {
   ACKNOWLEDGEABLE,
   activeShipment,
   attentionReasons,
+  cancelRefused,
   FULFILMENT_TRANSITIONS,
   labelUnknown,
   lastDecline,
@@ -14,6 +15,7 @@ import {
   openRefund,
   paymentExpired,
   needsBooking,
+  REQUOTE_UNANSWERED,
   SHIPMENT_TRANSITIONS,
 } from "@/domain/order";
 import { isOrderId } from "@/payments/instrument";
@@ -47,7 +49,7 @@ import { refundsSwitchedOn } from "@/server/payments";
 import { inventoryStore, notificationOutbox, orderRepository } from "@/server/persistence";
 import { shippingProviderById } from "@/shipping";
 
-import { age, dateTime, money, OPS } from "../../copy";
+import { age, dateTime, money, OPS, refundError } from "../../copy";
 import {
   DELIVERED_CONFIRM,
   DISPATCH_CONFIRM,
@@ -912,8 +914,12 @@ export default async function OrderPage({
                   /* A stopped order is never handed over. */
                   !(s.state === "pending" && to !== "cancelled" && order.cancellation),
               );
+              /* Retrying cannot help: someone looks for the label in Skydropx first. */
+              const lookFirst = s.booking?.lastError === REQUOTE_UNANSWERED;
               const canRetry =
                 s.booking &&
+                s.state === "pending" &&
+                !lookFirst &&
                 s.booking.status !== "created" &&
                 !s.providerRef &&
                 paid &&
@@ -924,7 +930,8 @@ export default async function OrderPage({
               const labelUsable =
                 s.state !== "cancelled" && !(order.cancellation && s.state === "pending");
               const movesOpen =
-                s.state === "exception" || Boolean(order.cancellation && unknownLabel);
+                s.state === "exception" ||
+                Boolean((order.cancellation || lookFirst) && unknownLabel);
               const cancelOpen = canCancelLabel && Boolean(s.cancelRequestedAt);
               const moveRows = others.map((to) => {
                 const move = shipmentMove(s.state, to);
@@ -1051,6 +1058,13 @@ export default async function OrderPage({
                     <p className={styles.hint}>
                       Búscala en Skydropx. Si existe, cancélala ahí. Cuando estés seguro de que no
                       hay una guía activa, anula este envío.
+                    </p>
+                  ) : null}
+
+                  {!order.cancellation && lookFirst && unknownLabel ? (
+                    <p className={styles.hint}>
+                      Búscala en Skydropx. Si existe, usa su número de rastreo. Si no existe, anula
+                      este envío y compra otra guía.
                     </p>
                   ) : null}
 
@@ -1316,7 +1330,11 @@ export default async function OrderPage({
               <div className={`${styles.folds} ${styles.noPrint}`}>
                 <Fold
                   title="Cancelar el pago pendiente"
-                  hint="Lleva más de una hora sin resolverse. Si no haces nada, se cancela solo en la revisión diaria."
+                  hint={
+                    cancelRefused(order)
+                      ? "Mercado Pago no permitió cancelarlo. Puedes volver a intentarlo; la revisión diaria también lo intenta."
+                      : "Lleva más de una hora sin resolverse. Si no haces nada, se cancela solo en la revisión diaria."
+                  }
                 >
                   <form action={expirePaymentAction} className={styles.form}>
                     <Hidden order={order} />
@@ -1366,9 +1384,7 @@ export default async function OrderPage({
                     <span className={styles.muted}>
                       {OPS.refundReasons[r.reason]} · {dateTime.format(new Date(r.requestedAt))}
                       {r.requestedBy ? ` · ${r.requestedBy}` : ""}
-                      {r.error
-                        ? ` · ${OPS.refundErrors[r.error] ?? "Mercado Pago no explicó por qué"}`
-                        : ""}
+                      {r.error ? ` · ${refundError(r.error)}` : ""}
                     </span>
                   </li>
                 ))}

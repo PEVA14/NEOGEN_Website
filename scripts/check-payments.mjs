@@ -57,6 +57,7 @@ const eq = (actual, expected, what) => {
     fail(what, `expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
   else passed += 1;
 };
+const same = (actual, expected, what) => eq(JSON.stringify(actual), JSON.stringify(expected), what);
 const ok = (cond, what) => {
   if (!cond) fail(what, "expected true");
   else passed += 1;
@@ -72,6 +73,9 @@ const mp = {
   cancels: [],
   refuseCancel: new Set(),
   cancelDown: false,
+  refunds: [],
+  /** Order id → the answer a refund of it gets, instead of working. */
+  refundAnswer: new Map(),
   gets: 0,
   counter: 0,
   /** Change an order's state at "Mercado Pago", as time passing would. */
@@ -209,6 +213,18 @@ globalThis.fetch = async (input, init = {}) => {
     }
     mp.set(order.id, "canceled", "canceled");
     return json(200, order);
+  }
+
+  const refund = url.match(
+    /^https:\/\/api\.mercadopago\.com\/v1\/orders\/([A-Za-z0-9_-]+)\/refund$/,
+  );
+  if (refund && init.method === "POST") {
+    mp.refunds.push({ id: refund[1], key: headers.get("x-idempotency-key") });
+    if (!mp.orders.has(refund[1])) return json(404, { errors: [{ code: "order_not_found" }] });
+    const answer = mp.refundAnswer.get(refund[1]);
+    if (answer) return json(answer.status, answer.body);
+    mp.set(refund[1], "refunded", "refunded");
+    return json(201, mp.orders.get(refund[1]));
   }
 
   const get = url.match(/^https:\/\/api\.mercadopago\.com\/v1\/orders\/([A-Za-z0-9_-]+)$/);
@@ -1095,6 +1111,35 @@ __resetOutbox();
     signals.some((s) => s.signal === "payment.expiry_refused"),
     "the refusal is signalled for an operator",
   );
+  eq(
+    signals.findLast((s) => s.signal === "payment.expiry_refused")?.context.code,
+    "cannot_cancel_order",
+    "with Mercado Pago's own code",
+  );
+  {
+    const { attentionReasons, cancelRefused } = await import("../src/domain/order/index.ts");
+    const { reconcileOrder } = await import("../src/server/payments.ts");
+    const noted = await load(f.id);
+    const refusals = (o) => o.events.filter((ev) => ev.kind === "payment_cancel_refused");
+    same(
+      refusals(noted).map((ev) => [ev.note, ev.ref]),
+      [["cannot_cancel_order", fRef]],
+      "the history keeps the refusal and its code",
+    );
+    ok(cancelRefused(noted), "so the console can explain it");
+    ok(
+      attentionReasons(noted, hoursLater(2).now.toISOString()).includes("payment_stalled"),
+      "and the order still asks for help: noting it does not reset the clock",
+    );
+    const again = await reconcileOrder(noted, hoursLater(2));
+    eq(again.outcome, "refused", "the operator is told the cancellation was refused");
+    eq(refusals(await load(f.id)).length, 1, "a second refusal is not written twice");
+    eq(
+      (await load(f.id)).updatedAt,
+      noted.updatedAt,
+      "and the time the payment last moved is untouched",
+    );
+  }
   /* …and if it is then approved, it is paid as usual. */
   mp.set(fRef, "processed", "accredited");
   await reconcileInFlight(hoursLater(3));
@@ -1175,6 +1220,98 @@ __resetOutbox();
         body("expirePaymentAction").includes("paymentExpired("),
       "cancelling by hand needs a confirmation and an overdue payment",
     );
+    const { NOT_DONE, OPS } = await import("../src/app/ops/copy.ts");
+    ok(
+      "payment_cancel_refused" in OPS.done && NOT_DONE.has("payment_cancel_refused"),
+      "a refused cancellation has its own words, shown as a problem",
+    );
+  }
+
+  /* A REFUND MERCADO PAGO DOES NOT TAKE — the reason is kept, nothing moves. */
+  {
+    const { submitRefund } = await import("../src/server/payments.ts");
+    const { requestRefund } = await import("../src/domain/order/index.ts");
+    const who = { source: "operator", name: "prueba" };
+    /* Enough stock for the orders below and for the sections after this one. */
+    await inv.adjust({
+      id: "refund-count",
+      variantId: "v1",
+      mode: "count",
+      quantity: 50,
+      reason: "correction",
+      lotId: null,
+      actor: "t",
+      note: null,
+      at: "2026-09-19T09:30:00.000Z",
+    });
+    const refundable = async () => {
+      const o = await placed(12000);
+      await submitPayment(o.id, card("APRO"));
+      await mutate(memoryOrderRepository, o.id, (current) => {
+        const r = requestRefund(current, "customer_request", who, new Date().toISOString());
+        return r.ok ? r.order : null;
+      });
+      const saved = await load(o.id);
+      return { id: o.id, ref: saved.providerRef, refundId: saved.refunds[0].id };
+    };
+    const attempt = async (status, body) => {
+      const o = await refundable();
+      mp.refundAnswer.set(o.ref, { status, body });
+      const result = await submitRefund(o.id, o.refundId, who);
+      const after = await load(o.id);
+      const logged = signals.findLast((s) => s.signal === "refund.provider_error")?.context;
+      eq(after.state, "paid", `refund answered ${status}: the order is still paid`);
+      eq(after.refunds[0].status, "failed", `refund answered ${status}: marked as failed`);
+      eq(logged?.code, after.refunds[0].error, `refund answered ${status}: same code in the log`);
+      eq(
+        after.events.findLast((ev) => ev.kind === "refund_failed")?.note,
+        after.refunds[0].error,
+        `refund answered ${status}: and in the history`,
+      );
+      return { ...o, reason: result.reason, error: after.refunds[0].error };
+    };
+    const code = (c) => ({ errors: [{ code: c, message: "Prose that is never stored" }] });
+
+    const refused = await attempt(422, code("payment_not_refundable"));
+    same(
+      [refused.reason, refused.error],
+      ["provider_refused", "payment_not_refundable"],
+      "a 422 is a refusal, with its code",
+    );
+    const conflict = await attempt(409, code("cannot_refund_order"));
+    same(
+      [conflict.reason, conflict.error],
+      ["provider_refused", "cannot_refund_order"],
+      "so is a 409 that is not a repeat",
+    );
+    eq((await attempt(422, undefined)).error, "http_422", "no code: the HTTP status is kept");
+    eq((await attempt(422, { errors: {} })).error, "http_422", "an unexpected shape is survived");
+    eq(
+      (await attempt(422, code("Tarjeta de ana@example.test"))).error,
+      "http_422",
+      "something that is not a code is never stored",
+    );
+    const down = await attempt(503, code("internal_error"));
+    same(
+      [down.reason, down.error],
+      ["provider_unavailable", "provider_error"],
+      "an outage is not called a refusal",
+    );
+
+    /* The same refund, sent again: same key, so it can never be paid twice. */
+    mp.refundAnswer.delete(refused.ref);
+    const retry = await submitRefund(refused.id, refused.refundId, who);
+    same([retry.ok, retry.state], [true, "refunded"], "a refused refund can be sent again");
+    eq(
+      new Set(mp.refunds.filter((r) => r.id === refused.ref).map((r) => r.key)).size,
+      1,
+      "under the same idempotency key",
+    );
+    for (const repeated of ["idempotency_key_already_used", "order_already_refunded"]) {
+      const o = await refundable();
+      mp.refundAnswer.set(o.ref, { status: 409, body: code(repeated) });
+      eq((await submitRefund(o.id, o.refundId, who)).ok, true, `${repeated} is not a failure`);
+    }
   }
 
   /* B6 — email failures never touch the payment or the order. */

@@ -102,14 +102,24 @@ export const OPS = {
   refund: {
     requested: "Falta enviarlo",
     submitted: "Enviado a Mercado Pago",
-    failed: "Mercado Pago lo rechazó",
+    failed: "No se completó",
     confirmed: "Dinero devuelto",
   } satisfies Record<RefundStatus, string>,
 
-  /* Why the processor did not take a refund. An unknown code is said plainly. */
+  /*
+   * Why Mercado Pago did not take a refund, by its own code. The four from
+   * `payment_not_refundable` on are documented for its Point and QR products;
+   * a code not listed here is shown as it came (`refundError`).
+   */
   refundErrors: {
-    declined: "Mercado Pago no lo aceptó",
-    provider_error: "Mercado Pago no respondió",
+    declined: "no lo aceptó",
+    provider_error: "falló o no respondió",
+    cannot_refund_order: "este pago no se puede reembolsar",
+    payment_not_refundable: "este pago no se puede reembolsar",
+    order_payment_not_yet_enabled_for_refund:
+      "este pago todavía no se puede reembolsar; inténtalo más tarde",
+    amount_not_refundable: "ese monto no se puede reembolsar",
+    max_refunds_exceeded: "este pago ya llegó a su límite de reembolsos",
   } as Record<string, string>,
 
   refundReasons: {
@@ -233,7 +243,10 @@ export const OPS = {
     no_provider: "Este pedido no tiene un pago de Mercado Pago que se pueda reembolsar aquí.",
     live_refunds_disabled:
       "No se devolvió nada: los reembolsos reales están apagados en este sitio. Hazlo desde Mercado Pago y el pedido se actualizará solo.",
-    provider_refused: "Mercado Pago rechazó el reembolso. Puedes intentarlo de nuevo.",
+    provider_refused:
+      "Mercado Pago no aceptó el reembolso y no se devolvió nada. El motivo está en Pago.",
+    provider_unavailable:
+      "Mercado Pago falló o no respondió. Puedes enviar el reembolso otra vez: repetirlo no lo duplica.",
     confirm_required: "No se hizo nada: faltó confirmarlo. Vuelve a pulsar el botón y confirma.",
     untracked: "Ese producto aún no se ha contado. Registra primero cuántas unidades hay.",
     below_reserved:
@@ -270,6 +283,8 @@ export const OPS = {
       "No hizo falta cancelarlo: Mercado Pago ya tenía respuesta y el pago se actualizó.",
     payment_cancel_unchanged:
       "No se canceló. Mercado Pago no lo permitió o todavía lo está procesando. Revísalo en tu cuenta de Mercado Pago.",
+    payment_cancel_refused:
+      "No se canceló: Mercado Pago sigue procesando el pago y no permite cancelarlo todavía. No cambió nada.",
     payment_cancel_released:
       "El intento nunca llegó a Mercado Pago: se cerró como fallido y el producto volvió a estar disponible.",
     payment_cancel_unreachable: "No se canceló: Mercado Pago no respondió. Inténtalo más tarde.",
@@ -329,6 +344,7 @@ export const OPS = {
     payment_event_rejected: "Aviso de pago no aplicado",
     payment_submitted: "Intento de pago",
     payment_answered: "Respuesta de Mercado Pago",
+    payment_cancel_refused: "Mercado Pago no permitió cancelar el pago",
     status_changed: "El pago cambió",
     fulfilment_changed: "Preparación",
     lot_assigned: "Lote asignado",
@@ -342,7 +358,7 @@ export const OPS = {
     delivery_corrected: "Datos de entrega corregidos",
     refund_requested: "Reembolso solicitado",
     refund_submitted: "Reembolso enviado",
-    refund_failed: "Reembolso rechazado",
+    refund_failed: "Reembolso no completado",
     refund_confirmed: "Reembolso confirmado",
     inventory_short: "Faltó producto",
     note_added: "Nota interna",
@@ -440,6 +456,8 @@ export const OPS = {
     provider_error: "la paquetería tuvo una falla",
     provider_failed: "la paquetería no pudo generar la guía",
     requote_service_unavailable: "ese servicio ya no se ofrece para esta dirección",
+    requote_unanswered:
+      "el precio venció y un intento anterior se quedó sin respuesta, así que puede existir una guía",
     requote_invalid_address: "la paquetería no aceptó la dirección del cliente",
     requote_no_coverage: "ninguna paquetería llega a esa dirección",
     requote_timeout: "la paquetería no respondió al cotizar de nuevo",
@@ -644,9 +662,17 @@ export const NOT_DONE: ReadonlySet<string> = new Set([
   "reconcile_unreachable",
   "reconcile_failed",
   "payment_cancel_unchanged",
+  "payment_cancel_refused",
   "payment_cancel_unreachable",
   "payment_cancel_failed",
 ]);
+
+/** Why a refund failed, in words, with Mercado Pago's code for whoever has to ask them. */
+export function refundError(code: string): string {
+  const known = OPS.refundErrors[code];
+  if (code === "provider_error" || code === "declined") return `Mercado Pago ${known}`;
+  return known ? `${known} (código: ${code})` : `Mercado Pago no lo aceptó (código: ${code})`;
+}
 
 /** "hace 3 h", "hace 2 días" — order age at a glance. */
 export function age(iso: string, now: number): string {

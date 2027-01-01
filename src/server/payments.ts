@@ -7,6 +7,7 @@ import {
   markRefundFailed,
   markRefundSubmitted,
   mutate,
+  noteCancelRefused,
   openAttempt,
   paymentExpired,
   recoverStalledAttempt,
@@ -266,13 +267,22 @@ function isInFlight(order: Order): boolean {
  *   expired      a payment unresolved past PAYMENT_EXPIRY_MS was cancelled AT
  *                THE PROVIDER, and the provider's resulting state applied — so
  *                its stock is back and the money can never be taken late
+ *   refused      unresolved past PAYMENT_EXPIRY_MS, and the provider would not
+ *                cancel it; the order and its stock stay as they were
  *   unreachable  the provider could not be asked (down, unknown to it, not
  *                configured here); the order is left exactly as it was
  *   failed       the answer arrived but could not be saved; try again later
  *   skipped      not an in-flight order
  */
 export type ReconcileOutcome =
-  "settled" | "unchanged" | "released" | "expired" | "unreachable" | "failed" | "skipped";
+  | "settled"
+  | "unchanged"
+  | "released"
+  | "expired"
+  | "refused"
+  | "unreachable"
+  | "failed"
+  | "skipped";
 
 /**
  * ASK THE PROVIDER WHERE ONE PAYMENT STANDS, AND APPLY THE ANSWER. Only that:
@@ -286,7 +296,7 @@ export type ReconcileOutcome =
 export async function inquirePayment(
   order: Order,
   options: { now?: Date } = {},
-): Promise<{ order: Order; outcome: Exclude<ReconcileOutcome, "expired"> }> {
+): Promise<{ order: Order; outcome: Exclude<ReconcileOutcome, "expired" | "refused"> }> {
   if (!isInFlight(order)) return { order, outcome: "skipped" };
   const repository = orderRepository();
   const now = (options.now ?? new Date()).toISOString();
@@ -351,8 +361,9 @@ export async function reconcileOrder(
  * payment; only if it accepts is the payment's state fetched again and applied
  * through the usual path — a cancelled payment is a failed attempt, which
  * releases its hold and lets the customer pay again. If the provider refuses
- * (the payment is settling), nothing changes: the order keeps its stock and
- * the console's `payment_stalled` flag keeps it in front of an operator.
+ * (Mercado Pago does, for a card payment it is still processing), the payment
+ * does not change: the order keeps its stock, its history says why, and the
+ * console's `payment_stalled` flag keeps it in front of an operator.
  */
 async function expirePayment(
   repository: OrderRepository,
@@ -363,8 +374,22 @@ async function expirePayment(
   const attempt = order.attempts.at(-1)?.seq ?? 0;
   const cancelled = await provider.cancel(ref, `${order.id}:cancel:${attempt}`);
   if (!cancelled.ok) {
-    signal("payment.expiry_refused", "warn", { orderId: order.id, reason: cancelled.reason });
-    return { order, outcome: cancelled.reason === "refused" ? "unchanged" : "unreachable" };
+    if (cancelled.reason !== "refused") {
+      signal("payment.expiry_refused", "warn", { orderId: order.id, reason: cancelled.reason });
+      return { order, outcome: "unreachable" };
+    }
+    const { detail } = cancelled;
+    signal("payment.expiry_refused", "warn", {
+      orderId: order.id,
+      reason: cancelled.reason,
+      code: detail,
+    });
+    const noted = await mutate(repository, order.id, (current) =>
+      current.providerRef === ref
+        ? noteCancelRefused(current, detail, new Date().toISOString())
+        : null,
+    );
+    return { order: noted.ok ? noted.order : order, outcome: "refused" };
   }
   const status = await provider.fetchStatus(ref);
   if (!status.ok) return { order, outcome: "unreachable" };
@@ -455,6 +480,7 @@ export type RefundOutcome =
         | "no_provider"
         | "live_refunds_disabled"
         | "provider_refused"
+        | "provider_unavailable"
         | "conflict";
     };
 
@@ -481,17 +507,22 @@ export async function submitRefund(
 
   const answer = await provider.refund(order.providerRef, refund.id);
   const at = new Date().toISOString();
+  /* The provider's own code when it said no; `provider_error` when it was down. */
+  const failure = answer.error?.detail ?? answer.error?.code ?? "provider_error";
   const marked = await mutate(repository, orderId, (current) => {
     const r = answer.ok
       ? markRefundSubmitted(current, refundId, actor, at)
-      : markRefundFailed(current, refundId, answer.error?.code ?? "provider_error", actor, at);
+      : markRefundFailed(current, refundId, failure, actor, at);
     return r.ok ? r.order : null;
   });
   if (!marked.ok) return { ok: false, reason: "conflict" };
   if (!answer.ok) {
-    signal("refund.provider_error", "warn", { orderId, refundId, code: answer.error?.code });
+    signal("refund.provider_error", "warn", { orderId, refundId, code: failure });
     await afterOrderChange(marked.order);
-    return { ok: false, reason: "provider_refused" };
+    return {
+      ok: false,
+      reason: answer.error?.code === "declined" ? "provider_refused" : "provider_unavailable",
+    };
   }
 
   /* Ask the provider where the payment stands now; apply it like any answer. */

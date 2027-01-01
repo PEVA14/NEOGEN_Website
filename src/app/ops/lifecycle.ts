@@ -1,13 +1,14 @@
 import {
   activeShipment,
   attentionReasons,
+  cancelRefused,
   labelUnknown,
   needsBooking,
   openRefund,
   shipmentSummary,
 } from "@/domain/order";
 
-import { dateOnly, money, OPS } from "./copy";
+import { dateOnly, money, OPS, refundError } from "./copy";
 
 import type { AttentionReason, Order } from "@/domain/order";
 
@@ -120,7 +121,9 @@ export function nextStep(order: Order, now: string): NextStep {
       title: `Falta devolver ${money(refund.amount.amount)} al cliente`,
       detail:
         refund.status === "failed"
-          ? "Mercado Pago rechazó el intento anterior. Puedes enviarlo otra vez."
+          ? refund.error === null || refund.error === "provider_error"
+            ? "Mercado Pago falló o no respondió al intento anterior. Puedes enviarlo otra vez."
+            : `No se devolvió nada: ${refundError(refund.error)}. Si se repite, devuélvelo desde la cuenta de Mercado Pago y el pedido se actualizará solo.`
           : "El reembolso está registrado, pero el dinero no se mueve hasta que lo envíes a Mercado Pago.",
       action: { type: "jump", href: "#pago", label: "Ir al reembolso" },
       covers: ["refund_open"],
@@ -173,8 +176,9 @@ export function nextStep(order: Order, now: string): NextStep {
         title: stalled
           ? "El pago lleva demasiado tiempo sin resolverse"
           : "Espera: el pago se está procesando",
-        detail:
-          "No prepares nada todavía. Puedes preguntarle a Mercado Pago cómo va. Preguntar no cancela ni cobra nada.",
+        detail: cancelRefused(order)
+          ? "No prepares nada todavía. Mercado Pago sigue procesando el pago y no permitió cancelarlo, así que el pedido tampoco se puede cancelar aquí. Consúltalo más tarde: preguntar no cancela ni cobra nada."
+          : "No prepares nada todavía. Puedes preguntarle a Mercado Pago cómo va. Preguntar no cancela ni cobra nada.",
         action: { type: "reconcile", label: "Consultar a Mercado Pago" },
         covers: ["payment_stalled"],
       };

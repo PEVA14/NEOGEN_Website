@@ -5681,3 +5681,46 @@ The owner: "las pestañas de cada categoría siguen estando en un estado muy ant
 - **No scientific text changes.** Headings above titles and section numbers left; the door to Materiales now says "Consumibles" above its name.
 - **Removed, used nowhere else:** `AreaMasthead`, `EntryCompounds`, the old `RelatedAreas` and `ContinueExploring`, `featuredCount` and `featuredInArea`. `PresentationLadder` is now unused and kept; its `ladderStep` is used.
 - **Checked** in Chrome: the eight areas at 1440 and 390, others at 1920, 1024, 768 and 360, English, and the design preview. Not tested: Safari, a real phone, a screen reader.
+
+## 8cs. Why Mercado Pago said no (2027-01-01)
+
+The rehearsal met two refusals the panel could not explain: a refund answered
+422, twice, and a cancellation of a card payment still being processed.
+Approved by the owner; on `lanzamiento/politicas`.
+
+- **The code is kept.** Mercado Pago's own error code, or `http_<status>`,
+  goes to the log, the order's history and the refund. Only something shaped
+  like a code is stored, never its message.
+- **A refusal is not an outage.** Any 4xx that is not a repeat is a refusal;
+  5xx, 408, 429 or no answer is an outage, and only that invites a retry.
+- **The panel says it.** A stuck payment now reads that Mercado Pago is still
+  processing it and that it cannot be cancelled meanwhile. Noting the refusal
+  leaves `updatedAt` alone, so the order stays under "Necesita tu ayuda".
+- **Unchanged:** when a refund is sent, its amount and its idempotency key.
+- **On staging it gave the code:** `operation_not_available` for the refund of
+  `NG-MXWWIUM2-J9Y`, eleven days after paying. Not in Mercado Pago's published
+  refund errors, so its cause is a question for them (`REHEARSAL.md`, case D).
+- **Joined with the panel's work** when `main` was merged in (2027-01-01):
+  "Consultar a Mercado Pago" only asks; a refused cancellation is told by
+  "Cancelar el pago pendiente" (`payment_cancel_refused`); `refundError` is the
+  one wording for a failed refund, and it shows the code.
+
+## 8ct. A label retried after its rate expired (2027-01-01)
+
+Found in the rehearsal (`REHEARSAL.md`, case E), approved by the owner; on
+`lanzamiento/politicas`. Tested in the checks and in a local panel with a
+simulated carrier. On staging (`fc1c99d`) replacing a cancelled label works; an
+expired rate has not been met again at Skydropx.
+
+- **Re-quoted when the rate is past its validity** and Skydropx refuses without
+  a reason NEOGEN recognises. Before, only `errors.rate_id` did it. A refusal
+  with a known cause (credit, Carta Porte, address) still is not re-quoted.
+- **Never after an attempt without an answer** (`requote_unanswered`): a label
+  may exist. The panel gives the steps instead of a retry button.
+- **The refusal's reason is kept** in the history and the log, as codes only.
+- **An older bug, fixed here:** two processes re-quoting at once (two clicks on
+  "Comprar la guía", or the job and a person) each bought on their own rate, and
+  one paid label was on no order. Both now buy on the saved rate.
+- **A voided shipment** no longer offers, nor accepts, another retry.
+- No migration: `rateExpiresAt` is optional on a booking. What the customer
+  pays does not change; a dearer new rate is NEOGEN's cost, as before.

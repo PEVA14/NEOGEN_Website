@@ -27,6 +27,7 @@ import type {
   Refund,
   RefundReason,
   Shipment,
+  ShipmentBooking,
   ShipmentException,
   ShipmentState,
   ShipmentSummary,
@@ -712,13 +713,56 @@ export function liveLabel(shipment: Shipment): boolean {
 const NEVER_ASKED: readonly string[] = ["retry:not_allowed", "retry:unconfigured"];
 
 /**
+ * The rate ran out after an attempt nobody answered: a label may exist on the
+ * old rate, so it is not re-quoted. A person looks in the provider first.
+ */
+export const REQUOTE_UNANSWERED = "requote_unanswered";
+
+/**
+ * DID AN EARLIER ATTEMPT OF THIS BOOKING GO UNANSWERED? Then a label may exist
+ * on its rate. Asked before a re-quote, which would buy on another one.
+ * A booking with no recorded outcome counts once it is ten minutes old: its
+ * process may have died. Younger than that, it is this one, or one running now.
+ */
+export function bookingUnanswered(order: Order, shipment: Shipment, now: number): boolean {
+  const outcomes = order.events.filter(
+    (e) =>
+      e.kind === "shipment_booking" &&
+      e.ref === shipment.id &&
+      /^(retry|failed):/.test(e.note ?? ""),
+  );
+  if (outcomes.length === 0) {
+    return now - Date.parse(shipment.createdAt) > 10 * 60 * 1000;
+  }
+  return outcomes.some((e) => e.note!.startsWith("retry:") && !NEVER_ASKED.includes(e.note!));
+}
+
+/** Has the rate this booking would buy on passed its validity? */
+export function rateExpired(order: Order, booking: ShipmentBooking, now: number): boolean {
+  const quote = order.delivery.quote;
+  const until =
+    booking.rateExpiresAt ??
+    (quote && quote.rateId === booking.rateId ? quote.expiresAt : undefined);
+  return until !== undefined && Date.parse(until) <= now;
+}
+
+/**
  * MIGHT A LABEL EXIST THAT NEOGEN HAS NO ID FOR? A booking was sent and its
  * answer never arrived (or is on its way). A refusal is an answer, so a
  * `failed` booking has no label; neither does one that only ever met a
- * switched-off or unconfigured provider.
+ * switched-off or unconfigured provider. The exception is a booking that
+ * failed BECAUSE an earlier answer was lost (`REQUOTE_UNANSWERED`).
  */
 export function labelUnknown(order: Order, shipment: Shipment): boolean {
   const b = shipment.booking;
+  if (
+    shipment.state === "pending" &&
+    b?.status === "failed" &&
+    b.lastError === REQUOTE_UNANSWERED &&
+    !shipment.providerRef
+  ) {
+    return true;
+  }
   if (shipment.state !== "pending" || b?.status !== "requested" || shipment.providerRef) {
     return false;
   }
@@ -789,6 +833,7 @@ export function requestBooking(order: Order, at: string): OpResult {
       status: "requested",
       rateId: q.rateId,
       quotationId: q.quotationId,
+      rateExpiresAt: q.expiresAt,
       cost: q.cost,
       attempts: 0,
       lastError: null,
@@ -900,6 +945,8 @@ export function failBooking(
   code: string,
   retryable: boolean,
   at: string,
+  /** What the provider's refusal named (codes only), for the history. */
+  reason?: string,
 ): OpResult {
   const shipment = order.shipments.find((s) => s.id === shipmentId);
   if (!shipment?.booking) return refuse("shipment_not_found");
@@ -924,6 +971,7 @@ export function failBooking(
         axis: "shipment",
         ref: shipmentId,
         note: retryable ? `retry:${code}` : `failed:${code}`,
+        ...(reason ? { meta: { reason } } : {}),
       },
       SYSTEM,
       at,
@@ -940,8 +988,10 @@ export function rebook(
   order: Order,
   shipmentId: string,
   expectedRateId: string,
-  rate: { rateId: string; quotationId: string; cost: Money },
+  rate: { rateId: string; quotationId: string; rateExpiresAt: string; cost: Money },
   at: string,
+  /** What the refusal of the old rate named, when the provider was asked. */
+  reason?: string,
 ): OpResult {
   const shipment = order.shipments.find((s) => s.id === shipmentId);
   if (!shipment?.booking) return refuse("shipment_not_found");
@@ -961,7 +1011,7 @@ export function rebook(
         axis: "shipment",
         ref: shipmentId,
         note: "requoted",
-        meta: { cost: rate.cost.amount },
+        meta: { cost: rate.cost.amount, ...(reason ? { reason } : {}) },
       },
       SYSTEM,
       at,
@@ -974,6 +1024,8 @@ export function retryBooking(order: Order, shipmentId: string, actor: Actor, at:
   const shipment = order.shipments.find((s) => s.id === shipmentId);
   if (!shipment?.booking) return refuse("shipment_not_found");
   if (shipment.booking.status !== "failed") return refuse("booking_settled");
+  /* A voided shipment is over: the next label is a new booking. */
+  if (shipment.state !== "pending") return refuse("not_bookable");
   if (order.state !== "paid" || order.cancellation) return refuse("not_bookable");
   const next = withShipment(order, shipmentId, (s) => ({
     ...s,

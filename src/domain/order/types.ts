@@ -196,6 +196,8 @@ export interface ShipmentBooking {
   /** The provider's rate the label is bought on. Changes only on a re-quote. */
   rateId: string;
   quotationId: string;
+  /** Until when the provider honours that rate. Absent on bookings before 2027-01-01. */
+  rateExpiresAt?: string;
   /** What the provider quoted NEOGEN for this parcel. */
   cost: Money;
   attempts: number;
@@ -419,6 +421,8 @@ export type OrderEventKind =
   /** A payment attempt left NEOGEN, and what came back. */
   | "payment_submitted"
   | "payment_answered"
+  /** The provider would not cancel an overdue payment. `note` is its code. */
+  | "payment_cancel_refused"
   | "status_changed"
   /* ---- operations (fulfilment, shipment, money back, notes) ---------- */
   | "fulfilment_changed"

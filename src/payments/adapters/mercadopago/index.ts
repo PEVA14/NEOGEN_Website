@@ -70,6 +70,23 @@ export function createMercadoPagoProvider(
     }
   }
 
+  /**
+   * WHY MERCADO PAGO SAID NO — its first error code, or `http_<status>`.
+   *
+   * Only something shaped like a code is kept: this is stored on the order and
+   * logged, and a provider's message could carry anything.
+   */
+  async function refusalCode(response: Response): Promise<string> {
+    const body = (await readJson(response)) as { errors?: { code?: unknown }[] } | null;
+    const code = Array.isArray(body?.errors) ? body.errors[0]?.code : undefined;
+    return typeof code === "string" && /^[A-Za-z][A-Za-z0-9_]{1,59}$/.test(code)
+      ? code
+      : `http_${response.status}`;
+  }
+
+  /** Down, or too busy: the same request may work later. Any other non-2xx is a "no". */
+  const isOutage = (status: number) => status === 408 || status === 429 || status >= 500;
+
   return {
     id: "mercadopago",
 
@@ -284,26 +301,23 @@ export function createMercadoPagoProvider(
          * `order_refund_already_in_process`. Each means the refund request
          * exists at Mercado Pago, so the NEOGEN refund is `submitted`; the
          * payment state fetched next decides whether it is confirmed.
-         * `cannot_refund_order` is a real refusal.
+         * `cannot_refund_order` is a real refusal, and so is any other 4xx: a
+         * sandbox refund was answered 422 on 2027-01-01. Its code is kept, so
+         * an operator can see why.
          */
-        if (response.status === 409) {
-          const body = (await readJson(response)) as { errors?: { code?: unknown }[] } | null;
-          const code = body?.errors?.[0]?.code;
-          if (
-            code === "idempotency_key_already_used" ||
+        const code = await refusalCode(response);
+        if (
+          response.status === 409 &&
+          (code === "idempotency_key_already_used" ||
             code === "order_already_refunded" ||
-            code === "order_refund_already_in_process"
-          ) {
-            return { ok: true };
-          }
+            code === "order_refund_already_in_process")
+        ) {
+          return { ok: true };
         }
-        return {
-          ok: false,
-          error: error(
-            response.status === 409 || response.status === 400 ? "declined" : "provider_error",
-            `Refund refused (${response.status}).`,
-          ),
-        };
+        const message = `Refund refused (${response.status}).`;
+        return isOutage(response.status)
+          ? { ok: false, error: error("provider_error", message) }
+          : { ok: false, error: { ...error("declined", message), detail: code } };
       } catch {
         return { ok: false, error: error("provider_error", "No answer from Mercado Pago.") };
       }
@@ -313,8 +327,10 @@ export function createMercadoPagoProvider(
      * `POST /v1/orders/{id}/cancel` ("Reservar, capturar y cancelar fondos",
      * read 2026-10-15). Any 2xx is an accepted request, and so is a reused
      * idempotency key (the same cancellation, sent before). Another 4xx is a
-     * refusal — Mercado Pago will not cancel an order that is settling or
-     * settled. A 5xx, 429 or no answer is an outage: try again later.
+     * refusal: Mercado Pago cancels only an order in `action_required`
+     * ("Reembolsos y cancelaciones", read 2027-01-01), so a card payment it is
+     * still processing cannot be cancelled. A 5xx, 408, 429 or no answer is an
+     * outage: try again later.
      */
     async cancel(providerRef: string, idempotencyKey: string) {
       const cfg = config();
@@ -331,14 +347,10 @@ export function createMercadoPagoProvider(
           cache: "no-store",
         });
         if (response.ok) return { ok: true };
-        if (response.status === 409) {
-          const body = (await readJson(response)) as { errors?: { code?: unknown }[] } | null;
-          if (body?.errors?.[0]?.code === "idempotency_key_already_used") return { ok: true };
-        }
-        if (response.status === 429 || response.status >= 500) {
-          return { ok: false, reason: "provider_error" };
-        }
-        return { ok: false, reason: "refused" };
+        if (isOutage(response.status)) return { ok: false, reason: "provider_error" };
+        const code = await refusalCode(response);
+        if (response.status === 409 && code === "idempotency_key_already_used") return { ok: true };
+        return { ok: false, reason: "refused", detail: code };
       } catch {
         return { ok: false, reason: "provider_error" };
       }

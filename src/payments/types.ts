@@ -51,6 +51,8 @@ export type PaymentErrorCode =
 export interface PaymentError {
   code: PaymentErrorCode;
   message: string;
+  /** The provider's own short code for a refusal, e.g. `cannot_refund_order`. Never its prose. */
+  detail?: string;
 }
 
 /**
@@ -216,4 +218,8 @@ export interface PaymentProvider {
   cancel(providerRef: string, idempotencyKey: string): Promise<CancelResult>;
 }
 
-export type CancelResult = { ok: true } | { ok: false; reason: "refused" | "provider_error" };
+export type CancelResult =
+  | { ok: true }
+  /** `detail`: the provider's own short code for the refusal. */
+  | { ok: false; reason: "refused"; detail: string }
+  | { ok: false; reason: "provider_error" };
