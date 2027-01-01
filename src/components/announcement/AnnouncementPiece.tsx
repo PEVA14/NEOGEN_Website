@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useRef } from "react";
 
 import { Wordmark } from "@/components/brand/Wordmark";
 import { paragraphs } from "@/domain/announcement/content";
@@ -49,6 +50,7 @@ export function AnnouncementPiece({
   phase,
   onClose,
   onFollow,
+  onPictureLost,
 }: {
   announcement: PublicAnnouncement;
   imageBase: string;
@@ -60,7 +62,10 @@ export function AnnouncementPiece({
   phase?: "enter" | "leave";
   onClose?: () => void;
   onFollow?: () => void;
+  onPictureLost?: () => void;
 }) {
+  /* Selecting a date and letting go outside the paper is not a press outside. */
+  const pressedOutside = useRef(false);
   const shape = shapeOf(a.image);
   const external = a.ctaHref.startsWith("https://");
   const words = a.lang === locale ? undefined : a.lang;
@@ -70,8 +75,11 @@ export function AnnouncementPiece({
     <div
       className={styles.stage}
       data-phase={phase}
+      onPointerDown={(event) => {
+        pressedOutside.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose?.();
+        if (pressedOutside.current && event.target === event.currentTarget) onClose?.();
       }}
     >
       <div className={styles.panel} data-shape={shape}>
@@ -98,6 +106,7 @@ export function AnnouncementPiece({
                 height={a.image.height}
                 alt={a.imageAlt}
                 lang={words}
+                onError={onPictureLost}
               />
             </div>
           ) : null}

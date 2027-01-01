@@ -5570,3 +5570,27 @@ waits for Skydropx's live rates (up to 20 s).
   head start, 4 s after 5 s of typing, immediate after 10 s. Not yet measured
   against Skydropx.
 - The privacy text says these four facts are sent while the address is typed.
+
+## 8cp. Announcements, and a panel that needs no training (2027-01-01)
+
+Branch `panel/anuncios`, five commits, not merged or pushed. (§8co is reserved
+for the phone-lag fix and §8cq for Research.)
+
+- **Payments:** "Consultar a Mercado Pago" only asks. Cancelling an overdue
+  payment is its own step and is confirmed.
+- **Panel:** search by name, phone, email, order or tracking number; oldest work
+  first; what cannot be undone asks first, and the server refuses it without
+  that answer; late parcels and low stock are flagged.
+- **Anuncios:** how it works is in `OPERATIONS.md` §3.2.
+- **The shop's window** (`src/components/announcement`) downloads its code and its
+  photograph only when there is an announcement this browser has not closed.
+- **Checked** on production builds with fictitious orders and simulated
+  providers, in Chromium at 1440 and 390 px and in Safari on a simulated iPhone:
+  publishing, scheduling, expiry on its minute, conflicts, closing in every way,
+  missing and invalid photographs, drafts and pages without a session, the
+  homepage's 3D with and without it (layout shift 0 in both), and a purchase up
+  to the contact step. With the database away the shop works without one.
+- **Not checked:** a real phone, Vercel, or a real Postgres (PGlite was used).
+- **Known limits:** one announcement for everybody, no audiences and no count of
+  who saw it. Without an English version, English pages show the Spanish text.
+- **Left for the owner:** migration 004 (`LAUNCH_PLAN.md`, C12).

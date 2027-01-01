@@ -110,7 +110,7 @@ Events never carry tokens, payloads or addresses.
 ## 3. The console (`/ops`)
 
 A separate root layout: Spanish, no storefront chrome, Quiet Mode. Written for
-someone on their first day (2026-12-19): five sections, plain words, one main
+someone on their first day (2026-12-19): six sections, plain words, one main
 button per order, and everything rarely needed in a closed fold named by the
 question a person would ask.
 
@@ -122,6 +122,7 @@ question a person would ask.
 | `/ops/pedidos/[id]/empaque` | A printable packing slip: order number, recipient, and per line SKU, product, presentation, quantity and lots, with a tick box. It has no prices and no invented warehouse bins.                                                                                                                                                                                                                                                                                                                                                                                            |
 | `/ops/inventario`           | Every product: in the warehouse, held for orders, available to sell. "Actualizar" asks what happened (counted, arrived, damaged, expired, returned, correction) and shows the result before saving, with the orders that hold units of it. "Quedan pocos" is 5 or fewer left to sell (`LOW_STOCK`). Folds: the last 50 changes, the lot registry, and the full form with every type and reason.                                                                                                                                                                             |
 | `/ops/mensajes`             | Correos: whether emails are going out, send the unsent ones now, the last 100 with who they are for and their status, a "Sin enviar" view with the reason beside each, and a sandboxed preview of the exact email.                                                                                                                                                                                                                                                                                                                                                          |
+| `/ops/anuncios`             | Anuncios (§3.2): what visitors see now, every announcement with its state and dates, and create, edit, preview, duplicate, take down or delete.                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `/ops/contenido/efectos`    | Textos: the product texts (§3.1).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 **Anchors are a contract.** Server actions return to `#preparacion`, `#envio`,
@@ -215,6 +216,38 @@ revision number that refuses a save from a stale tab.
 To unpublish, set the entry (or a selection) back to "Borrador" and repeat
 step 4. "En revisión" is an optional holding state for your own use; it
 never renders.
+
+### 3.2 Announcements (`/ops/anuncios`, 2027-01-01)
+
+A message that opens over the shop, written and published by an operator. Rules
+in `src/domain/announcement`, data in migration 004 (§11).
+
+**For the operator.** "Crear anuncio": title and message are required; a
+photograph, a button, a start, an end and an English version are optional. The
+preview beside it is the storefront's own component. "Publicar ahora" first says
+when it will be seen and which other announcements it ends. Times are Mexico
+City's. To take it down: "Desactivar", immediate.
+
+- **One at a time.** When one starts, the one before it ends and does not come
+  back. "Programado", "Activo" and "Terminado" follow from the dates and the
+  clock: no scheduled job.
+- **Where it appears:** the homepage, products, Investigación, Péptidos and
+  Preguntas (`places.ts`, a list of what is allowed). Never in the bag,
+  checkout, an order's pages, "Rastrear", the policies or the panel.
+- **When:** after the page has loaded and is still. Not after the visitor has
+  clicked or typed on that page; the next page tries again. Once per visit.
+- **Who sees it again.** Closing it, by any way, is kept in that browser
+  (`neogen.announcements.v1`); nothing is sent. Correcting a typo does not
+  bring it back. "Mostrarlo otra vez a quienes ya lo cerraron" does. A browser that cannot store
+  anything is never shown one.
+- **Photographs:** JPG, PNG or WebP, 4 MB at most, 600 px wide at least. Each is
+  redrawn as WebP (640, 1080, 1760) and kept in Postgres, not on the server's
+  disk and not in a paid service. If it fails to load, the words are shown alone.
+- **Links:** a page of the shop, or `https://`. Plain text only, no HTML.
+- **Privacy of drafts.** `GET /api/anuncios/actual` and the public picture route
+  answer only for the announcement visible at that moment.
+- **If something is missing.** Without migration 004 or with the database away,
+  the panel says so and the shop shows no announcement; nothing else changes.
 
 ## 4. Inventory
 
@@ -860,6 +893,10 @@ report-only again.
 `db/migrations/003_rate_limits.sql` adds `neogen_rate_limits` (key, window
 start, hits) for §10a. Rows older than a day are deleted as the limiter runs.
 
+`db/migrations/004_announcements.sql` adds `neogen_announcements`,
+`neogen_announcement_images` and `neogen_announcement_image_files` for §3.2. It
+holds no customer data.
+
 **Running migrations.** `npm run db:migrate` (`scripts/db-migrate.mjs`, rules
 in `scripts/lib/migrate.mjs`) uses `DATABASE_URL_UNPOOLED` when set, otherwise
 `DATABASE_URL`, and records every file it applies in `neogen_schema_migrations`
@@ -895,5 +932,7 @@ the route is public and never cached.
   - analytics privacy
   - rate limits (memory, PGlite and concurrent hits, failing open), CSP report
     parsing and the header sets
+- **`npm run check:announcements`** (153 assertions) covers dates and conflicts,
+  links, uploads, both stores, where one may appear and what a browser remembers.
 - **`npm run check:payments`** adds stock holds around real submissions,
   signal redaction and the refund mapping.

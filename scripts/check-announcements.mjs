@@ -11,6 +11,8 @@
  *   a link leads to a page of this site or to https, never to code
  *   words are plain text, and the public view carries nothing internal
  *   fixing a typo keeps the key a visitor dismissed; showing it again changes it
+ *   it never appears where somebody buys, pays or follows an order
+ *   closed once in a browser, it stays closed there
  *   an upload is redrawn: wrong types, broken files and hidden data do not survive
  *   both stores behave alike, and a save over somebody else's is refused
  *
@@ -269,6 +271,72 @@ eq(
   "fixing a typo does not show it again",
 );
 ok(view("es", { edition: 2 }).key !== view("es").key, "asking to show it again does");
+
+/* ------------------------------------------------------------------- where */
+const { routes, checkoutSegments } = await import("../src/config/routes.ts");
+for (const path of [
+  routes.home,
+  routes.products,
+  routes.product("reta"),
+  routes.area("x"),
+  routes.research,
+  routes.compound("bpc157"),
+  routes.peptides,
+  routes.faq,
+]) {
+  ok(d.mayAppearOn(path), `may appear on ${path}`);
+}
+for (const path of [
+  routes.cart,
+  routes.checkout,
+  ...Object.keys(checkoutSegments).map((step) => routes.checkoutStep(step)),
+  routes.orderPayment("NG-1"),
+  routes.orderConfirmation("NG-1"),
+  routes.orderStatus("NG-1"),
+  routes.orderAccess("NG-1"),
+  routes.orderLookup,
+  routes.policy("terminos"),
+  "/ops",
+  "/productos-nuevos",
+  "/una-pagina-futura",
+]) {
+  ok(!d.mayAppearOn(path), `never on ${path}`);
+}
+
+/* ------------------------------------------------------------------ closed */
+const browser = (over = {}) => {
+  const kept = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => kept.get(k) ?? null,
+      setItem: (k, v) => void kept.set(k, v),
+      ...over,
+    },
+  };
+  return kept;
+};
+const stored = browser();
+ok(d.mayShow("an_a.1"), "one never closed here is shown");
+d.rememberClosed("an_a.1");
+ok(!d.mayShow("an_a.1"), "closed once, it does not come back");
+ok(d.mayShow("an_a.2"), "unless an operator asks to show it again");
+d.rememberClosed("an_b.1");
+ok(!d.mayShow("an_a.1"), "closing another does not forget the first");
+for (let i = 0; i < 200; i += 1) d.rememberClosed(`an_${i}.1`);
+ok([...stored.values()][0].length < 2000, "the list does not grow for ever");
+for (const broken of ["{", "null", '{"a":1}', "[1,2]"]) {
+  for (const k of stored.keys()) stored.set(k, broken);
+  ok(d.mayShow("an_a.1"), `unreadable storage starts over: ${broken}`);
+}
+const refuse = () => {
+  throw new Error("blocked");
+};
+browser({ setItem: refuse });
+ok(!d.mayShow("an_a.1"), "a browser that cannot remember is not asked every page");
+browser({ getItem: refuse });
+ok(!d.mayShow("an_a.1"), "nor one that blocks storage altogether");
+d.rememberClosed("an_a.1");
+delete globalThis.window;
 
 /* ---------------------------------------------------------------- pictures */
 const { prepareImage } = await import("../src/server/announcementImage.ts");

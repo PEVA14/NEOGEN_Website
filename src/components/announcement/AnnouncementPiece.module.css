@@ -281,11 +281,18 @@
 }
 
 .stage[data-phase="leave"] {
-  animation: announcement-fade var(--motion-duration-base) var(--ease-standard) reverse both;
+  animation: announcement-leave var(--motion-duration-base) var(--ease-standard) both;
 }
 
 @keyframes announcement-fade {
   from {
+    opacity: 0;
+  }
+}
+
+/* Its own name: the same one played backwards would count as already played. */
+@keyframes announcement-leave {
+  to {
     opacity: 0;
   }
 }

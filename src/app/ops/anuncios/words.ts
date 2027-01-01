@@ -25,6 +25,9 @@ export function moment(iso: string, now: number): string {
   return (year(date) === year(new Date(now)) ? DAY : YEAR).format(date);
 }
 
+/** A sentence that ends in an hour already has its full stop: "9:00 a.m." */
+export const sentence = (text: string) => text.replace(/\.\.(?=\s|$)/g, ".");
+
 /** Each thing that changes for other announcements, as a sentence. */
 export function clashes(c: Consequences, now: number): string[] {
   return [
@@ -38,5 +41,5 @@ export function clashes(c: Consequences, now: number): string[] {
     ...(c.endedBy
       ? [`Este terminará el ${moment(c.endedBy.at, now)}, cuando empiece «${c.endedBy.name}».`]
       : []),
-  ];
+  ].map(sentence);
 }

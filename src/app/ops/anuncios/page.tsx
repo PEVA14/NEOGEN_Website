@@ -15,7 +15,7 @@ import panel from "../ops.module.css";
 import { Flash, Shell } from "../Shell";
 import { EmptyState, PageHeader, State } from "../ui";
 import styles from "./anuncios.module.css";
-import { moment } from "./words";
+import { moment, sentence } from "./words";
 
 import type { AnnouncementRow } from "@/server/ops/announcementData";
 import type { AnnouncementStatus } from "@/domain/announcement";
@@ -153,7 +153,7 @@ function Row({
         <Link href={`/ops/anuncios/${a.id}`} className={styles.name}>
           {a.name}
         </Link>
-        <p className={styles.dates}>{dates(row, now)}</p>
+        <p className={styles.dates}>{sentence(dates(row, now))}</p>
       </div>
       <div className={styles.acts} style={{ gridColumn: "1 / -1" }}>
         <Link href={`/ops/anuncios/${a.id}`} aria-label={`Editar: ${a.name}`}>
@@ -183,7 +183,9 @@ function Row({
                   : "No aparecerá en la fecha programada."}{" "}
                 Se guarda aquí y puedes publicarlo otra vez.
                 {freed
-                  ? ` «${freed.a.name}» seguirá ${freed.a.endsAt ? `hasta el ${moment(freed.a.endsAt, now)}` : "hasta que lo desactives"}.`
+                  ? sentence(
+                      ` «${freed.a.name}» seguirá ${freed.a.endsAt ? `hasta el ${moment(freed.a.endsAt, now)}` : "hasta que lo desactives"}.`,
+                    )
                   : ""}
               </p>
             </ConfirmSubmit>

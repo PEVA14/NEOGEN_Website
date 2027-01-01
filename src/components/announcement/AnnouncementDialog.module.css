@@ -1,0 +1,26 @@
+/* The whole window, and nothing of its own: the scrim and the paper are the
+   piece's (`AnnouncementPiece.module.css`), so the panel previews both. */
+.dialog {
+  background: transparent;
+  block-size: 100dvh;
+  border: 0;
+  color: inherit;
+  inline-size: 100%;
+  inset: 0;
+  margin: 0;
+  max-block-size: none;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: 0;
+  position: fixed;
+}
+
+.dialog::backdrop {
+  background: transparent;
+}
+
+/* The page stays in sight, so it must not move when its scrollbar goes. */
+:global(html[data-announcement-open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}

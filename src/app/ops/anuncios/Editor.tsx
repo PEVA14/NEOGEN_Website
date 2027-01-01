@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useId, useRef, useState } f
 
 import {
   LIMITS,
+  cleanLink,
   conflictKey,
   consequences,
   dateProblems,
@@ -20,7 +21,7 @@ import panel from "../ops.module.css";
 import styles from "./anuncios.module.css";
 import { Preview } from "./Preview";
 import { uploadImage } from "./upload";
-import { clashes, moment } from "./words";
+import { clashes, moment, sentence } from "./words";
 
 import type {
   Announcement,
@@ -134,9 +135,11 @@ export function Editor({
   const whole: AnnouncementContent = { ...content, en: has(en) ? en : null };
 
   const summary = dated
-    ? `${inForce ? "Se ve" : dated.startsAt ? `Se verá desde el ${moment(dated.startsAt, now)}` : "Se verá desde que lo publiques"} ${
-        dated.endsAt ? `hasta el ${moment(dated.endsAt, now)}` : "hasta que lo desactives"
-      }.`
+    ? sentence(
+        `${inForce ? "Se ve" : dated.startsAt ? `Se verá desde el ${moment(dated.startsAt, now)}` : "Se verá desde que lo publiques"} ${
+          dated.endsAt ? `hasta el ${moment(dated.endsAt, now)}` : "hasta que lo desactives"
+        }.`,
+      )
     : null;
 
   /* ------------------------------------------------------------- sending */
@@ -156,7 +159,13 @@ export function Editor({
     setIntent(as);
     setLocal({});
     if (as === "draft") return submit(false, as);
-    const problems = { ...missing(whole), ...dateProblems(dates, now, inForce) };
+    /* Its shape only: whether that page exists is the server's to say. */
+    const link = cleanLink(content.ctaHref, { hosts: [], isPage: () => true });
+    const problems = {
+      ...missing(whole),
+      ...(link.ok ? {} : { ctaHref: link.reason }),
+      ...dateProblems(dates, now, inForce),
+    };
     if (Object.keys(problems).length > 0) return setLocal(problems as Record<string, string>);
     if (as === "save" && clash.length === 0) return submit(false, as);
     dialog.current?.showModal();
@@ -336,7 +345,7 @@ export function Editor({
             </p>
             {inForce ? (
               <p className={panel.sentence}>
-                <strong>Empezó</strong> el {moment(inForce, now)}.
+                <strong>Empezó</strong> {sentence(`el ${moment(inForce, now)}.`)}
               </p>
             ) : (
               <fieldset className={`${panel.choices} ${styles.two}`}>

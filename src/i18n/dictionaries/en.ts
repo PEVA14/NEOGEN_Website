@@ -375,6 +375,11 @@ const en: Dictionary = {
     breadcrumb: "Breadcrumb",
   },
 
+  announcement: {
+    close: "Close the announcement",
+    newTab: "opens in another tab",
+  },
+
   nav: {
     home: "Home",
     products: "Products",
