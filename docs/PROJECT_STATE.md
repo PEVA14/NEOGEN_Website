@@ -5481,3 +5481,11 @@ The owner: "que el fondo sea el mismo blanco de la página para que sea seamless
 - **The picture.** `explora.py --scene poly --light page` is photographed with the vial and without it (`--bare`); `scripts/photo/page-light.mjs` divides one by the other and leaves the vial and its shadow on a transparent ground. Same camera as the other six lights, so the cuts still meet. Exported as `poly-page-v1` and `poly-page-tall-v1`.
 - **The pointer.** `:hover` opened whatever scrolled under a still mouse. `explora/PolyptychStage` sets `data-open` from real pointer movements on a page at rest; a scroll leaves the panels as they are. The keyboard still opens them by `:focus-within`, in CSS.
 - **The entrance.** The panels slide in as one piece at their final width. Before, they arrived squeezed and their words wrapped again at every step.
+
+## 8ch. The homepage's close stands on the page (2026-12-31)
+
+The owner, on the field of vials under the directory: "que de esa imagen también tenga el fondo del mismo color de la página". Built on `noche/2026-12-31`; waiting for their approval.
+
+- **The picture** (`explora.py --scene closing`, with and without `--bare`, then `page-light.mjs … top,bottom`) has no ground: vials and shadows on transparency, as Productos in Explora (§8cg). Exported as `images/home/closing-rows-v1`.
+- **Whole vials.** The old picture cut its front row and dissolved its back one; on white both would read as mistakes. Only the sides of the screen cut it now. Its height is a quarter of the width, never under 13rem.
+- **Labels** are the catalogue's provisional ones, as everywhere else.

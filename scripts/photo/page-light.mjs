@@ -9,7 +9,9 @@
  * That, on the page's colour, is the picture. Where the vial does nothing the
  * picture is transparent, so it is the page there, not a match for it.
  *
- *   node scripts/photo/page-light.mjs <with.png> <bare.png> <out.png>
+ *   node scripts/photo/page-light.mjs <with.png> <bare.png> <out.png> [sides]
+ *
+ * `sides` are the picture's edges that lie on the page, "top,left" if not said.
  */
 import sharp from "sharp";
 
@@ -19,10 +21,11 @@ const PAGE = [0xfa, 0xf9, 0xf6];
 const SHOWS = [1.5, 7];
 /** The label throws a little light back on the wall. Up to here it is not drawn: paper is the whitest thing on the page. */
 const BOUNCE = 0.045;
-/** The page's side of the picture (top and left) fades out over this share of it: no edge, not by one level. */
+/** Those edges fade out over this share of the picture: no edge, not by one level. */
 const EDGE = 0.035;
 
-const [withVial, bare, out] = process.argv.slice(2);
+const [withVial, bare, out, sides = "top,left"] = process.argv.slice(2);
+const onPage = (side) => sides.split(",").includes(side);
 const { data: a, info } = await sharp(withVial)
   .removeAlpha()
   .raw()
@@ -44,7 +47,12 @@ for (let i = 0, k = 0; k < pixels.length; i += 3, k += 4) {
   });
   const x = (k / 4) % info.width;
   const y = Math.floor(k / 4 / info.width);
-  const edge = Math.min(1, Math.min(x / info.width, y / info.height) / EDGE);
+  const near = Math.min(
+    onPage("left") ? x / info.width : 1,
+    onPage("top") ? y / info.height : 1,
+    onPage("bottom") ? 1 - (y + 1) / info.height : 1,
+  );
+  const edge = Math.min(1, near / EDGE);
   const shows = Math.min(1, Math.max(0, (off - SHOWS[0]) / (SHOWS[1] - SHOWS[0])));
   /* What is seen, over the page, is exactly `seen` wherever it can be. */
   seen.forEach((value, c) => {

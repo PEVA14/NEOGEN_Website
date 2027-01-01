@@ -178,6 +178,22 @@ def familia():
         for k, i in enumerate(ids): pose(i, (x0 + (k - (len(ids) - 1) / 2) * step, y + 0.12 * ((k * 7 + r_) % 3 - 1), z), ((k * 5 + r_ * 3) % 7) - 3, contents="blue" if i.startswith("ghk") else "liquid", seed=r_ * 5 + k + 1)
     low_sun((0.50, 0.66, -0.50)); camera((-1.0, -30, 7.4), (0, 4, 4.0), 98, (0, 3.0, 2), 16)
 
+def closing():
+    """The homepage's close: rows of the catalogue standing on the page itself, whole. `--bare` takes them away for `page-light.mjs`."""
+    frame(4, 1, 0.0); block("Floor", (0, 0, -0.5), (400, 400, 1), vial.plain("Page", (0.80, 0.798, 0.792), 1), 0.01)
+    if "--bare" not in sys.argv:
+        ids = ("tirzepatide--10-mg", "semaglutide--10-mg", "bpc157--5-mg", "ghk-cu--50-mg", "ipamorelin--5-mg", "tb500--5-mg", "nad--500-mg", "reta--60-mg", "epithalon--10-mg", "selank--5-mg", "mots-c--10-mg", "glow--70-mg", "cagrilintide--10-mg")
+        src = [pose(i, (0, 0, -50), contents="blue" if i.startswith("ghk") else "liquid", seed=k + 1) for k, i in enumerate(ids)]; rnd = random.Random(4); P, D = 3.3, 3.9
+        for r_ in range(3):
+            for c in range(-8, 9):
+                if (r_, c) in ((0, 2), (1, -3)): continue  # the places somebody took one from
+                e = bpy.data.objects.new("Copy", None); scene.collection.objects.link(e)
+                e.location, e.rotation_euler = ((c + (0.5 if r_ % 2 else 0)) * P + rnd.uniform(-.05, .05), (r_ - 1) * D + rnd.uniform(-.05, .05), 0), (0, 0, rad(rnd.uniform(-9, 9)))
+                for ch in src[(r_ * 5 + c * 7) % len(src)].children:
+                    o = bpy.data.objects.new(ch.name, ch.data); scene.collection.objects.link(o); o.parent = e
+    sun(Vector((0.52, 0.34, -0.80)), 3.0, (1, 0.975, 0.94), 8); softbox("Sky", (-8, -30, 22), (0, 0, 1), (34, 18), 4.0, (0.98, 0.99, 1)); room(0.42, (0.98, 0.99, 1))
+    camera((0, -62, 34), (0, 0.2, 1.45), 292, (0, -3.5, 2.5), 22)
+
 def gama():
     """Every strength of one compound, in order, in raking light."""
     frame(8, 3, 0.0); floor_and_wall(surface("Paper", (0.80, 0.79, 0.765), 0.9, 0.03, 10), 7)

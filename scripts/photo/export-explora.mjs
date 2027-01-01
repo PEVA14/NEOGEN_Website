@@ -55,8 +55,10 @@ jobs.push(
   ["quarry", "window-shelf", 1400, [0, 0.17, 0.3, 0.5]],
   ["quarry", "window-three", 1400, [0.72, 0.36, 0.28, 0.62]],
 );
+/* The homepage's close: the catalogue standing on the page (`ClosingShelf`). */
+jobs.push(["closing", "../home/closing-rows", 3200]);
 const only = process.argv[2] ?? "";
-for (const job of jobs) if (job[1].startsWith(only)) await write(...job);
+for (const job of jobs) if (path.basename(job[1]).startsWith(only)) await write(...job);
 if (only) process.exit();
 
 const rects = (file) => {

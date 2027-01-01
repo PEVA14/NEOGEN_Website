@@ -85,6 +85,7 @@ These detail D4. The pictures are in [Photography.md](Photography.md).
 | E3  | The catalogue's row of vials uses Lámpara: the pointer is the only light. Nothing plays by itself                                                                                                     | **Approved** by the owner, 31 December                                                                |
 | E4  | The catalogue sets five products per row from 1280 px, four beside the open filters; tablets and phones keep three and two. A flagship still takes two places                                         | **Approved** by the owner, 31 December 2026                                                           |
 | E5  | In Explora, Productos has no wall: the vial stands on the page's own white. The panels open only when the pointer moves, never because the page scrolled under it, and they enter at their full width | **Approved** by the owner, 31 December. The pictures are `poly-page*`; `poly-sun*` is kept, unused    |
+| E6  | The homepage closes on three rows of whole vials standing on the page's own white, with no ground of their own                                                                                        | Asked for by the owner, 31 December. `catalogue-grid.webp`, which it replaces, is kept, unused        |
 
 They live on the local branch `noche/2026-12-31`. What they replace is kept as review pages.
 

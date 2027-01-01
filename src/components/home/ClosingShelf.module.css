@@ -353,16 +353,16 @@
 
 /* --- The rows --------------------------------------------------------------- */
 
-/* Full width, dissolving into the paper above it: no frame of its own. */
+/*
+ * Whole vials on the page's own white: nothing is cut but by the sides of the
+ * screen, so its height follows the picture's 4:1, and a phone sees the middle.
+ */
 .rows {
   position: relative;
-  block-size: clamp(11rem, 25vw, 26rem);
+  block-size: max(13rem, 25vw);
   margin-block-start: var(--space-xl);
-  overflow: hidden;
-  mask-image: linear-gradient(180deg, transparent, #000 38%);
 }
 
 .rows > img {
   object-fit: cover;
-  object-position: 50% 78%;
 }

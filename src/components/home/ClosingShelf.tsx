@@ -143,9 +143,15 @@ export function ClosingShelf({
         </DirectoryLens>
       </Container>
 
-      {/* The directory above, as objects: the shelf the names stand for. */}
+      {/* The directory above, as objects, standing on the page itself: the picture has no ground. */}
       <div className={styles.rows} aria-hidden="true">
-        <Image src="/images/home/catalogue-grid.webp" alt="" fill sizes="100vw" />
+        {/* Under 52rem it is drawn 52rem wide, and the screen shows its middle. */}
+        <Image
+          src="/images/home/closing-rows-v1.webp"
+          alt=""
+          fill
+          sizes="(max-width: 52rem) 52rem, 100vw"
+        />
       </div>
 
       <Container width="full">
