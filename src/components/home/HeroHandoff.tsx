@@ -55,8 +55,9 @@ export function HeroHandoff() {
     if (!poster || !scroller || from.length === 0 || from.length !== to.length) return;
     if (rails.length !== to.length) return;
 
-    /* The width the phone's composition is drawn for (`Hero.module.css`). */
-    const phone = window.matchMedia("(max-width: 47.999rem)");
+    /* The width the phone's composition is drawn for (`Hero.module.css`), and a
+       touch screen: a narrow window on a computer keeps the travel. */
+    const phone = window.matchMedia("(max-width: 47.999rem) and (pointer: coarse)");
     const canHold = CSS.supports("overflow", "clip");
 
     let geo: { from: Box[]; to: Box[]; ratio: number; end: number; held: boolean } | null = null;

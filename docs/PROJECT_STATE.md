@@ -5589,9 +5589,11 @@ The owner: "En el cel se laggeo un poco". Nothing changes in how it looks.
 **The letters** (same day; the owner: "las letras de NEOGEN que bajan se traban mucho").
 
 - **The cause.** `HeroHandoff` cancelled the scroll by script, letter by letter. A phone scrolls without waiting for script, so each letter went up with the page and came back a frame later. And Safari's bar, hiding on the first scroll, made the hero 40 px taller over some ten frames, each a layout of the whole page.
-- **The fix, below 48rem only.** The browser holds both copies of each letter (`position: sticky`); script only sizes, inks and nudges them sideways. The hero is measured in `svh`, so the bar no longer changes it. Wider screens run the old code.
+- **The fix, on a touch screen below 48rem only.** The browser holds both copies of each letter (`position: sticky`); script only sizes, inks and nudges them sideways. The hero is measured in `svh`, so the bar no longer changes it. A computer runs the old code at every window size, a narrow one included.
 - **What looks different.** The opening and the landed letters are the same. In between, the letters stand still instead of rising and falling, GEN waits for its own row and so lands after NEO, and with the bar hidden the hero is 40 px shorter.
-- **Measured** in the same simulator, the same slow drag, one letter's edge read from the screen recording for about a second: 15 reversals and jumps of up to 10 px before, none after. **The letters' fix is not yet tried on a real phone.**
+- **Measured** in the same simulator, the same slow drag, one letter's edge read from the screen recording for about a second: 15 reversals and jumps of up to 10 px before, none after.
+- **On the owner's phone** (2027-01-01): accepted. "Se ven raras tbh pero prefiero eso a que se traben."
+- **A computer is unchanged** (the owner asked for it). Compared with the build before this work, in Chrome with a mouse wheel, at 600, 768, 1280, 1440 and 1920 px wide: the letters' place, size and ink, the page's height and the pixels (the live 3D put aside) are the same.
 
 ## 8cq. Research, the remaining pages in design D (2027-01-01)
 
