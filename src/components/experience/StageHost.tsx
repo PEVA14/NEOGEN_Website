@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState, type ComponentType } from "react";
 
-import { whenScrollCalm, whenScrollQuiet } from "./scrollQuiet";
+import { whenReaderRests, whenScrollCalm } from "./scrollQuiet";
 import {
   hasShown,
   setHostMounted,
@@ -53,7 +53,7 @@ export function StageHost() {
   const drawn = useDrawnStage();
   /*
    * The WebGL context is made when a stage first asks — and the page is not
-   * scrolling (`whenScrollQuiet`): its start is the heaviest thing the page
+   * scrolling (`whenReaderRests`): its start is the heaviest thing the page
    * does, and the stage's photograph covers the wait — then kept for the page.
    */
   const [SharedCanvas, setSharedCanvas] = useState<ComponentType<SharedCanvasProps> | null>(null);
@@ -62,7 +62,7 @@ export function StageHost() {
   useEffect(() => {
     if (!firstModel || started) return;
     let wanted = true;
-    const cancel = whenScrollQuiet(() => {
+    const cancel = whenReaderRests(() => {
       void loadCanvas(firstModel)
         .then((component) => wanted && setSharedCanvas(() => component))
         // A chunk that cannot be fetched: every stage keeps its photograph.

@@ -3,13 +3,18 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
+  BackSide,
+  DoubleSide,
   MathUtils,
+  Mesh,
+  MeshPhysicalMaterial,
   NeutralToneMapping,
   WebGLRenderTarget,
   type PointLight,
   type RectAreaLight,
   type Camera,
   type Scene,
+  type Side,
   type Texture,
   type WebGLRenderer,
 } from "three";
@@ -26,8 +31,8 @@ import {
   sampleTrack,
   type StageVariant,
 } from "./choreography";
-import { scrollPace } from "./scrollQuiet";
-import { studioEnvironment } from "./studio/optics";
+import { scrollPace, whenReaderRests, whenScrollQuiet } from "./scrollQuiet";
+import { compileStudioEnvironment, studioEnvironment } from "./studio/optics";
 import { WORLD_RIGS, type StudioRig } from "./studio/rig";
 import type { SpecimenProbe } from "./specimenProbe";
 import type { StudioLabel } from "./studio/labelText";
@@ -166,8 +171,11 @@ function StudioLights({
    * lights from within and the label is rimmed from behind.
    *
    * Driven by the world's own data rather than by a product name, so any world
-   * declared luminous gets it and RETA and GHK-Cu are untouched.
+   * declared luminous gets it. On the homepage the others carry it DARK: how
+   * many lights a scene has is part of every shader program, so a light only
+   * GLOW had made the one canvas compile its whole set again on reaching it.
    */
+  const luminous = environment.atmosphere === "luminous";
 
   // Aimed once on mount. `lookAt` has no declarative equivalent, and a ref is
   // the one thing React does intend to be mutated outside render.
@@ -192,7 +200,7 @@ function StudioLights({
      * reader who asked for no movement.
      */
     const core = coreLight.current;
-    if (core) {
+    if (core && luminous) {
       core.intensity = reducedMotion
         ? CORE_GLOW
         : CORE_GLOW * (1 + Math.sin(state.clock.elapsedTime * 0.5) * 0.22);
@@ -235,11 +243,11 @@ function StudioLights({
         intensity={1.5 * lit.top}
         color={palette.light}
       />
-      {environment.atmosphere === "luminous" ? (
+      {luminous || variant !== "presenter" ? (
         <pointLight
           ref={coreLight}
           position={RIG.core.position}
-          intensity={CORE_GLOW}
+          intensity={luminous ? CORE_GLOW : 0}
           distance={RIG.core.distance}
           decay={2}
           color={palette.light}
@@ -405,7 +413,7 @@ export function StageScene({
       <Grade rig={WORLD_RIGS[contents.world]} />
       <SceneContents {...contents} />
       {onFirstFrame ? <FirstFrame onFrame={onFirstFrame} /> : null}
-      <Prewarm onReady={onCompiled} />
+      <Prewarm onReady={onCompiled} homepage={contents.variant !== "presenter"} />
       {compiled && budget && !contents.reducedMotion ? (
         <FrameBudget fps={budget.fps} pauseOffscreen={pauseOffscreen} />
       ) : null}
@@ -553,8 +561,8 @@ function Grade({ rig }: { rig: StudioRig }) {
  *
  * So the canvas starts with its loop off (`frameloop="never"`), and this asks
  * three to compile every program the scene will use IN THE BACKGROUND
- * (`compiled`, via KHR_parallel_shader_compile where the browser has it;
- * elsewhere it compiles as before, a frame later). Twice: once for the screen,
+ * (`programsReady`, via KHR_parallel_shader_compile where the browser has it).
+ * Twice: once for the screen,
  * and once with a render target bound, because the glass renders the opaque
  * scene into its own target first, and a target changes the programs (linear
  * output, no tone mapping) though not with its size — a 1×1 stand-in yields
@@ -566,46 +574,124 @@ function Grade({ rig }: { rig: StudioRig }) {
  * and environment it compiles for are all in place.
  */
 /**
- * three's own `compileAsync` keeps asking a material for its program after the
- * canvas that owned it is gone, and throws in a timer nobody can catch: it
- * happened to a reader who scrolled past a stage before its glass was compiled.
- * The same wait, over when the material is.
+ * Until every program the renderer holds is compiled, and read once.
+ *
+ * ALL of them, not each material's current one: a material compiled for the
+ * screen and then for the glass pass is left holding the second program, so the
+ * first was never waited for. Chrome was done by then anyway; Safari was not,
+ * and a first visit from an iPhone froze at the first draw while it finished
+ * (simulator, 2027-01-01: 700 ms at the hero, 600 at GLOW).
+ *
+ * Then read, one to a task: a compiled program still costs Safari 20–50 ms the
+ * first time three asks for its uniforms, and the first draw asked for all ten
+ * in one frame.
+ *
+ * three's own `compileAsync` is not used: it keeps asking a material for its
+ * program after the canvas that owned it is gone, and throws in a timer nobody
+ * can catch. This reads the renderer's list, which drops what was released.
  */
-function compiled(gl: WebGLRenderer, scene: Scene, camera: Camera): Promise<void> {
-  const waiting = new Set(gl.compile(scene, camera));
-  return new Promise((resolve) => {
-    const check = () => {
-      for (const material of waiting) {
-        const { currentProgram } = gl.properties.get(material) as {
-          currentProgram?: { isReady: () => boolean };
-        };
-        if (!currentProgram || currentProgram.isReady()) waiting.delete(material);
-      }
-      if (waiting.size === 0) resolve();
-      else setTimeout(check, 10);
-    };
-    if (gl.extensions.has("KHR_parallel_shader_compile")) check();
-    else setTimeout(check, 10);
+async function programsReady(gl: WebGLRenderer): Promise<void> {
+  // `isReady` is missing from three's types.
+  type Program = { isReady: () => boolean; getUniforms: () => unknown };
+  const programs = () => (gl.info.programs ?? []) as unknown as Program[];
+  const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+  while (programs().some((program) => !program.isReady())) {
+    if (gl.getContext().isContextLost()) return;
+    await pause(10);
+  }
+  const read = new Set<Program>();
+  for (;;) {
+    const next = programs().find((program) => !read.has(program));
+    if (!next) return;
+    read.add(next);
+    next.getUniforms();
+    await pause(0);
+  }
+}
+
+/**
+ * The first world's reflection map, its programs compiled in the background.
+ *
+ * It is drawn as soon as a scene mounts, and its four programs are the first
+ * the renderer makes: on a first visit Safari compiled them on the main thread,
+ * and started its compiler to do it (0.5–1.5 s in the iPhone simulator).
+ * `SharedCanvas` holds its first scene until this is done. The programs are
+ * kept, so the other worlds' maps find them made.
+ */
+export async function prepareReflections(gl: WebGLRenderer, world: WorldId): Promise<void> {
+  try {
+    compileStudioEnvironment(gl, WORLD_RIGS[world]);
+    await programsReady(gl);
+    environmentFor(gl, WORLD_RIGS[world]);
+  } catch {
+    // The scene makes its own map when it mounts.
+  }
+}
+
+/**
+ * The glass is two-sided, and three draws its far side into the refraction
+ * image with a program of its own, made at the first draw: the heaviest one of
+ * the scene. Compiled here the way three asks for it there.
+ */
+function compileFarSide(gl: WebGLRenderer, scene: Scene, camera: Camera): void {
+  const glass = new Set<MeshPhysicalMaterial>();
+  scene.traverse((object) => {
+    const material = (object as Mesh).material;
+    if (
+      material instanceof MeshPhysicalMaterial &&
+      material.transmission > 0 &&
+      material.side === DoubleSide
+    ) {
+      glass.add(material);
+    }
   });
+  if (glass.size === 0) return;
+  const turn = (side: Side) => {
+    for (const material of glass) {
+      material.side = side;
+      material.needsUpdate = true;
+    }
+  };
+  turn(BackSide);
+  try {
+    gl.compile(scene, camera);
+  } finally {
+    turn(DoubleSide);
+  }
 }
 
 /**
  * Compiles every program `scene` needs, for the screen and for the glass's
  * transmission pass, in the background. See `Prewarm`.
  */
-export function compileScene(gl: WebGLRenderer, scene: Scene, camera: Camera): Promise<unknown> {
+export async function compileScene(gl: WebGLRenderer, scene: Scene, camera: Camera): Promise<void> {
   const target = new WebGLRenderTarget(1, 1);
   const previous = gl.getRenderTarget();
-  const screen = compiled(gl, scene, camera);
-  gl.setRenderTarget(target);
-  const glassPass = compiled(gl, scene, camera);
-  gl.setRenderTarget(previous);
-  return Promise.all([screen, glassPass])
-    .catch(() => undefined)
-    .finally(() => target.dispose());
+  try {
+    try {
+      gl.compile(scene, camera);
+      gl.setRenderTarget(target);
+      gl.compile(scene, camera);
+      compileFarSide(gl, scene, camera);
+    } finally {
+      gl.setRenderTarget(previous);
+    }
+    await programsReady(gl);
+  } catch {
+    // The first draw compiles whatever this did not.
+  } finally {
+    target.dispose();
+  }
 }
 
-function Prewarm({ onReady }: { onReady: () => void }) {
+/**
+ * Renderers that have drawn. The first frame of all is the one the GPU builds
+ * its pipelines for, and the page waits with it (~350 ms in the iPhone
+ * simulator), so it waits for a pause in the scroll, behind the photograph.
+ */
+const drawnOnce = new WeakSet<WebGLRenderer>();
+
+function Prewarm({ onReady, homepage }: { onReady: () => void; homepage: boolean }) {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -617,16 +703,24 @@ function Prewarm({ onReady }: { onReady: () => void }) {
 
   useEffect(() => {
     let live = true;
-    void compileScene(gl, scene, camera).then(() => {
+    let cancel = () => {};
+    const draw = () => {
       if (!live) return;
+      drawnOnce.add(gl);
       ready.current();
       // A demand-driven (reduced-motion) canvas draws its one frame now.
       invalidate();
+    };
+    void compileScene(gl, scene, camera).then(() => {
+      if (!live) return;
+      if (drawnOnce.has(gl)) draw();
+      else cancel = (homepage ? whenReaderRests : whenScrollQuiet)(draw);
     });
     return () => {
       live = false;
+      cancel();
     };
-  }, [gl, scene, camera, invalidate]);
+  }, [gl, scene, camera, invalidate, homepage]);
 
   return null;
 }
