@@ -50,7 +50,8 @@ const TUNED_HEIGHT = 0.2879;
 
 /* ---- the reflection map: what glass and metal see ------------------------ */
 
-export function studioEnvironment(renderer: WebGLRenderer, rig: StudioRig): Texture {
+/** `keep` is `compileStudioEnvironment`'s: what it makes is not released. */
+export function studioEnvironment(renderer: WebGLRenderer, rig: StudioRig, keep = false): Texture {
   const scene = new Scene();
   const room = new Mesh(new BoxGeometry(14, 14, 14), new MeshBasicMaterial({ side: BackSide }));
   (room.material as MeshBasicMaterial).color.set(rig.sweep.edge).multiplyScalar(rig.room);
@@ -90,6 +91,10 @@ export function studioEnvironment(renderer: WebGLRenderer, rig: StudioRig): Text
 
   const pmrem = new PMREMGenerator(renderer);
   const target = pmrem.fromScene(scene, 0.006, 0.1, 100, { size: 512 });
+  if (keep) {
+    target.dispose();
+    return target.texture;
+  }
   pmrem.dispose();
   diffuser?.dispose();
   scene.traverse((object) => {
@@ -99,6 +104,17 @@ export function studioEnvironment(renderer: WebGLRenderer, rig: StudioRig): Text
     }
   });
   return target.texture;
+}
+
+/**
+ * Asks for every program `studioEnvironment` will use, and draws nothing: the
+ * same steps on a renderer whose `render` only compiles. What they made is kept
+ * for the renderer's life, so each later map finds its programs there.
+ */
+export function compileStudioEnvironment(renderer: WebGLRenderer, rig: StudioRig): void {
+  const compiler = Object.create(renderer) as WebGLRenderer;
+  compiler.render = (scene, camera) => void renderer.compile(scene, camera);
+  studioEnvironment(compiler, rig, true);
 }
 
 /**

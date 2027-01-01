@@ -1,148 +1,109 @@
-/*
- * ONE NOTE — a single column, held at reading measure and pulled slightly
- * left of centre so the page keeps the site's asymmetry rather than becoming
- * a centred blog post.
- */
+/* ONE SHORT GUIDE: the white page, one column at reading width. */
 
 .note {
   display: grid;
-  gap: var(--space-xl);
-  max-inline-size: 48rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .head {
   display: grid;
-  gap: var(--space-sm);
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  align-items: baseline;
-  border-block-end: 1px solid var(--border-default);
-  padding-block-end: var(--space-2xs);
-}
-
-.topic {
-  color: var(--ink-primary);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-}
-
-.date {
-  color: var(--ink-muted);
+  gap: 1rem;
+  padding-block-end: clamp(2.5rem, 5vw, 4rem);
 }
 
 .title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 700;
-  font-size: var(--text-5xl);
-  line-height: 0.95;
-  letter-spacing: var(--tracking-display);
-  color: var(--ink-primary);
+  max-inline-size: 18ch;
+  margin: clamp(0.5rem, 2.5vw, 2rem) 0 0;
+  font-size: clamp(2.5rem, 1.4rem + 3.7vw, 5.25rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.048em;
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
 
 .summary {
+  max-inline-size: 42rem;
   margin: 0;
-  color: var(--ink-secondary);
-  max-inline-size: 44ch;
+  font-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.5rem);
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.meta,
+.readingNote {
+  margin: 0;
+  color: var(--quiet);
+  line-height: 1.5;
 }
 
 .foot {
   display: grid;
-  gap: var(--space-md);
-  border-block-start: 1px solid var(--border-default);
-  padding-block-start: var(--space-md);
-}
-
-.readingNote {
-  color: var(--ink-muted);
+  gap: 2rem;
+  max-inline-size: 42rem;
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
 }
 
 .related {
   display: grid;
-  gap: var(--space-md);
+  gap: 1.5rem 3rem;
 }
 
 @media (min-width: 48rem) {
   .related {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2xl);
   }
 }
 
-.relatedGroup {
-  display: grid;
-  gap: var(--space-2xs);
-  align-content: start;
+.related h2 {
+  margin: 0 0 0.35rem;
+  color: var(--quiet);
+  font-size: 1rem;
+  font-weight: 400;
 }
 
-.relatedLabel {
-  color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-}
-
-.relatedList {
-  list-style: none;
+.related ul {
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-3xs);
+  list-style: none;
 }
 
-.relatedLink {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--ink-primary);
+.related a {
+  display: inline-block;
+  padding-block: 0.55rem;
+  font-size: 1.0625rem;
+  line-height: 1.3;
   text-decoration: underline;
-  text-decoration-color: var(--border-default);
-  text-underline-offset: 0.25em;
-  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, var(--blue) 45%, transparent);
+  text-underline-offset: 0.2em;
 }
 
-.relatedLink:hover {
-  text-decoration-color: currentColor;
+.related a:hover {
+  color: var(--blue);
 }
 
 .next {
-  display: grid;
-  gap: var(--space-sm);
-  margin-block-start: var(--space-3xl);
+  padding-block-start: clamp(3rem, 7vw, 6rem);
 }
 
-.nextLabel {
-  color: var(--ink-secondary);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
+.next h2 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.9rem, 1.4rem + 1.7vw, 3rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
 }
 
 .back {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-xl);
-  justify-self: start;
+  gap: 0.5rem 1.75rem;
+  margin-block-start: 1.5rem;
 }
 
-/* The beginner's one door, named where this guide is its short form. */
-.journey {
-  margin: calc(-1 * var(--space-md)) 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.journey a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  color: var(--ink-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--border-strong);
-  text-underline-offset: 6px;
+/* `TextLink` sets technical labels in capitals; Research does not. */
+.back a {
+  color: var(--blue);
+  text-transform: none;
 }

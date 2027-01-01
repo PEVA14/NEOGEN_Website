@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 
 import { ResearchUseNotice } from "@/components/commerce";
-import { NoteIndex } from "@/components/editorial";
-import { Container, Section } from "@/components/primitives";
 import { KnowledgeHead } from "@/components/research";
 import { TextLink } from "@/components/ui";
+import { Onward } from "@/components/research/sheet/Onward";
+import { Sheet } from "@/components/research/sheet/Sheet";
 import { routes } from "@/config/routes";
 import { publicArticles } from "@/content/editorial";
 import { isLocale, localeTags } from "@/i18n/config";
@@ -55,53 +55,47 @@ export default async function NotesIndexPage({ params }: { params: Promise<{ loc
   const copy = dict.editorial;
   const path = (route: string) => localizePath(route, locale);
   const notes = publicArticles();
+  /* UTC: `publishedOn` is a calendar date, not an instant. */
+  const date = new Intl.DateTimeFormat(localeTags[locale], { dateStyle: "long", timeZone: "UTC" });
 
   /* The index exists because notes exist. If the registry ever empties, the
      route should stop existing rather than render a headline over nothing. */
   if (notes.length === 0) notFound();
 
   return (
-    <Section mode="quiet" aria-labelledby="notes-title">
-      <Container width="full">
-        <KnowledgeHead
-          crumbs={[
-            { label: dict.knowledge.crumbs.research, href: path(routes.research) },
-            { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
-          ]}
-          current={copy.title}
-          crumbsLabel={dict.knowledge.crumbs.trail}
-          eyebrow={copy.eyebrow}
-          title={copy.title}
-          titleId="notes-title"
-          lede={copy.lede}
+    <Sheet labelledBy="notes-title">
+      <KnowledgeHead
+        crumbs={[
+          { label: dict.knowledge.crumbs.research, href: path(routes.research) },
+          { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
+        ]}
+        current={copy.title}
+        crumbsLabel={dict.knowledge.crumbs.trail}
+        title={copy.title}
+        titleId="notes-title"
+        lede={copy.lede}
+      />
+
+      <Onward
+        routes={notes.map((note) => ({
+          href: path(routes.article(note.slug)),
+          title: note.title[locale],
+          body: note.summary[locale],
+          meta: `${copy.topics[note.topic]} · ${date.format(new Date(note.publishedOn))}`,
+        }))}
+      />
+
+      <div className={styles.foot}>
+        <ResearchUseNotice
+          copy={dict.researchUse}
+          href={path(routes.article("uso-exclusivo-en-investigacion"))}
         />
-
-        <div className={styles.index}>
-          <NoteIndex
-            notes={notes.map((note) => ({
-              slug: note.slug,
-              href: path(routes.article(note.slug)),
-              topic: copy.topics[note.topic],
-              title: note.title[locale],
-              summary: note.summary[locale],
-              publishedOn: note.publishedOn,
-            }))}
-            localeTag={localeTags[locale]}
-          />
-        </div>
-
-        <div className={styles.foot}>
-          <ResearchUseNotice
-            copy={dict.researchUse}
-            href={path(routes.article("uso-exclusivo-en-investigacion"))}
-          />
-          <nav className={styles.onward} aria-label={dict.peptides.title}>
-            <TextLink href={path(routes.peptides)}>{dict.peptides.title}</TextLink>
-            <TextLink href={path(routes.faq)}>{dict.faq.title}</TextLink>
-            <TextLink href={path(routes.products)}>{dict.nav.products}</TextLink>
-          </nav>
-        </div>
-      </Container>
-    </Section>
+        <nav className={styles.onward} aria-label={dict.peptides.title}>
+          <TextLink href={path(routes.peptides)}>{dict.peptides.title}</TextLink>
+          <TextLink href={path(routes.faq)}>{dict.faq.title}</TextLink>
+          <TextLink href={path(routes.products)}>{dict.nav.products}</TextLink>
+        </nav>
+      </div>
+    </Sheet>
   );
 }

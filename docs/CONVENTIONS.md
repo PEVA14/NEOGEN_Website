@@ -1306,8 +1306,8 @@ a sourced sentence to insert links.
 **Identity** (`content/identity.ts`) — formula, mass, sequence, CAS — is empty
 and renders only with an approved source. No "pending" row, ever.
 
-**Components** (`components/research`): `KnowledgeHead` (breadcrumb, eyebrow,
-h1, lede, counts, aside), `SectionIndex` (sticky scroll-spy index; a strip
+**Components** (`components/research`): `KnowledgeHead` (breadcrumb, h1,
+lede, purpose, counts, aside), `SectionIndex` (sticky scroll-spy index; a strip
 under the header below 64rem), `KnowledgeDocument.module.css` (the shared
 document skeleton), `CompoundLibrary` (URL-state filters via `lib/useUrlSearch`,
 native-`<dialog>` quick view), `GlossaryExplorer`, `DepthMarks`,
@@ -1377,6 +1377,57 @@ record.
 **`--header-height` is per breakpoint** (4rem wide, 8.625rem below 40rem,
 where the header is two rows). Anything sticky or anchored under the header
 must read it.
+
+### The peptide article (2027-01-01)
+
+`notas/que-es-un-peptido` renders `research/article/PeptideArticle` instead of
+the generic note; its address, metadata, dates and text stay those of the
+record in `content/editorial`. Figures stand after a block **by id**, so a block
+added to the guide appears in the article, and `check:content` fails when a
+block a figure needs is gone.
+
+- **The molecule** is `experience/molecule`: plain `three`, two instanced
+  meshes moved by one number (0 to 5), loaded by dynamic import. It draws only
+  when that number or a hand moves it; at rest it asks for no frames.
+- **On a phone the texts take turns in one place** (the owner's correction,
+  2027-01-01): they stand below the molecule, and one sliding away would cross
+  it. The stylesheet decides with `--swap`; the scroll then moves only the
+  molecule. Beside the molecule, on a wide screen, they still pass.
+- **The stills** (`/images/research/peptide-1…6-v1.webp`) are that same scene at
+  each step. They paint first and are all there is without script, without
+  WebGL or with reduced motion. `mount.ts` and `.still` frame the scene with
+  the same numbers: change them together, and take the stills again.
+- **What the figures may name** is `content/chains.ts`: only compounds whose
+  published record states the length, each beside the words that state it. Any
+  other order of pieces is "another molecule that none of our pages names";
+  never say whether it exists.
+- A page that opens on a dark picture is listed in `ResearchNav`'s `opensDark`.
+
+### The white pages (2027-01-01)
+
+Glossary, references, quality, handling, lines, one line, start here, the short
+guides and the compounds index are `research/sheet/Sheet`: the reading side of
+design D, with no dark picture.
+
+- **The sheet sets tokens, not components.** `sheet.module.css` redefines the
+  tokens the shared pieces already read: one typeface, sentence case, nothing
+  under 15px, white, one blue for links and marks. A shared piece asks
+  `var(--label-case, uppercase)`, so outside the sheet it stays as it was.
+- **A piece shared with the shop keeps the shop's look.** What only Research
+  needs is a variant (`PhoneCollapse` has `line`), never an edit of the base.
+  `CitationRail`, `PhoneCollapse`, `TermLens` and `ResearchUseNotice` are on
+  product pages too.
+- **Never give a `Mono` a `letter-spacing` from a module.** `Mono` sets its own
+  with a single class, so the two tie, and the order in which Next loads the
+  stylesheets decides. That order changes when an unrelated page changes its
+  imports. It moved labels on product and area pages in this pass.
+- **The references' chart** (`ReferenceIndex`) is one dot per source over its
+  year, on a true time axis: a year without sources leaves its gap. Each year
+  links to its sources. On a phone it opens on the newest. It counts our
+  sources; it says nothing about how much has been published.
+- **The map** (`ArchiveMap`): a blue dot is one sourced statement. Area colour
+  is only the line that files the columns. Under 64rem the dots are read, not
+  pressed: the line opens to its compounds.
 
 ### Research architecture: simple on the surface, deep on demand (2026-10-05)
 

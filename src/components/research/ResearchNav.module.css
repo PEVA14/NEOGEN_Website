@@ -1,8 +1,8 @@
 /*
  * RESEARCH'S OWN NAVIGATION — see ResearchNav.tsx.
  *
- * Local orientation, not a second header: one row at the record index's own
- * scale (mono 2xs, uppercase, tracked), on the page's paper, a hairline below.
+ * Local orientation, not a second header: one row in the page's own type, on the
+ * page's paper, a hairline below.
  * Not sticky — the site header already is, and a record adds its own index.
  */
 
@@ -41,7 +41,7 @@
 .links {
   display: none;
   align-items: center;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -53,10 +53,7 @@
   gap: 0.4em;
   min-block-size: 2.75rem;
   color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 6px;
@@ -161,15 +158,12 @@
 }
 
 .itemTitle {
-  font-size: var(--text-sm);
+  font-size: 1rem;
 }
 
 .itemBody {
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
 }
 
 .panelLabel {
@@ -177,10 +171,7 @@
   padding-block-start: var(--space-2xs);
   border-block-start: 1px solid var(--border-subtle);
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
 }
 
 /* --- The way back to the compound ------------------------------------------- */
@@ -193,10 +184,7 @@
   min-inline-size: 0;
   overflow: hidden;
   color: var(--ink-primary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 6px;
@@ -222,7 +210,7 @@
 }
 
 .searchInput {
-  inline-size: 15rem;
+  inline-size: 18rem;
   min-inline-size: 0;
   min-block-size: 2.25rem;
   padding-inline: var(--space-xs);
@@ -231,7 +219,15 @@
   background: var(--surface-base);
   color: var(--ink-primary);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: 1rem;
+}
+
+.searchInput:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+.searchInput::placeholder {
+  font-size: 0.9375rem;
 }
 
 .searchInput:focus-visible {
@@ -244,10 +240,7 @@
   border: 1px solid var(--neogen-charcoal);
   background: var(--neogen-charcoal);
   color: var(--neogen-paper);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 
@@ -340,6 +333,12 @@
 
   .back {
     margin-inline-start: var(--space-md);
+  }
+}
+
+@media (min-width: 64rem) {
+  .links {
+    gap: var(--space-lg);
   }
 }
 

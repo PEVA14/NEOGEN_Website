@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { ResearchNav } from "@/components/research/ResearchNav";
 import { routes } from "@/config/routes";
+import { PEPTIDE_ARTICLE } from "@/content/editorial";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
@@ -49,6 +50,7 @@ export default async function ResearchLayout({
         deeper={deeper}
         deepPaths={[
           path(routes.lines),
+          path(routes.qualityExplorer),
           path(routes.researchReferences),
           path(routes.glossary),
           path(routes.handling),
@@ -63,6 +65,7 @@ export default async function ResearchLayout({
           path(routes.start),
         ]}
         searchAction={path(routes.compendium)}
+        opensDark={[path(routes.article(PEPTIDE_ARTICLE))]}
       />
       {children}
     </>

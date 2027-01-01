@@ -150,9 +150,10 @@
  * product name. Mono and muted so it reads as a cross-reference rather than as
  * a second title competing with the first.
  */
+/* `Mono` sets its spacing; a second value here would depend on the order in
+   which the stylesheets load. */
 .subtitle {
   color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 

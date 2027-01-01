@@ -1,180 +1,139 @@
-/*
- * LABORATORY HANDLING — what is specific to this reference. The skeleton is
- * `KnowledgeDocument.module.css`, shared with the compound record.
- */
+/* LABORATORY HANDLING: what is its own. The rest is `KnowledgeDocument`. */
 
-/* What arrives: four facts as a two-column spec list. */
-.facts {
-  display: grid;
+.facts,
+.checklist,
+.errors,
+.questions {
+  max-inline-size: 52rem;
   margin: 0;
-  max-inline-size: 48rem;
+  padding: 0;
+  border-block-end: 1px solid var(--line);
+  list-style: none;
 }
 
-.facts div {
-  border-block-start: 1px solid var(--border-subtle);
+.facts > div,
+.checklist > li,
+.errors > li,
+.question {
+  border-block-start: 1px solid var(--line);
+  padding-block: 1.1rem;
+}
+
+/* What arrives. */
+.facts > div {
   display: grid;
-  gap: var(--space-3xs) var(--space-md);
-  padding-block: var(--space-xs);
-}
-
-@media (min-width: 40rem) {
-  .facts div {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
-  }
+  gap: 0.15rem 2rem;
 }
 
 .facts dt {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  color: var(--quiet);
 }
 
 .facts dd {
-  color: var(--ink-primary);
   margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
 }
 
-/* What to record: a numbered checklist, one line each. */
-.checklist {
-  counter-reset: none;
-  display: grid;
-  list-style: none;
-  margin: 0;
-  max-inline-size: 48rem;
-  padding: 0;
+/* What to write down. */
+.checklist > li {
+  font-size: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
-.checklist li {
-  border-block-start: 1px solid var(--border-subtle);
-  color: var(--ink-primary);
-  display: grid;
-  gap: var(--space-md);
-  grid-template-columns: 2rem minmax(0, 1fr);
-  line-height: var(--leading-relaxed);
-  padding-block: var(--space-sm);
-}
-
-.checkIndex {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  padding-block-start: 0.3em;
-}
-
-/* Stability: four factors in a 2×2 on wide screens, ruled like a spec sheet. */
+/* What affects it: four, side by side. */
 .factors {
-  border-block-start: 1px solid var(--border-default);
   display: grid;
-  margin: 0;
-}
-
-@media (min-width: 48rem) {
-  .factors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  gap: 2rem clamp(1.5rem, 3vw, 3rem);
+  margin: 0.5rem 0 0;
 }
 
 .factor {
-  border-block-end: 1px solid var(--border-subtle);
-  display: grid;
-  gap: var(--space-2xs);
-  padding: var(--space-md) var(--space-md) var(--space-md) 0;
-}
-
-@media (min-width: 48rem) {
-  .factor:nth-child(odd) {
-    border-inline-end: 1px solid var(--border-subtle);
-  }
-
-  .factor:nth-child(even) {
-    padding-inline-start: var(--space-md);
-  }
+  padding-block-start: 1rem;
+  border-block-start: 3px solid var(--blue);
 }
 
 .factor dt {
-  color: var(--ink-primary);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-stretch: var(--font-stretch-display);
+  margin-block-end: 0.4rem;
+  font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
   font-weight: 600;
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: -0.02em;
 }
 
 .factor dd {
+  margin: 0;
   color: var(--ink-secondary);
-  line-height: var(--leading-relaxed);
-  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-/* Common errors: each one a short title and one sentence. */
-.errors {
+/* What tends to go wrong. */
+.errors > li {
   display: grid;
-  list-style: none;
-  margin: 0;
-  max-inline-size: 48rem;
-  padding: 0;
-}
-
-.errors li {
-  border-block-start: 1px solid var(--border-subtle);
-  display: grid;
-  gap: var(--space-3xs);
-  padding-block: var(--space-sm);
+  gap: 0.25rem 2rem;
 }
 
 .errorTitle {
-  color: var(--ink-primary);
-  font-weight: 600;
   margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .errorBody {
+  margin: 0;
   color: var(--ink-secondary);
-  line-height: var(--leading-relaxed);
-  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-/* The boundary: the one set-apart statement on the page. */
+/* What this page does not give, set apart. */
 .boundary {
-  background: var(--surface-raised);
-  border-inline-start: 2px solid var(--ink-primary);
-  color: var(--ink-primary);
-  font-size: var(--text-lg);
-  line-height: var(--leading-relaxed);
+  max-inline-size: 52rem;
   margin: 0;
-  max-inline-size: 48rem;
-  padding: var(--space-md) var(--space-lg);
-}
-
-.questions {
-  display: grid;
-  max-inline-size: 48rem;
-}
-
-.question {
-  border-block-start: 1px solid var(--border-subtle);
-  display: grid;
-  gap: var(--space-2xs);
-  padding-block: var(--space-md);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: #f3f4f6;
+  font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .question h3 {
-  color: var(--ink-primary);
-  font-size: var(--text-lg);
+  margin: 0 0 0.35rem;
+  font-size: 1.1875rem;
   font-weight: 600;
-  margin: 0;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
 }
 
 .question p {
-  color: var(--ink-secondary);
-  line-height: var(--leading-relaxed);
+  max-inline-size: 42rem;
   margin: 0;
+  color: var(--ink-secondary);
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 
 .termsBlock {
   display: grid;
-  gap: var(--space-sm);
-  margin-block-start: var(--space-md);
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .facts > div {
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .factors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .errors > li {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
 }

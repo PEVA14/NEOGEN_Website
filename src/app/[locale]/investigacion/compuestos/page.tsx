@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { Container, Section } from "@/components/primitives";
-import { CompoundLibrary, KnowledgeHead, RouteList } from "@/components/research";
+import { CompoundLibrary, KnowledgeHead } from "@/components/research";
 import { RecordPageTransition } from "@/components/research/RecordPageTransition";
+import { Onward } from "@/components/research/sheet/Onward";
+import { Sheet } from "@/components/research/sheet/Sheet";
 import { routes } from "@/config/routes";
 import { compendiumStats } from "@/content/compendium";
 import { publicAreas } from "@/data/discovery";
@@ -89,100 +90,93 @@ export default async function CompendiumPage({ params }: { params: Promise<{ loc
   return (
     <RecordPageTransition>
       <div>
-        <Section mode="quiet" aria-labelledby="compendium-title">
-          <Container width="full">
-            <KnowledgeHead
-              crumbs={[{ label: dict.knowledge.crumbs.research, href: path(routes.research) }]}
-              current={dict.knowledge.crumbs.compendium}
-              crumbsLabel={dict.knowledge.crumbs.trail}
-              eyebrow={`${copy.label} // ${copy.qualifier}`}
-              title={copy.title}
-              titleId="compendium-title"
-              lede={copy.lede}
-              meta={[
-                count(stats.compounds, counts.compounds, counts.compound),
-                `${stats.records} ${hub.stats.records.toLowerCase()}`,
-                count(stats.references, counts.references, counts.reference),
-              ]}
-              aside={<div className={styles.legendWide}>{legend}</div>}
+        <Sheet labelledBy="compendium-title">
+          <KnowledgeHead
+            crumbs={[{ label: dict.knowledge.crumbs.research, href: path(routes.research) }]}
+            current={dict.knowledge.crumbs.compendium}
+            crumbsLabel={dict.knowledge.crumbs.trail}
+            title={copy.title}
+            titleId="compendium-title"
+            lede={copy.lede}
+            meta={[
+              count(stats.compounds, counts.compounds, counts.compound),
+              `${stats.records} ${hub.stats.records.toLowerCase()}`,
+              count(stats.references, counts.references, counts.reference),
+            ]}
+            aside={<div className={styles.legendWide}>{legend}</div>}
+          />
+
+          <div className={styles.library}>
+            <CompoundLibrary
+              legend={{ label: copy.legend.label, body: legend }}
+              entries={entries}
+              areaScopes={Object.fromEntries(
+                publicAreas().map((area) => [
+                  area.id,
+                  {
+                    name: dict.discovery.areas[area.id].title,
+                    detail: dict.discovery.scope.research.replace(
+                      "{n}",
+                      String(entries.filter((e) => e.areas.some((a) => a.id === area.id)).length),
+                    ),
+                    links: [
+                      {
+                        href: path(routes.area(area.slug)),
+                        label: dict.knowledge.record.product.link,
+                      },
+                    ],
+                  },
+                ]),
+              )}
+              areas={publicAreas().map((area) => ({
+                id: area.id,
+                label: dict.discovery.areas[area.id].short,
+              }))}
+              lineGroups={lineGroups(locale)}
+              copy={{
+                controls: copy.controls,
+                columns: copy.columns,
+                depth: copy.depth,
+                preview: copy.preview,
+                quick: {
+                  ...copy.quick,
+                  researchUse: {
+                    label: dict.researchUse.label,
+                    statement: dict.researchUse.statement,
+                    readMore: dict.researchUse.readMore,
+                    href: path(routes.article("uso-exclusivo-en-investigacion")),
+                  },
+                },
+              }}
+              endpoint={`/api/compendio/${locale}/{slug}`}
             />
+          </div>
 
-            <div className={styles.library}>
-              <CompoundLibrary
-                legend={{ label: copy.legend.label, body: legend }}
-                entries={entries}
-                areaScopes={Object.fromEntries(
-                  publicAreas().map((area) => [
-                    area.id,
-                    {
-                      name: dict.discovery.areas[area.id].title,
-                      detail: dict.discovery.scope.research.replace(
-                        "{n}",
-                        String(entries.filter((e) => e.areas.some((a) => a.id === area.id)).length),
-                      ),
-                      links: [
-                        {
-                          href: path(routes.area(area.slug)),
-                          label: dict.knowledge.record.product.link,
-                        },
-                      ],
-                    },
-                  ]),
-                )}
-                areas={publicAreas().map((area) => ({
-                  id: area.id,
-                  label: dict.discovery.areas[area.id].short,
-                }))}
-                lineGroups={lineGroups(locale)}
-                copy={{
-                  controls: copy.controls,
-                  columns: copy.columns,
-                  depth: copy.depth,
-                  preview: copy.preview,
-                  quick: {
-                    ...copy.quick,
-                    researchUse: {
-                      label: dict.researchUse.label,
-                      statement: dict.researchUse.statement,
-                      readMore: dict.researchUse.readMore,
-                      href: path(routes.article("uso-exclusivo-en-investigacion")),
-                    },
-                  },
-                }}
-                endpoint={`/api/compendio/${locale}/{slug}`}
-              />
-            </div>
-          </Container>
-        </Section>
-
-        <Section mode="quiet" className="bg-(--surface-raised)" aria-labelledby="compendium-next">
-          <Container width="full">
-            <div className={styles.next}>
-              <h2 id="compendium-next" className={styles.nextTitle}>
-                {hub.paths.title}
-              </h2>
-              <RouteList
-                routes={[
-                  {
-                    href: path(routes.lines),
-                    title: hub.paths.explore.lines.title,
-                    body: fill(hub.paths.explore.lines.body, { n: stats.lines }),
-                  },
-                  {
-                    href: path(routes.glossary),
-                    title: hub.paths.begin.glossary.title,
-                    body: fill(hub.paths.begin.glossary.body, { n: stats.terms }),
-                  },
-                  {
-                    href: path(routes.start),
-                    title: hub.paths.begin.start.title,
-                    body: hub.paths.begin.start.body,
-                  },
-                ]}
-              />
-            </div>
-          </Container>
-        </Section>
+          <div className={styles.next}>
+            <h2 id="compendium-next" className={styles.nextTitle}>
+              {hub.paths.title}
+            </h2>
+            <Onward
+              routes={[
+                {
+                  href: path(routes.lines),
+                  title: hub.paths.explore.lines.title,
+                  body: fill(hub.paths.explore.lines.body, { n: stats.lines }),
+                },
+                {
+                  href: path(routes.glossary),
+                  title: hub.paths.begin.glossary.title,
+                  body: fill(hub.paths.begin.glossary.body, { n: stats.terms }),
+                },
+                {
+                  href: path(routes.start),
+                  title: hub.paths.begin.start.title,
+                  body: hub.paths.begin.start.body,
+                },
+              ]}
+            />
+          </div>
+        </Sheet>
       </div>
     </RecordPageTransition>
   );

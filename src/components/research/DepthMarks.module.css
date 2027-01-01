@@ -1,4 +1,4 @@
-/* Four square marks, the width of a short word. Filled = the section exists. */
+/* Four dots, the width of a short word. Blue: that section exists. */
 
 .marks {
   display: inline-flex;
@@ -7,17 +7,16 @@
 }
 
 .mark {
-  block-size: 0.5rem;
-  border: 1px solid var(--border-strong);
   inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: #c6cad2;
 }
 
 .mark[data-filled="true"] {
-  background: var(--ink-primary);
-  border-color: var(--ink-primary);
+  background: var(--blue);
 }
 
 .none {
   color: var(--ink-muted);
-  font-family: var(--font-mono);
 }

@@ -2,15 +2,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ResearchUseNotice } from "@/components/commerce";
-import { ArticleBody, NoteIndex } from "@/components/editorial";
-import { Container, Section } from "@/components/primitives";
+import { ArticleBody } from "@/components/editorial";
 import { Breadcrumbs } from "@/components/research";
-import { Body, Mono } from "@/components/typography";
+import { PeptideArticle } from "@/components/research/article/PeptideArticle";
 import { TextLink } from "@/components/ui";
+import { Onward } from "@/components/research/sheet/Onward";
+import { Sheet } from "@/components/research/sheet/Sheet";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { hasRecord } from "@/content/compendium";
-import { publicArticle, publicArticles, relatedArticles } from "@/content/editorial";
+import {
+  PEPTIDE_ARTICLE,
+  publicArticle,
+  publicArticles,
+  relatedArticles,
+} from "@/content/editorial";
 import { getProduct } from "@/data/catalog";
 import { getArea } from "@/data/discovery";
 import { isLocale, localeTags, locales } from "@/i18n/config";
@@ -96,7 +102,7 @@ export default async function NotePage({
   const copy = dict.editorial;
   const tag = localeTags[locale];
   const path = (route: string) => localizePath(route, locale);
-  /* UTC: `publishedOn` is a calendar date, not an instant. See `NoteIndex`. */
+  /* UTC: `publishedOn` is a calendar date, not an instant. */
   const format = new Intl.DateTimeFormat(tag, { dateStyle: "long", timeZone: "UTC" });
 
   const products = article.related.products
@@ -125,165 +131,140 @@ export default async function NotePage({
     mainEntityOfPage: `${siteConfig.url}${path(routes.article(slug))}`,
   };
 
+  const data = (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+
+  /* The beginner's guide is built by the reader before it is read. */
+  if (slug === PEPTIDE_ARTICLE)
+    return (
+      <>
+        <PeptideArticle article={article} locale={locale} dict={dict} />
+        {data}
+      </>
+    );
+
   return (
     <>
-      <Section mode="quiet" aria-labelledby="note-title">
-        <Container width="full">
-          <article className={styles.note}>
-            <Breadcrumbs
-              crumbs={[
-                { label: dict.knowledge.crumbs.research, href: path(routes.research) },
-                {
-                  label: dict.knowledge.crumbs.deeper,
-                  href: `${path(routes.research)}#profundizar`,
-                },
-                { label: dict.knowledge.crumbs.guides, href: path(routes.articles) },
-              ]}
-              current={article.title[locale]}
-              label={dict.knowledge.crumbs.trail}
-            />
-            {/* The beginner's one door: this guide is the short form of
-                «Empezar aquí»'s first step, so it says so and leads there. */}
-            {article.slug === "que-es-un-peptido" ? (
-              <p className={styles.journey}>
-                <Link href={path(routes.start)}>
-                  {dict.peptides.journey.label} · {dict.peptides.journey.back}{" "}
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </p>
-            ) : null}
-            <header className={styles.head}>
-              <div className={styles.meta}>
-                <Mono size="2xs" className={styles.topic}>
-                  {copy.topics[article.topic]}
-                </Mono>
-                <Mono size="2xs" className={styles.date}>
-                  {copy.published}{" "}
-                  <time dateTime={article.publishedOn}>
-                    {format.format(new Date(article.publishedOn))}
+      <Sheet labelledBy="note-title">
+        <article className={styles.note}>
+          <Breadcrumbs
+            crumbs={[
+              { label: dict.knowledge.crumbs.research, href: path(routes.research) },
+              {
+                label: dict.knowledge.crumbs.deeper,
+                href: `${path(routes.research)}#profundizar`,
+              },
+              { label: dict.knowledge.crumbs.guides, href: path(routes.articles) },
+            ]}
+            current={article.title[locale]}
+            label={dict.knowledge.crumbs.trail}
+          />
+          <header className={styles.head}>
+            <h1 id="note-title" className={styles.title}>
+              {article.title[locale]}
+            </h1>
+            <p className={styles.summary}>{article.summary[locale]}</p>
+            <p className={styles.meta}>
+              {copy.topics[article.topic]}
+              {" · "}
+              {copy.published}{" "}
+              <time dateTime={article.publishedOn}>
+                {format.format(new Date(article.publishedOn))}
+              </time>
+              {article.updatedOn ? (
+                <>
+                  {" · "}
+                  {copy.updated}{" "}
+                  <time dateTime={article.updatedOn}>
+                    {format.format(new Date(article.updatedOn))}
                   </time>
-                  {article.updatedOn ? (
-                    <>
-                      {" · "}
-                      {copy.updated}{" "}
-                      <time dateTime={article.updatedOn}>
-                        {format.format(new Date(article.updatedOn))}
-                      </time>
-                    </>
-                  ) : null}
-                </Mono>
-              </div>
-
-              <h1 id="note-title" className={styles.title}>
-                {article.title[locale]}
-              </h1>
-
-              <Body size="lg" className={styles.summary}>
-                {article.summary[locale]}
-              </Body>
-            </header>
-
-            <ArticleBody blocks={article.body} locale={locale} />
-
-            <footer className={styles.foot}>
-              <Mono size="2xs" className={styles.readingNote}>
-                {copy.readingNote}
-              </Mono>
-
-              {products.length > 0 || areas.length > 0 ? (
-                <div className={styles.related}>
-                  {products.length > 0 ? (
-                    <nav className={styles.relatedGroup} aria-label={copy.relatedProducts}>
-                      <Mono size="2xs" className={styles.relatedLabel}>
-                        {copy.relatedProducts}
-                      </Mono>
-                      <ul className={styles.relatedList}>
-                        {products.map((product) => (
-                          <li key={product.slug}>
-                            <Link
-                              href={
-                                hasRecord(product.slug)
-                                  ? path(routes.compound(product.slug))
-                                  : path(routes.product(product.slug))
-                              }
-                              className={styles.relatedLink}
-                            >
-                              {product.name}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </nav>
-                  ) : null}
-
-                  {areas.length > 0 ? (
-                    <nav className={styles.relatedGroup} aria-label={copy.relatedAreas}>
-                      <Mono size="2xs" className={styles.relatedLabel}>
-                        {copy.relatedAreas}
-                      </Mono>
-                      <ul className={styles.relatedList}>
-                        {areas.map((area) => (
-                          <li key={area.id}>
-                            <Link
-                              href={path(routes.area(area.slug))}
-                              className={styles.relatedLink}
-                            >
-                              {dict.discovery.areas[area.id].title}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </nav>
-                  ) : null}
-                </div>
+                </>
               ) : null}
+            </p>
+          </header>
 
-              <ResearchUseNotice
-                copy={dict.researchUse}
-                href={
-                  slug === "uso-exclusivo-en-investigacion"
-                    ? undefined
-                    : path(routes.article("uso-exclusivo-en-investigacion"))
-                }
-              />
-            </footer>
-          </article>
+          <ArticleBody blocks={article.body} locale={locale} />
 
-          {next.length > 0 ? (
-            <section className={styles.next} aria-label={copy.readNext}>
-              <Mono size="2xs" className={styles.nextLabel}>
-                {copy.readNext}
-              </Mono>
-              <NoteIndex
-                notes={next.map((note) => ({
-                  slug: note.slug,
-                  href: path(routes.article(note.slug)),
-                  topic: copy.topics[note.topic],
-                  title: note.title[locale],
-                  summary: note.summary[locale],
-                  publishedOn: note.publishedOn,
-                }))}
-                localeTag={tag}
-                ordered={false}
-              />
-              <div className={styles.back}>
-                <TextLink href={path(routes.articles)}>{copy.backToIndex}</TextLink>
-                {/* Every note's vocabulary is defined in the glossary, and the
-                    compendium is where the reading leads. */}
-                <TextLink href={path(routes.glossary)}>{dict.knowledge.glossary.title}</TextLink>
-                <TextLink href={path(routes.compendium)}>
-                  {dict.knowledge.compendium.title}
-                </TextLink>
+          <footer className={styles.foot}>
+            <p className={styles.readingNote}>{copy.readingNote}</p>
+
+            {products.length > 0 || areas.length > 0 ? (
+              <div className={styles.related}>
+                {products.length > 0 ? (
+                  <nav aria-label={copy.relatedProducts}>
+                    <h2>{copy.relatedProducts}</h2>
+                    <ul>
+                      {products.map((product) => (
+                        <li key={product.slug}>
+                          <Link
+                            href={
+                              hasRecord(product.slug)
+                                ? path(routes.compound(product.slug))
+                                : path(routes.product(product.slug))
+                            }
+                          >
+                            {product.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                ) : null}
+
+                {areas.length > 0 ? (
+                  <nav aria-label={copy.relatedAreas}>
+                    <h2>{copy.relatedAreas}</h2>
+                    <ul>
+                      {areas.map((area) => (
+                        <li key={area.id}>
+                          <Link href={path(routes.area(area.slug))}>
+                            {dict.discovery.areas[area.id].title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                ) : null}
               </div>
-            </section>
-          ) : null}
-        </Container>
-      </Section>
+            ) : null}
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
+            <ResearchUseNotice
+              copy={dict.researchUse}
+              href={
+                slug === "uso-exclusivo-en-investigacion"
+                  ? undefined
+                  : path(routes.article("uso-exclusivo-en-investigacion"))
+              }
+            />
+          </footer>
+        </article>
+
+        {next.length > 0 ? (
+          <section className={styles.next} aria-label={copy.readNext}>
+            <h2>{copy.readNext}</h2>
+            <Onward
+              routes={next.map((note) => ({
+                href: path(routes.article(note.slug)),
+                title: note.title[locale],
+                body: note.summary[locale],
+              }))}
+            />
+            <div className={styles.back}>
+              <TextLink href={path(routes.articles)}>{copy.backToIndex}</TextLink>
+              {/* Every note's vocabulary is defined in the glossary, and the
+                    compendium is where the reading leads. */}
+              <TextLink href={path(routes.glossary)}>{dict.knowledge.glossary.title}</TextLink>
+              <TextLink href={path(routes.compendium)}>{dict.knowledge.compendium.title}</TextLink>
+            </div>
+          </section>
+        ) : null}
+      </Sheet>
+
+      {data}
     </>
   );
 }

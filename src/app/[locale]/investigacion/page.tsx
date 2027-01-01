@@ -17,9 +17,10 @@ import { OpenWord } from "@/components/research/record/OpenWord";
 import { PICTURE_FILE } from "@/components/research/record/pictures";
 import { ResearchAnchor } from "@/components/research/ResearchAnchor";
 import { AreaMarks } from "@/components/ui/AreaMarks";
+import { Chain } from "@/components/research/sheet/Chain";
 import { routes } from "@/config/routes";
 import { compendiumStats, hasRecord, linesByGroup } from "@/content/compendium";
-import { publicArticles } from "@/content/editorial";
+import { PEPTIDE_ARTICLE, publicArticles } from "@/content/editorial";
 import { RESEARCH_FUNCTION_GROUPS } from "@/content/functions";
 import { termSpans } from "@/content/glossary";
 import { getProduct, publishedProducts } from "@/data/catalog";
@@ -55,7 +56,7 @@ export async function generateMetadata({
 
 /** Where a finished sentence goes on: a guide, or the line of a group. */
 const GUIDE = {
-  peptide: "que-es-un-peptido",
+  peptide: PEPTIDE_ARTICLE,
   certificate: "como-leer-un-certificado-de-analisis",
   storage: "manejo-y-almacenamiento-en-laboratorio",
 } as const;
@@ -321,7 +322,6 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
     { href: "#calidad", ...paths.evaluate.quality },
     { href: path(routes.handling), ...paths.evaluate.handling },
   ];
-  const chain = dict.quality.record.chain;
 
   return (
     <div className={styles.page}>
@@ -418,21 +418,22 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
             <div className={styles.visitText}>
               <h2 id="first-title">{hub.first.title}</h2>
               <p>{hub.first.body}</p>
-              <Link href={path(routes.start)} className={styles.door}>
+              <Link href={path(routes.article(PEPTIDE_ARTICLE))} className={styles.door}>
                 {hub.first.start} <span aria-hidden="true">→</span>
               </Link>
-              {notes.length > 0 ? (
-                <>
-                  <h3>{hub.first.guides}</h3>
-                  <ul className={styles.guides}>
-                    {notes.map((note) => (
-                      <li key={note.slug}>
-                        <Link href={path(routes.article(note.slug))}>{note.title[locale]}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
+              <h3>{hub.first.guides}</h3>
+              <ul className={styles.guides}>
+                <li>
+                  <Link href={path(routes.start)}>{hub.first.archive}</Link>
+                </li>
+                {notes
+                  .filter((note) => note.slug !== PEPTIDE_ARTICLE)
+                  .map((note) => (
+                    <li key={note.slug}>
+                      <Link href={path(routes.article(note.slug))}>{note.title[locale]}</Link>
+                    </li>
+                  ))}
+              </ul>
             </div>
           </section>
 
@@ -474,7 +475,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
                   {hub.lines.all} <span aria-hidden="true">→</span>
                 </Link>
               </div>
-              <PhoneCollapse summary={hub.lines.show}>
+              <PhoneCollapse summary={hub.lines.show} line>
                 <ArchiveMap
                   groups={mapGroups}
                   compounds={mapCompounds}
@@ -504,14 +505,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               ) : null}
             </div>
             {/* The rule, never that a document exists. */}
-            <ol className={styles.chain} aria-label={chain.label}>
-              {(["product", "variant", "lot", "document"] as const).map((step) => (
-                <li key={step}>
-                  <h3>{chain.steps[step].title}</h3>
-                  <p>{chain.steps[step].rule}</p>
-                </li>
-              ))}
-            </ol>
+            <Chain copy={dict.quality.record.chain} />
           </section>
 
           <div className={`${styles.margin} ${styles.foot}`}>

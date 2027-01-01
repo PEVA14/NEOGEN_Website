@@ -1257,6 +1257,110 @@ const es = {
      * three routes by reader for the one who does not, and then the areas,
      * the lines, the quality model, the notes and the sources.
      */
+    /* EL ARTÍCULO «¿Qué es un péptido?» (diseño D, 2027-01-01). El cuerpo es la
+       guía aprobada (`content/editorial`); aquí están los pasos del principio y
+       las figuras. Ningún texto dice más que la guía y el glosario. */
+    article: {
+      label: "Construye un péptido, paso a paso",
+      turn: "Arrastra para girarla. Es un esquema.",
+      steps: {
+        one: {
+          lead: "Empieza con una pieza.",
+          text: "Esto representa un aminoácido: una molécula pequeña. Veinte distintos son las piezas con las que se construyen los péptidos y las proteínas.",
+          next: "Añadir dos piezas",
+        },
+        three: {
+          title: "Tres, en orden.",
+          lead: "Glicina, histidina, lisina",
+          text: "Unidas una tras otra ya son un péptido, y tiene nombre: GHK.",
+          next: "Cambiar la primera",
+        },
+        changed: {
+          title: "Cambia la primera.",
+          lead: "Alanina, histidina, lisina",
+          text: "Es otra molécula, con otro nombre: AHK. El orden de las piezas es la identidad de un péptido.",
+          next: "Añadir más",
+        },
+        more: {
+          title: "Sigue añadiendo.",
+          lead: "",
+          text: "Con unas pocas decenas de piezas sigue siendo un péptido. Es lo bastante corto para producirlo de forma reproducible en un laboratorio.",
+          next: "Llegar a cientos",
+        },
+        protein: {
+          title: "Con cientos, es una proteína.",
+          lead: "",
+          text: "La gris también es una sola cadena, y se pliega sobre sí misma. La diferencia con el péptido azul es, sobre todo, de tamaño.",
+          next: "Ver cómo se encuentran",
+        },
+        meet: {
+          title: "Y se encuentran.",
+          lead: "",
+          text: "Un receptor es una proteína. Los de la familia dibujada aquí cruzan la membrana siete veces y dejan un hueco. Cuando la molécula que reconocen entra en él, la célula responde.",
+          next: "Ahora muévelo tú",
+        },
+      },
+      reading: "Ahora muévelo tú.",
+      orderTitle: "¿Importa el orden de las piezas?",
+      length: {
+        label: "Figura: alarga la cadena",
+        hint: "Mueve el control, o elige un compuesto.",
+        slider: "Número de piezas de la cadena",
+        value: "{n} piezas",
+        picture: "Una cadena de {n} piezas",
+        one: "Un solo aminoácido. Todavía no hay cadena.",
+        named: "{name}: {n} piezas. Es un péptido.",
+        short: "Una cadena corta: un péptido.",
+        between: "Entre decenas y cientos no hay una frontera exacta.",
+        long: "Cientos de piezas. La cadena se pliega sobre sí misma: una proteína.",
+        protein: "Una proteína",
+        page: "Abrir su página",
+      },
+      build: {
+        label: "Figura: construye un péptido de tres piezas",
+        hint: "Elige tres piezas, en orden. Después toca una para cambiarla.",
+        slots: "Tu cadena",
+        slot: "Posición {n}: {piece}",
+        empty: "vacía",
+        pieces: "Piezas",
+        names: {
+          G: "Glicina",
+          H: "Histidina",
+          K: "Lisina",
+          A: "Alanina",
+          P: "Prolina",
+          V: "Valina",
+        },
+        missing: "Faltan {n} piezas.",
+        missingOne: "Falta una pieza.",
+        known: "Es un péptido que tiene página aquí: {name}.",
+        copper: "Es un péptido, y unido a cobre tiene página aquí: {name}.",
+        unknown:
+          "También es un péptido, y es otra molécula. Ninguna de nuestras páginas la nombra.",
+        page: "Abrir su página",
+        try: "Cadenas que sí tienen nombre aquí:",
+        reset: "Empezar otra vez",
+      },
+      fit: {
+        label: "Figura: busca el orden que encaja",
+        hint: "Toca dos piezas para intercambiarlas. Solo un orden entra en el receptor.",
+        picture: "Un receptor con tres huecos y una cadena de tres piezas",
+        shapes: { round: "pieza redonda", square: "pieza recta", point: "pieza en punta" },
+        place: "{shape}, posición {n}",
+        out: "Así no entra.",
+        pick: "Ahora toca la pieza con la que quieres cambiarla.",
+        in: "Encaja. Mismas piezas, otro orden, y ahora el receptor la reconoce.",
+      },
+      schematic:
+        "Las figuras son esquemas: un aminoácido real no es una esfera, y una proteína real tiene su propia forma.",
+      next: {
+        title: "Podrías preguntarte ahora",
+        ghk: "¿Qué se sabe de GHK-Cu, el de tres piezas?",
+        reta: "¿Qué pasa si una cadena actúa sobre tres receptores?",
+        known: "¿Cómo está organizado este archivo, y cómo se lee?",
+        words: "¿Qué significan las demás palabras?",
+      },
+    },
     hub: {
       /* LA ENTRADA (diseño D, 2026-12-31): seis distancias, del vial a tres
          aminoácidos. Los tamaños y de dónde salen: `research/home/levels.ts`. */
@@ -1431,10 +1535,11 @@ const es = {
         catalog: "Ver en el catálogo",
       },
       first: {
-        title: "¿Primera vez aquí? Empieza desde cero.",
-        body: "Qué es un péptido, cómo está organizado este archivo y cómo se lee lo que dice de cada compuesto. Sin saber nada antes.",
+        title: "¿Primera vez aquí? Construye un péptido.",
+        body: "Empieza con una sola pieza y termina dentro de un receptor. Sin saber nada antes.",
         start: "Empezar",
         guides: "Guías breves",
+        archive: "Cómo está organizado este archivo, y cómo se lee",
       },
       paths: {
         title: "Por dónde empezar",

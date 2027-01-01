@@ -293,7 +293,6 @@ export function ArchiveMap({
           className={styles.colBand}
           aria-hidden="true"
           data-on={shown.col !== null ? "true" : undefined}
-          data-area={compound?.area ?? undefined}
           style={{ ["--col" as string]: shown.col ?? 0 }}
         />
 
@@ -444,8 +443,7 @@ export function ArchiveMap({
 
       {/* The inspector: what is under the reticle, and the claim behind a dot.
           On a phone it is the pinned readout and the scrubber. */}
-      {/* The inspector takes the inspected compound's area (color pass). */}
-      <div className={styles.inspector} data-area={compound?.area ?? undefined}>
+      <div className={styles.inspector}>
         <div aria-live="polite" className={styles.wideReadout}>
           <p className={styles.readout}>
             {line ? <span className={styles.readoutLine}>{line.label}</span> : null}
@@ -478,7 +476,7 @@ export function ArchiveMap({
                 <ValueRoll
                   value={String(
                     line ? line.members.length : compound ? linesOf[shown.col ?? 0] : points,
-                  ).padStart(2, "0")}
+                  )}
                   className={styles.figureValue}
                 />
                 <span className={styles.figureLabel}>
@@ -532,7 +530,7 @@ export function ArchiveMap({
                   </span>
                 ) : null}
                 <span className={styles.phoneCount}>
-                  <ValueRoll value={String(linesOf[scrub]).padStart(2, "0")} />{" "}
+                  <ValueRoll value={String(linesOf[scrub])} />{" "}
                   {fill(copy.compoundCount, linesOf[scrub]).replace(/^\d+\s*/, "")}
                 </span>
                 <Link href={compounds[scrub].href} className={styles.claimLink}>

@@ -5514,15 +5514,17 @@ The owner: "The homepage feels very laggy". Nothing changes in the design.
 
 ## 8ck. Research, four prototypes and the chosen design (2026-12-31)
 
-Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I6 in `docs/redesign/DECISIONS.md`.
+Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I8 in `docs/redesign/DECISIONS.md`.
 
 - **The prototypes** are at `/investigacion.lab/{a,b,c,d}`, in folders of their own (`app/investigacion.lab`, `components/investigacion-lab`, `public/investigacion-lab`, `scripts/investigacion-lab`). They read the real registries. On the public site they answer 404.
 - **Reviewing them:** `bash revision-investigacion/abrir.sh`, then http://localhost:3142. `HUB=` and `SITIO=` choose other ports. Its captures are git-ignored: `node revision-investigacion/capturas.mjs`.
 - **Pictures** are illustrations rendered in Blender, not micrographs, and the pages say so. D's are made by `scripts/investigacion-lab/mezcla.py`; the originals are in `3d assets/photo/investigacion-2026-12` (git-ignored).
 - **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes the product cards, product pages and Vista rápida.
 - **Texts to read, numbered:** `docs/reviews/research-texts.md`.
-- **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map keeps its old look.
-- **Next, not started:** the interactive article ("¿Qué es un péptido?").
+- **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map kept its old look then (now §8cq).
+- **The article** ("¿Qué es un péptido?", approved by the owner on 2027-01-01, I7, and merged into local `main` with their yes): same address as the guide, `notas/que-es-un-peptido`. Six steps where the scroll builds one molecule (one piece, three, one changed, a few dozen, a protein, the two meeting), then the approved guide on white with three figures: the length of the chain, a peptide built from three pieces, and the order that fits a receptor. Research's "¿Primera vez aquí?" leads to it and still offers the start page. Rules in CONVENTIONS §17d.
+- **Fixed on the way:** on a phone, a link to `#calidad` on Research's homepage landed far below it, because the folded map above shrinks after the page lands. `PhoneCollapse` now keeps the reader's place.
+- **Not tested:** Safari, a real phone, a screen reader.
 - **Pending from the owner:** I3 and I4. Not tested: Safari, a real phone.
 
 ## 8cl. The panel's four launch blockers (2027-01-01)
@@ -5571,10 +5573,31 @@ waits for Skydropx's live rates (up to 20 s).
   against Skydropx.
 - The privacy text says these four facts are sent while the address is typed.
 
+## 8co. The homepage's first visit on a phone (2027-01-01)
+
+The owner: "En el cel se laggeo un poco". Nothing changes in how it looks.
+
+- **The cause.** On a first visit Safari compiled the live vial's shader programs on the main thread, in three pieces: the reflection map, the first draw at the hero, and again at GLOW. It keeps them afterwards, so a second visit hardly showed it, and Chrome never did.
+- **The fix.**
+  - `compileScene` waits for every program, not only each material's last one. It also compiles the glass's far side, which three made at the first draw.
+  - The reflection map's programs are compiled before it is drawn (`prepareReflections`).
+  - Every homepage stage has the same lights, GLOW's at zero elsewhere. The number of lights is part of every program, so GLOW used to compile a whole set of its own.
+  - On a touch screen the 3D starts, and first draws, after a second with no scroll and no touch (`whenReaderRests`). The stage's photograph stands there meanwhile.
+- **Measured** in Safari on an iPhone 17 simulator, iOS 26.3, shader cache emptied before each run, the page scrolling itself with pauses. Before: freezes of about 1.2–1.6 s on opening, 0.5 s at the first scroll and 0.4–0.6 s at GLOW. After: none over 0.13 s with short pauses; one of 0.34 s, the first draw, with long ones. A simulator exaggerates the times.
+- **Checked:** the live vial still takes over from its photograph in the four stages, at 390 and 1440, and its GPU cost is the same. On the owner's phone: better, "lo demás creo que es lag normal".
+
+**The letters** (same day; the owner: "las letras de NEOGEN que bajan se traban mucho").
+
+- **The cause.** `HeroHandoff` cancelled the scroll by script, letter by letter. A phone scrolls without waiting for script, so each letter went up with the page and came back a frame later. And Safari's bar, hiding on the first scroll, made the hero 40 px taller over some ten frames, each a layout of the whole page.
+- **The fix, on a touch screen below 48rem only.** The browser holds both copies of each letter (`position: sticky`); script only sizes, inks and nudges them sideways. The hero is measured in `svh`, so the bar no longer changes it. A computer runs the old code at every window size, a narrow one included.
+- **What looks different.** The opening and the landed letters are the same. In between, the letters stand still instead of rising and falling, GEN waits for its own row and so lands after NEO, and with the bar hidden the hero is 40 px shorter.
+- **Measured** in the same simulator, the same slow drag, one letter's edge read from the screen recording for about a second: 15 reversals and jumps of up to 10 px before, none after.
+- **On the owner's phone** (2027-01-01): accepted. "Se ven raras tbh pero prefiero eso a que se traben."
+- **A computer is unchanged** (the owner asked for it). Compared with the build before this work, in Chrome with a mouse wheel, at 600, 768, 1280, 1440 and 1920 px wide: the letters' place, size and ink, the page's height and the pixels (the live 3D put aside) are the same.
+
 ## 8cp. Announcements, and a panel that needs no training (2027-01-01)
 
-Branch `panel/anuncios`, not merged or pushed. (§8co is reserved
-for the phone-lag fix and §8cq for Research.)
+Built on `panel/anuncios` and merged into local `main` with the owner's yes.
 
 - **Payments:** "Consultar a Mercado Pago" only asks. Cancelling an overdue
   payment is its own step and is confirmed.
@@ -5598,3 +5621,16 @@ for the phone-lag fix and §8cq for Research.)
   announcement can be a photograph alone. Migration 004 gained a column (`tone`)
   before it ran on any real database.
 - **Left for the owner:** migration 004 (`LAUNCH_PLAN.md`, C12).
+
+## 8cq. Research, the remaining pages in design D (2027-01-01)
+
+Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in `docs/redesign/DECISIONS.md`) and merged into local `main` with their yes. §8cp belongs to `panel/anuncios`.
+
+- **What changes:** glossary, references, handling, lines and each line, start here, the short guides, the compounds index and its quick view, quality, the map, and the section's menu and trail. The menu and the trail also change on the pages already approved (compounds, homepage, article); nothing else on those does, apart from the map. Same addresses and anchors. Rules in `CONVENTIONS` §17d, "The white pages".
+- **New:** the references open with a chart of one dot per source by year. The glossary's search and topics stay beside the words on a wide screen.
+- **No scientific text changes.** Compared word by word in both languages, what left is decoration and repeats: the small headings above titles ("Glosario // Vocabulario"), the numbers before sections, and the count of lines per group. Start here also loses the tag "sin documento público" at the end of its four steps, as Research's homepage did in I6.
+- **Quality** still exists only in development, until there is a public document. Its table was checked with invented rows, in a scratch copy only. On a phone the table scrolls sideways to reach "Ver documento".
+- **The shop does not change.** Three things had moved and were put back: the sources' fold on product pages (12px taller on a phone, because it shares a piece with the map), the spacing of labels on the area pages and of the sources' list, and TB500's subtitle. The cause of the last two is in `CONVENTIONS`. Every Spanish product and area page, the homepage, catalogue, bag, tracking and questions measure the same as `f3b9d7e`, element by element, at 1440 and 390.
+- **Checked:** 14 kinds of page, two languages, five widths (1440 to 360): no errors, no overflow. 62 checks of use. One accessibility notice remains, as before: the map's dots at 768px are smaller than 24px. They are not pressed there; the line that holds them opens instead.
+- **Not tested:** Safari, a real phone, a screen reader.
+- **Before and after:** `revision-investigacion/paginas/antes-y-despues.html` (git-ignored).

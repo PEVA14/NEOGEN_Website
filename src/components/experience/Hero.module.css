@@ -340,11 +340,34 @@
  * the vial holding the upper-middle, copy owning the lower third.
  */
 @media (max-width: 47.999rem) {
+  /*
+   * The SMALL viewport, not the live one: Safari's bar hides on the first
+   * scroll, and a hero that grew with it laid the whole page out again, frame
+   * after frame, under the reader's thumb.
+   *
+   * `clip`, not `hidden`: a hidden box is a scroll container, and the name
+   * could not be held against the page's own scroll from inside it.
+   */
+  .viewport {
+    min-block-size: calc(100svh - 4rem - var(--benefits-height));
+    overflow: clip;
+  }
+
   /* Below the eyebrow, not behind it: on a portrait screen the two collide at
      the top edge and neither reads. */
   .wordmarkLayer {
     align-items: flex-start;
     padding-block-start: var(--space-4xl);
+    /* Longer than the hero, which clips it: the room the held name needs to
+       stand still until the hero's lower edge has passed over it. */
+    margin-block-end: -100lvh;
+    overflow: visible;
+  }
+
+  /* Held by the browser while the page scrolls (`HeroHandoff`). */
+  .wordmark[data-handoff="held"] {
+    position: sticky;
+    inset-block-start: var(--hold);
   }
 
   /* Two lines of three, large enough to be a poster. */

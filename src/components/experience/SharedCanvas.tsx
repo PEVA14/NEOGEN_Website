@@ -8,6 +8,7 @@ import { Scene, type Material, type Mesh, type Texture } from "three";
 import { CanvasErrorBoundary } from "./CanvasErrorBoundary";
 import {
   compileScene,
+  prepareReflections,
   SceneContents,
   STAGE_CAMERA,
   StageScene,
@@ -39,6 +40,8 @@ export default function SharedCanvas({ container, active }: SharedCanvasProps) {
   const [compiledKey, setCompiledKey] = useState<string | null>(null);
   /* The scene whose first frame has been presented — see `RevealWhenSized`. */
   const [firstFrameKey, setFirstFrameKey] = useState<string | null>(null);
+  /* No scene until the first reflection map is made (`prepareReflections`). */
+  const [started, setStarted] = useState(false);
   const scene = active?.scene ?? null;
   /* A new scene for a new stage, or when that stage's tier or motion
      preference changes: each is a different pose track and program set. */
@@ -130,7 +133,10 @@ export default function SharedCanvas({ container, active }: SharedCanvasProps) {
         camera={STAGE_CAMERA}
         frameloop={scene ? stageFrameloop(compiled, scene.reducedMotion) : "never"}
       >
-        {active && scene && key ? (
+        {scene && !started ? (
+          <Reflections world={scene.world} onDone={() => setStarted(true)} />
+        ) : null}
+        {started && active && scene && key ? (
           <Suspense fallback={null}>
             <StageScene
               key={key}
@@ -165,6 +171,20 @@ export default function SharedCanvas({ container, active }: SharedCanvasProps) {
     </CanvasErrorBoundary>,
     container,
   );
+}
+
+/** Makes the first reflection map before any scene needs it. */
+function Reflections({ world, onDone }: { world: HostedScene["world"]; onDone: () => void }) {
+  const get = useThree((state) => state.get);
+  const done = useRef(onDone);
+  useEffect(() => {
+    let live = true;
+    void prepareReflections(get().gl, world).then(() => live && done.current());
+    return () => {
+      live = false;
+    };
+  }, [get, world]);
+  return null;
 }
 
 /**

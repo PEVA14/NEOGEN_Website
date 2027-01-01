@@ -110,6 +110,24 @@
   pointer-events: none;
 }
 
+/* On a phone, the way a letter comes down: from where the hero shows it to its
+   place here. The letter is held in the window along it, by the browser, and
+   left at its end (`HeroHandoff` measures it). Elsewhere it is not there. */
+.rail {
+  display: contents;
+}
+
+.rail[data-held] {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.rail[data-held] .letter {
+  position: sticky;
+  will-change: transform, opacity;
+}
+
 /* Pressed into the ground: a lit face, and the edges the relief brings. */
 .section[data-lettering="relieve"] .letter {
   color: rgb(255 255 255 / 38%);

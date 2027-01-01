@@ -1,446 +1,167 @@
 /*
- * THE GLOSSARY.
- * A reference, set like one: section headings in condensed caps (or a single
- * large letter in the A–Z view), and each term as a two-column entry on wide
- * screens — the word on the left, the definition and its links on the right —
- * divided by hairlines. On a phone the columns stack and the controls stay in
- * one ruled band above the list.
+ * THE GLOSSARY: the search and the subjects stay beside the words; each word
+ * is a line of its own, with what it means and where Research uses it.
  */
 
 .explorer {
   display: grid;
-  gap: var(--space-md);
   grid-template-columns: minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
 }
 
-.controls {
-  border-block-end: 1px solid var(--border-default);
+.side {
   display: grid;
-  gap: var(--space-sm);
-  padding-block-end: var(--space-md);
+  align-content: start;
+  gap: 1rem;
 }
 
-@media (min-width: 64rem) {
-  .controls {
-    align-items: end;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) auto;
-    gap: var(--space-lg);
-  }
-}
-
-.searchField {
-  display: grid;
-  gap: var(--space-3xs);
-}
-
-.label {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.input {
-  appearance: none;
-  background: transparent;
+.field {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0;
   border: 0;
-  border-block-end: 1px solid var(--border-strong);
-  border-radius: var(--radius-none);
-  color: var(--ink-primary);
-  font-family: var(--font-sans);
-  font-size: var(--text-lg);
-  min-block-size: 2.75rem;
-  padding-block: var(--space-2xs);
-}
-
-/* Category chips: one horizontal row that scrolls on a phone rather than
-   wrapping into four lines of buttons above the first definition. */
-.chips {
-  display: flex;
-  gap: var(--space-2xs);
-  margin-inline: calc(var(--gutter) * -1);
-  overflow-x: auto;
-  padding-inline: var(--gutter);
-  scrollbar-width: none;
-}
-
-.chips::-webkit-scrollbar {
-  display: none;
-}
-
-@media (min-width: 64rem) {
-  .chips {
-    flex-wrap: wrap;
-    margin-inline: 0;
-    overflow: visible;
-    padding-inline: 0;
-  }
-}
-
-.chip,
-.viewButton {
+  border-block-end: 2px solid var(--ink);
+  border-radius: 0;
   background: transparent;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-none);
-  color: var(--ink-secondary);
-  cursor: pointer;
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
+  color: inherit;
+  font-size: 1.125rem;
+}
+
+.field::placeholder {
+  color: #6c7077;
+  opacity: 1;
+}
+
+.field:focus {
+  border-color: var(--blue);
+  outline: none;
+  box-shadow: 0 2px 0 var(--blue);
+}
+
+.kinds,
+.view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.kinds button,
+.view button {
   min-block-size: 2.75rem;
-  padding-inline: var(--space-sm);
-  text-transform: uppercase;
+  color: var(--quiet);
+  font-size: 1.0625rem;
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--motion-duration-fast);
 }
 
-.chip:hover,
-.viewButton:hover {
-  border-color: var(--border-strong);
-  color: var(--ink-primary);
+.kinds button:hover,
+.view button:hover {
+  color: var(--blue);
 }
 
-.chip[aria-pressed="true"],
-.viewButton[aria-pressed="true"] {
-  background: var(--neogen-charcoal);
-  border-color: var(--neogen-charcoal);
-  color: var(--neogen-paper);
+.kinds button[aria-pressed="true"],
+.view button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .view {
-  display: flex;
-}
-
-.view .viewButton + .viewButton {
-  border-inline-start: 0;
-}
-
-.input:focus-visible,
-.chip:focus-visible,
-.viewButton:focus-visible,
-.inline:focus-visible,
-.route:focus-visible,
-.letters a:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset-width);
-}
-
-.status {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs) var(--space-lg);
-  justify-content: space-between;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.5rem;
 }
 
 .count {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
   margin: 0;
-  text-transform: uppercase;
+  color: var(--quiet);
 }
 
-.letters {
-  max-inline-size: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+@media (min-width: 64rem) {
+  .explorer {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + 2rem);
+    align-self: start;
+  }
+
+  .kinds {
+    display: grid;
+    justify-items: start;
+  }
+
+  .kinds button,
+  .view button {
+    min-block-size: 2.4rem;
+  }
 }
 
-.letters::-webkit-scrollbar {
-  display: none;
+.found {
+  min-inline-size: 0;
 }
 
 .letters ul {
   display: flex;
-  list-style: none;
-  margin: 0;
+  flex-wrap: wrap;
+  margin: 0 0 1.5rem -0.75rem;
   padding: 0;
+  list-style: none;
 }
 
 .letters a {
-  align-items: center;
-  color: var(--ink-secondary);
-  display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  justify-content: center;
+  display: grid;
+  place-items: center;
+  min-inline-size: 2.75rem;
   min-block-size: 2.75rem;
-  min-inline-size: 2rem;
-  text-decoration: none;
+  color: var(--quiet);
+  font-size: 1.125rem;
 }
 
 .letters a:hover {
-  color: var(--ink-primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--blue);
 }
 
 .empty {
-  color: var(--ink-secondary);
   margin: 0;
-  padding-block: var(--space-xl);
+  font-size: 1.25rem;
+  line-height: 1.45;
 }
-
-/* ---- sections and terms --------------------------------------------------- */
 
 .section {
-  border-block-start: 1px solid var(--border-default);
-  display: grid;
-  gap: var(--space-sm);
-  padding-block-start: var(--space-md);
-  scroll-margin-block-start: calc(var(--header-height) + var(--space-md));
+  padding-block-end: clamp(3rem, 6vw, 5rem);
 }
 
-@media (min-width: 64rem) {
-  .section {
-    gap: var(--space-lg);
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    padding-block-start: var(--space-lg);
-  }
+.section:last-child {
+  padding-block-end: 0;
 }
 
 .heading {
-  color: var(--ink-primary);
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 700;
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.05;
-  margin: 0;
-  text-transform: uppercase;
-}
-
-.heading[data-view="alphabet"] {
-  font-size: var(--text-4xl);
-}
-
-@media (min-width: 64rem) {
-  .heading {
-    align-self: start;
-    inset-block-start: calc(var(--header-height) + var(--space-md));
-    position: sticky;
-  }
-}
-
-.terms {
-  display: grid;
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.9rem, 1.4rem + 1.7vw, 3rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
 }
 
 .term {
-  border-block-start: 1px solid var(--border-subtle);
+  position: relative;
   display: grid;
-  gap: var(--space-2xs);
-  padding-block: var(--space-md);
-  scroll-margin-block-start: calc(var(--header-height) + var(--space-lg));
-}
-
-.term:first-child {
-  border-block-start: 0;
-  padding-block-start: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem clamp(1.5rem, 3vw, 3rem);
+  padding-block: 1.6rem;
+  border-block-start: 1px solid var(--line);
 }
 
 @media (min-width: 48rem) {
   .term {
-    column-gap: var(--space-lg);
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-columns: minmax(0, 15rem) minmax(0, 40rem);
   }
 
-  .definition,
-  .links,
-  .routes {
+  .term > :not(.termName) {
     grid-column: 2;
   }
-
-  .termName {
-    grid-row: span 3;
-  }
-}
-
-/* Arriving from a link — `/glosario#vida-media` — marks the term with the
-   same heavy rule the section index uses for "you are here". */
-.term:target {
-  border-inline-start: 2px solid var(--area-mark, var(--ink-primary));
-  padding-inline-start: var(--space-sm);
-}
-
-.termName {
-  align-items: baseline;
-  color: var(--ink-primary);
-  display: flex;
-  flex-wrap: wrap;
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 600;
-  gap: var(--space-2xs);
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-snug);
-  margin: 0;
-}
-
-.abbr {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-stretch: normal;
-  font-weight: 400;
-  letter-spacing: var(--tracking-label);
-  text-decoration: none;
-}
-
-.definition {
-  color: var(--ink-secondary);
-  font-size: var(--text-base);
-  line-height: var(--leading-relaxed);
-  margin: 0;
-  max-inline-size: 40rem;
-  text-wrap: pretty;
-}
-
-.links {
-  display: grid;
-  gap: var(--space-3xs);
-  margin: var(--space-2xs) 0 0;
-}
-
-.links div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2xs);
-  font-size: var(--text-sm);
-}
-
-.links dt {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  line-height: 2.75rem;
-  text-transform: uppercase;
-}
-
-.links dd {
-  color: var(--ink-secondary);
-  line-height: 2.75rem;
-  margin: 0;
-}
-
-.inline {
-  color: var(--ink-primary);
-  display: inline-block;
-  text-decoration: underline;
-  text-decoration-color: var(--border-default);
-  text-underline-offset: 3px;
-}
-
-.inline:hover {
-  text-decoration-color: var(--ink-primary);
-}
-
-.more {
-  color: var(--ink-muted);
-}
-
-.routes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-lg);
-}
-
-.route {
-  align-items: center;
-  color: var(--ink-primary);
-  display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  gap: var(--space-2xs);
-  letter-spacing: var(--tracking-label);
-  min-block-size: 2.75rem;
-  text-decoration: underline;
-  text-decoration-color: var(--border-default);
-  text-transform: uppercase;
-  text-underline-offset: 4px;
-}
-
-.route:hover {
-  text-decoration-color: var(--ink-primary);
-}
-
-/* ---- motion pass 2: the glossary as part of the instrument ---------------- */
-
-.srOnly {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-}
-
-/* The chosen category and view: one charcoal mark that travels to it
-   (`useIndicator`), the chip's own fill left to the mark once it is placed. */
-.chips,
-.view {
-  position: relative;
-}
-
-.mark {
-  background: var(--neogen-charcoal);
-  block-size: var(--h, 0);
-  inline-size: var(--w, 0);
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  pointer-events: none;
-  position: absolute;
-  transition:
-    translate var(--motion-duration-slow) var(--ease-settle),
-    inline-size var(--motion-duration-slow) var(--ease-settle);
-  translate: var(--x, 0) var(--y, 0);
-  visibility: hidden;
-}
-
-.mark[data-placed="true"]:not([data-empty]) {
-  visibility: visible;
-}
-
-.chip > span,
-.viewButton > span {
-  position: relative;
-}
-
-.chips:has(.mark[data-placed="true"]) .chip[aria-pressed="true"],
-.view:has(.mark[data-placed="true"]) .viewButton[aria-pressed="true"] {
-  background: transparent;
-  transition: color var(--motion-duration-fast) var(--ease-standard) var(--motion-duration-base);
-}
-
-/* Why a term matched: the query's own letters, underlined in place. */
-.match {
-  background: none;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.18em;
-}
-
-.absent {
-  align-items: center;
-  color: color-mix(in oklab, var(--ink-muted) 45%, transparent);
-  display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  justify-content: center;
-  min-block-size: 2.75rem;
-  min-inline-size: 2rem;
-}
-
-/* A term arrived at registers: an ink rule drawn across its top. */
-.term {
-  position: relative;
-  scroll-margin-block-start: calc(var(--header-height) + var(--space-md));
 }
 
 .term:focus {
@@ -449,94 +170,169 @@
 
 .term:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset-width);
+  outline-offset: 0.5rem;
 }
 
+/* The word just arrived at: a blue line drawn across its top, then gone. */
 .term::before {
-  /* In the colour of the record the reader came from, when they did. */
-  background: var(--area-mark, var(--ink-primary));
-  block-size: 2px;
   content: "";
-  inset-block-start: 0;
-  inset-inline: 0;
   position: absolute;
-  scale: 0 1;
-  transform-origin: 0 50%;
+  inset: -2px 0 auto;
+  block-size: 3px;
+  background: var(--blue);
+  opacity: 0;
 }
 
 .term[data-arrived]::before {
-  animation: term-arrive 1.8s var(--ease-settle) both;
+  animation: arrive 2.4s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
-@keyframes term-arrive {
-  0% {
-    scale: 0 1;
+@keyframes arrive {
+  from {
     opacity: 1;
+    clip-path: inset(0 100% 0 0);
   }
-  30% {
-    scale: 1 1;
+  25%,
+  70% {
     opacity: 1;
+    clip-path: inset(0);
   }
-  100% {
-    scale: 1 1;
+  to {
     opacity: 0;
   }
 }
 
-/* The way back: a chip at the bottom of the screen. */
-.trail {
-  background: var(--neogen-charcoal);
-  color: var(--neogen-paper);
+.termName {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+
+.abbr {
+  margin-inline-start: 0.45em;
+  color: var(--quiet);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.definition {
+  margin: 0;
+  font-size: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.match {
+  background: none;
+  color: var(--blue);
+}
+
+.links {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0;
+  color: var(--quiet);
+  line-height: 1.6;
+}
+
+.links dt,
+.links dd {
+  display: inline;
+  margin: 0;
+}
+
+.links dt {
+  margin-inline-end: 0.4em;
+}
+
+.inline {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--blue) 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.inline:hover {
+  color: var(--blue);
+}
+
+.routes {
   display: flex;
-  inset-block-end: max(var(--space-md), env(safe-area-inset-bottom));
-  inset-inline-start: var(--gutter);
-  max-inline-size: calc(100vw - 2 * var(--gutter));
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.route {
+  padding-block: 0.4rem;
+  color: var(--blue);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--blue) 40%, transparent);
+  text-underline-offset: 0.25em;
+}
+
+.route:hover {
+  text-decoration-color: currentcolor;
+}
+
+/* ---- the way back ---- */
+
+.trail {
   position: fixed;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  inset-inline-start: var(--gutter);
   z-index: var(--z-sticky);
+  display: flex;
+  max-inline-size: calc(100vw - 2 * var(--gutter));
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #fff;
 }
 
 .trailBack,
 .trailClose {
-  background: transparent;
-  border: 0;
-  color: inherit;
+  min-block-size: 3rem;
+  font-size: 1rem;
   cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  min-block-size: 2.75rem;
-  text-transform: uppercase;
 }
 
 .trailBack {
   overflow: hidden;
-  padding-inline: var(--space-sm);
-  text-align: start;
+  padding-inline: 1.35rem 0.5rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .trailClose {
-  border-inline-start: 1px solid color-mix(in oklab, var(--neogen-paper) 25%, transparent);
-  inline-size: 2.75rem;
+  flex: none;
+  inline-size: 3rem;
+  font-size: 1.25rem;
 }
 
-.trailBack:focus-visible,
-.trailClose:focus-visible {
-  outline: var(--focus-ring-width) solid var(--neogen-paper);
+.trail button:hover {
+  background: var(--blue);
+}
+
+.trail button:focus-visible {
+  outline-color: #fff;
   outline-offset: -4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mark {
-    transition-duration: var(--motion-duration-fast);
-  }
-  .term[data-arrived]::before {
-    animation-duration: 1ms;
-  }
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* The way back to a record, marked in that record's area (color pass). */
-.trail[data-area] {
-  box-shadow: inset 3px 0 0 var(--area-hue);
+@media (prefers-reduced-motion: reduce) {
+  .term[data-arrived]::before {
+    animation: none;
+  }
 }

@@ -726,7 +726,7 @@ export function CompoundLibrary({
           </span>
           {/* The figure rolls to the new count, in the direction it moved. */}
           <span aria-hidden="true">
-            <ValueRoll value={String(results.length).padStart(2, "0")} />{" "}
+            <ValueRoll value={String(results.length)} />{" "}
             {(results.length === 1 ? copy.controls.result : copy.controls.results)
               .replace("{n}", "")
               .replace(/^1\s*/, "")
