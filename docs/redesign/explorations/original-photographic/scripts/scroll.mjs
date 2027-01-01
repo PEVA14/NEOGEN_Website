@@ -1,0 +1,5 @@
+/** The homepage as a visitor scrolls it, motion on. node scroll.mjs <out> [width] */
+import path from "node:path"; import { fileURLToPath } from "node:url"; import { chromium } from "playwright-core";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), [,, out, w = 1440] = process.argv, h = +w < 600 ? 844 : 900;
+const b = await chromium.launch({ channel: "chrome", headless: true }), p = await (await b.newContext({ viewport: { width: +w, height: h } })).newPage(); await p.goto("file://" + path.join(root, "homepage/index.html")); await p.waitForTimeout(800);
+for (const [n, sel, d] of [["reta-in", "#reta", -.45], ["reta", "#reta", -.07], ["pano", ".ev-pano", -.3], ["glow", "#glow", -.07], ["research", ".ev-research", -.3], ["ghk", "#ghk-cu", -.07], ["dir", "#closing-title", -.4], ["areas", "#explora-areas", -.3]]) { await p.evaluate(([s, y]) => scrollTo(0, document.querySelector(s).getBoundingClientRect().top + scrollY + y * innerHeight), [sel, d]); await p.waitForTimeout(1200); await p.screenshot({ path: `${out}/s-${w}-${n}.jpg`, type: "jpeg" }); } await b.close();
