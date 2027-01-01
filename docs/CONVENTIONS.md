@@ -1313,8 +1313,25 @@ fails when they are not in the statement or when a new statement has no mark.
 by `BATCH_8_EVIDENCE_READING`; while held, `recordEvidence` is null and the
 page starts at the statements.
 
-**A page that opens dark** puts `data-joins-header` on its first row, and the
-header is dark from the first paint.
+**Research's homepage** (`components/research/home`, design D, 2027-01-01) is
+six distances from a vial to three amino acids, then a white page. `Zoom` is
+one pinned scene; scrolling is the zoom, and a distance has an address
+(`#tejido`), as has a group of research lines (`#grupo-metabolic`). What each
+distance shows, its scale and which groups it opens are data
+(`home/levels.ts`), with the source of every size in a comment and named on
+the page. Without script or on paper the six are stacked and readable; with
+reduced motion the picture changes without travelling. `researchHome.ts`
+groups the compounds by function and writes no sentence. The questions are the
+guides, compounds, lines and glossary words that already exist, asked as
+questions, served as static JSON at `/api/preguntas/<locale>` and fetched when
+the search opens.
+
+**A page that opens dark** puts `data-joins-header` on its first row and
+`:root { --opens-dark: yes; }` in a page-local `<style>` (`ResearchNav` does
+both), and the header is dark from the first paint. A section that turns from
+light to dark in place carries `data-surface-live` and changes its own
+`data-surface`; `HeaderSurfaceSync` follows it. Over either, the bar is solid
+(`data-solid`), because what lies behind it is the page's paper.
 
 **The Quick Record** (the compendium drawer) is built server-side by
 `server/quickRecord.ts` and served as static JSON at

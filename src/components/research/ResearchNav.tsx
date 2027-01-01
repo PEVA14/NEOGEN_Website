@@ -184,6 +184,8 @@ export function ResearchNav({
       data-surface={onPicture ? "dark" : undefined}
       data-joins-header={onPicture ? "" : undefined}
     >
+      {/* The site's bar is dark from the first paint too (`SiteHeader.module.css`). */}
+      {onPicture ? <style>{":root { --opens-dark: yes; }"}</style> : null}
       <div className={styles.row}>
         {/* Wide: the four places, side by side. */}
         <ul className={styles.links}>

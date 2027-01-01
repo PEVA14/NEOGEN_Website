@@ -1,7 +1,6 @@
 /* DIRECTION C, "La escala": one instrument. The page does not scroll; it gets closer. */
 .raiz { --luz: #f2f4f7; --gris: #a9b0ba; --azul: #6f8dff; background: #050608; color: var(--luz); font-family: var(--font-sans); min-block-size: 100svh; }
 .raiz :focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
-body:has(.fijo) { overflow: hidden; }
 .cabeza { position: absolute; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: 1.1rem clamp(1.25rem, 3vw, 2.5rem); font-size: 1rem; }
 .marca { font-weight: 600; letter-spacing: -0.02em; font-size: 1.125rem; }
 .marca span { font-weight: 400; }

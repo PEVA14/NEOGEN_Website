@@ -28,9 +28,7 @@
  * neutral end rather than a hard-coded black: the header is still Quiet Mode,
  * just inverted, so it must not adopt a product accent.
  */
-.header[data-surface="dark"],
-/* Dark from the first paint where the page's own first row continues the bar. */
-:global(html:has([data-joins-header])) .header:not([data-measured]) {
+.header[data-surface="dark"] {
   /*
    * Remap the SEMANTIC TOKENS, don't restyle individual classes. The header
    * contains components it does not own — the language switcher resolves
@@ -52,9 +50,25 @@
   color: var(--ink-primary);
 }
 
-/* There is paper behind the bar at the top of such a page: no light through it. */
-:global(html:has([data-joins-header])) .header:not([data-surface="light"][data-measured]) {
+/* Where the section begins under the bar there is paper behind it: no light
+   through it (`HeaderSurfaceSync`). */
+.header[data-surface="dark"][data-solid] {
   background-color: #050608;
+}
+
+/* Dark from the first paint where the page's own first row continues the bar:
+   that row says so on the root (`ResearchNav`), and the script then measures. */
+@container style(--opens-dark: yes) {
+  .header:not([data-measured]) {
+    --ink-primary: var(--neogen-paper);
+    --ink-secondary: color-mix(in oklab, var(--neogen-paper) 78%, var(--neogen-charcoal));
+    --ink-muted: color-mix(in oklab, var(--neogen-paper) 70%, var(--neogen-charcoal));
+    --surface-raised: color-mix(in oklab, var(--neogen-paper) 12%, transparent);
+
+    background-color: #050608;
+    border-block-end-color: color-mix(in oklab, var(--neogen-paper) 14%, transparent);
+    color: var(--ink-primary);
+  }
 }
 
 /* --- Layout -------------------------------------------------------------- */

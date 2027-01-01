@@ -10,11 +10,5 @@ export {
   type ReferenceIndexCopy,
   type ReferenceIndexEntry,
 } from "./ReferenceIndex";
-export {
-  ResearchAreaIndex,
-  type ResearchAreaEntry,
-  type ResearchAreaIndexCopy,
-} from "./ResearchAreaIndex";
 export { RouteList, type RouteEntry } from "./RouteList";
 export { SectionIndex, type SectionIndexItem } from "./SectionIndex";
-export { PathPicker, type PathDoor, type PathEntry, type PathId } from "./PathPicker";

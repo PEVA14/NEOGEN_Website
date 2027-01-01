@@ -17,6 +17,7 @@ export function Marco({ lineas, niveles, fijo, children }: { lineas: LineaC[]; n
   const ver = lineas.filter((l) => !qq || llano(`${l.nombre} ${l.pista} ${l.compuestos.map((c) => c.nombre).join(" ")}`).includes(qq));
   return (
     <div className={`${s.raiz} ${fijo ? s.fijo : ""}`}>
+      {fijo && <style>{"body { overflow: hidden; }"}</style>}
       <LimpiaOrigen />
       <a href="#contenido" className="saltar">Ir al contenido</a>
       <header className={s.cabeza}>

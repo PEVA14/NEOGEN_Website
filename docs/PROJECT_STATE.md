@@ -5509,5 +5509,6 @@ On `explora/investigacion`. The owner saw three directions (A the gallery, B the
 - **Pictures** are illustrations rendered in Blender, not micrographs, and the pages say so. D's are made by `scripts/investigacion-lab/mezcla.py`; the originals are in `3d assets/photo/investigacion-2026-12` (git-ignored).
 - **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes the product cards, product pages and Vista rápida.
 - **Texts to read, numbered:** `docs/reviews/research-texts.md`.
-- **Next, not started:** Research's homepage with the zoom, then the article.
+- **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map keeps its old look.
+- **Next, not started:** the interactive article ("¿Qué es un péptido?").
 - **Pending from the owner:** I3 and I4. Not tested: Safari, a real phone.

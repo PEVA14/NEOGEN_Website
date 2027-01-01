@@ -3,6 +3,10 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+/** Sections that begin where the bar ends, instead of passing under it. */
+const joins = (section: HTMLElement) =>
+  section.hasAttribute("data-joins-header") || section.hasAttribute("data-surface-live");
+
 /**
  * Inverts the sticky header when it sits over an Experience Mode section.
  *
@@ -26,10 +30,12 @@ export function HeaderSurfaceSync() {
     const header = document.getElementById("site-header");
     if (!header) return;
 
-    const darkSections = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-surface='dark']"),
+    /* A live section goes from light to dark and back in place, and says so by
+       changing its own `data-surface` (Research's zoom). */
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-surface='dark'], [data-surface-live]"),
     );
-    if (darkSections.length === 0) return;
+    if (sections.length === 0) return;
 
     let frame = 0;
 
@@ -38,10 +44,11 @@ export function HeaderSurfaceSync() {
       const band = header.getBoundingClientRect();
       // Test the header's own band, not the viewport: what matters is the
       // surface directly beneath the bar.
-      const over = darkSections.some((section) => {
+      const over = sections.find((section) => {
+        if (section.dataset.surface !== "dark") return false;
         const rect = section.getBoundingClientRect();
         // One that continues the bar counts from where the bar ends.
-        const reach = section.hasAttribute("data-joins-header") ? 1 : 0;
+        const reach = joins(section) ? 1 : 0;
         if (rect.top >= band.bottom + reach || rect.bottom <= band.top) return false;
         // A pinned section stays under the bar after the next one has slid over it.
         const next = section.nextElementSibling;
@@ -55,6 +62,9 @@ export function HeaderSurfaceSync() {
       // still invalidates the header's style (performance audit, 2026-09-19).
       const next = over ? "dark" : "light";
       if (header.dataset.surface !== next) header.dataset.surface = next;
+      // One that begins where the bar ends leaves paper behind it.
+      const solid = over !== undefined && joins(over);
+      if (header.hasAttribute("data-solid") !== solid) header.toggleAttribute("data-solid", solid);
       if (header.dataset.measured === undefined) header.dataset.measured = "";
     };
 
@@ -63,16 +73,23 @@ export function HeaderSurfaceSync() {
       frame = requestAnimationFrame(measure);
     };
 
+    const live = new MutationObserver(schedule);
+    for (const section of sections)
+      if (section.hasAttribute("data-surface-live"))
+        live.observe(section, { attributes: true, attributeFilter: ["data-surface"] });
+
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
 
     return () => {
+      live.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
       // Leave the header in its Quiet default if this ever unmounts.
       header.dataset.surface = "light";
+      header.removeAttribute("data-solid");
     };
   }, [pathname]);
 
