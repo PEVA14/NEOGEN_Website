@@ -43,7 +43,7 @@ export const OPS = {
     to_fulfil: "Por preparar",
     preparing: "En preparación",
     ready_to_ship: "Listos para enviar",
-    in_transit: "Envíos en curso",
+    in_transit: "En camino",
     delivered: "Entregados",
     awaiting_payment: "Sin pagar",
     disputed: "En disputa",
@@ -55,10 +55,10 @@ export const OPS = {
   /* What each view holds, in one line under its title. */
   viewHelp: {
     attention: "Algo los detuvo. Abre cada uno: te dice qué pasó y qué hacer.",
-    to_fulfil: "Ya están pagados. Ábrelos y empieza a prepararlos.",
+    to_fulfil: "Ya están pagados. Empieza por el primero: es el que más ha esperado.",
     preparing: "Alguien los está empacando. Márcalos como listos al terminar.",
     ready_to_ship: "Ya están empacados. Falta entregarlos a la paquetería.",
-    in_transit: "Con guía lista o ya en camino. Puede incluir pedidos que aún preparas.",
+    in_transit: "La paquetería ya los tiene. El que salió primero va arriba.",
     delivered: "El cliente ya recibió su paquete.",
     awaiting_payment: "El cliente aún no paga o su pago falló. No los prepares.",
     disputed: "El banco del cliente reclamó el cargo (contracargo). No los envíes.",
@@ -90,7 +90,7 @@ export const OPS = {
 
   shipment: {
     not_shipped: "Sin enviar",
-    pending: "Por recoger",
+    pending: "Por entregar a la paquetería",
     in_transit: "En camino",
     exception: "Con un problema",
     delivered: "Entregado",
@@ -104,6 +104,12 @@ export const OPS = {
     failed: "Mercado Pago lo rechazó",
     confirmed: "Dinero devuelto",
   } satisfies Record<RefundStatus, string>,
+
+  /* Why the processor did not take a refund. An unknown code is said plainly. */
+  refundErrors: {
+    declined: "Mercado Pago no lo aceptó",
+    provider_error: "Mercado Pago no respondió",
+  } as Record<string, string>,
 
   refundReasons: {
     order_cancelled: "Pedido cancelado",
@@ -227,14 +233,17 @@ export const OPS = {
     live_refunds_disabled:
       "No se devolvió nada: los reembolsos reales están apagados en este sitio. Hazlo desde Mercado Pago y el pedido se actualizará solo.",
     provider_refused: "Mercado Pago rechazó el reembolso. Puedes intentarlo de nuevo.",
-    confirm_required: "Marca la casilla de confirmación para continuar.",
+    confirm_required: "No se hizo nada: faltó confirmarlo. Vuelve a pulsar el botón y confirma.",
     untracked: "Ese producto aún no se ha contado. Registra primero cuántas unidades hay.",
-    below_reserved: "No se guardó: quedarían menos unidades que las ya apartadas para pedidos.",
+    below_reserved:
+      "No se guardó: quedarían menos unidades que las ya apartadas. Abajo ves qué pedidos las tienen.",
     invalid: "Escribe una cantidad válida, en unidades enteras.",
   } satisfies Record<OpRefusal | string, string>,
 
   done: {
-    advance: "Listo. El pedido avanzó.",
+    advance_preparing: "Listo. El pedido está en preparación.",
+    advance_ready_to_ship: "Listo. El pedido está empacado. Falta entregarlo a la paquetería.",
+    advance_queued: "El pedido regresó a «Por preparar».",
     hold: "El pedido quedó en pausa.",
     resume: "El pedido se reanudó.",
     cancel: "Pedido cancelado.",
@@ -286,6 +295,8 @@ export const OPS = {
     lot: "Lote actualizado.",
     shipment: "Envío registrado.",
     shipment_state: "Estado del envío actualizado.",
+    shipment_state_in_transit: "Listo. El pedido quedó como enviado.",
+    shipment_state_delivered: "Listo. El pedido quedó como entregado.",
     tracking: "Rastreo actualizado.",
     note: "Nota añadida.",
     ack: "Marcado como revisado.",
@@ -366,22 +377,21 @@ export const OPS = {
 
   /* Why the last send failed, in the outbox's three codes. */
   outboxError: {
-    unconfigured:
-      "configuración del proveedor (clave, permiso o dominio sin verificar); se reintentará",
-    rejected: "el proveedor rechazó este mensaje; no se reintenta",
-    provider_error: "el proveedor no respondió; se reintentará",
+    unconfigured: "El servicio de correo no está bien configurado. Se intentará otra vez.",
+    rejected:
+      "El servicio de correo rechazó este mensaje y no se intentará otra vez. Revisa la dirección del cliente.",
+    provider_error: "El servicio de correo no respondió. Se intentará otra vez.",
   } as Record<string, string>,
 
   outboxReason: {
     noProvider: "Los pendientes no saldrán hasta que se active el correo.",
-    queued: "Los pendientes se envían solos cada día. También puedes enviarlos ahora.",
   },
 
   /* ---- orientation: what each screen is for ------------------------------ */
   pages: {
     orders: "Abre un pedido y sigue el paso que te indica.",
     inventory: "Cuánto producto hay y cuánto puedes vender.",
-    messages: "Los correos que el sistema manda a clientes y al equipo, y si salieron.",
+    messages: "Los avisos que salen solos a los clientes y al equipo.",
   },
 
   /* What each view holds, said when it is empty — and whether that is normal. */
@@ -391,7 +401,7 @@ export const OPS = {
     to_fulfil: "No hay pedidos por preparar. Llegan aquí solos en cuanto se confirma su pago.",
     preparing: "Ningún pedido se está preparando ahora.",
     ready_to_ship: "No hay pedidos empacados esperando a la paquetería.",
-    in_transit: "No hay envíos en curso.",
+    in_transit: "No hay paquetes en camino.",
     delivered: "Todavía no hay pedidos entregados.",
     awaiting_payment: "No hay pedidos sin pagar.",
     disputed: "No hay disputas. Una disputa aparece si el banco del cliente abre un contracargo.",
@@ -443,8 +453,12 @@ export const OPS = {
   /* What the site can really do right now (`server/ops/status.ts`), by code. */
   system: {
     title: "Estado del sistema",
-    help: "Qué está funcionando de verdad en este sitio.",
-    off: "Lo apagado lo activa quien administra el sitio.",
+    offTitle: "Lo que está apagado",
+    off: "Lo activa quien administra el sitio. Mientras tanto, así se trabaja:",
+    restTitle: "Lo que sí funciona",
+    restOn: "Funciona con normalidad.",
+    allOn: "Todo funciona con normalidad.",
+    testing: "Funciona, con partes en modo de prueba.",
     parts: {
       payments: "Pagos",
       labels: "Guías",
@@ -621,18 +635,25 @@ export const NOT_DONE: ReadonlySet<string> = new Set([
   "payment_cancel_failed",
 ]);
 
-/** "hace 3 h", "hace 2 d" — order age at a glance. */
+/** "hace 3 h", "hace 2 días" — order age at a glance. */
 export function age(iso: string, now: number): string {
   const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
   if (minutes < 60) return `hace ${minutes} min`;
   const hours = Math.round(minutes / 60);
-  if (hours < 48) return `hace ${hours} h`;
-  return `hace ${Math.round(hours / 24)} d`;
+  if (hours < 24) return `hace ${hours} h`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "hace 1 día" : `hace ${days} días`;
 }
 
 export const dateTime = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone: "America/Mexico_City",
+});
+
+export const dateOnly = new Intl.DateTimeFormat("es-MX", {
+  day: "numeric",
+  month: "long",
   timeZone: "America/Mexico_City",
 });
 

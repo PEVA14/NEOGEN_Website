@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { missingEmailEnv, readResendConfig } from "@/domain/notifications/adapters/resend";
+import { worthSending } from "@/domain/notifications";
+import { readResendConfig } from "@/domain/notifications/adapters/resend";
 import { renderEmail } from "@/domain/notifications/render";
 import { activeChannel, renderContextFor } from "@/server/notifications";
 import { retryEmailsAction } from "@/server/ops/actions";
@@ -12,10 +13,10 @@ import { Submit } from "../client";
 import { dateTime, OPS } from "../copy";
 import styles from "../ops.module.css";
 import { Shell } from "../Shell";
-import { EmptyState, PageHeader, Section, State } from "../ui";
+import { Count, EmptyState, PageHeader, Section, State } from "../ui";
 
 import type { Tone } from "../lifecycle";
-import type { OutboxStatus } from "@/domain/notifications";
+import type { OutboxEntry, OutboxStatus } from "@/domain/notifications";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -27,30 +28,40 @@ const OUTBOX_TONE: Record<OutboxStatus, Tone> = {
   failed: "bad",
 };
 
+/** "ana@example.test" or "El equipo": who a message is for. */
+const recipientOf = (e: OutboxEntry) =>
+  e.message.recipient.role === "customer" ? e.message.recipient.email : "El equipo";
+
 /**
  * EMAILS — every message an order is owed, and whether it went.
  *
  * The first thing on the page answers the one question people bring here: are
  * emails going out? With no provider configured it says no, in those words —
- * a queued message is not a delivered one. Variable names wait in a fold.
+ * a queued message is not a delivered one. What did not go has its own view,
+ * with the reason beside each one and whether it will be tried again.
  * Selecting an entry previews exactly what would be sent — the same
  * `renderEmail` a channel adapter will call — in a sandboxed frame with no
  * scripts. The preview's status link is omitted: it is a credential.
  */
+/** Why it has not gone, and whether it will be tried again. */
+function reasonOf(e: OutboxEntry): string {
+  if (e.lastError === "rejected") return OPS.outboxError.rejected;
+  if (!worthSending(e)) return "Se intentó varias veces y no salió. No se intentará otra vez.";
+  return OPS.outboxError[e.lastError ?? ""] ?? "No salió. Se intentará otra vez.";
+}
+
 export default async function MessagesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; sent?: string; failed?: string }>;
+  searchParams: Promise<{ id?: string; ver?: string; sent?: string; failed?: string }>;
 }) {
   const operator = await requireOperator();
-  const { id, sent, failed } = await searchParams;
+  const { id, ver, sent, failed } = await searchParams;
   const outbox = notificationOutbox();
   const entries = await outbox.recent(100);
   const selected = id ? await outbox.get(id) : null;
   const channel = activeChannel();
   const configured = channel.isConfigured();
-  /* Names only — never a value. */
-  const missing = configured ? [] : missingEmailEnv();
   const redirected = configured && readResendConfig()?.redirectTo != null;
   const preview = selected
     ? renderEmail(selected.message, {
@@ -61,7 +72,13 @@ export default async function MessagesPage({
   const tally = { pending: 0, sent: 0, failed: 0 } satisfies Record<OutboxStatus, number>;
   for (const e of entries) tally[e.status] += 1;
 
-  const waiting = tally.pending + tally.failed;
+  const unsent = entries.filter((e) => e.status !== "sent");
+  /* What another attempt could still deliver; a rejected address is not one. */
+  const retryable = unsent.filter(worthSending).length;
+  const onlyUnsent = ver === "sin-enviar";
+  const shown = onlyUnsent ? unsent : entries;
+  const sentNow = Number(sent) || 0;
+  const failedNow = Number(failed) || 0;
 
   return (
     <Shell current="messages" operator={operator}>
@@ -69,17 +86,27 @@ export default async function MessagesPage({
         title="Correos"
         description={OPS.pages.messages}
         actions={
-          configured && waiting > 0 ? (
+          configured && retryable > 0 ? (
             <form action={retryEmailsAction}>
-              <Submit className={styles.button}>Enviar los pendientes ahora</Submit>
+              <Submit className={styles.button}>
+                {retryable === 1
+                  ? "Enviar ahora el que falta"
+                  : `Enviar ahora los ${retryable} que faltan`}
+              </Submit>
             </form>
           ) : null
         }
       />
 
       {sent !== undefined ? (
-        <p className={styles.flash} data-tone={Number(failed) > 0 ? "error" : "ok"} role="status">
-          Listo: {Number(sent) || 0} enviados, {Number(failed) || 0} fallaron.
+        <p className={styles.flash} data-tone={failedNow > 0 ? "error" : "ok"} role="status">
+          {sentNow === 0 && failedNow === 0
+            ? "No había correos que enviar."
+            : `${sentNow === 1 ? "Se envió 1 correo" : `Se enviaron ${sentNow} correos`}.${
+                failedNow > 0
+                  ? ` ${failedNow === 1 ? "1 no salió" : `${failedNow} no salieron`}: abajo ves el motivo.`
+                  : ""
+              }`}
         </p>
       ) : null}
 
@@ -100,31 +127,27 @@ export default async function MessagesPage({
             </State>
           </p>
           <p className={styles.hint}>
-            De los últimos {entries.length}: {tally.sent} enviados, {tally.pending} pendientes y{" "}
-            {tally.failed} con error.
-            {waiting > 0
-              ? ` ${configured ? OPS.outboxReason.queued : OPS.outboxReason.noProvider}`
-              : ""}
+            De los últimos {entries.length}: {tally.sent}{" "}
+            {tally.sent === 1 ? "enviado" : "enviados"}, {tally.pending}{" "}
+            {tally.pending === 1 ? "pendiente" : "pendientes"} y {tally.failed} que no{" "}
+            {tally.failed === 1 ? "salió" : "salieron"}.
+            {!configured
+              ? ` ${OPS.outboxReason.noProvider}`
+              : retryable > 0
+                ? ` ${retryable === 1 ? "Uno se intentará otra vez solo, cada día. También puedes enviarlo ahora." : `${retryable} se intentarán otra vez solos, cada día. También puedes enviarlos ahora.`}`
+                : ""}
           </p>
-          <details className={styles.details}>
-            <summary>Datos técnicos</summary>
-            <dl className={styles.facts}>
-              <dt>Proveedor</dt>
-              <dd>
-                {configured
-                  ? redirected
-                    ? "Resend, modo prueba: todo va a la dirección de EMAIL_REDIRECT_TO."
-                    : "Resend"
-                  : `Sin configurar. Falta: ${missing.join(", ")}.`}
-              </dd>
-              <dt>Enlace al pedido</dt>
-              <dd>
-                {orderAccessConfigured()
-                  ? "Activo: cada correo al cliente incluye un enlace firmado al estado de su pedido."
-                  : "Apagado: sin ORDER_ACCESS_SECRET, los correos piden conservar el número de pedido."}
-              </dd>
-            </dl>
-          </details>
+          {!configured ? (
+            <p className={styles.hint}>
+              Lo activa quien administra el sitio. Los correos guardados saldrán entonces.
+            </p>
+          ) : null}
+          {!orderAccessConfigured() ? (
+            <p className={styles.hint}>
+              Los correos no llevan el enlace para seguir el pedido: piden guardar el número. Lo
+              activa quien administra el sitio.
+            </p>
+          ) : null}
         </Section>
 
         {preview && selected ? (
@@ -132,7 +155,10 @@ export default async function MessagesPage({
             id="vista-previa"
             title={OPS.messages[selected.message.kind]}
             aside={
-              <Link href="/ops/mensajes" className={styles.textLink}>
+              <Link
+                href={onlyUnsent ? "/ops/mensajes?ver=sin-enviar" : "/ops/mensajes"}
+                className={styles.textLink}
+              >
                 Cerrar
               </Link>
             }
@@ -142,7 +168,7 @@ export default async function MessagesPage({
               <dd>
                 {selected.message.recipient.role === "customer"
                   ? selected.message.recipient.email
-                  : "Operaciones (destino por definir)"}
+                  : "El equipo de NEOGEN"}
               </dd>
               <dt>Asunto</dt>
               <dd>{preview.subject}</dd>
@@ -160,10 +186,13 @@ export default async function MessagesPage({
                 {selected.attempts > 0
                   ? ` · ${selected.attempts} ${selected.attempts === 1 ? "intento" : "intentos"}`
                   : ""}
-                {selected.lastError
-                  ? ` · ${OPS.outboxError[selected.lastError] ?? selected.lastError}`
-                  : ""}
               </dd>
+              {selected.status !== "sent" && selected.lastError ? (
+                <>
+                  <dt>Motivo</dt>
+                  <dd>{reasonOf(selected)}</dd>
+                </>
+              ) : null}
             </dl>
             <iframe
               title={`Vista previa: ${preview.subject}`}
@@ -192,7 +221,35 @@ export default async function MessagesPage({
               ) : null}
             </div>
           </div>
-          {entries.length === 0 ? (
+          {entries.length > 0 ? (
+            <nav aria-label="Filtrar correos" className={styles.tabGroups}>
+              <ul className={styles.tabs}>
+                <li>
+                  <Link
+                    href="/ops/mensajes"
+                    className={styles.tab}
+                    aria-current={onlyUnsent ? undefined : "page"}
+                  >
+                    Todos
+                    <Count n={entries.length} />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/ops/mensajes?ver=sin-enviar"
+                    className={styles.tab}
+                    aria-current={onlyUnsent ? "page" : undefined}
+                  >
+                    Sin enviar
+                    <Count n={unsent.length} alert={tally.failed > 0} />
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          ) : null}
+          {entries.length > 0 && shown.length === 0 ? (
+            <EmptyState title="Todos los correos salieron." />
+          ) : entries.length === 0 ? (
             <EmptyState title="Todavía no hay correos.">
               Se crean solos cuando se confirma un pago, cuando sale un paquete, cuando se entrega,
               y si un pedido se cancela o se reembolsa.
@@ -214,27 +271,29 @@ export default async function MessagesPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {entries.map((e) => (
+                  {shown.map((e) => (
                     <tr key={e.message.id} aria-current={e.message.id === id ? "true" : undefined}>
-                      <td>
+                      <td data-cell="name">
                         <Link
-                          href={`/ops/mensajes?id=${encodeURIComponent(e.message.id)}#vista-previa`}
+                          href={`/ops/mensajes?${onlyUnsent ? "ver=sin-enviar&" : ""}id=${encodeURIComponent(e.message.id)}#vista-previa`}
                           className={styles.rowLink}
                         >
                           {OPS.messages[e.message.kind]}
                         </Link>
+                        <span className={styles.rowMeta}>{recipientOf(e)}</span>
+                        {e.status !== "sent" && e.lastError ? (
+                          <span className={styles.rowMeta}>{reasonOf(e)}</span>
+                        ) : null}
                       </td>
-                      <td className={styles.nowrap}>
-                        <span title={OPS.outbox[e.status]}>
-                          <State tone={OUTBOX_TONE[e.status]}>{OPS.outboxShort[e.status]}</State>
-                        </span>
+                      <td className={styles.nowrap} data-cell="state">
+                        <State tone={OUTBOX_TONE[e.status]}>{OPS.outboxShort[e.status]}</State>
                       </td>
-                      <td>
+                      <td data-cell="order">
                         <Link href={`/ops/pedidos/${e.message.orderId}`} className={styles.mono}>
                           {e.message.orderId}
                         </Link>
                       </td>
-                      <td className={styles.nowrap}>
+                      <td className={styles.nowrap} data-cell="when">
                         {dateTime.format(new Date(e.message.createdAt))}
                       </td>
                     </tr>

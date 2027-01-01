@@ -118,7 +118,12 @@ export async function advanceAction(form: FormData): Promise<void> {
   const { actor, orderId } = await begin(form);
   const to = oneOf(field(form, "to"), ["queued", "preparing", "ready_to_ship"] as const);
   if (!to) failed(orderId, "invalid_input");
-  await run(orderId, (o, at) => advanceFulfilment(o, to, actor, at), "advance", "#preparacion");
+  await run(
+    orderId,
+    (o, at) => advanceFulfilment(o, to, actor, at),
+    `advance_${to}`,
+    "#preparacion",
+  );
 }
 
 export async function holdAction(form: FormData): Promise<void> {
@@ -267,10 +272,19 @@ export async function shipmentStateAction(form: FormData): Promise<void> {
     "cancelled",
   ]);
   if (!to) failed(orderId, "invalid_input", "#envio");
+  /* Each of these tells the customer, moves stock or cannot be undone. A
+     problem being marked, or solved, is neither. */
+  if (to !== "exception" && form.get("confirm") !== "yes") {
+    const order = await orderRepository().get(orderId);
+    const from = order?.shipments.find((s) => s.id === shipmentId)?.state;
+    if (!(to === "in_transit" && from === "exception")) {
+      failed(orderId, "confirm_required", "#envio");
+    }
+  }
   await run(
     orderId,
     (o, at) => updateShipment(o, shipmentId, to, actor, at),
-    "shipment_state",
+    to === "in_transit" || to === "delivered" ? `shipment_state_${to}` : "shipment_state",
     "#envio",
   );
 }
@@ -374,7 +388,13 @@ export async function ackAction(form: FormData): Promise<void> {
 
 export async function externalRefAction(form: FormData): Promise<void> {
   const { actor, orderId } = await begin(form);
-  const input = { system: field(form, "system").toLowerCase(), ref: field(form, "ref") };
+  /* Typed as a person writes it ("Facturación"); stored as the domain wants it. */
+  const system = field(form, "system")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+  const input = { system, ref: field(form, "ref") };
   await run(orderId, (o, at) => addExternalReference(o, input, actor, at), "external", "#notas");
 }
 
@@ -415,7 +435,10 @@ export async function stockAction(form: FormData): Promise<void> {
         .slice(0, 300) || null,
     at: new Date().toISOString(),
   });
-  if (!result.ok) back(`error=${result.reason}`);
+  /* A refusal reopens the form on the same product: nothing was saved. */
+  if (!result.ok) {
+    back(`producto=${encodeURIComponent(variantId)}&error=${result.reason}#registrar`);
+  }
   back("ok=stock");
 }
 

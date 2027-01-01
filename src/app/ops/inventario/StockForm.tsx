@@ -210,7 +210,9 @@ export function StockForm({
         </label>
       </div>
       <div>
-        <Submit className={styles.button}>Guardar</Submit>
+        <Submit className={styles.button} disabled={short}>
+          Guardar
+        </Submit>
       </div>
     </form>
   );

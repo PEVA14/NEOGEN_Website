@@ -52,11 +52,11 @@ export interface OrderRepository {
    */
   hasProviderEvent(providerEventId: string): Promise<boolean>;
   /**
-   * The operations console's lists: newest first, at most `limit`.
+   * The operations console's lists, at most `limit`: the work views oldest
+   * first, the rest newest first (`oldestFirst`).
    *
-   * `search` matches an order id (prefix, case-insensitive) or a customer
-   * email (exact, case-insensitive) — the two things an operator is handed
-   * on the phone. `now` decides the time-based attention reason.
+   * `search` follows `matchesSearch` (`search.ts`): order number, email, name,
+   * tracking number or phone. `now` decides the time-based attention reason.
    */
   list(query: OrderQuery): Promise<{ orders: Order[]; truncated: boolean }>;
   /** How many orders each view holds, for the console's tabs. */
@@ -126,7 +126,8 @@ export function indexedRefs(order: Order): string[] {
   if (order.providerRef) refs.add(order.providerRef);
   for (const attempt of order.attempts) if (attempt.providerRef) refs.add(attempt.providerRef);
   for (const s of order.shipments) {
-    if (s.providerRef && s.provider !== "manual") refs.add(shipmentRefKey(s.provider, s.providerRef));
+    if (s.providerRef && s.provider !== "manual")
+      refs.add(shipmentRefKey(s.provider, s.providerRef));
   }
   return [...refs];
 }

@@ -5,7 +5,7 @@ import { activeProvider } from "@/payments";
 import { logoutAction } from "@/server/ops/actions";
 import { orderRepository, storageKind } from "@/server/persistence";
 
-import { RevealTarget } from "./client";
+import { NavLabel, RevealTarget } from "./client";
 import { NOT_DONE, OPS } from "./copy";
 import styles from "./ops.module.css";
 
@@ -83,7 +83,7 @@ export async function Shell({
               <svg viewBox="0 0 20 20" className={styles.navIcon} aria-hidden="true">
                 {ICON[l.id]}
               </svg>
-              <span>{OPS.nav[l.id]}</span>
+              <NavLabel>{OPS.nav[l.id]}</NavLabel>
               {l.id === "orders" && attention > 0 ? (
                 <span className={styles.navAlert}>
                   {attention}
