@@ -1758,6 +1758,43 @@ assertions += 1;
   );
 }
 
+/* ---- the evidence reading (`content/evidence`) -------------------------- */
+
+{
+  const { compoundRecord, recordSlugs } = await import("../src/content/compendium.ts");
+  const { evidenceIssues, recordEvidence } = await import("../src/content/evidence/index.ts");
+  const records = recordSlugs().map((slug) => ({
+    es: compoundRecord(slug, "es"),
+    en: compoundRecord(slug, "en"),
+  }));
+  eq(
+    evidenceIssues(records).join("\n"),
+    "",
+    "every public statement is marked, and every quote and figure is in its own text",
+  );
+  for (const pair of records)
+    for (const locale of ["es", "en"]) {
+      const { slug } = pair[locale].product;
+      eq(
+        recordEvidence(pair[locale], locale, "owner-review"),
+        null,
+        `${slug}: an unapproved evidence reading does not render`,
+      );
+      const e = recordEvidence(pair[locale], locale, "approved");
+      const words = [
+        e.reach,
+        e.open,
+        ...e.shelves.map((x) => x.empty),
+        ...(e.lens ? [e.lens.intro, ...e.lens.receptors.flatMap((r) => r.text)] : []),
+      ].join(" ");
+      eq(
+        forbiddenTermIn(words) ?? promotionalTermIn(words) ?? null,
+        null,
+        `${slug} (${locale}): the evidence reading uses no dosing or promotional term`,
+      );
+    }
+}
+
 /* ---- report ------------------------------------------------------------ */
 
 if (failures.length) {

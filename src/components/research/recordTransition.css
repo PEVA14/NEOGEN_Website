@@ -4,8 +4,8 @@
  *
  *   the title   travels from the open row to the record's h1 and grows
  *   the frame   the open row's frame opens out to the record's head: the box
- *               itself is the thing that moves — an ink rule on top, as it
- *               was round the row — while its contents swap inside it
+ *               itself is the thing that moves, dark as the picture it
+ *               becomes, while its contents swap inside it
  *   the pages   the index steps back at once; the record's body unfolds down
  *               from under its head, as if the frame kept opening
  *
@@ -28,15 +28,13 @@
   animation: 520ms cubic-bezier(0.2, 0, 0.1, 1) 120ms both vt-record-unfold;
 }
 
-/* The frame is drawn: paper, a hairline and the ink rule, so its own shape
-   is what is seen moving from the row to the head. */
+/* The frame is drawn in the picture's own dark, so its shape is what is seen
+   opening from the row to the head. */
 ::view-transition-group(.vt-record-frame) {
   z-index: 2;
   animation-duration: 560ms;
   animation-timing-function: cubic-bezier(0.35, 0.05, 0.28, 0.95);
-  background: var(--surface-base);
-  border-block-start: 2px solid var(--ink-primary);
-  outline: 1px solid var(--border-default);
+  background: #050608;
 }
 
 ::view-transition-old(.vt-record-frame) {

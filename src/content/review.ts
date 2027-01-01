@@ -164,3 +164,19 @@ export const BATCH_6_RECORDLESS_AUDIT: ContentStatus = "owner-review";
  * implemented.
  */
 export const BATCH_7_PLAIN_SUMMARIES: ContentStatus = "owner-review";
+
+/**
+ * Batch 8 — the evidence reading (`content/evidence`), written 2026-12-31 for
+ * the Research redesign: who each approved statement was seen in (laboratory,
+ * animals, people), how far each compound's cited literature goes, and what it
+ * leaves open. Retatrutide's three receptors and its placebo guess are here too.
+ *
+ * Nothing new is sourced. Every mark keeps the exact words of the statement it
+ * reads, in both languages, and `npm run check:content` refuses one that does
+ * not match.
+ *
+ * OWNER REVIEW: the design was approved on 2026-12-31; these sentences were
+ * not part of that approval (`docs/redesign/DECISIONS.md`, I4). While held, a
+ * record shows its statements, notes and sources without this reading.
+ */
+export const BATCH_8_EVIDENCE_READING: ContentStatus = "owner-review";

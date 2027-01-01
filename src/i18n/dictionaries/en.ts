@@ -1501,30 +1501,14 @@ const en: Dictionary = {
       label: "Scientific record",
       purpose:
         "What the published literature describes about this compound, with its sources. It is not a guide to use.",
-      index: "In this record",
-      jump: "Jump to section",
       sections: {
-        identity: "Identity",
         mechanism: "Mechanism",
         research: "Published research",
-        areas: "By research area",
-        notes: "Technical notes and limits",
-        references: "References",
         documentation: "Documentation",
         product: "In the catalogue",
-        related: "Keep exploring",
-      },
-      ledes: {
-        mechanism: "How the sources describe the compound's action, in their own terms.",
-        research:
-          "Which studies have been published, in which model and with what result, including the adverse events and limits they report.",
-        areas: "What the literature has examined in each area of the catalogue.",
-        notes: "What helps in reading the sources: what they actually studied and how far they go.",
-        references: "Numbered in the order they are cited. Each opens at its original source.",
       },
       identity: {
         caption: "Compound identity",
-        name: "Name",
         alias: "Alternative designation",
         type: "Type",
         composition: "Composition",
@@ -1537,10 +1521,81 @@ const en: Dictionary = {
         cas: "CAS number",
         source: "Source of identity",
       },
+      /* The compound page (design D, approved on 31 December 2026). */
+      reader: {
+        depth: {
+          label: "How much you want to read",
+          ask: "Tell me",
+          steps: ["In a sentence", "In detail", "With the sources"],
+          more: "I want more detail",
+        },
+        pictures: {
+          tissue: "A tissue, close up. Illustration.",
+          cells: "Cells, close up. Illustration.",
+          membrane: "A cell's membrane. Illustration.",
+          receptor: "A receptor in the membrane. Illustration.",
+          three: "Three receptors in the membrane. Illustration.",
+          tripeptide: "GHK, atom by atom, without the copper. Illustration.",
+        },
+        lens: { label: "Move closer to a receptor", all: "All three", source: "Source:" },
+        shelves: {
+          title: "What has been seen, and in whom",
+          many: "sourced statements",
+          one: "sourced statement",
+        },
+        models: {
+          lab: {
+            label: "In the laboratory",
+            meaning:
+              "With cells, tissues, receptors or computer models. It shows what can happen outside an organism, not what happens inside one.",
+          },
+          animal: {
+            label: "In animals",
+            meaning:
+              "It shows what happens in a whole organism. It does not demonstrate the same effect in people.",
+          },
+          human: {
+            label: "In people",
+            meaning:
+              "It answers a particular question in a particular group. The design, the phase and the number of participants say how much can be concluded.",
+          },
+        },
+        questions: {
+          mechanism: "How does it act, according to the sources?",
+          findings: "What have the studies found?",
+          areas: "What has been examined in each area?",
+          people: "How many people took part?",
+          safety: "What adverse effects and limits do they report?",
+          open: "What is still unknown?",
+          sources: "Where does all this come from?",
+          next: "You might ask now",
+          compound: "What is known about {name}?",
+          peptide: "What is a peptide?",
+        },
+        people: { count: "{n} people.", phase: "phase {n}", dot: "Each dot is one." },
+        note: { label: "Source", how: "How we know in whom:" },
+        guess: {
+          ask: "Before you see the result: at {weeks} weeks, how much weight do you think the placebo group lost, on average?",
+          close: "Very close.",
+          answer:
+            "The placebo group lost {n}% on average. Without that figure, any other number looks bigger than it is.",
+          slider: "Your estimate of the weight change with placebo, as a percentage",
+          value: "minus {n} per cent",
+          show: "See what happened",
+          legend:
+            "Each bead is one percentage point of mean change in body weight. A phase 2 result is still exploratory.",
+          percent: "−{n}%",
+          yours: "your estimate, with placebo",
+          said: "what you said",
+          placebo: "with placebo",
+          least: "the {name} group that changed least",
+          most: "the {name} group that changed most",
+        },
+        never: "Nothing on this page is an indication or a recommendation for use in people.",
+      },
       citation: "Reference {n}",
       termOpen: "Open in the glossary",
       documentation: {
-        body: "Analytical documentation attaches to a specific presentation or lot, and is consulted on the product page, where it is shown with its exact scope.",
         link: "See the product's documentation",
         count: "{n} public documents",
         one: "1 public document",
@@ -1550,14 +1605,8 @@ const en: Dictionary = {
         link: "See in the catalogue",
       },
       related: {
-        compounds: "Compounds in the same lines",
         compoundsBody:
           "Studied in at least one of this record's lines. It implies neither similar effects nor a combination.",
-        shared: "{n} lines in common",
-        sharedOne: "1 line in common",
-        terms: "Terms in this record",
-        termsBody: "Words from this record defined in the glossary.",
-        lines: "This record's lines",
         back: "All compounds",
       },
     },

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /**
@@ -18,6 +19,9 @@ import { useEffect } from "react";
  * way to ask.
  */
 export function HeaderSurfaceSync() {
+  /* The header outlives a page change, and the next page brings its own dark
+     sections: look for them again. */
+  const pathname = usePathname();
   useEffect(() => {
     const header = document.getElementById("site-header");
     if (!header) return;
@@ -36,12 +40,22 @@ export function HeaderSurfaceSync() {
       // surface directly beneath the bar.
       const over = darkSections.some((section) => {
         const rect = section.getBoundingClientRect();
-        return rect.top < band.bottom && rect.bottom > band.top;
+        // One that continues the bar counts from where the bar ends.
+        const reach = section.hasAttribute("data-joins-header") ? 1 : 0;
+        if (rect.top >= band.bottom + reach || rect.bottom <= band.top) return false;
+        // A pinned section stays under the bar after the next one has slid over it.
+        const next = section.nextElementSibling;
+        return (
+          !next ||
+          getComputedStyle(section).position !== "sticky" ||
+          next.getBoundingClientRect().top > band.top + band.height / 2
+        );
       });
       // Write only on change: setting the same attribute every scroll frame
       // still invalidates the header's style (performance audit, 2026-09-19).
       const next = over ? "dark" : "light";
       if (header.dataset.surface !== next) header.dataset.surface = next;
+      if (header.dataset.measured === undefined) header.dataset.measured = "";
     };
 
     const schedule = () => {
@@ -60,7 +74,7 @@ export function HeaderSurfaceSync() {
       // Leave the header in its Quiet default if this ever unmounts.
       header.dataset.surface = "light";
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

@@ -1622,32 +1622,14 @@ const es = {
       /* Qué es esta página, para quien llega directo (pase de arquitectura). */
       purpose:
         "Lo que la literatura publicada describe de este compuesto, con sus fuentes. No es una guía de uso.",
-      index: "En este registro",
-      jump: "Ir a la sección",
       sections: {
-        identity: "Identidad",
         mechanism: "Mecanismo",
         research: "Investigación publicada",
-        areas: "Por área de investigación",
-        notes: "Notas técnicas y límites",
-        references: "Referencias",
         documentation: "Documentación",
         product: "En el catálogo",
-        related: "Seguir explorando",
-      },
-      ledes: {
-        mechanism: "Cómo describen las fuentes la acción del compuesto, en sus propios términos.",
-        research:
-          "Qué estudios se han publicado, en qué modelo y con qué resultado, incluidos los eventos adversos y los límites que reportan.",
-        areas: "Lo que la literatura ha examinado en cada área del catálogo.",
-        notes:
-          "Lo que conviene saber para leer las fuentes: qué estudiaron realmente y hasta dónde llegan.",
-        references:
-          "Numeradas en el orden en que se citan. Cada una se abre en su fuente original.",
       },
       identity: {
         caption: "Identidad del compuesto",
-        name: "Nombre",
         alias: "Designación alternativa",
         type: "Tipo",
         composition: "Composición",
@@ -1660,10 +1642,81 @@ const es = {
         cas: "Número CAS",
         source: "Fuente de la identidad",
       },
+      /* La página del compuesto (diseño D, aprobado el 31 de diciembre de 2026). */
+      reader: {
+        depth: {
+          label: "Cuánto quieres leer",
+          ask: "Cuéntamelo",
+          steps: ["En una frase", "Con detalle", "Con las fuentes"],
+          more: "Quiero más detalle",
+        },
+        pictures: {
+          tissue: "Un tejido, de cerca. Ilustración.",
+          cells: "Células, de cerca. Ilustración.",
+          membrane: "La membrana de una célula. Ilustración.",
+          receptor: "Un receptor en la membrana. Ilustración.",
+          three: "Tres receptores en la membrana. Ilustración.",
+          tripeptide: "GHK, átomo por átomo, sin el cobre. Ilustración.",
+        },
+        lens: { label: "Acercarse a un receptor", all: "Los tres", source: "Fuente:" },
+        shelves: {
+          title: "Lo que se ha visto, y en quién",
+          many: "afirmaciones con fuente",
+          one: "afirmación con fuente",
+        },
+        models: {
+          lab: {
+            label: "En el laboratorio",
+            meaning:
+              "Con células, tejidos, receptores o modelos por computadora. Muestra qué puede pasar fuera de un organismo, no qué ocurre dentro de uno.",
+          },
+          animal: {
+            label: "En animales",
+            meaning:
+              "Muestra qué ocurre en un organismo completo. No demuestra el mismo efecto en personas.",
+          },
+          human: {
+            label: "En personas",
+            meaning:
+              "Responde una pregunta concreta en un grupo concreto. El diseño, la fase y el número de participantes dicen cuánto se puede concluir.",
+          },
+        },
+        questions: {
+          mechanism: "¿Cómo actúa, según las fuentes?",
+          findings: "¿Qué han encontrado los estudios?",
+          areas: "¿Qué se ha examinado en cada área?",
+          people: "¿Cuántas personas participaron?",
+          safety: "¿Qué efectos adversos y límites señalan?",
+          open: "¿Qué no se sabe todavía?",
+          sources: "¿De dónde sale todo esto?",
+          next: "Podrías preguntarte ahora",
+          compound: "¿Qué se sabe de {name}?",
+          peptide: "¿Qué es un péptido?",
+        },
+        people: { count: "{n} personas.", phase: "fase {n}", dot: "Cada punto es una." },
+        note: { label: "Fuente", how: "Cómo sabemos en quién:" },
+        guess: {
+          ask: "Antes de ver el resultado: a las {weeks} semanas, ¿cuánto crees que bajó de peso, en promedio, el grupo que recibió placebo?",
+          close: "Muy cerca.",
+          answer:
+            "El grupo con placebo bajó {n} % en promedio. Sin ese dato, cualquier otro número parece más grande de lo que es.",
+          slider: "Tu estimación del cambio de peso con placebo, en porcentaje",
+          value: "menos {n} por ciento",
+          show: "Ver qué pasó",
+          legend:
+            "Cada cuenta es un punto porcentual de cambio medio de peso corporal. Un resultado de fase 2 todavía es exploratorio.",
+          percent: "−{n} %",
+          yours: "tu estimación, con placebo",
+          said: "lo que dijiste",
+          placebo: "con placebo",
+          least: "el grupo con {name} que menos cambió",
+          most: "el grupo con {name} que más cambió",
+        },
+        never: "Nada en esta página es una indicación ni una recomendación de uso en personas.",
+      },
       citation: "Referencia {n}",
       termOpen: "Abrir en el glosario",
       documentation: {
-        body: "La documentación analítica se vincula a una presentación o a un lote concretos, y se consulta en la ficha del producto, donde se muestra con su alcance exacto.",
         link: "Ver la documentación del producto",
         count: "{n} documentos públicos",
         one: "1 documento público",
@@ -1673,14 +1726,8 @@ const es = {
         link: "Ver en el catálogo",
       },
       related: {
-        compounds: "Compuestos en las mismas líneas",
         compoundsBody:
           "Estudiados en al menos una de las líneas de este registro. No implica efectos parecidos ni una combinación.",
-        shared: "{n} líneas en común",
-        sharedOne: "1 línea en común",
-        terms: "Términos en este registro",
-        termsBody: "Palabras de este registro definidas en el glosario.",
-        lines: "Líneas de este registro",
         back: "Todos los compuestos",
       },
     },

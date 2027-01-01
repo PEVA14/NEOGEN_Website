@@ -13,6 +13,20 @@
   background: var(--surface-base);
 }
 
+/* On a compound's picture: the tokens, not the classes (as `SiteHeader`). */
+.nav[data-surface="dark"] {
+  --surface-base: #050608;
+  --surface-raised: #1b1d22;
+  --ink-primary: var(--neogen-paper);
+  --ink-secondary: color-mix(in oklab, var(--neogen-paper) 82%, var(--neogen-charcoal));
+  --ink-muted: color-mix(in oklab, var(--neogen-paper) 72%, var(--neogen-charcoal));
+  --border-subtle: color-mix(in oklab, var(--neogen-paper) 16%, transparent);
+  --border-default: color-mix(in oklab, var(--neogen-paper) 32%, transparent);
+  --border-strong: color-mix(in oklab, var(--neogen-paper) 60%, transparent);
+  --focus-ring: var(--neogen-paper);
+  color: var(--ink-primary);
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -198,6 +212,7 @@
 
 .searchWide {
   display: none;
+  min-inline-size: 0;
   margin-inline-start: auto;
 }
 
@@ -208,6 +223,7 @@
 
 .searchInput {
   inline-size: 15rem;
+  min-inline-size: 0;
   min-block-size: 2.25rem;
   padding-inline: var(--space-xs);
   border: 1px solid var(--border-default);

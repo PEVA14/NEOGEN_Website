@@ -1294,6 +1294,28 @@ horizontally scrolling child needs an explicit `minmax(0, 1fr)` track, or
 the column sizes to the child's unscrolled width and the page overflows —
 found three times in this pass.
 
+**The record page** (`components/research/record`, design D, 2026-12-31) is a
+dark picture and then a white page with three depths: a sentence, the
+statements, the sources. Every depth is in the server's HTML;
+`RecordReader` only opens and closes them, and a link into a closed one
+(`#mecanismo`, `#ref-01`) opens it. Collapsed depths are
+`visibility: hidden`, so nothing in them takes focus, and they are open
+without script and on paper. A glossary word writes its definition into the
+sentence (`OpenWord`); the sourced words are not changed. The picture comes
+from the compound's first research line (`record/pictures.ts`) and is always
+captioned as an illustration.
+
+**The evidence reading** (`content/evidence`): who each statement was seen in,
+how far the cited literature goes, what stays open. It adds no finding. Each
+mark keeps the exact words it reads, in both languages, and `check:content`
+fails when they are not in the statement or when a new statement has no mark.
+`mention` is for a text that names a model and reports no result in it. Held
+by `BATCH_8_EVIDENCE_READING`; while held, `recordEvidence` is null and the
+page starts at the statements.
+
+**A page that opens dark** puts `data-joins-header` on its first row, and the
+header is dark from the first paint.
+
 **The Quick Record** (the compendium drawer) is built server-side by
 `server/quickRecord.ts` and served as static JSON at
 `/api/compendio/<locale>/<slug>` (`force-static`, `dynamicParams = false`, one

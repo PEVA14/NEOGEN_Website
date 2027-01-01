@@ -28,7 +28,9 @@
  * neutral end rather than a hard-coded black: the header is still Quiet Mode,
  * just inverted, so it must not adopt a product accent.
  */
-.header[data-surface="dark"] {
+.header[data-surface="dark"],
+/* Dark from the first paint where the page's own first row continues the bar. */
+:global(html:has([data-joins-header])) .header:not([data-measured]) {
   /*
    * Remap the SEMANTIC TOKENS, don't restyle individual classes. The header
    * contains components it does not own — the language switcher resolves
@@ -48,6 +50,11 @@
   background-color: color-mix(in oklab, var(--neogen-charcoal) 72%, transparent);
   border-block-end-color: color-mix(in oklab, var(--neogen-paper) 14%, transparent);
   color: var(--ink-primary);
+}
+
+/* There is paper behind the bar at the top of such a page: no light through it. */
+:global(html:has([data-joins-header])) .header:not([data-surface="light"][data-measured]) {
+  background-color: #050608;
 }
 
 /* --- Layout -------------------------------------------------------------- */
