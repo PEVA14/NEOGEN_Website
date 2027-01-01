@@ -101,7 +101,7 @@ export function supports(claim: ShippingClaimId): boolean {
     case "shipping-included":
       return fulfilment.included;
     case "cold-chain":
-      return tbd.coldChain !== null;
+      return tbd.coldChain;
     case "pickup":
       return fulfilment.pickup;
   }

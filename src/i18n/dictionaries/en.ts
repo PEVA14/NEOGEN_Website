@@ -1870,7 +1870,7 @@ const en: Dictionary = {
     /* Shown only outside Production, while the text is under review. */
     draft: {
       label: "Draft under review",
-      note: "This text is not published in Production until it is approved. The facts in brackets are still missing.",
+      note: "This text is not published in Production until it is approved. Any facts in brackets are still missing.",
       blank: "[Missing: {fact}]",
       facts: {
         sellerName: "the seller's legal name",
@@ -2093,7 +2093,7 @@ const en: Dictionary = {
             many: "{n} days, carrier's estimate",
           },
           free: "Included",
-          handlingPending: "Shipments do not include cold chain at the moment.",
+          handlingPending: "Shipments do not include a cold chain.",
           none: "No service is available for this address.",
           /* Real carrier rates (D1, Skydropx). */
           quoted: {
@@ -2129,6 +2129,8 @@ const en: Dictionary = {
           newTab: "(opens in a new tab)",
           declarations: {
             terms: "I am 18 or older, and I have read and accept NEOGEN's Terms & Conditions.",
+            marketing:
+              "I want to receive NEOGEN promotions and news by email and on my phone. It is optional and I can cancel it at any time.",
             "research-use":
               "I confirm that I am acquiring these materials for research use only, and that I will not direct them to consumption or to human or veterinary use.",
           },

@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { routes } from "@/config/routes";
-import { accept } from "@/domain/acknowledgements";
+import { acceptAt } from "@/domain/acknowledgements";
 import {
   markAttempted,
   methodById,
@@ -153,6 +153,11 @@ export async function beginCheckout(
 
 /* ------------------------------------------------------------------- steps */
 
+/** The declarations ticked in a form (`Acknowledgements`). */
+function ticked(form: FormData): readonly string[] {
+  return form.getAll("acknowledge").filter((v): v is string => typeof v === "string");
+}
+
 /** 01 CONTACT. */
 export async function submitContact(form: FormData): Promise<void> {
   const locale = localeOf(form);
@@ -170,7 +175,9 @@ export async function submitContact(form: FormData): Promise<void> {
    * step re-derives its errors from these values on render — there is no
    * stored error list to go stale.
    */
-  const attempted = markAttempted(touch(draft, { contact }), "contact");
+  /* The promotions box. Optional, so it never stops the step. */
+  const acknowledged = acceptAt("contact", ticked(form), draft.acknowledged);
+  const attempted = markAttempted(touch(draft, { contact, acknowledged }), "contact");
   await saveDraft(attempted);
 
   if (validateContact(contact).length > 0) redirect(stepPath(locale, "contact"));
@@ -335,7 +342,7 @@ async function currentDelivery(locale: Locale, draft: CheckoutDraft): Promise<Ch
  *      and shows the customer what changed. It never charges the new number.
  *   3. RE-CHECK EVERY GATE via `placementBlock`, and send the customer to the
  *      step that is actually blocking rather than failing generically.
- *   4. FILTER ACKNOWLEDGEMENTS through `accept()`, which drops any id that is
+ *   4. FILTER ACKNOWLEDGEMENTS through `acceptAt()`, which drops any id that is
  *      not currently publishable — so a posted consent to an unapproved
  *      declaration is discarded rather than recorded.
  *   5. REFUSE WITHOUT A PROCESSOR. An order is only registered when it can
@@ -360,10 +367,9 @@ export async function placeOrder(form: FormData): Promise<void> {
   }
 
   const delivered = await currentDelivery(locale, draft);
-  const accepted = accept(
-    form.getAll("acknowledge").filter((v): v is string => typeof v === "string"),
-  );
-  const withAcks = touch(delivered, { acknowledged: accepted });
+  const withAcks = touch(delivered, {
+    acknowledged: acceptAt("review", ticked(form), delivered.acknowledged),
+  });
 
   const block = placementBlock(withAcks);
   if (block) {

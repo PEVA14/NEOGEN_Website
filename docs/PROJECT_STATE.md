@@ -5499,3 +5499,17 @@ Built on `explora/compra`; **design approved by the owner the same day**. Decisi
 - **A declined card** brings its reason into view and says what is still safe to do.
 - **Reviewing it:** `bash revision-compra/abrir.sh`, then http://localhost:3160. Mercado Pago and Skydropx are simulated there and nothing leaves the computer; its values are invented and the site never loads it. Before and after of 26 states: `node revision-compra/comparar.mjs`.
 - **Not tested:** Mercado Pago's real card fields (Preview with test credentials), Safari, a real phone. With JavaScript off altogether, `checkout/loading.tsx` leaves the page on its waiting screen, as before.
+
+## 8cj. Privacy, shipping and returns drafted, and a box for promotions (2026-12-31)
+
+Built on `lanzamiento/politicas`. The owner asked for the drafts, and to collect email and phone for promotions.
+
+- **Three texts** (`content/legal/privacy.ts`, `shipping.ts`, `returns.ts`), ES and EN, status `owner-review`: readable in `next dev` and on Preview, a 404 in Production. Written from what the code does and the federal privacy and consumer laws. Counsel has not read them.
+- **The returns rule is the owner's:** free cancellation before dispatch, no refunds once shipped. The text keeps one exception, which consumer law does not let a shop remove: an order that arrives damaged, wrong or incomplete, or is lost (replacement or refund, the customer chooses). **For counsel:** whether the five business days of LFPC art. 56 reach online sales, which would undo the no-change-of-mind part. "Refunds made within 5 business days" is Claude's proposal. Its one-paragraph form is `siteConfig.legal.returnsTerms`, printed in the Terms.
+- **Seller, address and courts** given by the owner (`siteConfig.legal`). No blanks are left; approval is.
+- **No cold chain** (owner). The compounds ship as powder; only the waters are liquid. **The pictures still show liquid in every vial**, which the owner had confirmed on 2026-12-22 and 2026-12-30: whether to re-shoot them is open (`LAUNCH_PLAN.md` B16).
+- **Promotions box** (`marketing` in `domain/acknowledgements`), at the contact step: optional, never pre-ticked, kept on the order as `marketing@0`, shown in `/ops` and on the receipt. A box and not a line in the Terms because the law treats advertising as a separate purpose the customer can refuse. Unticking it on a second visit withdraws it. **Nothing sends promotions** (`LAUNCH_PLAN.md` D16).
+- **Short privacy notice** under the contact fields, wherever the full one can be read.
+- **`siteConfig.contact.email`** is `soporte@neogenpeptides.mx`. Only the legal texts print it.
+- **To approve:** as in §8by, for each policy; `marketing` goes to `approved`, version "1", with the privacy notice. Then update the "none is approved" assertions in `check:checkout` and `check:output`.
+- **Checked** on `next dev` with simulated providers: an order from contact to the payment step with the box ticked, its receipt and its `/ops` page; the four pages; 390 and 1440 px.

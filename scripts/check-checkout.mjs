@@ -56,7 +56,9 @@ import { mutate } from "../src/domain/order/repository.ts";
 import { memoryOrderRepository, __resetOrderStore } from "../src/domain/order/adapters/memory.ts";
 import {
   accept,
+  acceptAt,
   acknowledgements,
+  acknowledgementsAt,
   lookupAcknowledgements,
   isPublishable,
   publicAcknowledgements,
@@ -67,7 +69,6 @@ import {
   draftsVisible,
   missingFacts,
   policies,
-  policyById,
   policyText,
   publicPolicies,
   publicPolicyBySlug,
@@ -661,6 +662,49 @@ deepEq(
   ["terms"],
   "with drafts visible, opening an order requires the Terms",
 );
+deepEq(
+  [
+    acknowledgementsAt("contact", true).map((a) => `${a.id}:${a.required}`),
+    acknowledgementsAt("review", true).map((a) => a.id),
+  ],
+  [["marketing:false"], ["terms", "research-use"]],
+  "promotions are asked beside the contact details, as an option; review asks the two required ones",
+);
+eq(acknowledgementsAt("contact", false).length, 0, "no promotions box without a readable notice");
+
+/* With drafts showing: the promotions consent survives review, can be taken
+   back at contact, never stands in for a required box, and review cannot add it. */
+const wasEnv = process.env.VERCEL_ENV;
+process.env.VERCEL_ENV = "preview";
+const promos = acceptAt("contact", ["marketing", "research-use"], []);
+deepEq(
+  promos.map((a) => a.id),
+  ["marketing"],
+  "contact records only its own declaration",
+);
+deepEq(
+  acceptAt("review", ["terms", "research-use"], promos).map((a) => a.id),
+  ["marketing", "terms", "research-use"],
+  "review keeps what contact recorded",
+);
+deepEq(
+  acceptAt("review", ["marketing", "terms", "research-use"], []).map((a) => a.id),
+  ["terms", "research-use"],
+  "review cannot record a promotions consent it did not ask for",
+);
+eq(acceptAt("contact", [], promos).length, 0, "unticking the box at contact withdraws it");
+deepEq(
+  missingAcknowledgements(touch(ready, { acknowledged: promos })).map((id) => id.split("@")[0]),
+  ["terms", "research-use"],
+  "accepting promotions accepts nothing else",
+);
+eq(
+  acceptAt("review", [], [{ ...promos[0], version: "old" }]).length,
+  0,
+  "a consent to an earlier wording is not carried over",
+);
+if (wasEnv === undefined) delete process.env.VERCEL_ENV;
+else process.env.VERCEL_ENV = wasEnv;
 eq(lookupAcknowledgements(false).length, 0, "without a readable document, a lookup asks nothing");
 eq(draftsVisible({ VERCEL_ENV: "preview", NODE_ENV: "production" }), true, "Preview shows drafts");
 eq(draftsVisible({ NODE_ENV: "development" }), true, "`next dev` shows drafts");
@@ -756,45 +800,48 @@ ok(
 
 eq(publicPolicies().length, 0, "NO policy is published outside Preview — none is approved");
 ok(policies.length === 7, "all seven policy slots are declared");
+const WRITTEN = ["terms", "privacy", "shipping", "returns"];
 for (const policy of policies) {
   eq(publicPolicyBySlug(policy.slug), undefined, `\`${policy.slug}\` does not resolve publicly`);
   ok(!isApproved(policy), `\`${policy.id}\` is not approved`);
-  if (policy.id !== "terms") eq(policy.body, null, `\`${policy.id}\` has no text yet`);
+  if (!WRITTEN.includes(policy.id)) eq(policy.body, null, `\`${policy.id}\` has no text yet`);
 }
 deepEq(
   publicPolicies(true).map((p) => p.id),
-  ["terms"],
-  "with drafts visible, only the written text can be read",
+  WRITTEN,
+  "with drafts visible, only the written texts can be read",
 );
 
-/* THE TERMS THEMSELVES. */
-const terms = policyById("terms");
-eq(terms.body.es.length, terms.body.en.length, "both languages have the same sections");
-terms.body.es.forEach((section, i) =>
-  eq(
-    section.paragraphs.length,
-    terms.body.en[i].paragraphs.length,
-    `section ${i + 1} has the same paragraphs in both languages`,
-  ),
-);
+/* THE TEXTS THEMSELVES. */
 const OWNER_FACTS = ["sellerName", "sellerAddress", "returnsTerms", "venue"];
-ok(
-  missingFacts(terms).every((key) => OWNER_FACTS.includes(key)),
-  "the only blanks are the facts the owner has to supply",
-);
-if (missingFacts(terms).length > 0) {
-  ok(
-    !isApproved({ ...terms, status: "approved", approvedOn: "2026-12-21" }),
-    "a text with a blank in it cannot be approved, whatever its status says",
+for (const policy of policies.filter((p) => WRITTEN.includes(p.id))) {
+  const { id, body } = policy;
+  eq(body.es.length, body.en.length, `${id}: both languages have the same sections`);
+  body.es.forEach((section, i) =>
+    eq(
+      section.paragraphs.length,
+      body.en[i].paragraphs.length,
+      `${id}: section ${i + 1} has the same paragraphs in both languages`,
+    ),
   );
-}
-for (const locale of ["es", "en"]) {
-  const text = policyText(terms, locale, () => "")
-    .flatMap((s) => [s.heading, ...s.paragraphs])
-    .join(" ");
-  ok(!/[{}]/.test(text), `the ${locale} Terms leave no raw token`);
-  eq(forbiddenTermIn(text), null, `the ${locale} Terms carry no forbidden vocabulary`);
-  ok(/\b18\b/.test(text), `the ${locale} Terms state the 18+ rule`);
+  ok(
+    missingFacts(policy).every((key) => OWNER_FACTS.includes(key)),
+    `${id}: the only blanks are the facts the owner has to supply`,
+  );
+  if (missingFacts(policy).length > 0) {
+    ok(
+      !isApproved({ ...policy, status: "approved", approvedOn: "2026-12-31" }),
+      `${id}: a text with a blank in it cannot be approved, whatever its status says`,
+    );
+  }
+  for (const locale of ["es", "en"]) {
+    const text = policyText(policy, locale, () => "")
+      .flatMap((s) => [s.heading, ...s.paragraphs])
+      .join(" ");
+    ok(!/[{}]/.test(text), `the ${locale} ${id} text leaves no raw token`);
+    eq(forbiddenTermIn(text), null, `the ${locale} ${id} text carries no forbidden vocabulary`);
+    if (id === "terms") ok(/\b18\b/.test(text), `the ${locale} Terms state the 18+ rule`);
+  }
 }
 /* Slugs are unique, or two policies would share a URL. */
 eq(new Set(policies.map((p) => p.slug)).size, policies.length, "policy slugs are unique");

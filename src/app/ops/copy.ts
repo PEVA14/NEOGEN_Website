@@ -440,6 +440,7 @@ export const OPS = {
 
   acknowledgements: {
     terms: "Términos y condiciones, 18 años o más",
+    marketing: "Recibir promociones por correo y teléfono",
     "research-use": "Uso exclusivo en investigación",
   } as Record<string, string>,
 

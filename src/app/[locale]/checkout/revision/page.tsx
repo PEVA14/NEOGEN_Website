@@ -6,7 +6,7 @@ import {
 } from "@/components/checkout";
 import { acknowledgementItems } from "@/components/checkout/acknowledgementItems";
 import { routes } from "@/config/routes";
-import { publicAcknowledgements } from "@/domain/acknowledgements";
+import { acknowledgementsAt } from "@/domain/acknowledgements";
 import { placementBlock } from "@/domain/checkout";
 import { paymentAvailable } from "@/payments";
 import { placeOrder } from "@/server/checkout/actions";
@@ -108,7 +108,7 @@ export default async function ReviewStep({
           ? "delivery"
           : null;
 
-  const acknowledgements = acknowledgementItems(publicAcknowledgements(), dict, ctx.locale);
+  const acknowledgements = acknowledgementItems(acknowledgementsAt("review"), dict, ctx.locale);
 
   return (
     <CheckoutShell ctx={ctx} step="review">

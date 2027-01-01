@@ -68,6 +68,21 @@
   text-wrap: pretty;
 }
 
+.privacy {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  margin: 0;
+  max-inline-size: 40rem;
+  text-wrap: pretty;
+}
+
+.privacy a {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 /* Six columns; each field says how many it takes (Field.module.css), by how
    wide the form is: on a small laptop it is half the page. */
 .fields {

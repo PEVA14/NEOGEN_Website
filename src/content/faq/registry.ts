@@ -258,7 +258,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     },
     answer: { es: "", en: "" },
     blockedOn:
-      "No returns or cancellation policy exists. The owner must decide: whether an order can be cancelled before dispatch, whether an unopened sealed vial can be returned, who pays return shipping, and the window — then counsel must review it as `policies.returns`. PROFECO rules on distance selling apply to the wording.",
+      "The owner's rule (2026-12-31) is in `policies.returns`: no refunds once shipped. Answer this from that text when it is approved, never before.",
   },
   {
     id: "age",
@@ -282,6 +282,6 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     },
     answer: { es: "", en: "" },
     blockedOn:
-      "The owner's answer was 'shouldn't need it, unsure', which is a product-integrity determination nobody has made. Needs a per-compound answer, or a supplier statement covering the catalogue.",
+      "Decided: no cold chain (owner, 2026-12-31). Needs an approved answer in both languages.",
   },
 ];

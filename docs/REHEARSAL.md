@@ -1,0 +1,46 @@
+# Rehearsal on Preview
+
+The full test before launch (`LAUNCH_PLAN.md` E2 and E3). Pablo places the
+orders and uses the panel; Claude reads the logs, the code and the results, and
+fixes what fails. No real money moves: Mercado Pago and Skydropx are in test
+mode there.
+
+## Before starting
+
+- [ ] The version to test is on `staging` (Pablo pushes) and Vercel finished building it.
+- [ ] Use the **branch address** (`neogen-website-git-staging-…vercel.app`), never the address of a single deployment.
+- [ ] `EMAIL_REDIRECT_TO` is set on Preview, so every email goes to Pablo's inbox.
+
+**Test card:** Mastercard `5474 9254 3267 0366`, CVV 123, expiry 11/30, one
+instalment. The cardholder name decides the answer. Use an invented name and
+phone with a real postal code.
+
+## The orders
+
+| #   | What to do                                                                         | What should happen                                                                                                       |
+| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Two products, promotions box **ticked**, standard shipping, cardholder `APRO`      | Paid. Two emails: the customer's and "new order". In `/ops`, the label is bought by itself and "Aceptó" lists promotions |
+| 2   | One product, box **not** ticked, cardholder `OTHE`, then pay again as `APRO`       | The reason for the decline is clear; the second try works; one order, charged once; no promotions in "Aceptó"            |
+| 3   | Cardholder `CONT`                                                                  | "Estamos confirmando tu pago"; stock is held; no "paid" email                                                            |
+| 4   | `APRO` with **priority** shipping                                                  | The total goes up by exactly the difference shown                                                                        |
+| 5   | `APRO`, then cancel with refund in `/ops` before shipping                          | Refund confirmed by Mercado Pago, stock back, cancellation email                                                         |
+| 6   | Follow order 1 to delivered: prepare, pack, ship, "Actualizar desde la paquetería" | Each step shows on "Rastrear mi pedido"; the shipping email arrives                                                      |
+| 7   | Set one product to zero in `/ops/inventario`                                       | "Agotado" in the shop within 5 minutes; checkout removes it if it was in the bag                                         |
+| 8   | "Rastrear mi pedido" with a wrong email                                            | No order is shown, and nothing says whether it exists                                                                    |
+| 9   | Order in English                                                                   | The whole purchase and the emails are in English                                                                         |
+
+Do at least one on a **real phone** and one in **Safari**: neither has been
+tried with the new checkout. In each order, type in Mercado Pago's own card
+fields: until now they have only been simulated on the new design.
+
+## The restore drill
+
+1. Note the number of an order on `staging`.
+2. In Neon, create a branch of `staging` from a moment before now.
+3. Claude gives the command to read that order from the new branch.
+4. Delete the branch.
+
+## Results
+
+| #   | Date | Result | To fix |
+| --- | ---- | ------ | ------ |

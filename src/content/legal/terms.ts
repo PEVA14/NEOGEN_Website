@@ -8,9 +8,9 @@ import type { PolicyBody } from "@/content/policies";
  * not read it. `content/policies.ts` holds its status; nothing here reaches
  * Production until that says `approved`.
  *
- * `{tokens}` are facts from `config/site.ts` (see `./facts`). Four have no
- * value yet: the seller's legal name and address, the returns rule, and the
- * courts. They are blanks on purpose: never write a plausible one in.
+ * `{tokens}` are facts from `config/site.ts` (see `./facts`). All have a
+ * value since 2026-12-31. If one is ever null it prints as a blank, on purpose:
+ * never write a plausible one in.
  *
  * Clauses proposed by Claude and ACCEPTED BY THE OWNER (2026-12-21):
  *   - refusing or cancelling an order that points to a use other than research
@@ -91,6 +91,12 @@ export const TERMS: PolicyBody = {
       heading: "Consulta de tu pedido",
       paragraphs: [
         "No hay cuentas de cliente. Para ver el estado de un pedido se usan su número y el correo con el que se hizo. No los compartas con quien no deba verlo, y consulta solo pedidos tuyos o que tengas autorización para ver.",
+      ],
+    },
+    {
+      heading: "Datos personales",
+      paragraphs: [
+        "Usamos tus datos como explica el Aviso de privacidad. Solo te enviamos promociones si marcas la casilla para recibirlas, y puedes dejar de recibirlas cuando quieras.",
       ],
     },
     {
@@ -190,6 +196,12 @@ export const TERMS: PolicyBody = {
       heading: "Looking up your order",
       paragraphs: [
         "There are no customer accounts. An order's status is opened with its number and the email it was placed with. Do not share them with anyone who should not see it, and look up only orders that are yours or that you are authorised to see.",
+      ],
+    },
+    {
+      heading: "Personal data",
+      paragraphs: [
+        "We use your data as the Privacy Notice explains. We only send you promotions if you tick the box to receive them, and you can stop receiving them at any time.",
       ],
     },
     {
