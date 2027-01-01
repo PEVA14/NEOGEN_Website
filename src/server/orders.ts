@@ -4,14 +4,23 @@ import { lotsForVariant, LOTS } from "@/data/quality";
 import { desiredHold, holdLines } from "@/domain/inventory";
 import { after } from "next/server";
 
-import { attentionReasons, mutate, owesFirstBooking, record, SYSTEM } from "@/domain/order";
-import { notifyOrder } from "@/server/notifications";
-import { bookShipment } from "@/server/shipping/booking";
+import {
+  activeShipment,
+  attentionReasons,
+  correctDelivery,
+  mutate,
+  newAccessNonce,
+  owesFirstBooking,
+  record,
+  SYSTEM,
+} from "@/domain/order";
+import { notifyOrder, readdressNotifications } from "@/server/notifications";
+import { bookShipment, cancelLabel } from "@/server/shipping/booking";
 import { signal } from "@/server/observe";
 import { inventoryStore, orderRepository } from "@/server/persistence";
 
 import type { HoldResult } from "@/domain/inventory";
-import type { OpRefusal, OpResult, Order } from "@/domain/order";
+import type { Actor, DeliveryCorrection, OpRefusal, OpResult, Order } from "@/domain/order";
 
 /**
  * THE ORDER SERVICE — what runs around every order change.
@@ -175,4 +184,76 @@ export async function operate(
 /** Lots that could fill a line — the registry, filtered by SKU. */
 export function lotsFor(variantId: string) {
   return lotsForVariant(variantId, LOTS);
+}
+
+export type CorrectionOutcome =
+  | { ok: true; labelCancelled: boolean }
+  | {
+      ok: false;
+      reason:
+        | OpRefusal
+        | "not_found"
+        | "conflict"
+        | "replace_label_required"
+        | "label_cancel_refused"
+        | "label_cancel_unreachable"
+        | "correction_after_cancel"
+        | "correction_emails";
+    };
+
+/**
+ * CORRECT A PAID ORDER'S ADDRESS OR CONTACT (`correctDelivery`), with what it
+ * means outside the order:
+ *
+ *   1. The correction is tried first, without saving, so a typo never costs a
+ *      label.
+ *   2. A label that carries the old data is cancelled at the carrier, and only
+ *      if the operator agreed. If the carrier refuses or does not answer,
+ *      NOTHING is saved: the order keeps saying where its parcel really goes.
+ *   3. The order is saved, and unsent emails are rewritten BEFORE anything
+ *      else may send, so none follows the old address.
+ *
+ * The new label is not bought here. That is the operator's next step.
+ */
+export async function correctOrder(
+  orderId: string,
+  input: DeliveryCorrection,
+  replaceLabel: boolean,
+  actor: Actor,
+): Promise<CorrectionOutcome> {
+  const repository = orderRepository();
+  const order = await repository.get(orderId);
+  if (!order) return { ok: false, reason: "not_found" };
+  const nonce = newAccessNonce();
+  const now = () => new Date().toISOString();
+
+  let labelCancelled = false;
+  const trial = correctDelivery(order, input, nonce, actor, now());
+  if (!trial.ok) {
+    const active = activeShipment(order);
+    if (trial.reason !== "label_active" || !active) return { ok: false, reason: trial.reason };
+    if (!replaceLabel) return { ok: false, reason: "replace_label_required" };
+    const cancelled = await cancelLabel(orderId, active.id, actor, "Cambio de domicilio");
+    if (cancelled !== "cancelled") {
+      return {
+        ok: false,
+        reason: cancelled === "refused" ? "label_cancel_refused" : "label_cancel_unreachable",
+      };
+    }
+    labelCancelled = true;
+  }
+
+  let refusal: OpRefusal | null = null;
+  const saved = await mutate(repository, orderId, (current) => {
+    const decided = correctDelivery(current, input, nonce, actor, now());
+    refusal = decided.ok ? null : decided.reason;
+    return decided.ok ? decided.order : null;
+  });
+  if (!saved.ok || refusal) {
+    if (labelCancelled) return { ok: false, reason: "correction_after_cancel" };
+    return { ok: false, reason: refusal ?? "conflict" };
+  }
+  const readdressed = await readdressNotifications(saved.order);
+  await afterOrderChange(saved.order);
+  return readdressed ? { ok: true, labelCancelled } : { ok: false, reason: "correction_emails" };
 }

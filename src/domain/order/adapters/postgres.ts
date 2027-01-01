@@ -1,4 +1,10 @@
-import { ORDER_VIEWS, orderColumns, STALLED_PAYMENT_MS, VIEW_PREDICATES } from "../attention";
+import {
+  ORDER_VIEWS,
+  orderColumns,
+  STALLED_BOOKING_MS,
+  STALLED_PAYMENT_MS,
+  VIEW_PREDICATES,
+} from "../attention";
 import { indexedRefs } from "../repository";
 import { upgradeOrder } from "../upgrade";
 
@@ -47,11 +53,28 @@ function viewClause(view: OrderView, params: unknown[], now: string): string {
     return `$${params.length}`;
   };
   if (p.attention) {
-    /* The stored column holds state and event reasons; the time-based one —
-       a provider-answered payment unsettled for too long — is decided here. */
-    const cutoff = new Date(Date.parse(now) - STALLED_PAYMENT_MS).toISOString();
+    /* The stored column holds state and event reasons. The two TIME-based ones
+       of `attentionReasons` are decided here, and must say exactly the same:
+         payment_stalled    a provider-answered payment unsettled for too long
+         shipping_unbooked  a paid, quoted order still without a label */
+    const payment = new Date(Date.parse(now) - STALLED_PAYMENT_MS).toISOString();
+    const booking = new Date(Date.parse(now) - STALLED_BOOKING_MS).toISOString();
     parts.push(
-      `(attention or (state = 'payment_processing' and provider_ref is not null and updated_at < ${bind(cutoff)}))`,
+      `(attention
+        or (state = 'payment_processing' and provider_ref is not null and updated_at < ${bind(payment)})
+        or (state = 'paid'
+            and coalesce((data -> 'milestones' ->> 'paid')::timestamptz, updated_at) < ${bind(booking)}
+            and jsonb_typeof(data -> 'cancellation') is distinct from 'object'
+            and (
+              (fulfilment_state in ('queued', 'preparing', 'ready_to_ship')
+                and shipment_state in ('not_shipped', 'returned')
+                and jsonb_typeof(data -> 'delivery' -> 'quote') = 'object')
+              or (shipment_state = 'pending' and exists (
+                select 1 from jsonb_array_elements(data -> 'shipments') s
+                 where s ->> 'state' = 'pending'
+                   and s -> 'booking' ->> 'status' = 'requested'
+                   and s ->> 'providerRef' is null))
+            )))`,
     );
   }
   if (p.payment) parts.push(`state = any(${bind([...p.payment])}::text[])`);

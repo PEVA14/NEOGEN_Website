@@ -65,6 +65,20 @@ Beside them the order carries:
   - `disputed` holds the work.
   - `refunded` confirms the open refund, or records a provider-side one. It
     cancels work not yet dispatched and leaves a parcel already out as it is.
+    A label already bought is marked for cancellation, exactly as when an
+    operator cancels the order (`stopShipment`, one path for both), and the
+    order stays in "Necesitan tu ayuda" until the carrier confirms.
+- **A live label is never cancelled only here.** `updateShipment` refuses it
+  (`label_active`); only the carrier's answer does it (`carrierCancelled`).
+- **Correcting an address or contact (`correctDelivery`, 2027-01-01):** a paid
+  order, until its parcel leaves.
+  - The price and the service do not change.
+  - What a label carries (address, phone) cannot change under a live label. The
+    server cancels the label first, if the operator agreed, and saves nothing
+    when the carrier refuses (`correctOrder`).
+  - It is also refused while a booking has no answer, because a label may exist.
+  - A new email moves the private order link and rewrites the unsent emails.
+  - The event names the fields that changed, never their values.
 - **Old orders read upgraded.** Orders stored before this pass are upgraded on
   read (`upgradeOrder`): a paid order joins the queue, and nothing else is
   invented.
@@ -80,7 +94,8 @@ has:
 - `source` (system, customer, provider or operator)
 - `actor` (the operator's account name)
 - `ref` (a shipment, refund or lot id)
-- `meta` (scalars only: carrier, tracking number, SKU, quantity)
+- `meta` (scalars only: carrier, tracking number, SKU, quantity, the names of
+  corrected fields)
 
 Events never carry tokens, payloads or addresses.
 
@@ -101,7 +116,7 @@ question a person would ask.
 
 | Page                        | What it does                                                                                                                                                                                                                                                                                                                                                                                               |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/ops`                      | Inicio: how many orders are at each stage, the first ones to work on, what else needs a look (sold-out products, unsent emails), how an order works in four steps, and a short glossary. Reads only. Sign-in lands here.                                                                                                                                                                                   |
+| `/ops`                      | Inicio: how many orders are at each stage, the first ones to work on, what else needs a look (sold-out products, unsent emails), what the site can really do ("Estado del sistema": payments, labels, refunds, emails, database, from `server/ops/status.ts`), how an order works in four steps, and a short glossary. Reads only. Sign-in lands here.                                                                                                                                                                                   |
 | `/ops/pedidos`              | Six daily views with counts (Necesitan tu ayuda, Por preparar, En preparación, Listos para enviar, Envíos en curso, Entregados); the other five under "Más". A selector on a phone. Each row: customer, items, number, age, destination, how far along it is and what to do. Search takes an order-number prefix or an exact email, and looks in every order.                                              |
 | `/ops/pedidos/[id]`         | The four steps and one "Qué hacer ahora" block with the main button. Then items (lots optional), shipping, payment, customer, summary and notes. Under "¿Necesitas hacer otra cosa?": step back, pause, refund without cancelling, cancel, external reference. Under "Registro": history, emails, held stock, technical payment detail. Every action states what it does to money, the customer and stock. |
 | `/ops/pedidos/[id]/empaque` | A printable packing slip: order number, recipient, and per line SKU, product, presentation, quantity and lots, with a tick box. It has no prices and no invented warehouse bins.                                                                                                                                                                                                                           |
@@ -335,6 +350,19 @@ buys another by itself — not the next change to the order, not the scheduled
 job. "Comprar la guía" stays in Envío, and the order is flagged "Falta la
 guía" 30 minutes after payment. A replacement is always quoted again: on the
 old rate, Skydropx would answer with the label that was cancelled.
+
+**A corrected address** also forces a new quote, for the same carrier and
+service at the new destination. If they do not serve it, the booking fails with
+its reason (`requote_*`) and the order is sent by hand. The new label is always
+an operator's click. A cancelled label can no longer be downloaded.
+
+**Labels switched off** (live without `SKYDROPX_LIVE_LABELS`): Skydropx is never
+called, the result is `disabled`, and the console says so instead of offering
+the button. Refunds do the same without `OPS_LIVE_REFUNDS`.
+
+**"Falta la guía" is decided twice**, in `attentionReasons` and in the Postgres
+list (`viewClause`), because it depends on the clock. `check:operations` stores
+18 kinds of order in PGlite and fails if the two differ. Change both together.
 
 **Customers** see carrier, tracking number and the carrier's tracking link
 on their order page, and an explanation of a delivery problem in their
@@ -845,7 +873,7 @@ the route is public and never cached.
 
 ## 12. Tests
 
-- **`npm run check:operations`** (352 assertions) covers:
+- **`npm run check:operations`** (671 assertions) covers:
   - the schema upgrade and backfill
   - fulfilment, lot and shipment transitions
   - cancellation, refund and dispute interactions

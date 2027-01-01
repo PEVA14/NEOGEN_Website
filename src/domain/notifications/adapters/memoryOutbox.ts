@@ -57,6 +57,16 @@ export function memoryOutbox(): NotificationOutbox {
         updatedAt: at,
       });
     },
+    async replaceUnsent(message) {
+      const entry = store().get(message.id);
+      if (!entry || entry.status === "sent") return;
+      store().set(message.id, {
+        ...entry,
+        message: structuredClone(message),
+        status: "pending",
+        lastError: null,
+      });
+    },
     async pending() {
       return [...store().values()]
         .filter((e) => e.status !== "sent")

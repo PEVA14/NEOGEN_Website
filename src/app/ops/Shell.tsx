@@ -6,7 +6,7 @@ import { logoutAction } from "@/server/ops/actions";
 import { orderRepository, storageKind } from "@/server/persistence";
 
 import { RevealTarget } from "./client";
-import { OPS } from "./copy";
+import { NOT_DONE, OPS } from "./copy";
 import styles from "./ops.module.css";
 
 type Section = "home" | "orders" | "inventory" | "messages" | "content";
@@ -122,6 +122,13 @@ export function Flash({ ok, error }: { ok?: string; error?: string }) {
   const done = OPS.done as Record<string, string>;
   const refusals = OPS.refusals as Record<string, string>;
   if (ok && done[ok]) {
+    if (NOT_DONE.has(ok)) {
+      return (
+        <p className={styles.flash} data-tone="error" role="alert">
+          {done[ok]}
+        </p>
+      );
+    }
     return (
       <p className={styles.flash} data-tone="ok" role="status">
         {done[ok]}

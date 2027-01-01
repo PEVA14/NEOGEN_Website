@@ -1,4 +1,4 @@
-import { activeShipment, openRefund, record, shipmentSummary } from "./operations";
+import { activeShipment, needsBooking, openRefund, record, shipmentSummary } from "./operations";
 
 import type { Actor, OpResult } from "./operations";
 
@@ -105,19 +105,24 @@ export function attentionReasons(order: Order, now?: string): AttentionReason[] 
   if (activeShipment(order)?.state === "exception") reasons.push("shipment_exception");
   const booked = activeShipment(order);
   if (
+    !order.cancellation &&
     booked?.booking &&
     booked.booking.status !== "created" &&
     (booked.booking.status === "failed" || booked.booking.lastError !== null)
   ) {
     reasons.push("shipping_failed");
   }
+  /* The Postgres list decides this one in SQL (`adapters/postgres.ts`), and
+     `check:operations` holds the two to the same answer. A parcel an operator
+     recorded by hand needs no label, so it is never flagged. */
   if (
     now &&
     order.state === "paid" &&
-    order.delivery.quote &&
     !order.cancellation &&
-    (!booked?.booking || booked.booking.status === "requested") &&
-    !booked?.providerRef &&
+    (needsBooking(order) ||
+      (booked?.booking?.status === "requested" &&
+        booked.state === "pending" &&
+        !booked.providerRef)) &&
     Date.parse(now) - Date.parse(order.milestones.paid ?? order.updatedAt) > STALLED_BOOKING_MS
   ) {
     reasons.push("shipping_unbooked");

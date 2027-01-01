@@ -205,6 +205,12 @@ export function createSkydropxProvider(
     id: "skydropx",
     isConfigured: () => config() !== null,
     mode: () => config()?.mode ?? null,
+    labels() {
+      const cfg = config();
+      if (!cfg) return null;
+      if (!cfg.labelsAllowed) return "off";
+      return cfg.consignmentNote && cfg.packageType ? "on" : "incomplete";
+    },
     parcel: () => config()?.parcel ?? null,
 
     async quote(

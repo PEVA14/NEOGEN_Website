@@ -14,6 +14,10 @@
  *   a lot must match the line's SKU, be in stock, unexpired, within quantity
  *   cancelling a paid order REQUESTS a refund; it never claims money moved
  *   a refund is confirmed only by the provider's payment state
+ *   a refund of an unshipped order asks for its label to be cancelled, too
+ *   the Postgres list of orders that need help agrees with the domain, order by order
+ *   an address is corrected only before the parcel leaves, never under a live label,
+ *     and the history never keeps the address itself
  *   a disputed payment stops work and lifts itself when resolved
  *   nothing dispatched is cancelled, and no stock is restored after dispatch
  *   duplicate carrier events apply once
@@ -58,6 +62,13 @@ const {
   setTracking,
   cancelOrder,
   requestRefund,
+  requestBooking,
+  answerBooking,
+  failBooking,
+  carrierCancelled,
+  correctDelivery,
+  needsBooking,
+  labelUnknown,
   markRefundSubmitted,
   markRefundFailed,
   attentionReasons,
@@ -2017,6 +2028,267 @@ const client = {
     "a failing file leaves no table and no record",
   );
   await mdb.close();
+}
+
+/* ======================================================================== */
+/* 20. LABELS, THE HELP LIST, AND CORRECTING AN ADDRESS                       */
+/* ======================================================================== */
+
+const QUOTE = {
+  provider: "skydropx",
+  quotationId: "q-1",
+  rateId: "r-1",
+  carrier: "FedEx",
+  carrierCode: "fedex",
+  service: "Express",
+  serviceCode: "express",
+  cost: mxn(160),
+  subsidy: mxn(160),
+  destinationKey: "44100|JAL|guadalajara|centro",
+  quotedAt: T0,
+  expiresAt: at(1440),
+};
+const quoted = (o = pay(fresh())) => ({ ...o, delivery: { ...o.delivery, quote: QUOTE } });
+const asked = (o = quoted(), when = at(2)) =>
+  must(requestBooking(o, when), "a booking is recorded");
+const labelled = (o = quoted()) => {
+  const b = asked(o);
+  return must(
+    answerBooking(
+      b,
+      b.shipments.at(-1).id,
+      {
+        providerRef: `shp-${b.id}`,
+        created: true,
+        carrier: "FedEx",
+        trackingNumber: "T1",
+        trackingUrl: null,
+        labelAvailable: true,
+        cost: mxn(160),
+        providerStatus: "success",
+      },
+      at(3),
+    ),
+    "the label exists",
+  );
+};
+const failing = (o, code, retryable) =>
+  must(failBooking(o, o.shipments.at(-1).id, code, retryable, at(3)), `booking fails: ${code}`);
+
+{
+  /* A refund made without cancelling must not leave a label alive in silence. */
+  const back = providerMoves(labelled(), "refunded", at(5));
+  const s = back.shipments[0];
+  eq(back.fulfilment.state, "cancelled", "a refund stops an unshipped order");
+  eq(s.state, "pending", "but it does not pretend the carrier cancelled the label");
+  ok(s.cancelRequestedAt, "the label is marked for cancellation");
+  eq(attentionReasons(back), ["carrier_cancel_pending"], "and the order asks for help");
+  ok(orderColumns(back).attention, "in the stored column the list reads, too");
+  refused(
+    updateShipment(back, s.id, "cancelled", OP, at(6)),
+    "label_active",
+    "nobody can mark a live label cancelled by hand",
+  );
+  const done = must(carrierCancelled(back, s.id, OP, at(7)), "the carrier confirms");
+  eq([done.shipments[0].state, attentionReasons(done)], ["cancelled", []], "then it is settled");
+
+  /* Nothing was bought: there is nothing to cancel, and nothing to ask. */
+  for (const [o, what] of [
+    [failing(asked(), "insufficient_credits", false), "a refused booking"],
+    [failing(asked(), "not_allowed", true), "a booking with labels switched off"],
+  ]) {
+    const r = providerMoves(o, "refunded", at(5));
+    eq([r.shipments[0].state, attentionReasons(r)], ["cancelled", []], `${what} just closes`);
+  }
+
+  /* No answer: a label may exist, so a person must look, and can then close it. */
+  const lost = providerMoves(failing(asked(), "timeout", true), "refunded", at(5));
+  ok(labelUnknown(lost, lost.shipments[0]), "a lost answer leaves the label unknown");
+  eq(attentionReasons(lost), ["carrier_cancel_pending"], "the order asks for help");
+  const looked = must(
+    updateShipment(lost, lost.shipments[0].id, "cancelled", OP, at(6)),
+    "an operator who checked closes it",
+  );
+  eq(attentionReasons(looked), [], "and the flag clears");
+  const mixed = failing(failing(asked(), "timeout", true), "not_allowed", true);
+  ok(labelUnknown(mixed, mixed.shipments[0]), "switching labels off later does not forget that");
+}
+
+{
+  /* THE HELP LIST: the SQL and the domain must name the same orders. */
+  const packed = (o) =>
+    must(
+      advanceFulfilment(
+        must(advanceFulfilment(o, "preparing", OP, at(4)), "prep"),
+        "ready_to_ship",
+        OP,
+        at(5),
+      ),
+      "packed",
+    );
+  const manual = (dispatched) =>
+    must(recordShipment(packed(quoted()), { provider: "manual", dispatched }, OP, at(6)), "manual");
+  const delivered = (() => {
+    const o = manual(true);
+    return must(updateShipment(o, o.shipments[0].id, "delivered", OP, at(7)), "delivered");
+  })();
+  const relabel = (() => {
+    const o = labelled();
+    return must(carrierCancelled(o, o.shipments[0].id, OP, at(6)), "label cancelled, order kept");
+  })();
+  const cases = {
+    "paid, never booked": [quoted(), true],
+    "paid, without a quote": [pay(fresh()), false],
+    "asked, no answer": [asked(), true],
+    "asked, lost answer": [failing(asked(), "timeout", true), true],
+    "refused by the carrier": [failing(asked(), "carta_porte", false), true],
+    "label bought": [labelled(), false],
+    "label cancelled, not replaced": [relabel, true],
+    "packed, no label": [packed(quoted()), true],
+    "sent by hand, waiting": [manual(false), false],
+    "sent by hand, on its way": [manual(true), false],
+    "sent by hand, delivered": [delivered, false],
+    "on hold": [must(holdFulfilment(quoted(), "address_check", OP, at(4)), "hold"), true],
+    "cancelled, no label": [
+      must(cancelOrder(quoted(), "customer_request", OP, at(4)), "cancel"),
+      true /* its refund is still to be sent */,
+    ],
+    "refunded, label alive": [providerMoves(labelled(), "refunded", at(5)), true],
+    "refunded, nothing bought": [providerMoves(quoted(), "refunded", at(5)), false],
+    "not paid": [fresh(), false],
+    declined: [upgradeOrder(legacyOrder("payment_failed")), false],
+    "payment in flight": [
+      { ...upgradeOrder(legacyOrder("payment_processing")), providerRef: "ORD-FLY" },
+      true,
+    ],
+  };
+
+  const pdb = new PGlite();
+  const pclient = {
+    async query(text, params) {
+      return { rows: (await pdb.query(text, params ? [...params] : [])).rows };
+    },
+    transaction: (fn) => fn(pclient),
+  };
+  const dir = path.resolve(import.meta.dirname, "../db/migrations");
+  for (const f of readdirSync(dir)
+    .filter((n) => n.endsWith(".sql"))
+    .sort()) {
+    await pdb.exec(readFileSync(path.join(dir, f), "utf8"));
+  }
+  const repo = createPostgresOrderRepository(pclient);
+  const names = new Map();
+  let ref = 0;
+  for (const [name, [o]] of Object.entries(cases)) {
+    ref += 1;
+    const stored = { ...o, providerRef: o.providerRef ? `ORD-PARITY-${ref}` : null };
+    names.set(o.id, name);
+    await repo.create(stored);
+  }
+  /* Just paid, half an hour later, and the next day. */
+  for (const now of [at(10), at(45), at(1500)]) {
+    const inSql = new Set(
+      (await repo.list({ view: "attention", now, limit: 100 })).orders.map((o) => o.id),
+    );
+    const all = (await repo.list({ view: "all", now, limit: 100 })).orders;
+    eq(all.length, names.size, "every case is stored");
+    for (const o of all) {
+      eq(
+        inSql.has(o.id),
+        attentionReasons(o, now).length > 0,
+        `${names.get(o.id)}: the Postgres list and the domain agree`,
+      );
+      eq(
+        matchesView(orderColumns(o, now), "attention"),
+        inSql.has(o.id),
+        `${names.get(o.id)}: and so does the memory list`,
+      );
+    }
+    eq((await repo.counts(now)).attention, inSql.size, "the count is the list's own length");
+  }
+  for (const [name, [o, flagged]] of Object.entries(cases)) {
+    eq(attentionReasons(o, at(1500)).length > 0, flagged, `${name}: flagged as intended`);
+  }
+  await pdb.close();
+}
+
+{
+  /* CORRECTING AN ADDRESS. */
+  const fixed = (o, shipping = {}, contact = {}) => ({
+    contact: { ...o.contact, ...contact },
+    shipping: { ...o.shipping, ...shipping },
+  });
+  const MOVE = { street: "Calle Secreta", numeroExterior: "77", postalCode: "06600", state: "CMX" };
+  const correct = (o, input, when = at(8)) => correctDelivery(o, input, "nonce-new", OP, when);
+
+  const o = { ...quoted(), access: { nonce: "nonce-old" } };
+  const c = must(
+    correct(o, fixed(o, MOVE, { phone: "55 1234 5678" })),
+    "a paid order is corrected",
+  );
+  eq(
+    [c.shipping.street, c.shipping.postalCode, c.contact.phone],
+    ["Calle Secreta", "06600", "525512345678"],
+    "address and phone are saved as checkout stores them",
+  );
+  eq([c.totals, c.delivery], [o.totals, o.delivery], "the price and the service do not change");
+  const event = c.events.at(-1);
+  eq(
+    [event.kind, event.actor, event.meta.fields],
+    ["delivery_corrected", "ana", "street,numeroExterior,postalCode,state,phone"],
+    "the history says what changed and who did it",
+  );
+  ok(
+    !/Secreta|06600|1234/.test(JSON.stringify(c.events)),
+    "and never keeps the address or the phone",
+  );
+  eq(c.access, o.access, "the customer's private link still works");
+  const mailed = must(correct(o, fixed(o, {}, { email: "Nuevo@Example.mx" })), "a new email");
+  eq(
+    [mailed.contact.email, mailed.access.nonce],
+    ["nuevo@example.mx", "nonce-new"],
+    "a new email moves the private link, so the old inbox loses it",
+  );
+  const held = must(holdFulfilment(o, "address_check", OP, at(4)), "on hold");
+  ok(correct(held, fixed(held, MOVE)).ok, "an order on hold for its address can be corrected");
+
+  refused(correct(o, fixed(o)), "no_changes", "saving the same data is refused");
+  refused(correct(o, fixed(o, { postalCode: "123" })), "postal_invalid", "a bad postal code");
+  refused(correct(o, fixed(o, {}, { phone: "123" })), "phone_invalid", "a bad phone");
+  refused(correct(o, fixed(o, {}, { email: "nada" })), "email_invalid", "a bad email");
+  refused(correct(o, fixed(o, { street: " " })), "address_invalid", "a missing street");
+  const unpaid = fresh();
+  refused(correct(unpaid, fixed(unpaid, MOVE)), "not_paid", "an unpaid order");
+  const gone = must(cancelOrder(o, "customer_request", OP, at(4)), "cancelled");
+  refused(correct(gone, fixed(gone, MOVE)), "already_cancelled", "a cancelled order");
+
+  const live = labelled();
+  refused(correct(live, fixed(live, MOVE)), "label_active", "never under a live label");
+  refused(
+    correct(live, fixed(live, {}, { phone: "5512345678" })),
+    "label_active",
+    "nor the phone the label carries",
+  );
+  const renamed = must(
+    correct(live, fixed(live, {}, { email: "otro@example.mx" })),
+    "an email is not on the label",
+  );
+  eq(renamed.shipments[0].state, "pending", "so the label stays");
+  const freed = must(carrierCancelled(live, live.shipments[0].id, OP, at(7)), "label cancelled");
+  const moved = must(correct(freed, fixed(freed, MOVE)), "then the address can change");
+  ok(needsBooking(moved), "and the order needs a new label");
+
+  const silent = failing(asked(), "timeout", true);
+  refused(correct(silent, fixed(silent, MOVE)), "label_unknown", "nor while a label may exist");
+  const refusedLabel = failing(asked(), "destination", false);
+  const retry = must(correct(refusedLabel, fixed(refusedLabel, MOVE)), "a refused booking can");
+  eq(retry.shipments[0].state, "cancelled", "the failed booking is closed");
+  ok(needsBooking(retry), "and a clean one can start");
+  const out = must(
+    updateShipment(live, live.shipments[0].id, "in_transit", OP, at(7), null, true),
+    "the carrier collected it",
+  );
+  refused(correct(out, fixed(out, MOVE)), "correction_closed", "not once the parcel left");
 }
 
 /* ---- B4: what a customer is told about stock ----------------------------- */

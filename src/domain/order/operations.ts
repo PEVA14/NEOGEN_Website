@@ -1,7 +1,16 @@
+import { routeForAddress } from "@/domain/checkout/delivery";
+import {
+  normaliseAddress,
+  normaliseContact,
+  validateAddress,
+  validateContact,
+} from "@/domain/checkout/validate";
+
 import { canTransition } from "./types";
 
 import type { Money } from "@/data/commerce/types";
 import type { Lot } from "@/data/quality";
+import type { Contact, MxAddress } from "@/domain/checkout/types";
 import type {
   CancellationReason,
   EventAxis,
@@ -93,7 +102,21 @@ export type OpRefusal =
   /** D1: the booking already has its label, or is not the one being acted on. */
   | "booking_settled"
   /** D1: no label cancellation was requested for this shipment. */
-  | "carrier_cancel_not_requested";
+  | "carrier_cancel_not_requested"
+  /** The shipment has a label at its provider: cancel it there, not only here. */
+  | "label_active"
+  /** A label was asked for and nobody knows yet whether it exists. */
+  | "label_unknown"
+  /** A parcel recorded by hand still waits with the old address. */
+  | "manual_active"
+  /** The parcel left: only its carrier can change where it goes. */
+  | "correction_closed"
+  /** A correction that changes nothing. */
+  | "no_changes"
+  | "email_invalid"
+  | "phone_invalid"
+  | "postal_invalid"
+  | "address_invalid";
 
 export type OpResult = { ok: true; order: Order } | { ok: false; reason: OpRefusal };
 
@@ -468,6 +491,12 @@ export function updateShipment(
   const shipment = order.shipments.find((s) => s.id === shipmentId);
   if (!shipment) return refuse("shipment_not_found");
   if (!SHIPMENT_TRANSITIONS[shipment.state].includes(to)) return refuse("illegal_transition");
+  /*
+   * A label bought from a provider is cancelled AT the provider
+   * (`carrierCancelled`). Marking it cancelled only here would leave a paid
+   * label alive, and the order free to buy a second one.
+   */
+  if (to === "cancelled" && !fromCarrier && liveLabel(shipment)) return refuse("label_active");
 
   const dispatching = shipment.state === "pending" && to === "in_transit";
   if (dispatching) {
@@ -565,7 +594,139 @@ export function setTracking(
   };
 }
 
+/* ------------------------------------------------- correcting the delivery */
+
+export interface DeliveryCorrection {
+  contact: Partial<Contact>;
+  shipping: Partial<MxAddress>;
+}
+
+const ADDRESS_FIELDS = [
+  "recipient",
+  "street",
+  "numeroExterior",
+  "numeroInterior",
+  "colonia",
+  "postalCode",
+  "city",
+  "state",
+  "notes",
+] as const;
+
+/**
+ * CORRECT WHERE A PAID ORDER GOES, AND HOW TO REACH ITS CUSTOMER — until the
+ * parcel leaves.
+ *
+ * The price paid and the service chosen do not change: a correction is not a
+ * new sale. What was PRINTED on a label does matter, so an address or phone
+ * cannot be changed under a live label. The caller cancels it at the provider
+ * first, and `label_active` is the last refusal checked: getting it means
+ * everything else about the correction is valid. A booking nobody knows the
+ * result of refuses too, because a second label could exist.
+ *
+ * A booking that never got a label is closed, so the next one starts clean,
+ * on a fresh rate when the destination changed (`bookShipment`).
+ *
+ * A changed email moves the order's private link: whoever received the old
+ * one can no longer open the order with it.
+ *
+ * The history keeps WHICH fields changed and who changed them, never their
+ * values (`EventMeta`).
+ */
+export function correctDelivery(
+  order: Order,
+  input: DeliveryCorrection,
+  nonce: string,
+  actor: Actor,
+  at: string,
+): OpResult {
+  if (order.cancellation) return refuse("already_cancelled");
+  if (order.state === "disputed") return refuse("payment_disputed");
+  if (order.state !== "paid") return refuse("not_paid");
+  const active = activeShipment(order);
+  if (order.fulfilment.state === "fulfilled" || (active && active.state !== "pending")) {
+    return refuse("correction_closed");
+  }
+
+  const issue = [...validateContact(input.contact), ...validateAddress(input.shipping)][0];
+  if (issue) {
+    return refuse(
+      issue.field === "email"
+        ? "email_invalid"
+        : issue.field === "phone"
+          ? "phone_invalid"
+          : issue.field === "postalCode"
+            ? "postal_invalid"
+            : "address_invalid",
+    );
+  }
+  const contact = normaliseContact(input.contact);
+  const shipping = normaliseAddress(input.shipping);
+
+  const printed: string[] = ADDRESS_FIELDS.filter((f) => shipping[f] !== order.shipping[f]);
+  if (contact.phone !== order.contact.phone) printed.push("phone");
+  const changed = [...printed];
+  if (contact.name !== order.contact.name) changed.push("name");
+  const newEmail = contact.email !== order.contact.email;
+  if (newEmail) changed.push("email");
+  if (changed.length === 0) return refuse("no_changes");
+
+  let next = order;
+  if (active && printed.length > 0) {
+    if (labelUnknown(order, active)) return refuse("label_unknown");
+    if (liveLabel(active)) return refuse("label_active");
+    if (!active.booking) return refuse("manual_active");
+    const closed = updateShipment(next, active.id, "cancelled", actor, at);
+    if (!closed.ok) return closed;
+    next = closed.order;
+  }
+
+  next = {
+    ...next,
+    contact,
+    shipping,
+    route: routeForAddress(shipping),
+    ...(newEmail && next.access ? { access: { nonce } } : {}),
+  };
+  return {
+    ok: true,
+    order: record(
+      next,
+      { kind: "delivery_corrected", axis: "order", meta: { fields: changed.join(",") } },
+      actor,
+      at,
+    ),
+  };
+}
+
 /* ------------------------------------------- provider bookings (D1, labels) */
+
+/** Does this uncollected shipment have a label at its provider, as far as NEOGEN knows? */
+export function liveLabel(shipment: Shipment): boolean {
+  return (
+    shipment.state === "pending" && shipment.provider !== "manual" && shipment.providerRef !== null
+  );
+}
+
+/** Retries that never reached the provider: they prove nothing was bought. */
+const NEVER_ASKED: readonly string[] = ["retry:not_allowed", "retry:unconfigured"];
+
+/**
+ * MIGHT A LABEL EXIST THAT NEOGEN HAS NO ID FOR? A booking was sent and its
+ * answer never arrived (or is on its way). A refusal is an answer, so a
+ * `failed` booking has no label; neither does one that only ever met a
+ * switched-off or unconfigured provider.
+ */
+export function labelUnknown(order: Order, shipment: Shipment): boolean {
+  const b = shipment.booking;
+  if (shipment.state !== "pending" || b?.status !== "requested" || shipment.providerRef) {
+    return false;
+  }
+  const retries = order.events.filter(
+    (e) => e.kind === "shipment_booking" && e.ref === shipment.id && e.note?.startsWith("retry:"),
+  );
+  return retries.length === 0 || retries.some((e) => !NEVER_ASKED.includes(e.note!));
+}
 
 /** The provider booking on the active shipment, if the order has one. */
 export function activeBooking(order: Order): Shipment | null {
@@ -931,7 +1092,7 @@ export function carrierCancelled(
   if (!shipment) return refuse("shipment_not_found");
   let next = order;
   if (shipment.state !== "cancelled") {
-    const moved = updateShipment(order, shipmentId, "cancelled", actor, at);
+    const moved = updateShipment(order, shipmentId, "cancelled", actor, at, null, true);
     if (!moved.ok) return moved;
     next = moved.order;
   }
@@ -1014,6 +1175,38 @@ function withRefund(order: Order, refund: Refund, actor: Actor, at: string): Ord
 }
 
 /**
+ * THE ORDER STOPPED BEFORE ITS PARCEL LEFT — what happens to the parcel.
+ *
+ * A label bought from a provider is NOT cancelled by stopping the order: that
+ * is a separate act at the provider, which may refuse. It is marked, the
+ * console keeps asking, and an operator cancels it at the provider (D1). The
+ * money never waits for it. Anything else pending — recorded by hand, or a
+ * booking the provider refused, which has no label — is simply cancelled.
+ *
+ * Every path that stops an order goes through here: cancelling it, and a
+ * payment the provider reports refunded.
+ */
+function stopShipment(order: Order, actor: Actor, at: string): Order {
+  const active = activeShipment(order);
+  if (!active || active.state !== "pending") return order;
+  if (!liveLabel(active) && !labelUnknown(order, active)) {
+    const moved = updateShipment(order, active.id, "cancelled", actor, at);
+    return moved.ok ? moved.order : order;
+  }
+  return record(
+    {
+      ...order,
+      shipments: order.shipments.map((s) =>
+        s.id === active.id ? { ...s, cancelRequestedAt: s.cancelRequestedAt ?? at } : s,
+      ),
+    },
+    { kind: "carrier_cancel", axis: "shipment", ref: active.id, note: "requested" },
+    actor,
+    at,
+  );
+}
+
+/**
  * CANCEL AN ORDER — and settle what that means on every axis.
  *
  *   unpaid (created / pending / failed)  payment → cancelled; nothing to refund
@@ -1058,31 +1251,7 @@ export function cancelOrder(
     );
   }
 
-  if (active && active.state === "pending") {
-    if (active.provider !== "manual" && (active.providerRef || active.booking)) {
-      /*
-       * A label bought from a provider is NOT cancelled by cancelling the
-       * order: that is a separate act at the provider, which may refuse.
-       * Mark it, and an operator cancels it at the provider (D1). The
-       * refund does not wait for it.
-       */
-      next = {
-        ...next,
-        shipments: next.shipments.map((s) =>
-          s.id === active.id ? { ...s, cancelRequestedAt: s.cancelRequestedAt ?? at } : s,
-        ),
-      };
-      next = record(
-        next,
-        { kind: "carrier_cancel", axis: "shipment", ref: active.id, note: "requested" },
-        actor,
-        at,
-      );
-    } else {
-      const moved = updateShipment(next, active.id, "cancelled", actor, at);
-      if (moved.ok) next = moved.order;
-    }
-  }
+  next = stopShipment(next, actor, at);
 
   next = {
     ...next,
@@ -1193,7 +1362,8 @@ export function markRefundFailed(
  *   → disputed    work in progress stops (on_hold: payment_disputed)
  *   → refunded    the open refund is confirmed — or, for a refund made at the
  *                 provider directly, one is recorded as confirmed; work not yet
- *                 dispatched is cancelled; a parcel already out keeps its state
+ *                 dispatched is cancelled, and its label is flagged for
+ *                 cancellation; a parcel already out keeps its state
  */
 export function followPayment(order: Order, previous: PaymentState, at: string): Order {
   if (order.state === previous) return order;
@@ -1263,10 +1433,7 @@ export function followPayment(order: Order, previous: PaymentState, at: string):
     const dispatched =
       next.fulfilment.state === "fulfilled" || (active !== null && active.state !== "pending");
     if (!dispatched && next.fulfilment.state !== "cancelled") {
-      if (active && active.state === "pending") {
-        const moved = updateShipment(next, active.id, "cancelled", SYSTEM, at);
-        if (moved.ok) next = moved.order;
-      }
+      next = stopShipment(next, SYSTEM, at);
       if (!next.cancellation) {
         next = {
           ...next,

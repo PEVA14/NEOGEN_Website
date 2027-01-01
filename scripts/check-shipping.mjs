@@ -376,7 +376,8 @@ const { messagesOwed } = await import("../src/domain/notifications/index.ts");
 const { bookShipment, cancelLabel } = await import("../src/server/shipping/booking.ts");
 const { refreshOrderShipment, reconcileShipments } =
   await import("../src/server/shipping/tracking.ts");
-const { afterOrderChange } = await import("../src/server/orders.ts");
+const { afterOrderChange, correctOrder } = await import("../src/server/orders.ts");
+const { accessToken } = await import("../src/server/orderAccess.ts");
 const { POST: shippingWebhook } = await import("../src/app/api/shipping/webhook/route.ts");
 const es = (await import("../src/i18n/dictionaries/es.ts")).default;
 const en = (await import("../src/i18n/dictionaries/en.ts")).default;
@@ -1755,6 +1756,141 @@ const packageEvent = (shipmentId, status, extra = {}) => ({
   ok(again.shipments[1].booking.rateId !== first.booking.rateId, "on a fresh rate");
   eq(await bookShipment(o.id), "booked", "and asking twice");
   eq((await load(o.id)).shipments.length, 2, "still buys only one");
+}
+
+{
+  /*
+   * A CORRECTED ADDRESS. The old label is cancelled at the carrier first, the
+   * new one is quoted for the new place, and nothing is saved when the carrier
+   * says no: the order must keep saying where its parcel really goes.
+   */
+  const ana = { source: "operator", name: "ana" };
+  const NEW = {
+    ...ADDRESS,
+    street: "Calle Nueva",
+    postalCode: "06600",
+    city: "CDMX",
+    state: "CMX",
+  };
+  const fix = (o, shipping = NEW, contact = {}) => ({
+    contact: { ...o.contact, ...contact },
+    shipping,
+  });
+  const o = await order("paid");
+  await afterOrderChange(o);
+  const first = (await load(o.id)).shipments[0];
+  const cancels = () => sky.cancels.length;
+  let before = cancels();
+
+  eq(
+    await correctOrder(o.id, fix(o), false, ana),
+    { ok: false, reason: "replace_label_required" },
+    "a live label is not cancelled without saying so",
+  );
+  eq(
+    (await correctOrder(o.id, fix(o, { ...NEW, postalCode: "1" }), true, ana)).reason,
+    "postal_invalid",
+    "a typo is caught",
+  );
+  eq(cancels(), before, "and neither costs the label");
+
+  sky.cancelMode = "refuse";
+  eq(
+    (await correctOrder(o.id, fix(o), true, ana)).reason,
+    "label_cancel_refused",
+    "a carrier that refuses stops the correction",
+  );
+  eq((await load(o.id)).shipping, ADDRESS, "and the address stays as it was");
+  sky.cancelMode = "ok";
+
+  before = cancels();
+  eq(
+    await correctOrder(o.id, fix(o), true, ana),
+    { ok: true, labelCancelled: true },
+    "then it is corrected",
+  );
+  eq(cancels() - before, 1, "one cancellation at the carrier");
+  const moved = await load(o.id);
+  eq([moved.shipping.postalCode, moved.shipments[0].state], ["06600", "cancelled"], "saved");
+  const creates = sky.creates.length;
+  await reconcileShipments();
+  ok(
+    !sky.creates.slice(creates).some((c) => c.address_to?.street1?.includes("Calle Nueva")),
+    "the new label is not bought by itself",
+  );
+  const quotes = sky.quotations.size;
+  eq(await bookShipment(o.id), "booked", "an operator buys it");
+  eq(sky.quotations.size - quotes, 1, "after quoting the new destination");
+  const asked = [...sky.quotations.values()].at(-1).request.quotation.address_to;
+  eq(asked.postal_code, "06600", "which is where the quote is for");
+  ok(sky.creates.at(-1).address_to.street1.startsWith("Calle Nueva"), "and the label says so");
+  ok((await load(o.id)).shipments.at(-1).booking.rateId !== first.booking.rateId, "on a new rate");
+
+  /* Corrected before any label existed: the customer's rate was for another place. */
+  const early = await order("paid");
+  eq((await correctOrder(early.id, fix(early), false, ana)).ok, true, "corrected with no label");
+  const label = (await load(early.id)).shipments.at(-1);
+  ok(label.booking.rateId !== early.delivery.quote.rateId, "its first label is re-quoted");
+
+  /* The service does not reach the new address: say that, and do not loop. */
+  const far = await order("paid");
+  const rates = sky.rates;
+  sky.rates = [];
+  await correctOrder(far.id, fix(far), false, ana);
+  const stuck = (await load(far.id)).shipments.at(-1);
+  eq(
+    [stuck.booking.status, stuck.booking.lastError],
+    ["failed", "requote_no_coverage"],
+    "no rate for the new address is a failed booking with its reason",
+  );
+  sky.rates = rates;
+
+  /* A new email: what waits in the outbox follows it, and the old link dies. */
+  process.env.ORDER_ACCESS_SECRET = "s".repeat(40);
+  const placed = await order("paid");
+  const mail = (
+    await memoryOrderRepository.save({
+      ...placed,
+      milestones: { ...placed.milestones, paid: placed.createdAt },
+      access: { nonce: "nonce-old" },
+    })
+  ).order;
+  await afterOrderChange(mail);
+  const old = await load(mail.id);
+  const waiting = async () =>
+    (await memoryOutbox().forOrder(mail.id)).filter((e) => e.message.recipient.role === "customer");
+  ok((await waiting()).length > 0, "a message waits for the customer");
+  await correctOrder(mail.id, fix(old, old.shipping, { email: "nuevo@example.mx" }), false, ana);
+  ok(
+    (await waiting()).every((e) => e.message.recipient.email === "nuevo@example.mx"),
+    "every unsent message goes to the new email",
+  );
+  ok(
+    accessToken(await load(mail.id)) !== accessToken(old),
+    "and the old private link stops working",
+  );
+  delete process.env.ORDER_ACCESS_SECRET;
+}
+
+{
+  /* LIVE, WITH LABELS SWITCHED OFF: said as what it is, not as a silent carrier. */
+  const o = await order("paid");
+  const keep = { ...process.env };
+  Object.assign(process.env, { SKYDROPX_MODE: "live" });
+  delete process.env.SKYDROPX_LIVE_LABELS;
+  const creates = sky.creates.length;
+  eq(provider.labels(), "off", "the console can ask whether labels are on");
+  eq(await bookShipment(o.id), "disabled", "a switched-off label says so");
+  eq(sky.creates.length, creates, "and the carrier is never called");
+  const back = await correctOrder(
+    o.id,
+    { contact: o.contact, shipping: { ...ADDRESS, street: "Otra" } },
+    false,
+    { source: "operator", name: "ana" },
+  );
+  ok(back.ok, "no label can exist, so the address can be corrected");
+  process.env.SKYDROPX_MODE = keep.SKYDROPX_MODE;
+  eq(provider.labels(), "on", "and in the test environment they are");
 }
 
 /* ======================================================================== */

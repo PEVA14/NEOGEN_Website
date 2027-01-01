@@ -15,6 +15,7 @@ export const noneShippingProvider: ShippingProvider = {
   id: "none",
   isConfigured: () => false,
   mode: () => null,
+  labels: () => null,
   parcel: () => null,
   quote: unconfigured,
   createShipment: unconfigured,

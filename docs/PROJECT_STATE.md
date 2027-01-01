@@ -5523,3 +5523,14 @@ Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with th
 - **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map keeps its old look.
 - **Next, not started:** the interactive article ("¿Qué es un péptido?").
 - **Pending from the owner:** I3 and I4. Not tested: Safari, a real phone.
+
+## 8cl. The panel's four launch blockers (2027-01-01)
+
+From the audit of `/ops` (`docs/auditoria-ops`, section 6). Built on `panel/bloqueos`; the owner asked for these four and nothing else from the report.
+
+- **A refund without cancelling left the label alive.** It now marks the label for cancellation and keeps the order in "Necesitan tu ayuda", by the same path as cancelling (`stopShipment`). Nobody can mark a live label cancelled by hand.
+- **A paid order without a label was missing from the help list** on Postgres, though the order's own page flagged it. The rule is now in the query, and `check:operations` compares both on 18 kinds of order. Parcels recorded by hand are no longer flagged.
+- **An address can be corrected** until the parcel leaves (Envío → "Corregir la dirección o el contacto"). The old label is cancelled first; if the carrier refuses, nothing is saved. The new label is quoted again and bought by an operator.
+- **Estado del sistema** on Inicio: payments, labels, refunds, emails and database, each on, test or off. With labels or live refunds off, the order says so instead of offering a button that fails. Failures are no longer shown in green.
+- **Checked** in an isolated copy with invented orders and simulated providers, test and live modes, 1440 and 390 px. **Not tested:** a real cancellation or re-quote at Skydropx, or a real refund at Mercado Pago.
+- **Known limits.** If the carrier refuses to cancel a stopped order's label, the order stays flagged with no way to close it here. A confirmation already sent to a wrong email is not sent again.
