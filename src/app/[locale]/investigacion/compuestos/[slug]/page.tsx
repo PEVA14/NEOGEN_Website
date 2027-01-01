@@ -93,10 +93,10 @@ const shortSource = (ref: Reference, etAl: string) => {
  * evidence goes, its statements, and their sources, each a depth the reader
  * opens (`RecordReader`). The whole record is in the document at every depth.
  *
- * EVERY SENTENCE HERE IS ALREADY PUBLIC ELSEWHERE, or held until the owner
- * approves it: the plain summary (`BATCH_7`) and the evidence reading
- * (`BATCH_8`) are null while they are under review, and the page then opens on
- * the approved effects text and starts at the statements.
+ * EVERY SENTENCE HERE IS APPROVED BY THE OWNER, the plain summary (`BATCH_7`)
+ * and the evidence reading (`BATCH_8`) since 2027-01-01. Either one is null if
+ * its batch is held again; the page then opens on the approved effects text
+ * and starts at the statements.
  *
  * NO QUALITY STATE IS RENDERED HERE. Documentation is summarised as a count
  * and linked to the product page, the one surface allowed to render

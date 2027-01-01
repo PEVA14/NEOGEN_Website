@@ -3173,9 +3173,10 @@ once the concepts are removed must belong to a closed framing list
 ("studied", "in", "and"…). `publicStudiedFor` renders it only when it is
 approved, breaks no rule, and every statement it rests on renders in both
 languages; its references are those statements' references. Review switch:
-`BATCH_7_PLAIN_SUMMARIES` in `content/review.ts` — **back in `owner-review`**
-(owner, 2026-10-06): nothing renders until the wording concerns below are
-read. The surfaces are wired, but while the batch is held they read exactly as
+`BATCH_7_PLAIN_SUMMARIES` in `content/review.ts` — **approved by the owner on
+2027-01-01, for Research only** (§8cq). Before that it was back in
+`owner-review` (owner, 2026-10-06): nothing renders until the wording concerns
+below are read. The surfaces are wired, but while the batch is held they read exactly as
 before.
 
 **Owner follow-up (2026-10-06): an effect-first layer.** The owner found the
@@ -5519,13 +5520,13 @@ Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with th
 - **The prototypes** are at `/investigacion.lab/{a,b,c,d}`, in folders of their own (`app/investigacion.lab`, `components/investigacion-lab`, `public/investigacion-lab`, `scripts/investigacion-lab`). They read the real registries. On the public site they answer 404.
 - **Reviewing them:** `bash revision-investigacion/abrir.sh`, then http://localhost:3142. `HUB=` and `SITIO=` choose other ports. Its captures are git-ignored: `node revision-investigacion/capturas.mjs`.
 - **Pictures** are illustrations rendered in Blender, not micrographs, and the pages say so. D's are made by `scripts/investigacion-lab/mezcla.py`; the originals are in `3d assets/photo/investigacion-2026-12` (git-ignored).
-- **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes Research's homepage, its search and Vista rápida, and nothing in the shop (§8cq, "The summaries stay in Research").
+- **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and started at the statements while I3 and I4 were held; approving those two batches (2027-01-01) added the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes Research's homepage, its search and Vista rápida, and nothing in the shop (§8cq, "The summaries stay in Research").
 - **Texts to read, numbered:** `docs/reviews/research-texts.md`.
 - **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map kept its old look then (now §8cq).
 - **The article** ("¿Qué es un péptido?", approved by the owner on 2027-01-01, I7, and merged into local `main` with their yes): same address as the guide, `notas/que-es-un-peptido`. Six steps where the scroll builds one molecule (one piece, three, one changed, a few dozen, a protein, the two meeting), then the approved guide on white with three figures: the length of the chain, a peptide built from three pieces, and the order that fits a receptor. Research's "¿Primera vez aquí?" leads to it and still offers the start page. Rules in CONVENTIONS §17d.
 - **Fixed on the way:** on a phone, a link to `#calidad` on Research's homepage landed far below it, because the folded map above shrinks after the page lands. `PhoneCollapse` now keeps the reader's place.
 - **Not tested:** Safari, a real phone, a screen reader.
-- **Pending from the owner:** I3 and I4. Not tested: Safari, a real phone.
+- **I3 and I4 were approved by the owner on 2027-01-01** (§8cq). Not tested: Safari, a real phone.
 
 ## 8cl. The panel's four launch blockers (2027-01-01)
 
@@ -5649,11 +5650,17 @@ Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in 
 - Removed with it, because nothing else used them: `PeptideDiagram`, `RouteList`, `NoteIndex` and the page's texts.
 - Removing a page changed the order in which the stylesheets load, and with it the spacing of three labels in `ContinueExploring` on the area pages. They no longer depend on it (the rule in `CONVENTIONS` §17d).
 
-**The summaries stay in Research** (same day, with the owner's yes). I3 itself is still pending; this only decides where it will show.
+**The summaries stay in Research** (same day, with the owner's yes). I3 itself was approved later that day (below); this decided where it shows.
 
 - Approving `BATCH_7_PLAIN_SUMMARIES` shows the sentences in Research: the record, its homepage and search, and Vista rápida. Cards and product pages read `shopStudiedFor`, which has its own switch, `PLAIN_SUMMARIES_IN_SHOP` in `content/review.ts`, off. **Why:** beside a price, "body weight in adults with obesity" can read as an offer of treatment. Turning it on waits for a legal review and a separate yes.
 - `check:output` now refuses a build in which a summary leaves its place: nowhere while held, only in Research once approved. Tried on scratch builds: approved with the shop off, it passes and 99 shop pages measure as they do today; built with the shop on and checked as off, it fails.
 - **Found on the way:** the prototypes (`/investigacion.lab`) answer 404 on the public site, but the held summaries travelled inside the source of that answer. In a production build they no longer read them.
+
+**I3 and I4 approved** (same day; the owner: "Apruebo los textos de I3 e I4"). Both switches in `content/review.ts` are on, so the 62 records open on their sentence and show how far the evidence goes, the three columns and, on Retatrutide, its receptors and the placebo guess. Research's homepage, its search and Vista rápida use them too. `PLAIN_SUMMARIES_IN_SHOP` stays off.
+
+- **Nobody with scientific training has read them.** The owner approved with the wording concerns of §8bc listed first on the review page.
+- **Checked** in Chrome: each of the 124 records (62, ES and EN) shows its sentence and its evidence on a phone, with nothing added to the product card at its foot; the shop measures the same as before on 99 pages at two sizes. Not tested: Safari, a real phone, a screen reader.
+- **For the legal review:** the cards and product pages already carry the older, approved effects text (`content/effects`), which names topics such as appetite and weight. Keeping the summaries out of the shop does not change that.
 
 ## 8cr. The area pages, redesigned (2027-01-01)
 

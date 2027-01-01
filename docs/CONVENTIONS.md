@@ -1342,9 +1342,9 @@ captioned as an illustration.
 how far the cited literature goes, what stays open. It adds no finding. Each
 mark keeps the exact words it reads, in both languages, and `check:content`
 fails when they are not in the statement or when a new statement has no mark.
-`mention` is for a text that names a model and reports no result in it. Held
-by `BATCH_8_EVIDENCE_READING`; while held, `recordEvidence` is null and the
-page starts at the statements.
+`mention` is for a text that names a model and reports no result in it. Approved
+by the owner on 2027-01-01 (`BATCH_8_EVIDENCE_READING`); if it is held again,
+`recordEvidence` is null and the page starts at the statements.
 
 **Research's homepage** (`components/research/home`, design D, 2027-01-01) is
 six distances from a vial to three amino acids, then a white page. `Zoom` is

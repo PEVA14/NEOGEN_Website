@@ -7,8 +7,8 @@
  * model each statement names (cells, animals, people), with the exact words of
  * the statement that say so; where a statement names none, it stays empty.
  *
- * `STUDIED_FOR` still waits for the owner's approval (BATCH_7). It is used here
- * because this is a local review, and the review page says so.
+ * `STUDIED_FOR` was approved by the owner on 2027-01-01 (BATCH_7); it was used
+ * here before that because this is a local review.
  */
 import { STUDIED_FOR } from "@/content/overview/studiedFor";
 import { ARTICLES } from "@/content/editorial/registry";

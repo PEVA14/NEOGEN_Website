@@ -80,8 +80,8 @@ const inSentence = (text: string) =>
  *
  * Every count is derived; every link goes to a page that exists — the
  * reference index and the documentation explorer are linked only while they
- * do (`check:output` asserts both). While the plain summaries and the evidence
- * reading are held (`BATCH_7`, `BATCH_8`), `homeGroups` leaves them out.
+ * do (`check:output` asserts both). If the plain summaries or the evidence
+ * reading are ever held again (`BATCH_7`, `BATCH_8`), `homeGroups` leaves them out.
  */
 export default async function ResearchPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

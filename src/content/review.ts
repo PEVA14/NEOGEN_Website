@@ -156,14 +156,14 @@ export const BATCH_6_RECORDLESS_AUDIT: ContentStatus = "owner-review";
  * those statements does. Batch 6 is untouched: none of its ten compounds has
  * a summary, and none will until the owner approves its profiles.
  *
- * OWNER REVIEW (owner, 2026-10-06): held until a scientific reader has gone
- * through the wording concerns listed in `PROJECT_STATE` §8bc. While held,
- * no summary renders anywhere and every surface reads as it did before the
- * pass. A shorter, effect-first layer above these sentences is being
- * reviewed separately (`docs/reviews/effect-layer-candidates.md`) and is not
- * implemented.
+ * APPROVED by the owner, 2027-01-01 (`docs/redesign/DECISIONS.md`, I3), for
+ * Research only. They had held the batch since 2026-10-06 until a scientific
+ * reader went through the wording concerns in `PROJECT_STATE` §8bc; they
+ * approved it with those concerns in front of them, and no scientific reader
+ * has gone through them yet. Setting this back to "owner-review" hides every
+ * summary again.
  */
-export const BATCH_7_PLAIN_SUMMARIES: ContentStatus = "owner-review";
+export const BATCH_7_PLAIN_SUMMARIES: ContentStatus = "approved";
 
 /**
  * Whether approved Batch 7 summaries also show in the shop: catalogue cards
@@ -184,8 +184,8 @@ export const PLAIN_SUMMARIES_IN_SHOP: boolean = false;
  * reads, in both languages, and `npm run check:content` refuses one that does
  * not match.
  *
- * OWNER REVIEW: the design was approved on 2026-12-31; these sentences were
- * not part of that approval (`docs/redesign/DECISIONS.md`, I4). While held, a
- * record shows its statements, notes and sources without this reading.
+ * APPROVED by the owner, 2027-01-01 (`docs/redesign/DECISIONS.md`, I4). No
+ * scientific reader has gone through it. Set back to "owner-review", a record
+ * shows its statements, notes and sources without this reading.
  */
-export const BATCH_8_EVIDENCE_READING: ContentStatus = "owner-review";
+export const BATCH_8_EVIDENCE_READING: ContentStatus = "approved";

@@ -260,3 +260,7 @@ New on 1 January 2027. The guide itself (definition, order, why they are studied
 ## H. Where part A shows (1 January 2027)
 
 This replaces what part A says about it. Approving S1–S62 now shows them in Research only: each compound's page, Research's homepage and search, and the quick view. They do not go on the product cards or the product pages. That is a separate decision, after a legal review.
+
+## I. Parts A to D are approved (1 January 2027)
+
+This replaces the line at the top that says they are held. The owner approved S1–S62 and the evidence texts on 1 January 2027. They show in Research, and part A does not show in the shop (part H). No scientist has read them.
