@@ -173,7 +173,8 @@ Read order for a fresh session: `CLAUDE.md` → this file →
   configuration, D development, E testing), and the five-stage plan the owner
   follows. Work since 2026-10-07 is on the `staging` branch (pushed to
   `origin/staging`, deployed as Vercel Preview against Neon `staging` and
-  Mercado Pago's sandbox); `main` is still at `9042109`. The owner merges.
+  Mercado Pago's sandbox). **Since 2026-12-31 `main` holds everything,
+  redesign included (§8ce)**; the owner pushes.
   The development items that needed no decision (D7, D10, D11) are done
   (§8bk); everything else in Part 2 waits on an owner decision.
 - **Latest (2026-09-23, overnight brief): commerce + operations pass
@@ -5452,3 +5453,12 @@ followed by this checkpoint. No application code changed in it.
   batch is on hold until the owner says so; seven draft pictures exist.
 - **Next:** `docs/redesign/PROGRESS.md`, "Order of work". Frontend work has not
   started.
+
+## 8ce. The redesign becomes the current version (2026-12-31)
+
+The owner: "ya quedó esto por ahora, hay que integrarlo como la versión actual". Local `main` was fast-forwarded to `redesign/direction-b`. It was at `9042109`, behind `origin/main` (`31fccec`), and nothing on it was lost. **Not pushed:** Production builds `main`, so the owner's push is what publishes it.
+
+- **What it brings over `origin/main`:** prices per vial with IVA, shipping included and the free water; the product pages; the homepage in its new order; Explora as Políptico; Lámpara in the catalogue row; the catalogue on the 132 pictures; KLOW's and GLOW's descriptions. Decisions are in `docs/redesign/DECISIONS.md`.
+- **Review pages** (`/exploracion/...`) are a real 404 on the public site. They still open locally and on Vercel Preview.
+- **Purchasing stays off:** `NEXT_PUBLIC_COMMERCE_ENABLED` is unset in Production. Against `origin/main`, checkout's server code does change, for shipping included and the free water (§8cb). The payment adapter and the database schema do not.
+- **Still open, as before:** the printed labels to compare (B5), the wording of volume labels and the 10 ml vial's references.

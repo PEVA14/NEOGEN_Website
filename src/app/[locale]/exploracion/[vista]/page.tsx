@@ -13,7 +13,8 @@ import type { Metadata } from "next";
 
 /**
  * REVIEW ONLY (overnight, 2026-12-31): the home page, or the catalogue, with one
- * alternative in place. Not linked from the site, not indexed; delete the folder once chosen.
+ * alternative in place. Not linked from the site, not indexed, and a real 404 on the public
+ * site: it exists locally and on Vercel Preview only. Delete the folder once it is not needed.
  */
 const VIEWS: Record<
   string,
@@ -33,8 +34,11 @@ const VIEWS: Record<
   "movimiento-c": { motion: "travelling" },
 };
 
+const PUBLIC_SITE = process.env.VERCEL_ENV === "production";
+
 export const dynamicParams = false;
-export const generateStaticParams = () => Object.keys(VIEWS).map((vista) => ({ vista }));
+export const generateStaticParams = () =>
+  PUBLIC_SITE ? [] : Object.keys(VIEWS).map((vista) => ({ vista }));
 
 export async function generateMetadata({
   params,
@@ -57,7 +61,7 @@ export default async function Exploration({
 }) {
   const { locale, vista } = await params;
   const view = VIEWS[vista];
-  if (!isLocale(locale) || !view) notFound();
+  if (PUBLIC_SITE || !isLocale(locale) || !view) notFound();
   const { motion, ...home } = view;
   if (motion) return <StoreView locale={locale} motion={motion} />;
   return <HomeView locale={locale} {...home} />;
