@@ -123,7 +123,7 @@ export function nextStep(order: Order, now: string): NextStep {
           ? "El pago lleva demasiado tiempo sin resolverse"
           : "Espera: el pago se está procesando",
         detail:
-          "No prepares nada todavía. Puedes preguntarle a Mercado Pago cómo va; solo se aplica lo que responda.",
+          "No prepares nada todavía. Puedes preguntarle a Mercado Pago cómo va. Preguntar no cancela ni cobra nada.",
         action: { type: "reconcile", label: "Consultar a Mercado Pago" },
         covers: ["payment_stalled"],
       };

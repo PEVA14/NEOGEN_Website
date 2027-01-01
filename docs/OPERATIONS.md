@@ -658,7 +658,9 @@ sends one), nothing asks again: the order sits in "Procesando" with its stock
 held until someone opens its page. Two things ask on purpose:
 
 - **The console's "Consultar a Mercado Pago"** (order page, Pago panel,
-  shown only while a payment is in flight). One order, on demand. This is the
+  shown only while a payment is in flight). One order, on demand. **It only
+  asks** (`inquirePayment`): it applies an answer Mercado Pago already has and
+  never requests a cancellation, however old the payment is. This is the
   way to settle a stuck order on a Preview deployment, where scheduled jobs do
   not run.
 - **The scheduled job** `GET /api/cron/reconcile-payments`, listed in
@@ -675,8 +677,8 @@ operator. An attempt that never produced a provider reference is released as
 failed after 15 minutes (`recoverStalledAttempt`), as before.
 
 **After one hour, the payment is cancelled at the provider** (owner,
-2026-10-15; LAUNCH_PLAN D12; `PAYMENT_EXPIRY_MS`). When a check — the job,
-the console's button, or the customer reopening their order — finds a
+2026-10-15; LAUNCH_PLAN D12; `PAYMENT_EXPIRY_MS`). When an automatic check
+(`reconcileOrder`) — the job, or the customer reopening their order — finds a
 payment still unresolved an hour after its attempt, it asks Mercado Pago to
 cancel it (`POST /v1/orders/{id}/cancel`, one idempotency key per attempt),
 then reads and applies the result. Only an accepted cancellation releases
@@ -686,9 +688,14 @@ already settling), nothing is released, the order keeps its stock and its
 "Pago atascado" flag, and the refusal is logged as `payment.expiry_refused`.
 If Mercado Pago cannot be reached, the next check tries again.
 
+An operator can do the same by hand, as a separate and confirmed act:
+"Cancelar el pago pendiente", on the order page, appears only once the payment
+is past its hour. It asks Mercado Pago for an answer first, so a payment that
+was just approved is recorded as paid instead.
+
 **Timing.** The hour is a minimum. On Vercel Hobby the job runs once a day,
 so an abandoned payment's stock comes back at the next daily run, or sooner
-when the customer or an operator opens the order.
+when the customer reopens the order or an operator cancels the payment.
 
 **Closed by default.** The route answers 503 without `CRON_SECRET` (32+
 characters) and 401 without `Authorization: Bearer <CRON_SECRET>`; it answers
@@ -700,7 +707,7 @@ production deployment only. To run it by hand against any deployment:
 
 (add Vercel's protection-bypass header on a protected preview.)
 
-**Tests:** `check:payments` § 8c (35 assertions: stays put when the provider
+**Tests:** `check:payments` § 8c (asking by hand never cancels, and the automatic check still does; stays put when the provider
 still processes, settles an approval or a failure the webhook missed, releases
 stock on a failure, leaves an unreachable or unknown order alone, skips orders
 changed in the last 5 minutes, ignores abandoned `created` orders, is bounded

@@ -12,6 +12,7 @@ import {
   lastDecline,
   liveLabel,
   openRefund,
+  paymentExpired,
   needsBooking,
   SHIPMENT_TRANSITIONS,
 } from "@/domain/order";
@@ -25,6 +26,7 @@ import {
   cancelAction,
   cancelLabelAction,
   correctDeliveryAction,
+  expirePaymentAction,
   externalRefAction,
   holdAction,
   noteAction,
@@ -1172,8 +1174,38 @@ export default async function OrderPage({
                 action={reconcileAction}
                 order={order}
                 label="Consultar a Mercado Pago"
-                effects={["Solo aplica lo que responda Mercado Pago"]}
+                effects={["Solo pregunta: no cancela ni cobra nada"]}
               />
+            ) : null}
+
+            {paymentExpired(order, now) ? (
+              <div className={`${styles.folds} ${styles.noPrint}`}>
+                <Fold
+                  title="Cancelar el pago pendiente"
+                  hint="Lleva más de una hora sin resolverse. Si no haces nada, se cancela solo en la revisión diaria."
+                >
+                  <form action={expirePaymentAction} className={styles.form}>
+                    <Hidden order={order} />
+                    <Effects
+                      items={[
+                        { text: E.irreversible, strong: true },
+                        "No se cobra nada",
+                        E.stockReleased,
+                        "El cliente puede volver a pagar",
+                      ]}
+                    />
+                    <label className={styles.check}>
+                      <input type="checkbox" name="confirm" value="yes" required />
+                      Sí, quiero cancelar este pago
+                    </label>
+                    <div>
+                      <Submit className={styles.button} variant="danger">
+                        Cancelar el pago
+                      </Submit>
+                    </div>
+                  </form>
+                </Fold>
+              </div>
             ) : null}
 
             {order.refunds.length > 0 ? (

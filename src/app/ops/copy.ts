@@ -157,6 +157,8 @@ export const OPS = {
     illegal_transition: "Ese cambio ya no aplica: el pedido avanzó. Revisa su estado actual.",
     dispatch_required: "El pedido se marca como enviado cuando la paquetería recoge el paquete.",
     not_on_hold: "El pedido no está en pausa.",
+    payment_too_recent:
+      "No se canceló: el pago lleva menos de una hora y todavía puede aprobarse. Consulta cómo va.",
     payment_in_flight: "Hay un pago en proceso. Espera la respuesta de Mercado Pago.",
     already_dispatched:
       "El pedido ya salió y no se puede cancelar. Si regresa, regístralo como devuelto.",
@@ -243,14 +245,23 @@ export const OPS = {
     refund_confirmed_label:
       "Mercado Pago confirmó el reembolso. Ahora cancela la guía: sigue activa en la paquetería.",
     reconcile_settled: "Mercado Pago respondió y el pago se actualizó.",
-    reconcile_unchanged: "El pago sigue igual en Mercado Pago. No cambió nada.",
+    reconcile_unchanged: "Mercado Pago todavía no decide. No cambió nada.",
     reconcile_released:
       "El intento nunca llegó a Mercado Pago: se cerró como fallido y el producto volvió a estar disponible.",
-    reconcile_expired:
-      "El pago llevaba más de una hora sin resolverse: se canceló y el producto volvió a estar disponible. El cliente puede volver a pagar.",
     reconcile_unreachable: "No se pudo consultar a Mercado Pago. Inténtalo más tarde.",
     reconcile_failed: "Mercado Pago respondió, pero no se pudo guardar. Inténtalo de nuevo.",
     reconcile_skipped: "Este pago ya no está en curso.",
+    payment_cancel_expired:
+      "El pago se canceló sin cobrar y el producto volvió a estar disponible. El cliente puede volver a pagar.",
+    payment_cancel_settled:
+      "No hizo falta cancelarlo: Mercado Pago ya tenía respuesta y el pago se actualizó.",
+    payment_cancel_unchanged:
+      "No se canceló. Mercado Pago no lo permitió o todavía lo está procesando. Revísalo en tu cuenta de Mercado Pago.",
+    payment_cancel_released:
+      "El intento nunca llegó a Mercado Pago: se cerró como fallido y el producto volvió a estar disponible.",
+    payment_cancel_unreachable: "No se canceló: Mercado Pago no respondió. Inténtalo más tarde.",
+    payment_cancel_failed: "Mercado Pago respondió, pero no se pudo guardar. Inténtalo de nuevo.",
+    payment_cancel_skipped: "Este pago ya no está en curso.",
     label_booked: "La guía está comprada.",
     label_creating: "La paquetería está generando la guía. Actualiza el estado en un momento.",
     label_retry_later:
@@ -605,6 +616,9 @@ export const NOT_DONE: ReadonlySet<string> = new Set([
   "label_cancel_skipped",
   "reconcile_unreachable",
   "reconcile_failed",
+  "payment_cancel_unchanged",
+  "payment_cancel_unreachable",
+  "payment_cancel_failed",
 ]);
 
 /** "hace 3 h", "hace 2 d" — order age at a glance. */

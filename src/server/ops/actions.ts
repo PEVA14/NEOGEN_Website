@@ -15,6 +15,7 @@ import {
   attentionReasons,
   cancelOrder,
   holdFulfilment,
+  paymentExpired,
   recordShipment,
   requestRefund,
   resumeFulfilment,
@@ -28,7 +29,7 @@ import { MANUAL_SHIPPING } from "@/shipping";
 import { retryNotifications } from "@/server/notifications";
 import { bookShipment, cancelLabel } from "@/server/shipping/booking";
 import { refreshOrderShipment } from "@/server/shipping/tracking";
-import { reconcileOrder, submitRefund } from "@/server/payments";
+import { inquirePayment, reconcileOrder, submitRefund } from "@/server/payments";
 import { afterOrderChange, correctOrder, operate } from "@/server/orders";
 import { inventoryStore, orderRepository } from "@/server/persistence";
 
@@ -171,17 +172,35 @@ export async function requestRefundAction(form: FormData): Promise<void> {
 }
 
 /**
- * ASK THE PROCESSOR WHERE THIS PAYMENT STANDS. Read-only toward the customer:
- * it applies only an answer the processor itself gives, through the same path
- * a webhook takes, and changes nothing when the processor still says what we
- * already knew. Offered on any in-flight payment; the domain decides the rest.
+ * ASK THE PROCESSOR WHERE THIS PAYMENT STANDS. It applies only an answer the
+ * processor itself gives, through the same path a webhook takes, and changes
+ * nothing when the processor still says what we already knew. It never asks
+ * for a cancellation, however long the payment has waited (`inquirePayment`).
  */
 export async function reconcileAction(form: FormData): Promise<void> {
   const { orderId } = await begin(form);
   const order = await orderRepository().get(orderId);
   if (!order) failed(orderId, "not_found");
-  const { outcome } = await reconcileOrder(order);
+  const { outcome } = await inquirePayment(order);
   done(orderId, `reconcile_${outcome}`, "#pago");
+}
+
+/**
+ * CANCEL A PAYMENT THAT NEVER RESOLVED — the act the scheduled job performs,
+ * on request and confirmed. Refused before PAYMENT_EXPIRY_MS: a younger
+ * payment may still be approved. The processor is asked how it stands first,
+ * so one that has just been paid is recorded as paid, not cancelled.
+ */
+export async function expirePaymentAction(form: FormData): Promise<void> {
+  const { orderId } = await begin(form);
+  if (form.get("confirm") !== "yes") failed(orderId, "confirm_required", "#pago");
+  const order = await orderRepository().get(orderId);
+  if (!order) failed(orderId, "not_found");
+  if (!paymentExpired(order, new Date().toISOString())) {
+    failed(orderId, "payment_too_recent", "#pago");
+  }
+  const { outcome } = await reconcileOrder(order);
+  done(orderId, `payment_cancel_${outcome}`, "#pago");
 }
 
 export async function submitRefundAction(form: FormData): Promise<void> {
