@@ -836,13 +836,13 @@
         "recuperacion"
       ],
       "description": {
-        "es": "Mezcla de péptidos orientada a la piel y a la reparación de tejidos. No se dio a conocer su composición exacta.",
-        "en": "A peptide blend oriented toward skin and tissue repair. Its exact composition was not disclosed."
+        "es": "Mezcla de BPC-157, GHK-Cu, TB-500 y KPV, orientada a la piel y a la reparación de tejidos.",
+        "en": "A blend of BPC-157, GHK-Cu, TB-500 and KPV, oriented toward skin and tissue repair."
       },
-      "notes": "Composición específica no proporcionada; se asume un perfil similar a otras mezclas de reparación.",
-      "source": "import",
-      "revision": 5,
-      "updatedAt": "2026-10-07T16:56:52.741Z",
+      "notes": "Composición confirmada por el propietario el 2026-12-31: la del catálogo, BPC157 10 + GHK-CU 50 + TB500 10 + KPV 10.",
+      "source": "manual",
+      "revision": 6,
+      "updatedAt": "2027-01-01T00:02:37.872Z",
       "updatedBy": "pablo"
     },
     "kpv": {
