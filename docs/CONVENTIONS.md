@@ -35,7 +35,9 @@ Rules:
 
 ## 2. Quiet Mode vs Experience Mode
 
-Preferred page rhythm: **Quiet → Impact → Quiet → Impact**.
+Preferred page rhythm: **Quiet → Impact → Quiet → Impact**. The homepage no
+longer follows it: since 2026-12-31 its three worlds are one dark chapter
+(`docs/redesign/DECISIONS.md`, H1).
 
 `<Section mode="quiet" | "impact">` is the structural carrier. Experience Mode
 lives in `src/components/experience/` and is the only place client-side motion

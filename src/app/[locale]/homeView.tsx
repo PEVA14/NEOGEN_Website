@@ -38,49 +38,47 @@ import { productMedia } from "@/content/media";
 import { homeData } from "@/server/home";
 
 /**
- * HOME — the brand, then the store opening up beneath it.
+ * HOME — the brand, the shop, the flagships, everything.
  *
- *   Hero            Experience  the poster NEOGEN; on scroll it condenses into
- *                               the header's wordmark
- *   01 Explora      Quiet       the store's doors: one vial cut into panels
- *   02 Insignia     Dark        the three worlds, each resolving into commerce
- *   03 Colección    Dark→paper  eight areas, each shown by its entry product
- *   RETA            Impact      the object, resolving into RETA
- *   04 Por área     Area wash   a category's atmosphere and four more products
- *   GLOW            Impact      light, resolving into GLOW
- *   05 Evidencia    Quiet       counted, sourced, brief
- *   GHK-Cu          Impact      material, resolving into GHK-Cu
- *   06 Catálogo     Quiet       the whole catalogue as a directory, by area
+ *   Hero             the poster NEOGEN; on scroll it condenses into the
+ *                    header's wordmark
+ *   Del catálogo     light   six vials under one lamp
+ *   01 Explora       photo   the store's doors: one vial cut into panels
+ *   Incluido         light   what every purchase includes, photographed
+ *   02 Por área      wash    an area's atmosphere and four products with prices
+ *   03 Evidencia     light   counted, sourced, brief
+ *   04 Insignia      dark    the three worlds side by side, then each in turn:
+ *     RETA · GLOW · GHK-Cu   precision, light, material
+ *   05 Colección     dark→paper  the eight areas' doors
+ *   06 Catálogo      light   the whole catalogue as a directory, by area
  *
- * brand → exploration → products → experience → discovery → trust → products.
+ * ONE ARC (owner, 2026-12-31: the first blocks are right, "lo demás puede
+ * organizarse de una mejor manera … no me refiero a cambiar cada componente").
+ * The page used to alternate: the three worlds were introduced together and
+ * then scattered, each two sections from the next, with the areas, the
+ * explorer and the evidence between them, and the ground went from light to
+ * dark four times. Now it does so once. Each subject is in one place: shop by
+ * area, why to trust it, the flagships, the catalogue. The components are the
+ * same ones; only their order, their numbers and the joins changed.
  *
- * THE UI STAYS QUIET; THE PRODUCTS GET LOUD. Colour arrives in steps: the
- * neutral NEOGEN interface, then an area's own wash (never one beige for every
- * generic product), then a flagship world. RETA blue, GLOW amber and GHK-Cu
- * copper stay the strongest moments on the page.
+ * This retires the older rule that no two Impact sections are adjacent. The
+ * three worlds are one chapter, and the page's shared 3D canvas passes straight
+ * from one to the next.
  *
  * EVERYTHING IS READ FROM THE REGISTRIES (`server/home`): counts, prices,
  * presentations, the products on every shelf and the rule that picked them.
- * Media is what exists — the approved studio stills and, where none exists,
- * the drawn product object. No badge, review, discount, stock level or claim
- * appears anywhere. Atlas is V2 and is not linked.
+ * No badge, review, discount, stock level or claim appears anywhere. Atlas is
+ * V2 and is not linked.
  *
- * Two structural rules from the reference set still hold: only Quiet sections
- * are numbered, and no two Impact sections are adjacent.
+ * PASSAGES (owner, 2026-10-07). The sections after the hero are layers, and
+ * each flagship ARRIVES in its own character: RETA calibrated (a measured
+ * hairline opens across its edge), GLOW out of the dark into light, GHK-Cu
+ * with light running across copper. See `Passage`.
  *
- * PASSAGES (owner, 2026-10-07). The sections after the hero are layers. How
- * each is left is chosen for rhythm — a full `travel` into the three worlds
- * and into GHK-Cu, a `dusk` behind RETA and before GLOW — and each flagship
- * ARRIVES in its own character: RETA calibrated (a measured hairline opens
- * across its edge), GLOW out of the dark into light, GHK-Cu with light
- * running across copper. See `Passage`.
- *
- * SEAMS (UX pass, 2026-10-07). Where a world gives way to paper — RETA,
- * GLOW and GHK-Cu each into the Quiet section after it — a `SectionSeam` lets
- * the world's ground reach into the arriving section and lift as the reader
- * scrolls it up: the impact releases into the quiet instead of being cut off.
- * The way INTO a world stays the clean edge with its accent rule (settled,
- * DEFERRED_POLISH): a paper veil over a dark world read as fog.
+ * THE SEAM (UX pass, 2026-10-07). Where the last world gives way, a
+ * `SectionSeam` lets its ground reach into the arriving section and lift as
+ * the reader scrolls it up, so the dark releases instead of being cut off. The
+ * way INTO a world stays a clean edge (settled, DEFERRED_POLISH).
  */
 /**
  * "Explora NEOGEN". The page's own is A, "Políptico", on every screen (owner,
@@ -348,7 +346,7 @@ export async function HomeView({
     recentReferences: data.recentReferences,
     links: {
       catalog: catalogPath,
-      areas: "#coleccion",
+      areas: "#explora-areas",
       research: data.links.research,
       explorer: data.links.explorer,
     },
@@ -387,60 +385,8 @@ export async function HomeView({
         <OfferBand copy={dict.offer} giftPrice={data.giftPrice} />
       </Passage>
 
-      {/* Into RETA: the store dusks behind it, and RETA arrives calibrated. */}
-      <Passage leave="dusk">
-        <WorldBand
-          copy={{
-            index: home.worlds.index,
-            label: home.worlds.label,
-            title: home.worlds.title,
-            lede: home.worlds.lede,
-            action: home.worlds.action,
-            actionHref: catalogPath,
-            from,
-          }}
-          panels={data.flagships.map((f) => ({
-            world: f.world,
-            brand: getWorld(f.world).label,
-            worldLabel: home.products.worldLabels[f.world],
-            tagline: home.worlds.taglines[f.world],
-            name: f.name,
-            href: f.href,
-            range: f.range,
-            price: f.price,
-            scene: f.scene,
-            image: f.image,
-          }))}
-        />
-
-        <AreaShelf
-          id="coleccion"
-          allHref={catalogPath}
-          areas={data.areas.map((area) => ({
-            id: area.id,
-            href: area.href,
-            label: areaLabel(area.id),
-            count: area.count,
-          }))}
-          copy={{
-            index: home.collection.index,
-            label: home.collection.label,
-            title: home.collection.title
-              .replace("{n}", String(data.counts.products))
-              .replace("{areas}", String(data.counts.areas)),
-            count: home.collection.count,
-            all: home.collection.action,
-          }}
-        />
-      </Passage>
-
-      {/* Impact — the object, resolving into RETA. */}
-      <Passage arrive="reta">
-        <RetaExperience copy={retaCopy} />
-      </Passage>
-
-      <SectionSeam world="reta" ground="var(--world-void)" />
-      {/* Into GLOW: the explorer dims, and GLOW comes up out of the dark. */}
+      {/* The light half ends here: shopping by area, then what stands behind it.
+          It dims as the worlds arrive. */}
       <Passage leave="dusk">
         <AreaExplorer
           locale={locale}
@@ -464,16 +410,7 @@ export async function HomeView({
             })),
           }))}
         />
-      </Passage>
 
-      {/* Impact — light, resolving into GLOW. */}
-      <Passage arrive="glow">
-        {glowProduct && glowCopy ? <GlowMoment copy={glowCopy} /> : null}
-      </Passage>
-
-      <SectionSeam world="glow" ground="var(--world-void)" />
-      {/* Into GHK-Cu: Evidencia sinks away under the copper plate. */}
-      <Passage leave="travel">
         <ScienceBand
           index={home.science.index}
           label={home.science.label}
@@ -507,11 +444,64 @@ export async function HomeView({
         />
       </Passage>
 
-      {/* Impact — material, resolving into GHK-Cu. */}
+      {/* THE FLAGSHIPS, one chapter: their cover, then each world in turn. */}
+      <Passage leave="dusk">
+        <WorldBand
+          copy={{
+            index: home.worlds.index,
+            label: home.worlds.label,
+            title: home.worlds.title,
+            lede: home.worlds.lede,
+            action: home.worlds.action,
+            actionHref: catalogPath,
+            from,
+          }}
+          panels={data.flagships.map((f) => ({
+            world: f.world,
+            brand: getWorld(f.world).label,
+            worldLabel: home.products.worldLabels[f.world],
+            tagline: home.worlds.taglines[f.world],
+            name: f.name,
+            href: f.href,
+            range: f.range,
+            price: f.price,
+            scene: f.scene,
+            image: f.image,
+          }))}
+        />
+      </Passage>
+      <Passage arrive="reta">
+        <RetaExperience copy={retaCopy} />
+      </Passage>
+      <Passage arrive="glow">
+        {glowProduct && glowCopy ? <GlowMoment copy={glowCopy} /> : null}
+      </Passage>
       <Passage arrive="ghk-cu">{ghkCopy ? <MaterialMoment copy={ghkCopy} /> : null}</Passage>
 
+      {/* Out of the dark for good: the eight areas' doors stand across the edge
+          between charcoal and paper, and the whole catalogue opens under them. */}
       <SectionSeam world="ghk-cu" ground="var(--world-void)" />
       <Passage>
+        <AreaShelf
+          id="coleccion"
+          allHref={catalogPath}
+          areas={data.areas.map((area) => ({
+            id: area.id,
+            href: area.href,
+            label: areaLabel(area.id),
+            count: area.count,
+          }))}
+          copy={{
+            index: home.collection.index,
+            label: home.collection.label,
+            title: home.collection.title
+              .replace("{n}", String(data.counts.products))
+              .replace("{areas}", String(data.counts.areas)),
+            count: home.collection.count,
+            all: home.collection.action,
+          }}
+        />
+
         <ClosingShelf
           copy={home.closing}
           areas={data.directory.map((area) => ({

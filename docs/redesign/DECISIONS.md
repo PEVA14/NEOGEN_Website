@@ -86,6 +86,17 @@ These detail D4. The pictures are in [Photography.md](Photography.md).
 
 They live on the local branch `noche/2026-12-31`. What they replace is kept as review pages.
 
+### The homepage's order (31 December 2026, at the owner's request)
+
+"Los primeros tres bloques están bien pero lo demás puede organizarse de una mejor manera … no me refiero a cambiar cada componente."
+
+| #   | Decision                                                                                                                                      | Reason                                                                                                                                   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| H1  | After the hero, Del catálogo, Explora and the offer: by area, evidence, the three worlds with RETA, GLOW and GHK-Cu in turn, areas, catalogue | Each subject in one place, and the ground goes from light to dark once instead of four times. Replaces "no two Impact sections adjacent" |
+| H2  | A 3D stage keeps the shared canvas until its vial leaves the window                                                                           | The worlds now follow one another; by ratio alone the outgoing vial vanished while it was still in view                                  |
+| H3  | The offer is two photographs of one set: the real box with a vial, and the 3 ml water                                                         | The box is P8's. The section said "3 ml" beside a label that read "3 – 10 ML"                                                            |
+| H4  | The water was not printed on a new label: the site's own 3 ml picture stands on the shadow a real vial cast in the set                        | The wording of the waters' labels is still the owner's to agree                                                                          |
+
 ## Product pages (separate session, 30 December 2026)
 
 Taken while building, at the owner's request to redesign the product pages. All can be reversed: the replaced components, models and stills are still in the repository.

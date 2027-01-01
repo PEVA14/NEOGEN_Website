@@ -21,7 +21,9 @@ import type { Dictionary } from "@/i18n/types";
  *   OfferNote      beside the price, where the decision is made
  *
  * The water is SHOWN, on its own label, because a picture of the thing says
- * "you get this" faster than the sentence does. What it is for is never said:
+ * "you get this" faster than the sentence does. On the homepage it stands in
+ * the same late sun as the box (`scripts/photo/offer.mjs`): one room, two
+ * pictures, the words on its bare wall. What it is for is never said:
  * the site gives no instructions for use.
  */
 type OfferCopy = Dictionary["offer"];
@@ -73,16 +75,26 @@ export function OfferBand({ copy, giftPrice }: { copy: OfferCopy; giftPrice: str
         <h2 id="offer-title" className={styles.title}>
           {title}
         </h2>
-        <div className={styles.panels}>
-          <div className={styles.panel}>
-            <p className={styles.figure}>{shipping.figure}</p>
-            <h3 className={styles.panelTitle}>{shipping.title}</h3>
-            <p className={styles.body}>{shipping.body}</p>
+        <div className={styles.plates}>
+          <div className={styles.plate}>
+            <div className={styles.words}>
+              <p className={styles.figure}>{shipping.figure}</p>
+              <h3 className={styles.plateTitle}>{shipping.title}</h3>
+              <p className={styles.body}>{shipping.body}</p>
+            </div>
+            <Image
+              src="/images/home/offer-box-v1.webp"
+              alt={shipping.alt}
+              width={1800}
+              height={1013}
+              sizes="(min-width: 64rem) 56vw, 100vw"
+              className={styles.picture}
+            />
           </div>
-          <div className={`${styles.panel} ${styles.giftPanel}`}>
-            <div className={styles.giftText}>
+          <div className={`${styles.plate} ${styles.gift}`}>
+            <div className={styles.words}>
               <p className={styles.figure}>{gift.free}</p>
-              <h3 className={styles.panelTitle}>{gift.title}</h3>
+              <h3 className={styles.plateTitle}>{gift.title}</h3>
               <p className={styles.body}>{gift.body}</p>
               {giftPrice ? (
                 <Mono as="p" size="2xs" className={styles.value}>
@@ -90,10 +102,13 @@ export function OfferBand({ copy, giftPrice }: { copy: OfferCopy; giftPrice: str
                 </Mono>
               ) : null}
             </div>
-            <GiftVial
+            <Image
+              src="/images/home/offer-water-v1.webp"
               alt={gift.alt}
-              sizes="(min-width: 48rem) 9rem, 6rem"
-              className={styles.vial}
+              width={1400}
+              height={1120}
+              sizes="(min-width: 64rem) 44vw, 100vw"
+              className={styles.picture}
             />
           </div>
         </div>

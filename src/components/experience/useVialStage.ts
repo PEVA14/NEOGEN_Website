@@ -39,8 +39,21 @@ const noop = () => () => {};
  * intersection, is what makes the handover happen at the right moment: the
  * incoming stage takes over only once it genuinely owns more of the viewport
  * than the outgoing one.
+ *
+ * A VIAL ON SCREEN NEVER DISAPPEARS (2026-12-31). The homepage's three worlds
+ * now follow one another, so for a short stretch two of them are in view, and
+ * by ratio alone the canvas left the outgoing world while the lower half of its
+ * vial was still there. So the stage that has the canvas keeps it until its
+ * vial — the middle of its box — has left the window. The arriving one shows
+ * its photograph meanwhile (`StageStandIn`).
  */
 const ratios = new Map<string, number>();
+/** Stages whose vial is in the window itself, without the margin. */
+const inWindow = new Set<string>();
+let holder: string | null = null;
+
+/** The middle of a stage's box, where its vial stands. */
+const VIAL = { from: 0.3, to: 0.7 };
 const listeners = new Set<() => void>();
 
 function publishRatio(id: string, ratio: number): void {
@@ -49,13 +62,31 @@ function publishRatio(id: string, ratio: number): void {
   listeners.forEach((notify) => notify());
 }
 
-function releaseRatio(id: string): void {
-  ratios.delete(id);
+function publishVial(id: string, visible: boolean): void {
+  if (inWindow.has(id) === visible) return;
+  if (visible) inWindow.add(id);
+  else inWindow.delete(id);
   listeners.forEach((notify) => notify());
 }
 
-/** True when this stage is the most visible one, and visible at all. */
+function releaseRatio(id: string): void {
+  ratios.delete(id);
+  inWindow.delete(id);
+  if (holder === id) holder = null;
+  listeners.forEach((notify) => notify());
+}
+
+/** True when this stage should have the canvas; see the registry above. */
 function holdsContext(id: string): boolean {
+  if (holder !== null && holder !== id && inWindow.has(holder)) return false;
+  if (holder === id && inWindow.has(id)) return true;
+  if (!mostVisible(id)) return false;
+  holder = id;
+  return true;
+}
+
+/** True when this stage is the most visible one, and visible at all. */
+function mostVisible(id: string): boolean {
   const own = ratios.get(id) ?? 0;
   if (own <= 0) return false;
 
@@ -174,8 +205,23 @@ export function useVialStage(
 
     observer.observe(el);
 
+    /* Its vial against the window itself: read as the box's own share on
+       screen changes, which is every 5% of it. */
+    const vial = new IntersectionObserver(
+      ([{ boundingClientRect: box, isIntersecting }]) =>
+        publishVial(
+          id,
+          isIntersecting &&
+            box.top + box.height * VIAL.from < window.innerHeight &&
+            box.top + box.height * VIAL.to > 0,
+        ),
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+    );
+    vial.observe(el);
+
     return () => {
       observer.disconnect();
+      vial.disconnect();
       listeners.delete(sync);
       releaseRatio(id);
     };

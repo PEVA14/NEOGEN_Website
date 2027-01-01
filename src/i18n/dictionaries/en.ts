@@ -654,7 +654,7 @@ const en: Dictionary = {
     },
 
     science: {
-      index: "05",
+      index: "03",
       label: "Evidence",
       title: "Every profile, with its source",
       lede: "NEOGEN's compound profiles cite published literature: authors, journal, DOI. Nothing is stated without a reference that can be opened.",
@@ -735,7 +735,7 @@ const en: Dictionary = {
       },
     },
     worlds: {
-      index: "02",
+      index: "04",
       label: "Signature",
       title: "Three worlds",
       lede: "Three compounds with their own environment, and a broader collection behind them.",
@@ -748,14 +748,14 @@ const en: Dictionary = {
       view: "View {name}",
     },
     collection: {
-      index: "03",
+      index: "05",
       label: "Collection",
       title: "{n} compounds. {areas} areas.",
       action: "View the whole catalogue",
       count: "{n} compounds",
     },
     explorer: {
-      index: "04",
+      index: "02",
       label: "Areas",
       title: "Explore by area",
       tabsLabel: "Catalogue areas",
@@ -2644,6 +2644,7 @@ const en: Dictionary = {
         figure: "$0",
         title: "Shipping included, always",
         body: "On every order, anywhere in Mexico, with no minimum. Need it sooner? Choose priority shipping at checkout and cover only the difference.",
+        alt: "NEOGEN box beside a 10 mg vial of tirzepatide.",
       },
       gift: {
         title: "Free bacteriostatic water",

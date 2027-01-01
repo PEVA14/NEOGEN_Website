@@ -691,7 +691,7 @@ const es = {
      * registros: perfiles con fuentes y referencias públicas.
      */
     science: {
-      index: "05",
+      index: "03",
       label: "Evidencia",
       title: "Cada perfil, con su fuente",
       lede: "Los perfiles de compuesto de NEOGEN citan literatura publicada: autores, revista, DOI. Nada se afirma sin una referencia que pueda abrirse.",
@@ -772,7 +772,7 @@ const es = {
       },
     },
     worlds: {
-      index: "02",
+      index: "04",
       label: "Insignia",
       title: "Tres mundos",
       lede: "Tres compuestos con su propio entorno, y una colección más amplia detrás.",
@@ -785,14 +785,14 @@ const es = {
       view: "Ver {name}",
     },
     collection: {
-      index: "03",
+      index: "05",
       label: "Colección",
       title: "{n} compuestos. {areas} áreas.",
       action: "Ver todo el catálogo",
       count: "{n} compuestos",
     },
     explorer: {
-      index: "04",
+      index: "02",
       label: "Áreas",
       title: "Explora por área",
       tabsLabel: "Áreas del catálogo",
@@ -2851,6 +2851,7 @@ const es = {
         figure: "$0",
         title: "Envío incluido, siempre",
         body: "En todos los pedidos, a todo México y sin mínimo de compra. ¿Lo necesitas antes? Elige envío prioritario al pagar y cubre solo la diferencia.",
+        alt: "Caja NEOGEN junto a un vial de tirzepatide de 10 mg.",
       },
       gift: {
         title: "Agua bacteriostática de regalo",

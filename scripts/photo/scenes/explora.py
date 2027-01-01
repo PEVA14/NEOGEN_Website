@@ -227,6 +227,29 @@ def espejo():
     camera((0, -24, 3.0), (0, 0, 0.62), 82, (0, -0.8, 2), 9)
 
 
+def late_sun():
+    """The set of "every purchase includes more": lime wall, pale stone, sun from the left."""
+    sweep(surface("Lime wall", (0.80, 0.755, 0.68), 0.92, 0.14, 1.3, clouds=0.05), depth=6, radius=0.5)
+    st = travertine("Travertine", (0.72, 0.66, 0.57)); block("Table", (0, -4, -0.5), (60, 20, 1.0), st, 0.05)
+    sun(Vector((0.72, 0.52, -0.46)).normalized(), 4.4, (1, 0.90, 0.76), 1.1); softbox("Sky", (-12, -22, 14), (0, 0, 2), (18, 16), 3.0, (0.95, 0.97, 1)); softbox("Foil", (15, -20, 12), (5, 0, 3), (9, 9), 5, WARM); room(0.27, (0.96, 0.97, 1))
+    return st
+
+def entrega():
+    """Shipping: the real carton and a vial from it, the wall bare where the words go."""
+    frame(16, 9, 0.0); st = late_sun(); block("Riser", (4.35, 1.5, 0.3), (5.4, 3.2, 0.6), st, 0.05)
+    c = box.build(os.path.join(ASSETS, "3d assets/photo/box")); c.location, c.rotation_euler = (4.3, 1.25, 0.6), (0, 0, rad(15))
+    pose("tirzepatide--10-mg", (1.02, -0.55, 0), -4, seed=3)
+    camera((-0.25, -42, 7.4), (0.10, 0, 2.42), 172, (3.0, -0.6, 2.2), 45)
+
+def regalo():
+    """The gift: the same set and a vial's true shadow, without the vial. The water's label is not agreed (`catalog.mjs` refuses to print it), so `offer.mjs` stands the site's own 3 ml picture in the place written to the .json."""
+    frame(5, 4, 0.0); late_sun(); at = (1.72, 0, 0); ob = pose("tirzepatide--10-mg", at, 0, seed=5)
+    for o in ob.children_recursive: o.visible_camera = o.visible_glossy = o.visible_transmission = False
+    camera((0.0, -42, 7.4), (0.0, 0, 2.02), 236, (1, -0.6, 2.2), 45)
+    r_ = max(v.co.x for o in ob.children_recursive if o.type == "MESH" for v in o.data.vertices); h_ = max(v.co.z for o in ob.children_recursive if o.type == "MESH" for v in o.data.vertices)
+    RECTS["vial"] = (at[0] - r_, at[0] + r_, 0, h_, 0); RECTS["foot"] = (at[0] - r_, at[0] + r_, 0, h_, -r_)
+
+
 globals()[SCENE]()
 exec(compile(tail.split("if PASS:")[0], "studio-exposure", "exec"))
 scene.view_settings.exposure += float(arg("--ev", "0"))

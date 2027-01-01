@@ -76,76 +76,141 @@
   text-wrap: balance;
 }
 
-.panels {
-  border-block: 1px solid var(--border-default);
+/* Two photographs of one room, in one light: what arrives, and what comes with
+   it. The words stand on the bare wall at their left. */
+.plates {
   display: grid;
+  gap: var(--space-2xs);
 }
 
-.panel {
-  padding-block: var(--space-lg);
+.plate {
+  /* The wall's own lime, sampled from the photographs. */
+  --wall: #f0e3ca;
+
+  background-color: var(--wall);
+  border-radius: var(--radius-object);
+  container-type: inline-size;
+  display: grid;
+  overflow: clip;
 }
 
-.panel + .panel {
-  border-block-start: 1px solid var(--border-default);
+.words {
+  padding: var(--space-md) var(--space-md) 0;
+  position: relative;
+  z-index: 1;
 }
 
-.giftPanel {
-  align-items: start;
-  display: flex;
-  gap: var(--space-lg);
-  justify-content: space-between;
+/* A picture is always as wide as its plate and stands on its foot; the wall
+   goes on above it. So its objects keep their place at the right at any size,
+   and the words their half at the left. */
+.picture {
+  align-self: end;
+  block-size: auto;
+  inline-size: 100%;
+  mask-image: linear-gradient(to bottom, transparent, #000 22%);
 }
 
-.giftText {
-  min-inline-size: 0;
+.gift > * {
+  grid-area: 1 / 1;
+}
+
+.gift .words {
+  inline-size: 60cqi;
+  padding-block-end: var(--space-md);
+  padding-inline-end: 0;
+}
+
+/* A phone reads the long text over the whole width, then sees the box. */
+@media (max-width: 39.999rem) {
+  .plate:not(.gift) .picture {
+    aspect-ratio: 3 / 2;
+    margin-block-start: calc(-1 * var(--space-lg));
+    object-fit: cover;
+    object-position: 92% 50%;
+  }
 }
 
 .figure {
   font-family: var(--font-display);
-  font-size: var(--text-4xl);
+  font-size: var(--text-5xl);
   font-stretch: var(--font-stretch-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-tight);
-  line-height: 1;
+  line-height: 0.95;
 }
 
-.panelTitle {
+.plateTitle {
   font-size: var(--text-lg);
   font-weight: 600;
+  line-height: var(--leading-snug);
   margin-block-start: var(--space-sm);
+  text-wrap: balance;
 }
 
 .body {
   color: var(--ink-secondary);
   margin-block-start: var(--space-2xs);
-  max-inline-size: 44ch;
+  max-inline-size: 40ch;
   text-wrap: pretty;
 }
 
 .value {
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   margin-block-start: var(--space-sm);
 }
 
-.vial {
-  block-size: auto;
-  flex: none;
-  inline-size: clamp(5rem, 3.5rem + 6vw, 8rem);
+@media (min-width: 40rem) {
+  .plate {
+    min-block-size: 26rem;
+  }
+
+  .plate > * {
+    grid-area: 1 / 1;
+  }
+
+  .words,
+  .gift .words {
+    inline-size: 48cqi;
+    padding: var(--space-lg) 0 var(--space-lg) var(--space-lg);
+  }
 }
 
-@media (min-width: 60rem) {
-  .panels {
-    grid-template-columns: 1fr 1fr;
+/* A tablet stacks them: the gift's picture is taller than its plate, so it is
+   cropped to it instead. */
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  .gift {
+    block-size: 26rem;
   }
 
-  .panel {
-    padding-block: var(--space-xl);
+  .gift .picture {
+    block-size: 100%;
+    mask-image: none;
+    min-block-size: 0;
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .plates {
+    grid-template-columns: 6fr 5fr;
   }
 
-  .panel + .panel {
-    border-block-start: 0;
-    border-inline-start: 1px solid var(--border-default);
-    padding-inline-start: var(--space-xl);
+  .plate {
+    block-size: clamp(25rem, 31vw, 32rem);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .plates .body {
+    font-size: var(--text-sm);
+  }
+}
+
+@media (min-width: 80rem) {
+  .plates {
+    grid-template-columns: 7fr 5fr;
   }
 }
 
