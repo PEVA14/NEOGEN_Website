@@ -34,7 +34,12 @@ export function BenefitsStrip({ copy }: { copy: OfferCopy }) {
     { full: copy.strip.gift, short: copy.strip.giftShort },
   ];
   return (
-    <aside className={styles.strip} aria-label={copy.label} data-benefits="">
+    <aside
+      className={styles.strip}
+      aria-label={copy.label}
+      data-benefits=""
+      data-outside-checkout=""
+    >
       <ul className={styles.stripList}>
         {items.map((item) => (
           <li key={item.full} className={styles.stripItem}>

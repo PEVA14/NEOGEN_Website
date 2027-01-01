@@ -518,6 +518,21 @@ for (const file of walk(path.join(OUT, "static"), /\.js$/)) {
   }
 }
 
+/* ------------------------------------------- 7e. no `:has()` on the root
+ *
+ * `:root:has(…)`, `html:has(…)` or `body:has(…)` in ANY stylesheet makes Chrome
+ * restyle the whole document each time an element is added anywhere. A link's
+ * prefetch brings its page's CSS along, so one such rule in the checkout slows
+ * the homepage. See CONVENTIONS §4.
+ */
+const ROOT_HAS =
+  /(?<![\w.#-])(?::root|html|body)(?:\[[^\]]*\]|[.#][\w-]+|:(?!has\()[\w-]+(?:\([^()]*\))?)*:has\([^{]{0,80}/g;
+for (const file of walk(path.join(OUT, "static"), /\.css$/)) {
+  for (const m of readFileSync(file, "utf8").matchAll(ROOT_HAS)) {
+    fail("a root-level :has() is in a shipped stylesheet", `"${m[0]}" in ${file}`);
+  }
+}
+
 /* ------------------------------------------------------------- 8. canonicals
  *
  * A build that shipped with the fallback origin would publish canonical URLs

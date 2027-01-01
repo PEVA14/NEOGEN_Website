@@ -218,19 +218,6 @@
   color: var(--neogen-charcoal);
 }
 
-/*
- * IN A CHECKOUT there is one thing to do. The bar keeps the way home, the
- * language and the bag, gives up its navigation, and scrolls away with the
- * page so it never stands over a field.
- */
-:global(:root:has([data-checkout])) .header {
-  position: static;
-}
-
-:global(:root:has([data-checkout])) .nav {
-  display: none;
-}
-
 .bag:hover {
   opacity: 0.7;
 }

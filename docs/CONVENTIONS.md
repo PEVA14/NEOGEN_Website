@@ -90,6 +90,28 @@ either ground (`SpecTable`).
   (`lib/reducedMotion.ts`) at the moment it would move; nobody spells the
   media query again.
 
+### No `:has()` on the page's root
+
+Never write `:root:has(…)`, `html:has(…)` or `body:has(…)`, in any stylesheet.
+In Chrome, one such rule makes every element added to the page restyle the whole
+document (about 2,350 elements on the homepage). Next prefetches the CSS of the
+pages a screen links to, so a rule written for the checkout also slows the
+homepage. `check:output` fails the build if one ships.
+
+What to do instead:
+
+- **A page that changes the shell** (the checkout hides the navigation): the page
+  renders a small `<style>`, and the shell's parts carry a data attribute. It
+  leaves with the page.
+- **An open dialog that locks the page:** the component sets a data attribute on
+  `<html>` and removes it when it closes.
+- **A page that drives a shell animation** (the homepage's mark): the page sets
+  a custom property on `:root` and the shell's whole rule sits inside
+  `@container style(--property: value)`. Do not pass only the timeline: an
+  animation whose timeline arrives later stays frozen on its first frame.
+
+`:has()` on a component's own element is fine.
+
 ### The everyday motion system (permanent since 2026-10-05)
 
 Under the flagships, the whole site runs on one small vocabulary; its pieces

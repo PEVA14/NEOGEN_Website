@@ -62,7 +62,11 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
             </span>
           </Link>
 
-          <nav aria-label={dict.a11y.mainNavigation} className={styles.nav}>
+          <nav
+            aria-label={dict.a11y.mainNavigation}
+            className={styles.nav}
+            data-outside-checkout=""
+          >
             <ul className={styles.navList}>
               {primaryNav.map((item) => (
                 <li key={item.key}>

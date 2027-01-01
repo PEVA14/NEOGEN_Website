@@ -104,11 +104,11 @@
   /* The homepage header: the range the poster NEOGEN lands on (motion.css). */
   @media (min-width: 48rem) {
     @supports (animation-timeline: scroll()) {
-      :global(body:has([data-hero-condense]))
-        .mark[data-assemble="hero"]
-        :is(.hub, .node, .in, .out, .sat) {
-        animation-timeline: scroll(root);
-        animation-range: calc(14vh + var(--p0) * 26vh) calc(14vh + var(--p1) * 26vh);
+      @container style(--hero-lands: yes) {
+        .mark[data-assemble="hero"] :is(.hub, .node, .in, .out, .sat) {
+          animation-timeline: scroll(root);
+          animation-range: calc(14vh + var(--p0) * 26vh) calc(14vh + var(--p1) * 26vh);
+        }
       }
     }
   }
@@ -149,16 +149,18 @@
 
   @media (min-width: 48rem) {
     @supports (animation-timeline: scroll()) {
-      :global(body:has([data-hero-condense])) .mark[data-assemble="hero"] :is(.hub, .node) {
-        animation-name: mark-register;
-      }
+      @container style(--hero-lands: yes) {
+        .mark[data-assemble="hero"] :is(.hub, .node) {
+          animation-name: mark-register;
+        }
 
-      :global(body:has([data-hero-condense])) .mark[data-assemble="hero"] :is(.in, .out) {
-        animation-name: mark-reach;
-      }
+        .mark[data-assemble="hero"] :is(.in, .out) {
+          animation-name: mark-reach;
+        }
 
-      :global(body:has([data-hero-condense])) .mark[data-assemble="hero"] .sat {
-        animation-name: mark-tension;
+        .mark[data-assemble="hero"] .sat {
+          animation-name: mark-tension;
+        }
       }
     }
   }

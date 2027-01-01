@@ -5500,9 +5500,20 @@ Built on `explora/compra`; **design approved by the owner the same day**. Decisi
 - **Reviewing it:** `bash revision-compra/abrir.sh`, then http://localhost:3160. Mercado Pago and Skydropx are simulated there and nothing leaves the computer; its values are invented and the site never loads it. Before and after of 26 states: `node revision-compra/comparar.mjs`.
 - **Not tested:** Mercado Pago's real card fields (Preview with test credentials), Safari, a real phone. With JavaScript off altogether, `checkout/loading.tsx` leaves the page on its waiting screen, as before.
 
-## 8cj. Research, four prototypes and the chosen design (2026-12-31)
+## 8cj. The homepage, lighter (2026-12-31)
 
-On `explora/investigacion`. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I4 in `docs/redesign/DECISIONS.md`.
+The owner: "The homepage feels very laggy". Nothing changes in the design.
+
+- **The cause.** Six stylesheets had rules on the page's root with `:has()` (the checkout's shell, the homepage's mark, the gallery's dialog). In Chrome, each element added to the page then restyled all of it, about 2,350 elements. Next prefetches the CSS of linked pages, so the checkout's rules were active on the homepage.
+- **The fix.** The same results without `:has()` on the root: a `<style>` the checkout brings with it, `data-gallery-open` on `<html>`, and `--hero-lands` with a style query. The rule is in CONVENTIONS §4, and `check:output` now fails if one ships.
+- **Explora.** Its cuts are no longer inherited, so opening a panel restyles about 98 elements per frame instead of 161. The gain is small.
+- **Measured** in Chrome slowed four times, old and new builds alternated (two runs each). The evidence section: longest block 61–75 ms before, 24–38 after. The closing catalogue: 57–64 before, 14–15 after. Load: blocking time about 660 ms before, 550 after; largest picture at 1.23 s before, 1.12 after.
+- **Compared with the old build:** the homepage at 1440 and 390, every state of Explora, the header's mark (also after going back), the gallery's dialog, and the bag and checkout. Same positions and sizes. Not tried in Safari, Firefox or on a real phone.
+- **Merged with Research (2027-01-01).** Its header's two `html:has([data-joins-header])` rules are gone: the page says so with `--opens-dark` and a style query (CONVENTIONS §17d).
+
+## 8ck. Research, four prototypes and the chosen design (2026-12-31)
+
+Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I6 in `docs/redesign/DECISIONS.md`.
 
 - **The prototypes** are at `/investigacion.lab/{a,b,c,d}`, in folders of their own (`app/investigacion.lab`, `components/investigacion-lab`, `public/investigacion-lab`, `scripts/investigacion-lab`). They read the real registries. On the public site they answer 404.
 - **Reviewing them:** `bash revision-investigacion/abrir.sh`, then http://localhost:3142. `HUB=` and `SITIO=` choose other ports. Its captures are git-ignored: `node revision-investigacion/capturas.mjs`.
