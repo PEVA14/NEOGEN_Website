@@ -116,7 +116,7 @@ question a person would ask.
 
 | Page                        | What it does                                                                                                                                                                                                                                                                                                                                                                                               |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/ops`                      | Inicio: how many orders are at each stage, the first ones to work on, what else needs a look (sold-out products, unsent emails), what the site can really do ("Estado del sistema": payments, labels, refunds, emails, database, from `server/ops/status.ts`), how an order works in four steps, and a short glossary. Reads only. Sign-in lands here.                                                                                                                                                                                   |
+| `/ops`                      | Inicio: how many orders are at each stage, the first ones to work on, what else needs a look (sold-out products, unsent emails), what the site can really do ("Estado del sistema": payments, labels, refunds, emails, database, from `server/ops/status.ts`), how an order works in four steps, and a short glossary. Reads only. Sign-in lands here.                                                     |
 | `/ops/pedidos`              | Six daily views with counts (Necesitan tu ayuda, Por preparar, En preparación, Listos para enviar, Envíos en curso, Entregados); the other five under "Más". A selector on a phone. Each row: customer, items, number, age, destination, how far along it is and what to do. Search takes an order-number prefix or an exact email, and looks in every order.                                              |
 | `/ops/pedidos/[id]`         | The four steps and one "Qué hacer ahora" block with the main button. Then items (lots optional), shipping, payment, customer, summary and notes. Under "¿Necesitas hacer otra cosa?": step back, pause, refund without cancelling, cancel, external reference. Under "Registro": history, emails, held stock, technical payment detail. Every action states what it does to money, the customer and stock. |
 | `/ops/pedidos/[id]/empaque` | A printable packing slip: order number, recipient, and per line SKU, product, presentation, quantity and lots, with a tick box. It has no prices and no invented warehouse bins.                                                                                                                                                                                                                           |
@@ -681,10 +681,25 @@ payment still unresolved an hour after its attempt, it asks Mercado Pago to
 cancel it (`POST /v1/orders/{id}/cancel`, one idempotency key per attempt),
 then reads and applies the result. Only an accepted cancellation releases
 the stock: the attempt becomes "failed", the customer may pay again, and the
-money can no longer be taken late. If Mercado Pago refuses (the payment is
-already settling), nothing is released, the order keeps its stock and its
-"Pago atascado" flag, and the refusal is logged as `payment.expiry_refused`.
-If Mercado Pago cannot be reached, the next check tries again.
+money can no longer be taken late. If Mercado Pago cannot be reached, the
+next check tries again.
+
+**Mercado Pago refuses it for a card payment it is still processing** (seen in
+the sandbox on 2027-01-01; its documentation, "Reembolsos y cancelaciones",
+allows cancelling only in `action_required`). Nothing is released: the order
+keeps its stock and its "Pago atascado" flag until Mercado Pago approves or
+rejects the payment, and it cannot be cancelled in the console meanwhile. The
+refusal is logged as `payment.expiry_refused` with Mercado Pago's `code`, kept
+once in the order's history, and the console says so.
+
+**A refund Mercado Pago does not take.** A refusal (any 4xx that is not a
+repeat) leaves the order paid and the refund "No se completó", with Mercado
+Pago's code beside it, in the history and in the log (`refund.provider_error`).
+`http_422` means it answered 422 with no usable code. An outage (5xx, 408, 429,
+no answer) is kept as `provider_error`, and the console says it can be sent
+again: the refund keeps one idempotency key, so repeating it never pays twice.
+For a refusal that repeats, refund from Mercado Pago's own account; the order
+follows once Mercado Pago confirms it.
 
 **Timing.** The hour is a minimum. On Vercel Hobby the job runs once a day,
 so an abandoned payment's stock comes back at the next daily run, or sooner
@@ -768,20 +783,21 @@ for it to recur and read Vercel's logs within the hour.
 signal is one JSON line `{"neogen":{"signal":…,"severity":…,"context":…}}`).
 Context never carries a customer's name, email, address, token or secret.
 
-| Signal                                                                | Severity   | Means                                                                                        | Do                                                                                                                             |
-| --------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `payment.provider_error`                                              | warn/error | Mercado Pago did not answer or refused a request                                             | If repeated: Mercado Pago's status page; check credentials                                                                     |
-| `payment.webhook_unauthenticated`                                     | warn       | A notification failed its signature (answered 401)                                           | Many in a row: the webhook secret in Vercel does not match the account that charges (see LAUNCH_PLAN 1.3 for the test account) |
-| `payment.webhook_rejected`                                            | warn       | A payment answer was refused: wrong amount, another order's reference, or an earlier attempt | The order is in "Requiere atención"; reconcile in Mercado Pago's panel                                                         |
-| `payment.webhook_unsettled`                                           | warn       | A verified notification could not be applied yet (`provider_unreachable`)                    | Mercado Pago retries; if it persists, use "Consultar a Mercado Pago"                                                           |
-| `payment.not_persisted`                                               | error      | A payment answer could not be saved                                                          | Check the database (`/api/health`); the reconcile repairs it once it is back                                                   |
-| `payment.expired` / `payment.expiry_refused`                          | info/warn  | D12: an hour-old payment was cancelled / Mercado Pago refused to cancel                      | Refused: the order stays in "Requiere atención"; reconcile in Mercado Pago's panel                                             |
-| `inventory.short` / `inventory.hold_failed` / `inventory.sync_failed` | warn       | Stock could not be held, or the store could not be read                                      | The order is flagged "Faltaron existencias"; recount in `/ops/inventario`                                                      |
-| `notification.send_failed` / `notification.enqueue_failed`            | warn       | An email could not be sent or queued                                                         | `/ops/mensajes`; retries are automatic, a permanent failure stays visible there                                                |
-| `persistence.conflict`                                                | warn       | Two writes raced on one order                                                                | Usually harmless (one won); repeated on one order: look at it                                                                  |
-| `ops.login_failed` / `ops.login_locked`                               | warn       | Console sign-in failures / a locked account                                                  | Unexpected names or volume: rotate `OPS_SESSION_SECRET` and passwords                                                          |
-| `security.rate_limit_unavailable`                                     | error      | The shared rate limiter is down; limits fall back                                            | Check the database                                                                                                             |
-| `security.csp_violation`                                              | warn       | The browser blocked a resource                                                               | A new third-party host needs adding to the CSP, or something injected                                                          |
+| Signal                                                                | Severity   | Means                                                                                                  | Do                                                                                                                             |
+| --------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `payment.provider_error`                                              | warn/error | Mercado Pago did not answer or refused a request                                                       | If repeated: Mercado Pago's status page; check credentials                                                                     |
+| `payment.webhook_unauthenticated`                                     | warn       | A notification failed its signature (answered 401)                                                     | Many in a row: the webhook secret in Vercel does not match the account that charges (see LAUNCH_PLAN 1.3 for the test account) |
+| `payment.webhook_rejected`                                            | warn       | A payment answer was refused: wrong amount, another order's reference, or an earlier attempt           | The order is in "Requiere atención"; reconcile in Mercado Pago's panel                                                         |
+| `payment.webhook_unsettled`                                           | warn       | A verified notification could not be applied yet (`provider_unreachable`)                              | Mercado Pago retries; if it persists, use "Consultar a Mercado Pago"                                                           |
+| `payment.not_persisted`                                               | error      | A payment answer could not be saved                                                                    | Check the database (`/api/health`); the reconcile repairs it once it is back                                                   |
+| `payment.expired` / `payment.expiry_refused`                          | info/warn  | D12: an hour-old payment was cancelled / Mercado Pago refused to cancel it (`code`)                    | Refused: wait for its answer; the order stays in "Requiere atención" and "Consultar a Mercado Pago" asks again                 |
+| `refund.provider_error`                                               | warn       | A refund did not go through: `provider_error` is an outage, any other `code` is Mercado Pago's refusal | Outage: send it again. Refusal: refund from Mercado Pago's account (§9a)                                                       |
+| `inventory.short` / `inventory.hold_failed` / `inventory.sync_failed` | warn       | Stock could not be held, or the store could not be read                                                | The order is flagged "Faltaron existencias"; recount in `/ops/inventario`                                                      |
+| `notification.send_failed` / `notification.enqueue_failed`            | warn       | An email could not be sent or queued                                                                   | `/ops/mensajes`; retries are automatic, a permanent failure stays visible there                                                |
+| `persistence.conflict`                                                | warn       | Two writes raced on one order                                                                          | Usually harmless (one won); repeated on one order: look at it                                                                  |
+| `ops.login_failed` / `ops.login_locked`                               | warn       | Console sign-in failures / a locked account                                                            | Unexpected names or volume: rotate `OPS_SESSION_SECRET` and passwords                                                          |
+| `security.rate_limit_unavailable`                                     | error      | The shared rate limiter is down; limits fall back                                                      | Check the database                                                                                                             |
+| `security.csp_violation`                                              | warn       | The browser blocked a resource                                                                         | A new third-party host needs adding to the CSP, or something injected                                                          |
 
 **When to add a tool.** If an incident is missed because it happened more
 than an hour before anyone looked, add a log drain or an error service as a

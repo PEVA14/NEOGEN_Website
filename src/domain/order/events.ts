@@ -365,6 +365,41 @@ export function paymentExpired(order: Order, now: string): boolean {
   return Date.parse(now) - Date.parse(last.at) >= PAYMENT_EXPIRY_MS;
 }
 
+/** Did the provider refuse to cancel the payment now in flight? */
+export function cancelRefused(order: Order): boolean {
+  return order.events.some(
+    (e) =>
+      e.kind === "payment_cancel_refused" && e.ref !== undefined && e.ref === order.providerRef,
+  );
+}
+
+/**
+ * THE PROVIDER WOULD NOT CANCEL AN OVERDUE PAYMENT — kept in the history once
+ * per payment, or null when there is nothing new to say (the daily check would
+ * otherwise repeat it every day).
+ *
+ * `updatedAt` is left alone on purpose: nothing about the payment moved, and
+ * the `payment_stalled` flag measures from it. Touching it would hide the
+ * order from the people who have to watch it.
+ */
+export function noteCancelRefused(order: Order, code: string, at: string): Order | null {
+  if (order.providerRef === null || cancelRefused(order)) return null;
+  return {
+    ...order,
+    events: append(order, {
+      at,
+      kind: "payment_cancel_refused",
+      providerEventId: null,
+      from: null,
+      to: null,
+      note: code.slice(0, 60),
+      axis: "payment",
+      source: "provider",
+      ref: order.providerRef,
+    }),
+  };
+}
+
 export function recoverStalledAttempt(order: Order, now: string): Order | null {
   if (order.state !== "payment_processing" || order.providerRef !== null) return null;
   const last = order.attempts.at(-1);

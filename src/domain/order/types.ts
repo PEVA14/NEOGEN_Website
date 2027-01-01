@@ -419,6 +419,8 @@ export type OrderEventKind =
   /** A payment attempt left NEOGEN, and what came back. */
   | "payment_submitted"
   | "payment_answered"
+  /** The provider would not cancel an overdue payment. `note` is its code. */
+  | "payment_cancel_refused"
   | "status_changed"
   /* ---- operations (fulfilment, shipment, money back, notes) ---------- */
   | "fulfilment_changed"

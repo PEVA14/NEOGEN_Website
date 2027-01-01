@@ -44,7 +44,7 @@ import { refundsSwitchedOn } from "@/server/payments";
 import { inventoryStore, notificationOutbox, orderRepository } from "@/server/persistence";
 import { shippingProviderById } from "@/shipping";
 
-import { age, dateTime, money, OPS } from "../../copy";
+import { age, dateTime, money, OPS, refundError } from "../../copy";
 import {
   exceptionLabel,
   lifecycle,
@@ -1193,7 +1193,7 @@ export default async function OrderPage({
                     <span className={styles.muted}>
                       {OPS.refundReasons[r.reason]} · {dateTime.format(new Date(r.requestedAt))}
                       {r.requestedBy ? ` · ${r.requestedBy}` : ""}
-                      {r.error ? ` · error ${r.error}` : ""}
+                      {r.error ? ` · ${refundError(r.error)}` : ""}
                     </span>
                   </li>
                 ))}

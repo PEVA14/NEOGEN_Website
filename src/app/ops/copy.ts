@@ -101,9 +101,25 @@ export const OPS = {
   refund: {
     requested: "Falta enviarlo",
     submitted: "Enviado a Mercado Pago",
-    failed: "Mercado Pago lo rechazó",
+    failed: "No se completó",
     confirmed: "Dinero devuelto",
   } satisfies Record<RefundStatus, string>,
+
+  /*
+   * Why Mercado Pago did not take a refund, by its own code. The four from
+   * `payment_not_refundable` on are documented for its Point and QR products;
+   * a code not listed here is shown as it came (`refundError`).
+   */
+  refundErrors: {
+    declined: "no lo aceptó",
+    provider_error: "falló o no respondió",
+    cannot_refund_order: "este pago no se puede reembolsar",
+    payment_not_refundable: "este pago no se puede reembolsar",
+    order_payment_not_yet_enabled_for_refund:
+      "este pago todavía no se puede reembolsar; inténtalo más tarde",
+    amount_not_refundable: "ese monto no se puede reembolsar",
+    max_refunds_exceeded: "este pago ya llegó a su límite de reembolsos",
+  } as Record<string, string>,
 
   refundReasons: {
     order_cancelled: "Pedido cancelado",
@@ -224,7 +240,10 @@ export const OPS = {
     no_provider: "Este pedido no tiene un pago de Mercado Pago que se pueda reembolsar aquí.",
     live_refunds_disabled:
       "No se devolvió nada: los reembolsos reales están apagados en este sitio. Hazlo desde Mercado Pago y el pedido se actualizará solo.",
-    provider_refused: "Mercado Pago rechazó el reembolso. Puedes intentarlo de nuevo.",
+    provider_refused:
+      "Mercado Pago no aceptó el reembolso y no se devolvió nada. El motivo está en Pago.",
+    provider_unavailable:
+      "Mercado Pago falló o no respondió. Puedes enviar el reembolso otra vez: repetirlo no lo duplica.",
     confirm_required: "Marca la casilla de confirmación para continuar.",
     untracked: "Ese producto aún no se ha contado. Registra primero cuántas unidades hay.",
     below_reserved: "No se guardó: quedarían menos unidades que las ya apartadas para pedidos.",
@@ -248,6 +267,8 @@ export const OPS = {
       "El intento nunca llegó a Mercado Pago: se cerró como fallido y el producto volvió a estar disponible.",
     reconcile_expired:
       "El pago llevaba más de una hora sin resolverse: se canceló y el producto volvió a estar disponible. El cliente puede volver a pagar.",
+    reconcile_refused:
+      "El pago sigue en proceso y Mercado Pago no permite cancelarlo todavía. No cambió nada: vuelve a consultarlo más tarde.",
     reconcile_unreachable: "No se pudo consultar a Mercado Pago. Inténtalo más tarde.",
     reconcile_failed: "Mercado Pago respondió, pero no se pudo guardar. Inténtalo de nuevo.",
     reconcile_skipped: "Este pago ya no está en curso.",
@@ -296,6 +317,7 @@ export const OPS = {
     payment_event_rejected: "Aviso de pago no aplicado",
     payment_submitted: "Intento de pago",
     payment_answered: "Respuesta de Mercado Pago",
+    payment_cancel_refused: "Mercado Pago no permitió cancelar el pago",
     status_changed: "El pago cambió",
     fulfilment_changed: "Preparación",
     lot_assigned: "Lote asignado",
@@ -309,7 +331,7 @@ export const OPS = {
     delivery_corrected: "Datos de entrega corregidos",
     refund_requested: "Reembolso solicitado",
     refund_submitted: "Reembolso enviado",
-    refund_failed: "Reembolso rechazado",
+    refund_failed: "Reembolso no completado",
     refund_confirmed: "Reembolso confirmado",
     inventory_short: "Faltó producto",
     note_added: "Nota interna",
@@ -603,9 +625,17 @@ export const NOT_DONE: ReadonlySet<string> = new Set([
   "label_cancel_refused",
   "label_cancel_unreachable",
   "label_cancel_skipped",
+  "reconcile_refused",
   "reconcile_unreachable",
   "reconcile_failed",
 ]);
+
+/** Why a refund failed, in words, with Mercado Pago's code for whoever has to ask them. */
+export function refundError(code: string): string {
+  const known = OPS.refundErrors[code];
+  if (code === "provider_error" || code === "declined") return `Mercado Pago ${known}`;
+  return known ? `${known} (código: ${code})` : `Mercado Pago no lo aceptó (código: ${code})`;
+}
 
 /** "hace 3 h", "hace 2 d" — order age at a glance. */
 export function age(iso: string, now: number): string {

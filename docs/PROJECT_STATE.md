@@ -5570,3 +5570,25 @@ waits for Skydropx's live rates (up to 20 s).
   head start, 4 s after 5 s of typing, immediate after 10 s. Not yet measured
   against Skydropx.
 - The privacy text says these four facts are sent while the address is typed.
+
+## 8cr. Why Mercado Pago said no (2027-01-01)
+
+The rehearsal met two refusals the panel could not explain: a refund answered
+422, twice, and a cancellation of a card payment still being processed.
+Approved by the owner; on `lanzamiento/politicas`.
+
+- **The code is kept.** Mercado Pago's own error code, or `http_<status>`,
+  goes to the log, the order's history and the refund. Only something shaped
+  like a code is stored, never its message.
+- **A refusal is not an outage.** Any 4xx that is not a repeat is a refusal;
+  5xx, 408, 429 or no answer is an outage, and only that invites a retry.
+- **The panel says it.** A stuck payment now reads that Mercado Pago is still
+  processing it and that it cannot be cancelled meanwhile. Noting the refusal
+  leaves `updatedAt` alone, so the order stays under "Necesita tu ayuda".
+- **Unchanged:** when a refund is sent, its amount and its idempotency key.
+- **Not known yet:** why the refund of `NG-MXWWIUM2-J9Y` was refused. Repeat it
+  on staging with this change (`REHEARSAL.md`, case D).
+- **When `panel/anuncios` is merged:** it edits the same places.
+  `inquirePayment` / `reconcileOrder` keep the `refused` outcome, its
+  "Cancelar el pago pendiente" needs a `payment_cancel_refused` message, and
+  its `refundErrors` gives way to `refundError`, or the code is hidden again.

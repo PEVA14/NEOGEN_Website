@@ -62,3 +62,27 @@ of 2026-12-31, two orders on `52e61c7` covered what had changed:
 **Restore drill, 2027-01-01: passed.** A Neon branch of `staging` as it was at
 02:04 (Mexico City) gave back 23 orders. Every one opened, `NG-MYCP9JJR-4BH`
 (01:57) was there and `NG-MYCPKZ5Z-ACW` (02:06) was not.
+
+### What is left (E2)
+
+The round of 2026-12-21 covered the panel as it was. The checkout and the
+panel's refund, label and address paths changed on 2026-12-31 and 2027-01-01
+(`PROJECT_STATE.md` §8cl, §8cn), so these are still to do on `cdd0b08` or later:
+
+- [x] **A.** Order 2's missing half: promotions box **not** ticked, in Spanish. Passed on `NG-MYCPKZ5Z-ACW`: "Aceptó" lists the Terms and research use, no promotions.
+- [ ] **A2.** The wait after the address since `22a8172` (§8cn), not yet measured against Skydropx. It needs the address step of a new checkout, not a payment.
+- [x] **B.** Passed on `NG-MYCP9JJR-4BH`, an existing order: street number corrected in `/ops`, Skydropx's sandbox confirmed the old label cancelled (`3160827165`), and a new one was quoted and bought (`2523421320`). The history names the field changed and who did it.
+- [x] **C.** Order 5, passed on the same order after B: cancelled, $2,816 refunded and confirmed by Mercado Pago, both emails sent (cancellation and refund). By design the label is a separate step: the panel asked for it under "Necesita tu ayuda", and it then read "Cancelado" with nothing pending.
+- [ ] **C2.** Stock coming back after a cancellation, on a counted product. Order 5's products were not counted.
+- [ ] **D.** A refund **without** cancelling: the label is marked for cancellation and the order stays in "Necesitan tu ayuda". **Blocked:** on `NG-MXWWIUM2-J9Y` (paid 2026-12-21, $4,244) Mercado Pago answered 422 to the refund, twice; the refund of the same day's order (case C) answered 201. The reason is unknown: the adapter reads the error's code only on a 409, so neither the log nor the panel has it, and the panel invites a retry that failed the same way. The order is still paid and its label live. The code is now kept and shown (`OPERATIONS.md` §9a): once that change is on staging, send this refund once more and read the code under "Pago".
+- [ ] **E.** Order 6: one order followed to delivered, with the shipping email.
+- [ ] **F.** Order 7: "Agotado" with stock at zero, then put the count back.
+- [ ] **G.** Order 8: the lookup with a wrong email.
+- [x] **H.** `NG-MYCPKZ5Z-ACW` (`CONT`): **does not close.** "Consultar a Mercado Pago", pressed twice two hours later, asked for the cancellation and Mercado Pago refused it (`payment.expiry_refused`). Its documentation allows cancelling only in `action_required`; this order is `processing` / `in_process` there (answer 409). Nothing was lost: no charge, no change to the order. See `LAUNCH_PLAN.md` D12.
+
+**Seen on the way, 2027-01-01.** One `security.rate_limit_unavailable` (rule
+`ops-login`) on Preview at 03:54, the panel's first sign-in after a pause. It
+came 5.0 s after the request began to use the database, which is the
+connection limit in `server/db/postgres.ts`. Likely cause, not proved: Neon was
+waking from its pause. Sign-in worked; only that attempt went uncounted. To
+settle before launch with Neon's plan (`LAUNCH_PLAN.md` C6).
