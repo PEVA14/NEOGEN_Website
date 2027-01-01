@@ -85,8 +85,10 @@ export function ProductLine({
         {items.map((item, i) => (
           <li key={item.slug} className={styles.item}>
             {/* Every letter lies under every vial: one layer, whichever cell. */}
-            <span className={styles.letter} data-line-letter="" aria-hidden="true">
-              <BrandLetter index={i} lettering={lettering} />
+            <span className={styles.rail} data-line-rail="" aria-hidden="true">
+              <span className={styles.letter} data-line-letter="">
+                <BrandLetter index={i} lettering={lettering} />
+              </span>
             </span>
             <LineVial item={item} />
           </li>

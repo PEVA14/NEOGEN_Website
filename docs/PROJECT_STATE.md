@@ -5572,3 +5572,23 @@ waits for Skydropx's live rates (up to 20 s).
   head start, 4 s after 5 s of typing, immediate after 10 s. Not yet measured
   against Skydropx.
 - The privacy text says these four facts are sent while the address is typed.
+
+## 8co. The homepage's first visit on a phone (2027-01-01)
+
+The owner: "En el cel se laggeo un poco". Nothing changes in how it looks.
+
+- **The cause.** On a first visit Safari compiled the live vial's shader programs on the main thread, in three pieces: the reflection map, the first draw at the hero, and again at GLOW. It keeps them afterwards, so a second visit hardly showed it, and Chrome never did.
+- **The fix.**
+  - `compileScene` waits for every program, not only each material's last one. It also compiles the glass's far side, which three made at the first draw.
+  - The reflection map's programs are compiled before it is drawn (`prepareReflections`).
+  - Every homepage stage has the same lights, GLOW's at zero elsewhere. The number of lights is part of every program, so GLOW used to compile a whole set of its own.
+  - On a touch screen the 3D starts, and first draws, after a second with no scroll and no touch (`whenReaderRests`). The stage's photograph stands there meanwhile.
+- **Measured** in Safari on an iPhone 17 simulator, iOS 26.3, shader cache emptied before each run, the page scrolling itself with pauses. Before: freezes of about 1.2–1.6 s on opening, 0.5 s at the first scroll and 0.4–0.6 s at GLOW. After: none over 0.13 s with short pauses; one of 0.34 s, the first draw, with long ones. A simulator exaggerates the times.
+- **Checked:** the live vial still takes over from its photograph in the four stages, at 390 and 1440, and its GPU cost is the same. On the owner's phone: better, "lo demás creo que es lag normal".
+
+**The letters** (same day; the owner: "las letras de NEOGEN que bajan se traban mucho").
+
+- **The cause.** `HeroHandoff` cancelled the scroll by script, letter by letter. A phone scrolls without waiting for script, so each letter went up with the page and came back a frame later. And Safari's bar, hiding on the first scroll, made the hero 40 px taller over some ten frames, each a layout of the whole page.
+- **The fix, below 48rem only.** The browser holds both copies of each letter (`position: sticky`); script only sizes, inks and nudges them sideways. The hero is measured in `svh`, so the bar no longer changes it. Wider screens run the old code.
+- **What looks different.** The opening and the landed letters are the same. In between, the letters stand still instead of rising and falling, GEN waits for its own row and so lands after NEO, and with the bar hidden the hero is 40 px shorter.
+- **Measured** in the same simulator, the same slow drag, one letter's edge read from the screen recording for about a second: 15 reversals and jumps of up to 10 px before, none after. **The letters' fix is not yet tried on a real phone.**

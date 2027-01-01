@@ -23,6 +23,8 @@ function listen(): void {
   if (listening) return;
   listening = true;
   lastY = window.scrollY;
+  // A reader who has only just arrived is not still yet.
+  lastInput = performance.now();
   window.addEventListener(
     "scroll",
     () => {
@@ -90,6 +92,17 @@ export function whenStill(callback: () => void, ms = 1000): () => void {
   return () => {
     if (handle) window.clearTimeout(handle);
   };
+}
+
+/**
+ * When the homepage's 3D may do something heavy: between scrolls with a mouse;
+ * on a touch screen, after a second with no scroll and no touch. A phone does
+ * the same work several times slower, and a reader's thumb is rarely away for
+ * 200 ms before the next swipe.
+ */
+export function whenReaderRests(callback: () => void): () => void {
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  return touch ? whenStill(callback) : whenScrollQuiet(callback);
 }
 
 /** No scroll event for this long, and the page has stopped. */
