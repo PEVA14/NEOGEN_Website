@@ -1317,3 +1317,40 @@ a.revealRow {
     grid-column: 1 / -1;
   }
 }
+
+/* --- Store variant: five across ---------------------------------------------
+ *
+ * A laptop's catalogue sets five cards in a row (`CatalogBrowser.module.css`).
+ * In that narrower card a sentence takes up to two more lines, rather than
+ * ending in an ellipsis, and the strengths stand closer, so all of them show.
+ */
+@media (min-width: 80rem) {
+  @container (min-width: 13rem) and (max-width: 17rem) {
+    .card[data-variant="store"] .studied,
+    .card[data-variant="store"] .body [data-variant="card"] > :last-child {
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
+    }
+  }
+
+  @container (min-width: 26rem) and (max-width: 36rem) {
+    .card[data-variant="store"][data-scene="wide"] .body [data-variant="card"] > :last-child {
+      -webkit-line-clamp: 6;
+      line-clamp: 6;
+    }
+  }
+}
+
+@media (min-width: 80rem) and (pointer: fine) {
+  @container (max-width: 15rem) {
+    .strengths {
+      --slot: 0.3125rem;
+    }
+  }
+
+  @container (min-width: 26rem) and (max-width: 30rem) {
+    .strengths {
+      --slot: 0.34375rem;
+    }
+  }
+}

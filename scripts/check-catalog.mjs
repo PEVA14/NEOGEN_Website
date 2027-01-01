@@ -868,7 +868,7 @@ for (const [query, strength, named] of [
      was not. Now its width gives: every sort, at every column count. */
   const check = (ok, message, detail = "") => ok || fail(message, detail);
   const wideOnes = [0, 2, 3, 6, 7, 11, 14];
-  for (const columns of [2, 3, 4]) {
+  for (const columns of [2, 3, 4, 5]) {
     for (let shift = 0; shift < 12; shift += 1) {
       const items = Array.from({ length: 24 }, (_, i) => (i + shift) % 24);
       const widths = spans(items, (n) => wideOnes.includes(n), columns);

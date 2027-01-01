@@ -199,9 +199,10 @@ export function CatalogBrowser({
      secondary filters wait in a panel of their own. */
   const store = variant === "store";
   const [panelHidden, setPanelHidden] = useState(store);
-  const four = useMediaQuery("(min-width: 80rem)", true);
+  const large = useMediaQuery("(min-width: 80rem)", true);
   const three = useMediaQuery("(min-width: 40rem)", true);
-  const columns = four ? 4 : three ? 3 : 2;
+  /* As the stylesheet sets them: the open filters take the fifth. */
+  const columns = large ? (panelHidden ? 5 : 4) : three ? 3 : 2;
 
   const results = useMemo(() => applyFilters(products, filters), [products, filters]);
   /* The order is the reader's; only a signature card's width may give. */

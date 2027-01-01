@@ -778,9 +778,9 @@
 
 /* --- Store variant: a shelf, not a gallery --------------------------------
  *
- * Four products across beside the filters on a laptop, five with the filters
- * put away, and a tighter gutter: density comes from more products on screen,
- * not from smaller type.
+ * Five products across on a laptop, four beside the open filters, and a
+ * tighter gutter: density comes from more products on screen, not from smaller
+ * type. `CatalogBrowser` counts the same columns to keep every row full.
  */
 @media (min-width: 64rem) {
   .browser[data-variant="store"] .layout {
@@ -815,7 +815,7 @@
   }
 
   .browser[data-variant="store"] .layout[data-panel="hidden"] .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
