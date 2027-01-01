@@ -317,10 +317,16 @@
     min-block-size: calc(36vw + 7.5rem);
     max-block-size: 62.5vw;
 
-    --c1: calc(100 - (100 - var(--p1)) * var(--open));
-    --c2: calc(100 - (100 - var(--p2)) * var(--open));
-    --c3: calc(100 - (100 - var(--p3)) * var(--open));
-    --c4: calc(100 - (100 - var(--p4)) * var(--open));
+    /*
+     * While the section scrolls in, the four panels come from the right as one
+     * piece, each at its own width: squeezed, their words wrapped again at every
+     * step of the scroll.
+     */
+    --away: calc((100 - var(--p1)) * (1 - var(--open)));
+    --c1: calc(var(--p1) + var(--away));
+    --c2: calc(var(--p2) + var(--away));
+    --c3: calc(var(--p3) + var(--away));
+    --c4: calc(var(--p4) + var(--away));
     transition:
       --p1 850ms var(--ease-out),
       --p2 850ms var(--ease-out),
@@ -358,6 +364,11 @@
 
   .light[data-light="products"] {
     clip-path: inset(0 calc(100% - var(--c1) * 1%) 0 0);
+  }
+
+  /* On the page itself: its shadow is gone before the picture ends. */
+  .light[data-light="products"] img {
+    mask-image: linear-gradient(to top, transparent, #000 16%);
   }
 
   .light[data-light="research"] {
@@ -408,40 +419,40 @@
 
   .pane[data-pane="worlds"] {
     --from: var(--c4);
-    --to: 100;
+    --to: calc(100 + var(--away));
 
     padding: 0;
   }
 
-  .stage:has([data-pane="products"]:is(:hover, :focus-within)) {
+  .stage:is([data-open="products"], :has([data-pane="products"]:focus-within)) {
     --p1: 38;
     --p2: 54;
     --p3: 70;
     --p4: 85;
   }
 
-  .stage:has([data-pane="research"]:is(:hover, :focus-within)) {
+  .stage:is([data-open="research"], :has([data-pane="research"]:focus-within)) {
     --p1: 12;
     --p2: 54;
     --p3: 70;
     --p4: 85;
   }
 
-  .stage:has([data-pane="search"]:is(:hover, :focus-within)) {
+  .stage:is([data-open="search"], :has([data-pane="search"]:focus-within)) {
     --p1: 12;
     --p2: 26;
     --p3: 70;
     --p4: 85;
   }
 
-  .stage:has([data-pane="areas"]:is(:hover, :focus-within)) {
+  .stage:is([data-open="areas"], :has([data-pane="areas"]:focus-within)) {
     --p1: 12;
     --p2: 26;
     --p3: 42;
     --p4: 85;
   }
 
-  .stage:has([data-pane="worlds"]:is(:hover, :focus-within)) {
+  .stage:is([data-open="worlds"], :has([data-pane="worlds"]:focus-within)) {
     --p1: 12;
     --p2: 26;
     --p3: 42;
@@ -479,7 +490,9 @@
     margin-block-start: 0.35rem;
   }
 
-  .pane:is(:hover, :focus-within) .more {
+  .stage[data-open="products"] [data-pane="products"] .more,
+  .stage[data-open="research"] [data-pane="research"] .more,
+  .pane:focus-within .more {
     opacity: 1;
     transition: opacity 450ms 300ms var(--ease-standard);
   }
@@ -498,7 +511,13 @@
   .label {
     --most: max(27rem, 21cqi);
 
-    padding-block-end: 2cqh;
+    padding-block: 3.5rem 2cqh;
+  }
+
+  /* Room for four rows, and the same above: the field stays put however they wrap. */
+  .label p {
+    align-content: flex-start;
+    min-block-size: 7rem;
   }
 
   .pane .areas {
@@ -517,15 +536,10 @@
     transition: opacity 300ms var(--ease-standard);
   }
 
-  .stage:has(:is([data-pane="areas"], [data-pane="worlds"]):is(:hover, :focus-within)) .label,
-  .stage:has(
-      :is(
-        [data-pane="research"],
-        [data-pane="search"],
-        [data-pane="areas"],
-        [data-pane="worlds"]
-      ):is(:hover, :focus-within)
-    )
+  .stage:is([data-open="areas"], [data-open="worlds"]) .label,
+  .stage:has(:is([data-pane="areas"], [data-pane="worlds"]):focus-within) .label,
+  .stage[data-open]:not([data-open="products"]) [data-pane="products"] .foot span,
+  .stage:has([data-pane]:not([data-pane="products"]):focus-within)
     [data-pane="products"]
     .foot
     span {

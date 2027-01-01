@@ -5473,3 +5473,11 @@ The owner: "rediseñar toda la parte de debajo de la vista de cada producto… p
 - **Keep looking** (`product/MoreInArea`) is the catalogue's own cards: the next four of the area A to Z, and the area's door with its count. A flagship shows its two siblings. The A to Z text directory and the list of laboratory materials are no longer on the page.
 - **`ProductCard`** shows the picture of the chosen strength wherever it is given `faces`, not only where the vial travels.
 - **Unused, kept:** `PresentationTable`, `SpecTable`, `ShippingFacts`, `CatalogueDirectory`, `FlagshipShop` and `server/storefront`'s `shopProducts`.
+
+## 8cg. Explora: Productos on the page's white, and panels that wait for the pointer (2026-12-31)
+
+The owner: "que el fondo sea el mismo blanco de la página para que sea seamless", and the panels felt odd "cuando haces scroll dependiendo de la ubicación del mouse". Built on `noche/2026-12-31`; waiting for their approval.
+
+- **The picture.** `explora.py --scene poly --light page` is photographed with the vial and without it (`--bare`); `scripts/photo/page-light.mjs` divides one by the other and leaves the vial and its shadow on a transparent ground. Same camera as the other six lights, so the cuts still meet. Exported as `poly-page-v1` and `poly-page-tall-v1`.
+- **The pointer.** `:hover` opened whatever scrolled under a still mouse. `explora/PolyptychStage` sets `data-open` from real pointer movements on a page at rest; a scroll leaves the panels as they are. The keyboard still opens them by `:focus-within`, in CSS.
+- **The entrance.** The panels slide in as one piece at their final width. Before, they arrived squeezed and their words wrapped again at every step.

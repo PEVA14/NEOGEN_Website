@@ -4,7 +4,7 @@
  * of the set's faces. File names carry a version: the image optimizer caches by
  * URL, so a new picture needs a new name.
  *
- *   node scripts/photo/export-explora.mjs
+ *   node scripts/photo/export-explora.mjs [name]   only the pictures whose name starts so
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -38,7 +38,7 @@ const write = async (from, name, width, crop) => {
 };
 
 const jobs = [];
-for (const light of ["sun", "night", "paper", "clay", "reta", "glow", "ghk"]) {
+for (const light of ["page", "sun", "night", "paper", "clay", "reta", "glow", "ghk"]) {
   jobs.push([`poly-${light}`, `poly-${light}`, 2600]);
   jobs.push([`poly-${light}-tall`, `poly-${light}-tall`, 1700]);
 }
@@ -55,7 +55,9 @@ jobs.push(
   ["quarry", "window-shelf", 1400, [0, 0.17, 0.3, 0.5]],
   ["quarry", "window-three", 1400, [0.72, 0.36, 0.28, 0.62]],
 );
-for (const job of jobs) await write(...job);
+const only = process.argv[2] ?? "";
+for (const job of jobs) if (job[1].startsWith(only)) await write(...job);
+if (only) process.exit();
 
 const rects = (file) => {
   const at = path.join(FROM, `${file}.json`);

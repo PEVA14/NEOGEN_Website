@@ -1,7 +1,7 @@
 """
 THE THREE NEW "EXPLORA NEOGEN" SETS (2026-12-31). Provisional labels.
 
-  poly    one vial lying across the window, photographed seven times in seven
+  poly    one vial lying across the window, photographed eight times in eight
           lights by one fixed camera: cut between them anywhere, the vial goes on
   quarry  the five doors as real blocks of stone and pigment, seen square on, so
           the page can set its type on their faces
@@ -11,7 +11,7 @@ THE THREE NEW "EXPLORA NEOGEN" SETS (2026-12-31). Provisional labels.
   insignia|espejo`): groups and compositions with the catalogue's own labels.
 
   Blender -b --factory-startup --python-exit-code 1 -P explora.py -- --scene poly --light sun \
-      --assets <repo> --labels <dir with blank.png> --out x.png [--tall] [--width n] [--n samples] [--lamp k]
+      --assets <repo> --labels <dir with blank.png> --out x.png [--tall] [--bare] [--width n] [--n samples] [--lamp k]
 """
 import json, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,6 +55,7 @@ def poly():
     light = arg("--light")
     walls = {
         "sun": surface("Lime", (0.74, 0.635, 0.49), 0.92, 0.16, 1.3, clouds=0.06),
+        "page": vial.plain("Page", (0.80, 0.798, 0.792), 1),  # the site's own white: `page-light.mjs` takes the wall out
         "night": surface("Night", (0.020, 0.022, 0.028), 0.7, 0.08, 1.6, clouds=0.1),
         "paper": surface("Paper", (0.80, 0.795, 0.78), 0.9, 0.03, 10),
         "clay": surface("Clay", (0.58, 0.53, 0.45), 0.92, 0.12, 1.4, clouds=0.05),
@@ -70,11 +71,13 @@ def poly():
     if light == "clay":   # a colour chart under the vial, where this light's panel is
         z1, z0 = 4.065 - 0.62 * 4.25, 4.065 - 0.81 * 4.25; step = (z1 - z0) / 8
         for k, colour in enumerate(AREAS): block("Chart", (0, y - 0.012, z1 - step * (k + .5)), (9, 0.024, step - 0.012), pigment("Pigment", colour), 0.004)
-    who = {"sun": "semaglutide--10-mg", "paper": "clean", "clay": "clean"}.get(light, "blank")
-    pose(who, (0, 0, 0), 0, contents="blue" if light == "ghk" else "liquid", seed=4)
+    who = {"sun": "semaglutide--10-mg", "page": "semaglutide--10-mg", "paper": "clean", "clay": "clean"}.get(light, "blank")
+    if "--bare" not in sys.argv: pose(who, (0, 0, 0), 0, contents="blue" if light == "ghk" else "liquid", seed=4)
     V = (0, 0, 1.9)
     if light == "sun":
         sun(Vector((-0.52, 0.62, -0.58)), 6.4, (1, 0.86, 0.67), 0.8); softbox("Sky", (4, -18, 8), V, (14, 12), 4.2, (0.95, 0.97, 1)); room(0.28, (0.96, 0.97, 1))
+    elif light == "page":  # the same sun, higher and softer: its shadow ends inside the picture
+        sun(Vector((-0.40, 0.84, -0.44)), 3.6, (1, 0.975, 0.94), 7); softbox("Sky", (4, -18, 8), V, (14, 12), 5.2, (0.98, 0.99, 1)); room(0.34, (0.98, 0.99, 1))
     elif light == "night":
         softbox("Edge", (5.2, -0.6, 3.4), V, (0.7, 7), 58, (0.72, 0.84, 1), 0.3); softbox("Low", (-5, -1.4, 2.6), V, (0.6, 7), 20, (1, 0.86, 0.68), 0.3)
         softbox("Pool", (2.5, -5, 7), (0, 0.8, 2.9), (1.2, 1.2), 60, (0.75, 0.85, 1), 0.3, behind_glass=False); room(0.02, (0.7, 0.82, 1))

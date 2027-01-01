@@ -4,6 +4,7 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { AreaIcon } from "@/components/ui";
 
 import { Light } from "./Light";
+import { PolyptychStage } from "./PolyptychStage";
 import { fill } from "./fill";
 import styles from "./Polyptych.module.css";
 
@@ -15,13 +16,14 @@ import type { GatewayCopy, GatewayData } from "@/components/home/HomeGateway";
  *
  * A single vial lies across the whole window. It was photographed seven times
  * by one fixed camera, each time in another light, so the picture can be cut
- * anywhere and the vial goes on: the cap in late sun is the catalogue, the neck
+ * anywhere and the vial goes on: the cap on the page itself, with no wall behind
+ * it (owner, 2026-12-31: "el mismo blanco de la página"), is the catalogue, the neck
  * in the dark is the research, the clean label is the search and the areas, the
  * foot of the glass is the three flagships, each in its own colour.
  *
  * Pointing at a panel moves the cuts, not the picture: its light spreads along
- * the glass and what it holds comes forward. All of it is CSS (`:has`), so it
- * works before hydration; the keyboard opens the same panels.
+ * the glass and what it holds comes forward. `PolyptychStage` says which panel
+ * is pointed at, and CSS moves the cuts; the keyboard opens the same panels.
  */
 export function Polyptych({ copy, data }: { copy: GatewayCopy; data: GatewayData }) {
   const { counts, links } = data;
@@ -34,8 +36,8 @@ export function Polyptych({ copy, data }: { copy: GatewayCopy; data: GatewayData
         <p>{copy.lede}</p>
       </header>
 
-      <div className={styles.stage}>
-        <Light name="sun" at="products" />
+      <PolyptychStage className={styles.stage}>
+        <Light name="page" at="products" />
         <Light name="night" at="research" />
         <Light name="paper" at="search" />
         <Light name="clay" at="areas" />
@@ -145,7 +147,7 @@ export function Polyptych({ copy, data }: { copy: GatewayCopy; data: GatewayData
             ))}
           </ul>
         </div>
-      </div>
+      </PolyptychStage>
     </section>
   );
 }
