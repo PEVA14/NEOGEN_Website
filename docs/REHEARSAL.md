@@ -35,10 +35,19 @@ fields: until now they have only been simulated on the new design.
 
 ## The restore drill
 
-1. Note the number of an order on `staging`.
-2. In Neon, create a branch of `staging` from a moment before now.
-3. Claude gives the command to read that order from the new branch.
-4. Delete the branch.
+Proves that orders can be read back from an earlier moment. It never changes
+`staging`: it makes a copy and reads that.
+
+1. Pick two orders on `staging` and a moment between them. Neon's Free plan
+   goes back 6 hours at most.
+2. In Neon: **Branches > New branch**, parent `staging`, **Branch data and
+   schema from a past point in time**, that moment, Auto-delete after 1 hour.
+   Do not use **Backup & Restore**: that one replaces the branch's own data.
+3. **Connect**, choose the new branch, copy its connection string.
+4. `npm run db:restore-check -- <earlier order> <later order>` and paste it at
+   the hidden prompt. It reads only. It passes when every order opens, the
+   earlier one is there and the later one is not.
+5. Delete the branch.
 
 ## Results
 
@@ -50,4 +59,6 @@ of 2026-12-31, two orders on `52e61c7` covered what had changed:
 | `NG-MYCP9JJR-4BH` | 2027-01-01 | Phone, English, promotions ticked, priority shipping, `OTHE` then `APRO` | Passed: one order, paid on the second try, two emails, label requested by itself, difference added correctly          |
 | `NG-MYCPKZ5Z-ACW` | 2027-01-01 | Safari on a computer, Spanish, `CONT`                                    | Passed: "Estamos confirmando tu pago". Slow after the address: that step waits for Skydropx's live quote (up to 20 s) |
 
-Not done in this round: the restore drill.
+**Restore drill, 2027-01-01: passed.** A Neon branch of `staging` as it was at
+02:04 (Mexico City) gave back 23 orders. Every one opened, `NG-MYCP9JJR-4BH`
+(01:57) was there and `NG-MYCPKZ5Z-ACW` (02:06) was not.

@@ -120,7 +120,7 @@ means a real order should not be taken without it.
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | E1  | ✅ **Done 2026-10-15.** Webhook end to end on Preview (C1).                                                                                                                                                                                                    | Owner         |
 | E2  | 🟡 **2026-12-31:** the script is `docs/REHEARSAL.md`. **Full rehearsal on Preview** once D1–D4 and D7 are in: decline, pending, approved, duplicate webhook, cancel with refund, a shipment to delivered, emails received, the lookup page, an operator alert. | Claude, owner |
-| E3  | **Restore drill:** restore Neon `staging` from its history to a branch and confirm orders read back.                                                                                                                                                           | Owner, Claude |
+| E3  | ✅ **2027-01-01, owner and Claude:** passed on `staging` (`REHEARSAL.md`). **Restore drill:** restore Neon `staging` from its history to a branch and confirm orders read back.                                                                                | Owner, Claude |
 | E4  | **First real order:** a low-value live order end to end (payment, order, stock, email, shipment, tracking), then a live refund.                                                                                                                                | Owner         |
 
 ### F. After launch (not needed for the first orders)
@@ -303,7 +303,8 @@ week. Anything odd goes to Claude with the order number.
 - [ ] Effects copy on cards and product headers included in the regulatory review (A1)
 - [ ] Email provider live: customer confirmation and operator alert received (B6, D2)
 - [ ] Domain on HTTPS, `NEXT_PUBLIC_SITE_URL` set (B7, C5)
-- [ ] Neon `main` migrated, restore window confirmed, restore drill done (C3, C6, E3)
+- [x] Neon `main` migrated, restore drill done (C3, E3)
+- [ ] Neon restore window set to 7 days (C6)
 - [ ] Production variables set in Production scope only, fresh secrets (C2)
 - [ ] Vercel Authentication narrowed to previews; the site opens signed out (C5)
 - [ ] Production webhook delivering, its own secret: simulation answers 200 `unknown_payment` (C4, 5.3)

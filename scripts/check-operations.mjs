@@ -2042,6 +2042,19 @@ const client = {
   ok(!surface.includes("7"), "a quantity never reaches the customer");
 }
 
+/* ---- the restore drill's reading ------------------------------------------ */
+{
+  const { restoreCheck } = await import("./lib/restoreCheck.mjs");
+  const all = (await db.query(`select id from neogen_orders`)).rows.map((r) => r.id);
+  await db.exec("begin read only");
+  const good = await restoreCheck(client, { present: all[0], absent: "NG-LATER" });
+  ok(good.orders.length === all.length, "the restore check reads every order, without writing");
+  ok(good.problems.length === 0, `a whole copy passes the restore check: ${good.problems}`);
+  const wrong = await restoreCheck(client, { present: "NG-LATER", absent: all[0] });
+  ok(wrong.problems.length === 2, "a missing order, or one from after the moment, fails it");
+  await db.exec("rollback");
+}
+
 /* ---- report --------------------------------------------------------------- */
 
 await db.close();
