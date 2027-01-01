@@ -1311,7 +1311,7 @@ lede, purpose, counts, aside), `SectionIndex` (sticky scroll-spy index; a strip
 under the header below 64rem), `KnowledgeDocument.module.css` (the shared
 document skeleton), `CompoundLibrary` (URL-state filters via `lib/useUrlSearch`,
 native-`<dialog>` quick view), `GlossaryExplorer`, `DepthMarks`,
-`CitationMarks`, `RouteList`, `PeptideDiagram`. A grid that holds a
+`CitationMarks`. A grid that holds a
 horizontally scrolling child needs an explicit `minmax(0, 1fr)` track, or
 the column sizes to the child's unscrolled width and the page overflows —
 found three times in this pass.
@@ -1471,9 +1471,11 @@ rápida → Registro científico → depth inside the record.**
   summary), how many of the record's statements it shows, the record's
   totals, and **"Leer el registro científico completo"**. Without a record,
   the PDP shows every statement. The record is the authoritative destination.
-- **One beginner door: Empezar aquí.** "Péptidos, explicados" is its step 1
-  (a journey line at the top), and the "¿Qué es un péptido?" guide points to
-  the path.
+- **One beginner door: Empezar aquí.** Its first step leads to
+  the "¿Qué es un péptido?" guide, and the guide points back to the path. The
+  header's "Péptidos" is that same guide (`routes.peptides`, 2027-01-01);
+  `/peptidos` redirects to it. On it the header marks "Péptidos" alone, not
+  Research as well (`NavLink`, `others`).
 - **Navigation words vs scientific words.** Navigation: Compuestos (the page
   keeps "Compendio de compuestos"), Guías breves, Profundizar, Mapa:
   compuestos por línea, Cómo se documenta la calidad, Vista rápida. Scientific

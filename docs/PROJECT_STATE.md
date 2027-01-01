@@ -5514,7 +5514,7 @@ The owner: "The homepage feels very laggy". Nothing changes in the design.
 
 ## 8ck. Research, four prototypes and the chosen design (2026-12-31)
 
-Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I8 in `docs/redesign/DECISIONS.md`.
+Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I9 in `docs/redesign/DECISIONS.md`.
 
 - **The prototypes** are at `/investigacion.lab/{a,b,c,d}`, in folders of their own (`app/investigacion.lab`, `components/investigacion-lab`, `public/investigacion-lab`, `scripts/investigacion-lab`). They read the real registries. On the public site they answer 404.
 - **Reviewing them:** `bash revision-investigacion/abrir.sh`, then http://localhost:3142. `HUB=` and `SITIO=` choose other ports. Its captures are git-ignored: `node revision-investigacion/capturas.mjs`.
@@ -5607,3 +5607,16 @@ Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in 
 - **Checked:** 14 kinds of page, two languages, five widths (1440 to 360): no errors, no overflow. 62 checks of use. One accessibility notice remains, as before: the map's dots at 768px are smaller than 24px. They are not pressed there; the line that holds them opens instead.
 - **Not tested:** Safari, a real phone, a screen reader.
 - **Before and after:** `revision-investigacion/paginas/antes-y-despues.html` (git-ignored).
+
+**The way back up** (same day; the owner: "se rompe un poco cuando haces scroll hasta arriba muy rápido"). Two causes, both in `research/home/Zoom.tsx`, both seen frame by frame in a recording.
+
+- **A black cut over the white page.** The white after the last picture is a circle four screens wide, and a fast scroll brought it back before the browser had drawn it, so the dark scene showed. Once all is white, the scene itself is now white (`data-paper`) and the pictures and the circle are off. Measured with a fast wheel in Chrome: in 3 of 18 frames before, in 0 of 36 after.
+- **The pictures arrived after the page.** They ease behind the scroll, and from the end they had six steps to catch up, so dark pictures and half-shown words kept passing with the page already at the top. They may now be 0.3 of a step behind at most (`BEHIND`), and no words show while they race.
+- **At rest nothing changes:** 18 positions on a computer, 18 on a phone and 18 with reduced motion, compared pixel by pixel. Not tried in Safari or on a real phone.
+
+**«Péptidos» is the guide** (same day; the owner: "solo hay que hacer que redirija a la explicación de qué es un péptido"; I9). The old page, `/peptidos`, still had the previous look and said what the guide says.
+
+- The header, the footer, Start here, the questions and the glossary link straight to `/investigacion/notas/que-es-un-peptido`. The old address redirects there for good (308, `next.config.ts`), in both languages, and leaves the sitemap.
+- On the guide the header marks "Péptidos" only, although the guide lives inside Research.
+- **What is gone with the page:** the table comparing amino acid, peptide and protein, and the chain diagram. The rest is said elsewhere: the condition of sale in its own guide and in the questions, the documents on request in the questions and the terms, handling in its page.
+- Removed with it, because nothing else used them: `PeptideDiagram`, `RouteList`, `NoteIndex` and the page's texts.

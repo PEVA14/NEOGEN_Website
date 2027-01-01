@@ -45,6 +45,7 @@ import {
   STUDIED_FOR_MAX_WORDS,
   studiedForIssues,
 } from "../src/content/overview/index.ts";
+import { routes } from "../src/config/routes.ts";
 import { RESEARCH_FUNCTIONS, RESEARCH_FUNCTION_GROUPS } from "../src/content/functions.ts";
 import {
   isPublicReference,
@@ -1354,6 +1355,10 @@ ok(
 ok(
   publicArticle("que-es-un-peptido") !== undefined,
   "an approved note resolves for the route to generate",
+);
+ok(
+  routes.peptides === routes.article(PEPTIDE_ARTICLE) && publicArticle(PEPTIDE_ARTICLE),
+  "the header's Péptidos link goes to the peptide guide",
 );
 ok(publicArticle("calidad") === undefined, "a reserved slug never resolves to a note");
 

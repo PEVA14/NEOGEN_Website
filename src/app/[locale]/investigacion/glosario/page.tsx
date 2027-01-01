@@ -176,7 +176,7 @@ export default async function GlossaryPage({ params }: { params: Promise<{ local
         ...(used.get(term.id)?.notes ?? [])
           /* The note a term already offers as "read more" is not also listed
              as a place the word is used: one destination, one route. */
-          .filter((slug) => slug !== term.note)
+          .filter((slug) => slug !== term.note && routes.article(slug) !== destination)
           .map((slug) => ({
             name: publicArticle(slug)?.title[locale] ?? slug,
             href: path(routes.article(slug)),

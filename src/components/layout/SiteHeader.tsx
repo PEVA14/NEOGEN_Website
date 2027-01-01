@@ -70,7 +70,13 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
             <ul className={styles.navList}>
               {primaryNav.map((item) => (
                 <li key={item.key}>
-                  <NavLink href={localizePath(item.href, locale)} className={styles.navLink}>
+                  <NavLink
+                    href={localizePath(item.href, locale)}
+                    className={styles.navLink}
+                    others={primaryNav
+                      .filter((other) => other.href.startsWith(`${item.href}/`))
+                      .map((other) => localizePath(other.href, locale))}
+                  >
                     {dict.nav[item.key]}
                   </NavLink>
                 </li>

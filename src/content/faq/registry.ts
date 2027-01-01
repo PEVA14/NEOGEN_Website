@@ -23,7 +23,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
       es: "Una cadena corta de aminoácidos, las mismas piezas con las que se construyen las proteínas. La diferencia con una proteína es de tamaño, y el orden de las piezas —la secuencia— es lo que identifica a cada péptido como una molécula distinta.",
       en: "A short chain of amino acids — the same parts proteins are built from. The difference from a protein is one of size, and the order of the parts, the sequence, is what identifies each peptide as a distinct molecule.",
     },
-    links: ["peptides", "article:que-es-un-peptido"],
+    links: ["article:que-es-un-peptido"],
   },
   {
     id: "what-neogen-sells",

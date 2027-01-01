@@ -90,8 +90,7 @@ export default async function NotesIndexPage({ params }: { params: Promise<{ loc
           copy={dict.researchUse}
           href={path(routes.article("uso-exclusivo-en-investigacion"))}
         />
-        <nav className={styles.onward} aria-label={dict.peptides.title}>
-          <TextLink href={path(routes.peptides)}>{dict.peptides.title}</TextLink>
+        <nav className={styles.onward} aria-label={dict.editorial.readNext}>
           <TextLink href={path(routes.faq)}>{dict.faq.title}</TextLink>
           <TextLink href={path(routes.products)}>{dict.nav.products}</TextLink>
         </nav>

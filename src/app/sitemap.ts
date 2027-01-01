@@ -33,10 +33,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     routes.products,
     routes.research,
     /*
-     * The guide and the questions: both are static, indexable and among the
-     * few pages here that answer a query someone actually types.
+     * The questions: static, indexable and among the few pages here that
+     * answer a query someone actually types. The peptide guide is listed with
+     * the notes, below.
      */
-    routes.peptides,
     routes.faq,
     ...(features.atlas ? [routes.atlas] : []),
     routes.cart,
