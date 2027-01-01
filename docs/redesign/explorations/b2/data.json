@@ -1,0 +1,2201 @@
+{
+ "n": 85,
+ "v": 147,
+ "areas": [
+  {
+   "id": "metabolic",
+   "slugs": [
+    "semaglutide",
+    "tirzepatide",
+    "reta",
+    "cagrilintide",
+    "survodutide",
+    "mazdutide",
+    "hgh-fragment-176-191",
+    "tesamorelin",
+    "aod9604",
+    "5-amino-1mq",
+    "adipotide-fttp",
+    "slu-pp-332",
+    "lipo-c-without-b12",
+    "lipo-c-with-b12",
+    "lemon-bottle",
+    "l-carnitine"
+   ]
+  },
+  {
+   "id": "recovery",
+   "slugs": [
+    "bpc157",
+    "tb500",
+    "bpc-5mg-tb-5mg",
+    "bpc-10mg-tb-10mg",
+    "glow",
+    "klow",
+    "thymalin",
+    "vesugen",
+    "ghk-cu",
+    "ahk-cu",
+    "thymosin-alpha-1",
+    "kpv",
+    "ara-290",
+    "ll-37",
+    "cartalax"
+   ]
+  },
+  {
+   "id": "longevity",
+   "slugs": [
+    "thymalin",
+    "epithalon",
+    "nad",
+    "mots-c",
+    "humanin",
+    "cardiogen",
+    "cortagen",
+    "crystagen",
+    "ss-31",
+    "pinealon",
+    "fox04-dir",
+    "glutathione",
+    "super-human-blend"
+   ]
+  },
+  {
+   "id": "growth",
+   "slugs": [
+    "mgf",
+    "peg-mgf",
+    "hgh-fragment-176-191",
+    "follistatin-344",
+    "tesamorelin",
+    "ipamorelin",
+    "sermorelin",
+    "cjc-1295-with-dac",
+    "cjc-1295-without-dac",
+    "cjc-1295-without-dac-ipamorelin",
+    "ghrp-2-acetate",
+    "ghrp-6-acetate",
+    "hexarelin-acetate",
+    "igf-1lr3",
+    "gdf-8",
+    "ace-031"
+   ]
+  },
+  {
+   "id": "skin",
+   "slugs": [
+    "melanotan-1",
+    "melanotan-2",
+    "glow",
+    "klow",
+    "ghk-cu",
+    "ahk-cu",
+    "snap-8",
+    "healthy-hair-skin-nails-blend"
+   ]
+  },
+  {
+   "id": "neuro",
+   "slugs": [
+    "pe-22-28",
+    "cerebrolysin",
+    "melatonin",
+    "p21-p021",
+    "selank",
+    "semax",
+    "selank-semax",
+    "pinealon",
+    "dsip",
+    "dihexa",
+    "relaxation-pm",
+    "adamax-without-adamantane",
+    "adamax-with-adamantane"
+   ]
+  },
+  {
+   "id": "hormonal",
+   "slugs": [
+    "hcg",
+    "hmg",
+    "kisspeptin-10",
+    "pt141",
+    "gonadorelin-acetate",
+    "oxytocin-acetate",
+    "vip"
+   ]
+  },
+  {
+   "id": "materials",
+   "slugs": [
+    "sterile-water",
+    "bac-water",
+    "aa-water"
+   ]
+  }
+ ],
+ "products": [
+  {
+   "slug": "semaglutide",
+   "name": "Semaglutide",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "semaglutide-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 799
+    },
+    {
+     "id": "semaglutide-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1149
+    },
+    {
+     "id": "semaglutide-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 1549
+    },
+    {
+     "id": "semaglutide-30mg",
+     "s": {
+      "kind": "solid",
+      "mg": 30
+     },
+     "price": 1949
+    }
+   ]
+  },
+  {
+   "slug": "tirzepatide",
+   "name": "Tirzepatide",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "tirzepatide-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 799
+    },
+    {
+     "id": "tirzepatide-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1149
+    },
+    {
+     "id": "tirzepatide-15mg",
+     "s": {
+      "kind": "solid",
+      "mg": 15
+     },
+     "price": 1349
+    },
+    {
+     "id": "tirzepatide-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 1549
+    },
+    {
+     "id": "tirzepatide-30mg",
+     "s": {
+      "kind": "solid",
+      "mg": 30
+     },
+     "price": 1949
+    },
+    {
+     "id": "tirzepatide-40mg",
+     "s": {
+      "kind": "solid",
+      "mg": 40
+     },
+     "price": 2399
+    },
+    {
+     "id": "tirzepatide-60mg",
+     "s": {
+      "kind": "solid",
+      "mg": 60
+     },
+     "price": 3249
+    }
+   ]
+  },
+  {
+   "slug": "reta",
+   "name": "Retatrutide Research",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "reta-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1249
+    },
+    {
+     "id": "reta-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1749
+    },
+    {
+     "id": "reta-15mg",
+     "s": {
+      "kind": "solid",
+      "mg": 15
+     },
+     "price": 2199
+    },
+    {
+     "id": "reta-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 2549
+    },
+    {
+     "id": "reta-30mg",
+     "s": {
+      "kind": "solid",
+      "mg": 30
+     },
+     "price": 3399
+    },
+    {
+     "id": "reta-40mg",
+     "s": {
+      "kind": "solid",
+      "mg": 40
+     },
+     "price": 4299
+    },
+    {
+     "id": "reta-60mg",
+     "s": {
+      "kind": "solid",
+      "mg": 60
+     },
+     "price": 5499
+    }
+   ]
+  },
+  {
+   "slug": "cagrilintide",
+   "name": "Cagrilintide",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "cagrilintide-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1699
+    },
+    {
+     "id": "cagrilintide-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 2649
+    },
+    {
+     "id": "cagrilintide-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 3649
+    }
+   ]
+  },
+  {
+   "slug": "survodutide",
+   "name": "Survodutide",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "survodutide-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 4949
+    }
+   ]
+  },
+  {
+   "slug": "mazdutide",
+   "name": "Mazdutide",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "mazdutide-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 2349
+    },
+    {
+     "id": "mazdutide-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 3049
+    }
+   ]
+  },
+  {
+   "slug": "bpc157",
+   "name": "BPC157",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "bpc157-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 899
+    },
+    {
+     "id": "bpc157-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1349
+    }
+   ]
+  },
+  {
+   "slug": "tb500",
+   "name": "TB500",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "tb500-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1199
+    },
+    {
+     "id": "tb500-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1399
+    }
+   ]
+  },
+  {
+   "slug": "bpc-5mg-tb-5mg",
+   "name": "BPC 5mg + TB 5mg",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "bpc-5mg-tb-5mg-5-5mg",
+     "s": {
+      "kind": "blend",
+      "componentsMg": [
+       5,
+       5
+      ]
+     },
+     "price": 1949
+    }
+   ]
+  },
+  {
+   "slug": "bpc-10mg-tb-10mg",
+   "name": "BPC 10mg + TB 10mg",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "bpc-10mg-tb-10mg-10-10mg",
+     "s": {
+      "kind": "blend",
+      "componentsMg": [
+       10,
+       10
+      ]
+     },
+     "price": 2449
+    }
+   ]
+  },
+  {
+   "slug": "melanotan-1",
+   "name": "Melanotan 1",
+   "composition": null,
+   "areas": [
+    "skin"
+   ],
+   "variants": [
+    {
+     "id": "melanotan-1-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1149
+    }
+   ]
+  },
+  {
+   "slug": "melanotan-2",
+   "name": "Melanotan 2",
+   "composition": null,
+   "areas": [
+    "skin"
+   ],
+   "variants": [
+    {
+     "id": "melanotan-2-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1149
+    }
+   ]
+  },
+  {
+   "slug": "mgf",
+   "name": "MGF",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "mgf-2mg",
+     "s": {
+      "kind": "solid",
+      "mg": 2
+     },
+     "price": 1149
+    }
+   ]
+  },
+  {
+   "slug": "peg-mgf",
+   "name": "PEG MGF",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "peg-mgf-2mg",
+     "s": {
+      "kind": "solid",
+      "mg": 2
+     },
+     "price": 1749
+    }
+   ]
+  },
+  {
+   "slug": "hcg",
+   "name": "HCG",
+   "composition": null,
+   "areas": [
+    "hormonal"
+   ],
+   "variants": [
+    {
+     "id": "hcg-5000iu",
+     "s": {
+      "kind": "iu",
+      "iu": 5000
+     },
+     "price": 849
+    },
+    {
+     "id": "hcg-10000iu",
+     "s": {
+      "kind": "iu",
+      "iu": 10000
+     },
+     "price": 1649
+    }
+   ]
+  },
+  {
+   "slug": "hmg",
+   "name": "HMG",
+   "composition": null,
+   "areas": [
+    "hormonal"
+   ],
+   "variants": [
+    {
+     "id": "hmg-75iu",
+     "s": {
+      "kind": "iu",
+      "iu": 75
+     },
+     "price": 1349
+    }
+   ]
+  },
+  {
+   "slug": "hgh-fragment-176-191",
+   "name": "HGH Fragment 176-191",
+   "composition": null,
+   "areas": [
+    "metabolic",
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "hgh-fragment-176-191-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1049
+    },
+    {
+     "id": "hgh-fragment-176-191-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1199
+    }
+   ]
+  },
+  {
+   "slug": "follistatin-344",
+   "name": "Follistatin 344",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "follistatin-344-1mg",
+     "s": {
+      "kind": "solid",
+      "mg": 1
+     },
+     "price": 3649
+    }
+   ]
+  },
+  {
+   "slug": "glow",
+   "name": "GLOW Peptide Series",
+   "composition": "GHK-CU 50mg + TB-500 10mg + BPC-157 10mg",
+   "areas": [
+    "recovery",
+    "skin"
+   ],
+   "variants": [
+    {
+     "id": "glow-70mg",
+     "s": {
+      "kind": "solid",
+      "mg": 70
+     },
+     "price": 3049
+    }
+   ]
+  },
+  {
+   "slug": "klow",
+   "name": "KLOW",
+   "composition": "BPC157 10 + GHK-CU 50 + TB500 10 + KPV 10",
+   "areas": [
+    "recovery",
+    "skin"
+   ],
+   "variants": [
+    {
+     "id": "klow-80mg",
+     "s": {
+      "kind": "solid",
+      "mg": 80
+     },
+     "price": 3999
+    }
+   ]
+  },
+  {
+   "slug": "tesamorelin",
+   "name": "Tesamorelin",
+   "composition": null,
+   "areas": [
+    "metabolic",
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "tesamorelin-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1399
+    },
+    {
+     "id": "tesamorelin-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 2349
+    },
+    {
+     "id": "tesamorelin-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 4349
+    }
+   ]
+  },
+  {
+   "slug": "ipamorelin",
+   "name": "Ipamorelin",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "ipamorelin-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 899
+    },
+    {
+     "id": "ipamorelin-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1449
+    }
+   ]
+  },
+  {
+   "slug": "sermorelin",
+   "name": "Sermorelin",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "sermorelin-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1399
+    },
+    {
+     "id": "sermorelin-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 2449
+    }
+   ]
+  },
+  {
+   "slug": "thymalin",
+   "name": "Thymalin",
+   "composition": null,
+   "areas": [
+    "recovery",
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "thymalin-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1349
+    }
+   ]
+  },
+  {
+   "slug": "cjc-1295-with-dac",
+   "name": "CJC-1295 with DAC",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "cjc-1295-with-dac-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1799
+    }
+   ]
+  },
+  {
+   "slug": "cjc-1295-without-dac",
+   "name": "CJC-1295 without DAC",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "cjc-1295-without-dac-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1049
+    },
+    {
+     "id": "cjc-1295-without-dac-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1649
+    }
+   ]
+  },
+  {
+   "slug": "cjc-1295-without-dac-ipamorelin",
+   "name": "CJC-1295 without DAC + Ipamorelin",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "cjc-1295-without-dac-ipamorelin-5-5mg",
+     "s": {
+      "kind": "blend",
+      "componentsMg": [
+       5,
+       5
+      ]
+     },
+     "price": 2199
+    },
+    {
+     "id": "cjc-1295-without-dac-ipamorelin-10-10mg",
+     "s": {
+      "kind": "blend",
+      "componentsMg": [
+       10,
+       10
+      ]
+     },
+     "price": 2699
+    }
+   ]
+  },
+  {
+   "slug": "dermorphin",
+   "name": "Dermorphin",
+   "composition": null,
+   "areas": [],
+   "variants": [
+    {
+     "id": "dermorphin-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": null
+    }
+   ]
+  },
+  {
+   "slug": "vesugen",
+   "name": "Vesugen",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "vesugen-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1699
+    },
+    {
+     "id": "vesugen-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 2399
+    }
+   ]
+  },
+  {
+   "slug": "aod9604",
+   "name": "AOD9604",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "aod9604-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1699
+    },
+    {
+     "id": "aod9604-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 2499
+    }
+   ]
+  },
+  {
+   "slug": "epithalon",
+   "name": "Epithalon",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "epithalon-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 899
+    },
+    {
+     "id": "epithalon-50mg",
+     "s": {
+      "kind": "solid",
+      "mg": 50
+     },
+     "price": 3549
+    }
+   ]
+  },
+  {
+   "slug": "ghrp-2-acetate",
+   "name": "GHRP-2 Acetate",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "ghrp-2-acetate-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 749
+    },
+    {
+     "id": "ghrp-2-acetate-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1149
+    }
+   ]
+  },
+  {
+   "slug": "ghrp-6-acetate",
+   "name": "GHRP-6 Acetate",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "ghrp-6-acetate-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 749
+    },
+    {
+     "id": "ghrp-6-acetate-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1149
+    }
+   ]
+  },
+  {
+   "slug": "hexarelin-acetate",
+   "name": "Hexarelin Acetate",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "hexarelin-acetate-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1699
+    }
+   ]
+  },
+  {
+   "slug": "ghk-cu",
+   "name": "Copper Peptide GHK-Cu",
+   "composition": null,
+   "areas": [
+    "recovery",
+    "skin"
+   ],
+   "variants": [
+    {
+     "id": "ghk-cu-50mg",
+     "s": {
+      "kind": "solid",
+      "mg": 50
+     },
+     "price": 749
+    },
+    {
+     "id": "ghk-cu-100mg",
+     "s": {
+      "kind": "solid",
+      "mg": 100
+     },
+     "price": 1149
+    }
+   ]
+  },
+  {
+   "slug": "ahk-cu",
+   "name": "AHK-CU",
+   "composition": null,
+   "areas": [
+    "recovery",
+    "skin"
+   ],
+   "variants": [
+    {
+     "id": "ahk-cu-50mg",
+     "s": {
+      "kind": "solid",
+      "mg": 50
+     },
+     "price": 999
+    },
+    {
+     "id": "ahk-cu-100mg",
+     "s": {
+      "kind": "solid",
+      "mg": 100
+     },
+     "price": 1599
+    }
+   ]
+  },
+  {
+   "slug": "igf-1lr3",
+   "name": "IGF-1LR3",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "igf-1lr3-0.1mg",
+     "s": {
+      "kind": "solid",
+      "mg": 0.1
+     },
+     "price": 749
+    },
+    {
+     "id": "igf-1lr3-1mg",
+     "s": {
+      "kind": "solid",
+      "mg": 1
+     },
+     "price": 2449
+    }
+   ]
+  },
+  {
+   "slug": "kisspeptin-10",
+   "name": "KissPeptin-10",
+   "composition": null,
+   "areas": [
+    "hormonal"
+   ],
+   "variants": [
+    {
+     "id": "kisspeptin-10-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1149
+    },
+    {
+     "id": "kisspeptin-10-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1699
+    }
+   ]
+  },
+  {
+   "slug": "nad",
+   "name": "NAD+",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "nad-500mg",
+     "s": {
+      "kind": "solid",
+      "mg": 500
+     },
+     "price": 1699
+    },
+    {
+     "id": "nad-1000mg",
+     "s": {
+      "kind": "solid",
+      "mg": 1000
+     },
+     "price": 2649
+    }
+   ]
+  },
+  {
+   "slug": "mots-c",
+   "name": "MOTS-c",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "mots-c-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1199
+    },
+    {
+     "id": "mots-c-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 1999
+    },
+    {
+     "id": "mots-c-40mg",
+     "s": {
+      "kind": "solid",
+      "mg": 40
+     },
+     "price": 3099
+    }
+   ]
+  },
+  {
+   "slug": "thymosin-alpha-1",
+   "name": "Thymosin Alpha-1",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "thymosin-alpha-1-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1449
+    },
+    {
+     "id": "thymosin-alpha-1-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1749
+    }
+   ]
+  },
+  {
+   "slug": "pt141",
+   "name": "PT141",
+   "composition": null,
+   "areas": [
+    "hormonal"
+   ],
+   "variants": [
+    {
+     "id": "pt141-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1249
+    }
+   ]
+  },
+  {
+   "slug": "5-amino-1mq",
+   "name": "5-amino-1mq",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "5-amino-1mq-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 899
+    },
+    {
+     "id": "5-amino-1mq-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1299
+    },
+    {
+     "id": "5-amino-1mq-50mg",
+     "s": {
+      "kind": "solid",
+      "mg": 50
+     },
+     "price": 1599
+    }
+   ]
+  },
+  {
+   "slug": "pe-22-28",
+   "name": "PE-22-28",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "pe-22-28-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1349
+    }
+   ]
+  },
+  {
+   "slug": "humanin",
+   "name": "Humanin",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "humanin-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 4299
+    }
+   ]
+  },
+  {
+   "slug": "cerebrolysin",
+   "name": "Cerebrolysin",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "cerebrolysin-60mg",
+     "s": {
+      "kind": "solid",
+      "mg": 60
+     },
+     "price": 1999
+    }
+   ]
+  },
+  {
+   "slug": "cardiogen",
+   "name": "Cardiogen",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "cardiogen-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 2399
+    }
+   ]
+  },
+  {
+   "slug": "cortagen",
+   "name": "Cortagen",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "cortagen-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 2399
+    }
+   ]
+  },
+  {
+   "slug": "crystagen",
+   "name": "Crystagen",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "crystagen-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 2399
+    }
+   ]
+  },
+  {
+   "slug": "gdf-8",
+   "name": "GDF-8",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "gdf-8-1mg",
+     "s": {
+      "kind": "solid",
+      "mg": 1
+     },
+     "price": 3649
+    }
+   ]
+  },
+  {
+   "slug": "melatonin",
+   "name": "Melatonin",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "melatonin-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 2199
+    }
+   ]
+  },
+  {
+   "slug": "gonadorelin-acetate",
+   "name": "Gonadorelin Acetate",
+   "composition": null,
+   "areas": [
+    "hormonal"
+   ],
+   "variants": [
+    {
+     "id": "gonadorelin-acetate-2mg",
+     "s": {
+      "kind": "solid",
+      "mg": 2
+     },
+     "price": 1199
+    },
+    {
+     "id": "gonadorelin-acetate-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1749
+    }
+   ]
+  },
+  {
+   "slug": "p21-p021",
+   "name": "P21 (P021)",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "p21-p021-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 799
+    }
+   ]
+  },
+  {
+   "slug": "snap-8",
+   "name": "Snap-8",
+   "composition": null,
+   "areas": [
+    "skin"
+   ],
+   "variants": [
+    {
+     "id": "snap-8-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1049
+    }
+   ]
+  },
+  {
+   "slug": "adipotide-fttp",
+   "name": "Adipotide/FTTP",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "adipotide-fttp-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 3299
+    },
+    {
+     "id": "adipotide-fttp-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 5149
+    }
+   ]
+  },
+  {
+   "slug": "ace-031",
+   "name": "ACE-031",
+   "composition": null,
+   "areas": [
+    "growth"
+   ],
+   "variants": [
+    {
+     "id": "ace-031-1mg",
+     "s": {
+      "kind": "solid",
+      "mg": 1
+     },
+     "price": 1949
+    }
+   ]
+  },
+  {
+   "slug": "selank",
+   "name": "Selank",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "selank-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 849
+    },
+    {
+     "id": "selank-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1249
+    }
+   ]
+  },
+  {
+   "slug": "semax",
+   "name": "Semax",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "semax-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 799
+    },
+    {
+     "id": "semax-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1249
+    }
+   ]
+  },
+  {
+   "slug": "selank-semax",
+   "name": "Selank+Semax",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "selank-semax-10-10mg",
+     "s": {
+      "kind": "blend",
+      "componentsMg": [
+       10,
+       10
+      ]
+     },
+     "price": 1999
+    }
+   ]
+  },
+  {
+   "slug": "oxytocin-acetate",
+   "name": "Oxytocin Acetate",
+   "composition": null,
+   "areas": [
+    "hormonal"
+   ],
+   "variants": [
+    {
+     "id": "oxytocin-acetate-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1149
+    },
+    {
+     "id": "oxytocin-acetate-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1399
+    }
+   ]
+  },
+  {
+   "slug": "ss-31",
+   "name": "SS-31",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "ss-31-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1549
+    },
+    {
+     "id": "ss-31-50mg",
+     "s": {
+      "kind": "solid",
+      "mg": 50
+     },
+     "price": 5249
+    }
+   ]
+  },
+  {
+   "slug": "slu-pp-332",
+   "name": "SLU-PP-332",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "slu-pp-332-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1849
+    }
+   ]
+  },
+  {
+   "slug": "lipo-c-without-b12",
+   "name": "Lipo-C without B12",
+   "composition": "Methionine 15mg + Choline Chloride 50mg + L-Carnitine 50mg + Dexpanthenol 5mg",
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "lipo-c-without-b12-15-50-50-5mg",
+     "s": {
+      "kind": "blend",
+      "componentsMg": [
+       15,
+       50,
+       50,
+       5
+      ]
+     },
+     "price": 999
+    }
+   ]
+  },
+  {
+   "slug": "lipo-c-with-b12",
+   "name": "Lipo-C with B12",
+   "composition": "Methionine 15mg + Choline Chloride 50mg + L-Carnitine 50mg + Dexpanthenol 5mg + B12 (Methylcobalamin) 1mg",
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "lipo-c-with-b12-15-50-50-5-1mg",
+     "s": {
+      "kind": "blend",
+      "componentsMg": [
+       15,
+       50,
+       50,
+       5,
+       1
+      ]
+     },
+     "price": 1199
+    }
+   ]
+  },
+  {
+   "slug": "b12-methylcobalamin",
+   "name": "B12 (Methylcobalamin)",
+   "composition": null,
+   "areas": [],
+   "variants": [
+    {
+     "id": "b12-methylcobalamin-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 599
+    }
+   ]
+  },
+  {
+   "slug": "pinealon",
+   "name": "Pinealon",
+   "composition": null,
+   "areas": [
+    "longevity",
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "pinealon-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1449
+    }
+   ]
+  },
+  {
+   "slug": "lemon-bottle",
+   "name": "Lemon Bottle",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "lemon-bottle-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 999
+    }
+   ]
+  },
+  {
+   "slug": "l-carnitine",
+   "name": "L-carnitine",
+   "composition": null,
+   "areas": [
+    "metabolic"
+   ],
+   "variants": [
+    {
+     "id": "l-carnitine-200mg-10ml",
+     "s": {
+      "kind": "solution",
+      "mg": 200,
+      "ml": 10
+     },
+     "price": 849
+    },
+    {
+     "id": "l-carnitine-400mg-10ml",
+     "s": {
+      "kind": "solution",
+      "mg": 400,
+      "ml": 10
+     },
+     "price": 999
+    },
+    {
+     "id": "l-carnitine-600mg-10ml",
+     "s": {
+      "kind": "solution",
+      "mg": 600,
+      "ml": 10
+     },
+     "price": 1099
+    },
+    {
+     "id": "l-carnitine-1200mg-10ml",
+     "s": {
+      "kind": "solution",
+      "mg": 1200,
+      "ml": 10
+     },
+     "price": 1149
+    },
+    {
+     "id": "l-carnitine-2000mg-10ml",
+     "s": {
+      "kind": "solution",
+      "mg": 2000,
+      "ml": 10
+     },
+     "price": 1399
+    },
+    {
+     "id": "l-carnitine-5000mg-10ml",
+     "s": {
+      "kind": "solution",
+      "mg": 5000,
+      "ml": 10
+     },
+     "price": 1799
+    }
+   ]
+  },
+  {
+   "slug": "kpv",
+   "name": "KPV",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "kpv-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1349
+    }
+   ]
+  },
+  {
+   "slug": "vip",
+   "name": "VIP",
+   "composition": null,
+   "areas": [
+    "hormonal"
+   ],
+   "variants": [
+    {
+     "id": "vip-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1749
+    },
+    {
+     "id": "vip-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 2199
+    }
+   ]
+  },
+  {
+   "slug": "ara-290",
+   "name": "ARA-290",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "ara-290-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1349
+    }
+   ]
+  },
+  {
+   "slug": "fox04-dir",
+   "name": "FOX04-Dir",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "fox04-dir-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 6699
+    }
+   ]
+  },
+  {
+   "slug": "glutathione",
+   "name": "Glutathione",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "glutathione-600mg",
+     "s": {
+      "kind": "solid",
+      "mg": 600
+     },
+     "price": 1099
+    },
+    {
+     "id": "glutathione-1200mg",
+     "s": {
+      "kind": "solid",
+      "mg": 1200
+     },
+     "price": 1749
+    },
+    {
+     "id": "glutathione-1500mg",
+     "s": {
+      "kind": "solid",
+      "mg": 1500
+     },
+     "price": 2099
+    }
+   ]
+  },
+  {
+   "slug": "ll-37",
+   "name": "LL-37",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "ll-37-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 2099
+    }
+   ]
+  },
+  {
+   "slug": "dsip",
+   "name": "DSIP",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "dsip-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 1049
+    },
+    {
+     "id": "dsip-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1399
+    }
+   ]
+  },
+  {
+   "slug": "dihexa",
+   "name": "Dihexa",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "dihexa-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 2099
+    }
+   ]
+  },
+  {
+   "slug": "cartalax",
+   "name": "Cartalax",
+   "composition": null,
+   "areas": [
+    "recovery"
+   ],
+   "variants": [
+    {
+     "id": "cartalax-20mg",
+     "s": {
+      "kind": "solid",
+      "mg": 20
+     },
+     "price": 2399
+    }
+   ]
+  },
+  {
+   "slug": "relaxation-pm",
+   "name": "Relaxation PM",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "relaxation-pm-10ml",
+     "s": {
+      "kind": "volume",
+      "ml": 10
+     },
+     "price": 1399
+    }
+   ]
+  },
+  {
+   "slug": "super-human-blend",
+   "name": "SUPER Human Blend",
+   "composition": null,
+   "areas": [
+    "longevity"
+   ],
+   "variants": [
+    {
+     "id": "super-human-blend-10ml",
+     "s": {
+      "kind": "volume",
+      "ml": 10
+     },
+     "price": 1399
+    }
+   ]
+  },
+  {
+   "slug": "healthy-hair-skin-nails-blend",
+   "name": "Healthy Hair Skin Nails Blend",
+   "composition": null,
+   "areas": [
+    "skin"
+   ],
+   "variants": [
+    {
+     "id": "healthy-hair-skin-nails-blend-10ml",
+     "s": {
+      "kind": "volume",
+      "ml": 10
+     },
+     "price": 1349
+    }
+   ]
+  },
+  {
+   "slug": "sterile-water",
+   "name": "Sterile Water",
+   "composition": null,
+   "areas": [
+    "materials"
+   ],
+   "variants": [
+    {
+     "id": "sterile-water-3ml",
+     "s": {
+      "kind": "volume",
+      "ml": 3
+     },
+     "price": 99
+    },
+    {
+     "id": "sterile-water-10ml",
+     "s": {
+      "kind": "volume",
+      "ml": 10
+     },
+     "price": 249
+    }
+   ]
+  },
+  {
+   "slug": "bac-water",
+   "name": "Bac. Water",
+   "composition": null,
+   "areas": [
+    "materials"
+   ],
+   "variants": [
+    {
+     "id": "bac-water-3ml",
+     "s": {
+      "kind": "volume",
+      "ml": 3
+     },
+     "price": 150
+    },
+    {
+     "id": "bac-water-10ml",
+     "s": {
+      "kind": "volume",
+      "ml": 10
+     },
+     "price": 249
+    }
+   ]
+  },
+  {
+   "slug": "aa-water",
+   "name": "AA. Water",
+   "composition": null,
+   "areas": [
+    "materials"
+   ],
+   "variants": [
+    {
+     "id": "aa-water-3ml",
+     "s": {
+      "kind": "volume",
+      "ml": 3
+     },
+     "price": 99
+    },
+    {
+     "id": "aa-water-10ml",
+     "s": {
+      "kind": "volume",
+      "ml": 10
+     },
+     "price": 249
+    }
+   ]
+  },
+  {
+   "slug": "adamax-without-adamantane",
+   "name": "Adamax (without adamantane)",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "adamax-without-adamantane-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 1849
+    }
+   ]
+  },
+  {
+   "slug": "adamax-with-adamantane",
+   "name": "Adamax (with adamantane)",
+   "composition": null,
+   "areas": [
+    "neuro"
+   ],
+   "variants": [
+    {
+     "id": "adamax-with-adamantane-5mg",
+     "s": {
+      "kind": "solid",
+      "mg": 5
+     },
+     "price": 2649
+    },
+    {
+     "id": "adamax-with-adamantane-10mg",
+     "s": {
+      "kind": "solid",
+      "mg": 10
+     },
+     "price": 4649
+    }
+   ]
+  }
+ ]
+}

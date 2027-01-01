@@ -1,0 +1,17 @@
+/* Product pages: the original stage, with a photograph filling its frame */
+.ev-pdp { --gallery-reserve: 11rem; --caption-reserve: 11rem; }
+.ev-pdp .ev-frame { inline-size: 100%; pointer-events: auto; }
+.ev-view { position: absolute; inset: 0; overflow: hidden; background: #0a0d14; } .ev-view img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+[class*="ProductBench-module"].ev-pdp .ev-view { background: #ece7dc; }
+.ev-pdp[data-world="reta"] { background: #03060d; } .ev-pdp[data-world="reta"] [class*="__lightCore"], .ev-pdp[data-world="reta"] [class*="__light"] { opacity: .35; }
+.ev-pdp [class*="__zoom"] { z-index: 3; } .ev-pdp [class*="WorldMaterial-module"] { z-index: 2; opacity: .55; }
+.ev-pdp [class*="__thumb"][hidden] { display: none; }
+.ev-media { display: block; position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+.ev-zoom { border: 0; padding: 0; background: #0b0b0c; max-inline-size: 96vw; max-block-size: 96vh; } .ev-zoom::backdrop { background: rgb(0 0 0 / .8); } .ev-zoom img { display: block; max-inline-size: 96vw; max-block-size: 90vh; } .ev-zoom .ev-button { position: absolute; inset: 1rem 1rem auto auto; }
+[data-pack] { object-fit: cover; object-position: 50% 55%; }
+@media (max-width: 63.999rem) { [class*="ProductStage-module"].ev-pdp .ev-frame { aspect-ratio: 1; } .ev-view img { object-position: 50% 60%; } }
+@media (min-width: 64rem) { .ev-pdp .ev-frame { inline-size: min(100%, max(26rem, (100svh - 15.5rem) * .8)); } }
+[class*="ProductBench-module"].ev-pdp { background: #e9e4d9; } [class*="ProductBench-module"].ev-pdp [class*="__field"] { opacity: 0; }
+@media (max-width: 63.999rem) { .ev-pdp { --gallery-reserve: 8.5rem; --caption-reserve: 8.5rem; } }
+button[class*="QualityRecord-module"][class*="__code"][aria-pressed="true"] { background: var(--neogen-charcoal); color: var(--neogen-paper); }
+@media (min-width: 48rem) and (max-width: 63.999rem) { [class*="ProductBench-module"].ev-pdp [class*="__composition"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); padding-inline: var(--gutter); } }

@@ -1,0 +1,156 @@
+/*
+ * THE EVOLUTION, on top of the original's own stylesheet (original/original.css).
+ * Original tokens throughout; nothing here restyles a component that kept its job.
+ */
+:root { --ev-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif; --ev-cobalt: #1c45c8; --ev-warm: #ece7dd; }
+[data-ev-off] { display: none !important; }
+
+/* One word, in some headings. Same foundry as the site's sans. */
+.ev-serif { font-family: var(--ev-serif); font-style: italic; font-weight: 400; font-stretch: 100%; text-transform: none; letter-spacing: -0.015em; font-size: 1.12em; line-height: .8; }
+.ev-h { margin: 0; font-family: var(--font-display); font-stretch: var(--font-stretch-display); font-weight: 700; font-size: var(--text-4xl); line-height: .95; letter-spacing: var(--tracking-display); text-wrap: balance; }
+.ev-mono { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.ev-wrap { max-inline-size: var(--container-max); margin-inline: auto; padding-inline: var(--gutter); }
+.ev-link { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: inherit; font-size: var(--text-base); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em; }
+.ev-link:hover { color: var(--ev-cobalt); }
+.ev-button { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-block-size: 3.25rem; padding-inline: 1.5rem; background: var(--neogen-paper); color: var(--neogen-charcoal); font-weight: 500; text-decoration: none; border: 0; cursor: pointer; transition: background-color .18s; }
+.ev-button:hover { background: #fff; }
+.ev-button[data-dark] { background: var(--neogen-charcoal); color: var(--neogen-paper); }
+.ev-button[data-dark]:hover { background: var(--neogen-graphite); }
+.ev-credit { margin: 0; font-size: var(--text-xs); color: var(--ink-muted); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--focus-ring, #111); outline-offset: 2px; }
+
+/* ---- Hero: a wall with the poster on it, and the vial hanging before it ---- */
+.ev-hero { background: #070708 !important; }
+.ev-hero [class*="Hero-module"][class*="__viewport"] { min-block-size: calc(100svh - 4rem - var(--benefits-height)); max-block-size: 66rem; }
+.ev-plate, .ev-vial { position: absolute; inset: 0; pointer-events: none; }
+.ev-plate img, .ev-vial img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 42% 50%; }
+.ev-plate { z-index: 0; } .ev-vial { z-index: 1; }
+.ev-plate::after { content: ""; position: absolute; inset: 62% 0 0; background: linear-gradient(180deg, transparent, rgb(7 7 8 / .82) 60%, #070708); }
+.ev-hero [class*="__statement"] { max-inline-size: none; gap: 1.5rem; padding-block-end: 2.25rem; }
+.ev-hero [class*="__lede"] { max-inline-size: 26ch; color: var(--neogen-paper); }
+.ev-hero [class*="__eyebrow"], .ev-hero [class*="__metaItem"] { color: #a9a8a4; font-size: var(--text-xs); }
+.ev-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; }
+.ev-hero .ev-link:hover { color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The original's float, on a photograph: a breath, not a spin. */
+  .ev-vial img { animation: ev-float 9s ease-in-out infinite alternate; transform-origin: 70% 50%; }
+  @keyframes ev-float { from { transform: translate3d(0, .55%, 0) rotate(-.45deg); } to { transform: translate3d(0, -.75%, 0) rotate(.45deg); } }
+  @supports (animation-timeline: scroll()) {
+    .ev-plate img { animation: ev-recede linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    .ev-vial { animation: ev-rise linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    @keyframes ev-recede { to { transform: translateY(9%); } } @keyframes ev-rise { to { transform: translateY(-6%); } }
+  }
+}
+@media (max-width: 63.999rem) {
+  .ev-hero [class*="Hero-module"][class*="__viewport"] { min-block-size: max(38rem, min(150vw, calc(100svh - var(--header-height)))); }
+  .ev-plate img, .ev-vial img { inset: 0 0 auto; block-size: auto; aspect-ratio: 9 / 14; object-position: 50% 0; }
+  .ev-plate::after { inset: auto 0 0; block-size: 48%; background: linear-gradient(180deg, transparent, rgb(7 7 8 / .9) 48%, #070708); }
+  .ev-hero [class*="__eyebrow"] { display: none; }
+  .ev-hero [class*="__statement"] { gap: 1.1rem; padding-block-end: 1.5rem; }
+  .ev-hero [class*="__lede"] { font-size: 1.5rem; }
+  .ev-hero [class*="__scrollCue"] { display: none; }
+}
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  .ev-hero [class*="Hero-module"][class*="__viewport"] { min-block-size: 118vw; }
+  .ev-plate img, .ev-vial img { inset-block-start: -8vw; }
+}
+
+/* ---- Gateway: photographs behind its doors ---- */
+.ev-door-photo { position: absolute; inset: 0; z-index: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+/* ---- Del catálogo: one vial to a letter ---- */
+.ev-six { background: linear-gradient(180deg, var(--ev-six-top, #f1ece1), var(--ev-six-low, #f0e8dc)); color: var(--neogen-charcoal); padding-block: clamp(3rem, 6vw, 6rem) clamp(3rem, 5vw, 5rem); overflow: clip; }
+.ev-six header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-block-end: clamp(.5rem, 1vw, 1rem); }
+.ev-six h2 { margin: 0; font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4.75rem); font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+.ev-six h2 .ev-serif { font-size: 1.1em; letter-spacing: -.02em; }
+.ev-shelf { max-inline-size: 120rem; margin-inline: auto; }
+.ev-shelf figure { margin: 0; position: relative; mask-image: linear-gradient(180deg, transparent, #000 9%, #000 93%, transparent); }
+.ev-shelf img { display: block; inline-size: 100%; aspect-ratio: 5 / 2; object-fit: cover; }
+.ev-shelf ul { list-style: none; margin: 0; padding: 0 4.1%; display: grid; grid-template-columns: repeat(6, 1fr); }
+.ev-shelf li a { position: relative; display: grid; gap: .2rem; margin-inline: .5rem; padding-block: .9rem .75rem; border-block-start: 1px solid color-mix(in oklab, var(--neogen-charcoal) 45%, transparent); color: inherit; text-decoration: none; }
+.ev-shelf li a::before { content: ""; position: absolute; inset: -1px 0 auto; block-size: 2px; background: var(--ev-cobalt); scale: 0 1; transform-origin: 0 50%; transition: scale .28s var(--ease-standard, ease); }
+.ev-shelf li a:hover::before, .ev-shelf li a:focus-visible::before { scale: 1; } .ev-shelf li a:hover strong { color: var(--ev-cobalt); }
+.ev-shelf strong { font-size: var(--text-lg); font-weight: 600; letter-spacing: -.01em; }
+.ev-shelf .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .75rem; font-size: var(--text-sm); color: var(--neogen-graphite); font-variant-numeric: tabular-nums; }
+.ev-shelf .row b { color: var(--neogen-charcoal); font-weight: 600; }
+.ev-half { display: none; }
+@media (max-width: 47.999rem) {
+  /* NEO, then GEN: the same photograph in two halves, so the letters keep their size. */
+  .ev-whole { display: none; } .ev-half { display: block; }
+  .ev-half figure { overflow: hidden; mask-image: linear-gradient(180deg, transparent, #000 8%, #000 94%, transparent); }
+  .ev-half img { inline-size: 200%; max-inline-size: none; aspect-ratio: 5 / 2; } .ev-half[data-b] img { margin-inline-start: -100%; } .ev-half[data-b] { margin-block-start: 1.75rem; }
+  .ev-half ul { grid-template-columns: repeat(3, 1fr); padding-inline: 4%; } .ev-half li a { margin-inline: .3rem; }
+  .ev-half .row { display: grid; } .ev-shelf strong { font-size: var(--text-base); }
+}
+
+/* ---- The three worlds, photographed ---- */
+.ev-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; margin: 0 !important; }
+.ev-scene img { position: absolute; }
+#reta [class*="__scene"] { background: #03050b; } #reta [class*="__scene"]::before { display: none; }
+#reta .ev-scene img { inset-block-start: 9rem; inset-inline-start: 50%; translate: -50% 0; inline-size: max(100%, 78rem); max-inline-size: none; aspect-ratio: 3 / 2; object-fit: cover; mask-image: linear-gradient(180deg, transparent 0, #000 26%, #000 74%, transparent 98%); }
+#reta .ev-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(3 5 11 / .86), rgb(3 5 11 / .5) 30%, transparent 40%, transparent 60%, rgb(3 5 11 / .5) 70%, rgb(3 5 11 / .86)); }
+#reta [class*="__factBody"], #reta [class*="__lede"] { color: #cdd9ea; } #reta [class*="__factLabel"], #reta [class*="__stepLabel"], #reta [class*="__stepPrice"] { font-size: var(--text-xs); }
+#glow .ev-scene img, #ghk-cu .ev-scene img { inset-block: 0; inset-inline-end: 0; block-size: 100%; inline-size: 70%; object-fit: cover; mask-image: linear-gradient(90deg, transparent, #000 38%); }
+#glow .ev-scene img { object-position: 46% 50%; } #ghk-cu .ev-scene img { object-position: 50% 50%; }
+#glow, #glow [class*="__viewport"] { background: #0f0803; } #ghk-cu, #ghk-cu [class*="__viewport"] { background: #100805; }
+#ghk-cu [class*="__strata"], #glow [class*="__lights"] { display: none; }
+#glow .ev-scene::after, #ghk-cu .ev-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(12 6 3 / .7), transparent 18%, transparent 72%, rgb(12 6 3 / .85)); }
+@media (max-width: 63.999rem) {
+  #reta .ev-scene { position: relative; inset: auto; min-block-size: 0; aspect-ratio: 1; inline-size: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)) !important; }
+  #reta .ev-scene img { inset: 0; translate: none; inline-size: 100%; block-size: 100%; aspect-ratio: auto; mask-image: linear-gradient(180deg, transparent, #000 14%, #000 82%, transparent); } #reta .ev-scene::after { display: none; }
+  #glow .ev-scene, #ghk-cu .ev-scene { inset: 0 0 auto; aspect-ratio: 1 / 1.02; }
+  #glow .ev-scene img, #ghk-cu .ev-scene img { inline-size: 100%; mask-image: linear-gradient(180deg, #000 72%, transparent); }
+  #glow [class*="__content"], #ghk-cu [class*="__content"] { padding-block-start: min(92vw, 56rem); }
+  #glow [class*="GlowMoment"][class*="__stage"] { grid-template-columns: 1fr; }
+}
+#ghk-cu [class*="__slab"] { background: rgb(20 11 7 / .82) !important; }
+
+/* ---- Panorama: the page's one wide breath ---- */
+.ev-pano { position: relative; margin: 0; background: #cbbfae; color: var(--neogen-charcoal); }
+.ev-pano img { display: block; inline-size: 100%; aspect-ratio: 21 / 9; max-block-size: 50rem; object-fit: cover; }
+.ev-pano figcaption { position: absolute; inset-block-start: clamp(1.5rem, 4vw, 4rem); inset-inline: 0; }
+.ev-pano .ev-h { font-size: clamp(2rem, 1rem + 3vw, 4rem); text-transform: uppercase; }
+.ev-pano .ev-h .ev-serif { display: block; margin-block-start: .12em; }
+@media (max-width: 47.999rem) { .ev-pano img { aspect-ratio: 4 / 5; object-position: 46% 50%; } .ev-pano figcaption { position: static; padding-block: 2.5rem .5rem; background: var(--surface-base); } }
+
+/* ---- Research: print, seen close ---- */
+.ev-research { background: var(--surface-raised); border-block: 1px solid var(--border-subtle); }
+.ev-research > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-block-size: 46rem; }
+.ev-research figure { margin: 0; position: relative; overflow: hidden; } .ev-research figure img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.ev-research .body { padding: clamp(2.5rem, 5vw, 5.5rem) max(var(--gutter), calc((100vw - var(--container-max)) / 2)) clamp(2.5rem, 4vw, 4.5rem) clamp(1.25rem, 5vw, 5.5rem); display: grid; gap: clamp(1.75rem, 3vw, 3rem); align-content: space-between; }
+.ev-research h2 { text-transform: uppercase; font-size: var(--text-4xl); } .ev-research .lede { max-inline-size: 38rem; font-size: var(--text-lg); line-height: 1.5; color: var(--ink-secondary); margin: 1rem 0 0; }
+.ev-figures { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-block-start: 1px solid var(--border-strong); } .ev-figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-block-start: .9rem; } .ev-figures dd { margin: 0; font-family: var(--font-display); font-stretch: 78%; font-weight: 700; font-size: var(--text-5xl); line-height: .95; letter-spacing: -.03em; } .ev-figures dt { font-size: var(--text-sm); color: var(--ink-secondary); }
+.ev-papers { list-style: none; margin: 0; padding: 0; } .ev-papers li { display: grid; grid-template-columns: 11rem 1fr; gap: .25rem 1.5rem; padding-block: .95rem; border-block-start: 1px solid var(--border-default); font-size: var(--text-sm); } .ev-papers li:last-child { border-block-end: 1px solid var(--border-default); } .ev-papers p { margin: 0; line-height: 1.45; }
+@media (max-width: 63.999rem) { .ev-research > div { grid-template-columns: 1fr; min-block-size: 0; } .ev-research figure { aspect-ratio: 1.15; } .ev-research .body { padding-inline: var(--gutter); } .ev-papers li { grid-template-columns: 1fr; } }
+
+/* ---- What the vial is: the closure, in the dark ---- */
+.ev-made { position: relative; background: #050506; color: var(--neogen-paper); --ink-muted: #a09f9b; --border-default: rgb(250 249 246 / .24); overflow: hidden; }
+.ev-made > img { position: absolute; inset-block: 0; inset-inline-start: 0; block-size: 100%; inline-size: 62%; object-fit: cover; object-position: 50% 30%; mask-image: linear-gradient(90deg, #000 70%, transparent); }
+.ev-made .in { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-block-size: 40rem; align-items: center; padding-block: 4rem; } .ev-made .copy { grid-column: 2; padding-inline-start: 12%; display: grid; gap: 1.75rem; }
+.ev-made h2 { text-transform: uppercase; } .ev-made dl { margin: 0; } .ev-made dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: .9rem; border-block-start: 1px solid var(--border-default); font-size: var(--text-sm); line-height: 1.5; } .ev-made dt { font-weight: 600; } .ev-made dd { margin: 0; color: #cfcdc8; }
+@media (max-width: 63.999rem) { .ev-made > img { position: static; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; mask-image: none; } .ev-made .in { grid-template-columns: 1fr; min-block-size: 0; padding-block: 1rem 3.5rem; } .ev-made .copy { grid-column: 1; padding: 0; } .ev-made dl div { grid-template-columns: 7rem 1fr; } }
+
+/* ---- One photograph in every original card ---- */
+.ev-shot { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 58%; }
+.ev-pending { position: absolute; inset: 0; display: grid; place-content: center; gap: .35rem; padding: 1rem; text-align: center; background: repeating-linear-gradient(135deg, #e9e4da 0 11px, #e5e0d5 11px 12px); color: var(--neogen-graphite); font-size: var(--text-sm); line-height: 1.4; } .ev-pending b { font-weight: 600; }
+.ev-media { display: block; position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+.ev-door-img { object-fit: cover !important; } .ev-world-img { object-fit: cover !important; }
+.ev-research .ev-body { padding: clamp(2.5rem, 5vw, 5rem) max(var(--gutter), calc((100vw - var(--container-max)) / 2)) clamp(2.5rem, 5vw, 5rem) clamp(1.25rem, 4vw, 4.5rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-content: center; max-inline-size: none; }
+@media (max-width: 63.999rem) { .ev-research .ev-body { padding-inline: var(--gutter); } }
+/* The original's smallest step was 11px. Twelve is the floor. */
+:root { --text-2xs: .75rem !important; }
+@media (min-width: 64rem) { .ev-hero [class*="__lede"] { max-inline-size: none; font-size: clamp(1.5rem, 1rem + 1.1vw, 2.125rem); } }
+[class*="Offer-module"][class*="__band"] { padding-block: clamp(2rem, 4vw, 3.5rem) !important; }
+/* On a phone the directory is its eight doors; 85 lines of it were a third of the page. */
+@media (max-width: 47.999rem) { [class*="ClosingShelf-module"][class*="__items"] { display: none !important; } [class*="ClosingShelf-module"][class*="__directory"] { row-gap: .5rem !important; } }
+@media (max-width: 63.999rem) {
+  .ev-hero [class*="__statement"] { margin-block-start: auto; }
+  #glow [class*="GlowMoment"][class*="__object"], #ghk-cu [class*="MaterialMoment"][class*="__specimen"] { display: none; }
+}
+.ev-door-img { object-position: 0% 50% !important; }
+@media (max-width: 63.999rem) { .ev-hero [class*="Hero-module"][class*="__copyLayer"] { display: flex; flex-direction: column; justify-content: flex-end; } .ev-hero [class*="Hero-module"][class*="__foot"] { flex: none; } }
+@media (max-width: 47.999rem) { [class*="HomeGateway-module"][class*="__products"] { background: #ece7dc !important; } .ev-door-img { content: url("../photography/products/semaglutide--5-mg.webp"); translate: 21% 0; object-position: 50% 60% !important; mask-image: linear-gradient(90deg, transparent, #000 22%); } }
+@media (max-width: 63.999rem) { .ev-hero [class*="__statement"] { align-self: stretch; } }
+@media (max-width: 39.999rem) { .ev-hero [class*="Hero-module"][class*="__viewport"] { min-block-size: 41rem; } .ev-plate img, .ev-vial img { inset-block-start: -3rem; } }
+@media (min-width: 40rem) and (max-width: 63.999rem) { .ev-hero [class*="Hero-module"][class*="__viewport"] { min-block-size: 122vw; } .ev-plate img, .ev-vial img { inset-block-start: -13vw; } }
+#ghk-cu [class*="__specimen"] *, #ghk-cu [class*="__specimen"], #ghk-cu [class*="__specimen"] *::before, #ghk-cu [class*="__specimen"] *::after, #ghk-cu [class*="__specimen"]::before, #ghk-cu [class*="__specimen"]::after { background: none !important; box-shadow: none !important; filter: none !important; }

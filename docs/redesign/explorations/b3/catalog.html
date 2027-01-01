@@ -1,0 +1,10 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B3 Catálogo — NEOGEN</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap"><link rel="stylesheet" href="b3.css"><script src="b3.js"></script></head><body><header data-head></header><main>
+<section class="cat-top wrap"><div class="r"><div><h1 class="w">85 compuestos</h1><p>147 presentaciones. Precio por vial, con IVA y envío incluidos.</p></div><div id="s"></div></div>
+<nav class="tabs" data-scroll aria-label="Áreas"></nav></section>
+<div class="shelf" id="a"></div>
+<section class="strip dark"><img src="assets/dark-reta--60-mg.webp" alt="Etiqueta de Retatrutide, 60 mg. Render 3D."><div class="t"><h2 class="w">La etiqueta dice lo que hay. Nada más.</h2><p>Compuesto, cantidad y condición de uso. Si un documento no existe, no ponemos un sello en su lugar.</p><a class="link" href="#">Cómo se documenta la calidad</a></div></section>
+<div class="shelf" id="b"></div><div class="more"><span class="muted">16 de 85 compuestos</span><a class="btn" href="#">Mostrar más</a></div></main><footer data-foot></footer>
+<script>chrome("Catálogo");document.querySelector("#s").innerHTML=search("Nombre o concentración");
+document.querySelector(".tabs").innerHTML=[["Todos",85],["Metabolismo",16],["Recuperación",15],["Longevidad",13],["Desarrollo",16],["Piel",8],["Neuro",13],["Hormonal",7],["Materiales",3]].map(([t,n],i)=>`<a href="#"${i?"":' aria-current="page"'}>${t}<span>${n}</span></a>`).join("")+'<a class="sort" href="#">Orden: por área</a>';
+shelf(document.querySelector("#a"),[["tirzepatide",10],["reta",10],["semaglutide",10],["cagrilintide",5],["tesamorelin",5],["bpc157",5],["tb500",5],["bpc-5mg-tb-5mg","5+5"]]);
+shelf(document.querySelector("#b"),[["nad",500],["mots-c",10],["epithalon",10],["ipamorelin",5],["ghk-cu",50],["glow",70],["selank",5],["semax",5]])</script></body></html>
