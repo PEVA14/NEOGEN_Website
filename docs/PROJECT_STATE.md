@@ -5059,7 +5059,8 @@ source); stale/expired rate — `currentDelivery` in checkout actions
   refusal recorded; customer — `exceptionDetail` (ES/EN) and the
   `order.delivery_issue.customer` email (once per shipment).
 
-**Data to Skydropx:** destination postal code/state/city/colonia for quotes;
+**Data to Skydropx:** destination postal code/state/city/colonia for quotes
+(since 2027-01-01, sent while the address is being typed, before "Continuar");
 recipient name, street, colonia, notes and phone for labels; NOT the
 customer's email (the label uses `SHIPPING_ORIGIN_EMAIL`). The privacy
 notice must name Skydropx and the carrier.
@@ -5521,7 +5522,53 @@ Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with th
 - **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes the product cards, product pages and Vista rápida.
 - **Texts to read, numbered:** `docs/reviews/research-texts.md`.
 - **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map keeps its old look.
-- **The article** ("¿Qué es un péptido?", approved by the owner on 2027-01-01, I7): same address as the guide, `notas/que-es-un-peptido`. Six steps where the scroll builds one molecule (one piece, three, one changed, a few dozen, a protein, the two meeting), then the approved guide on white with three figures: the length of the chain, a peptide built from three pieces, and the order that fits a receptor. Research's "¿Primera vez aquí?" leads to it and still offers the start page. Rules in CONVENTIONS §17d.
+- **The article** ("¿Qué es un péptido?", approved by the owner on 2027-01-01, I7, and merged into local `main` with their yes): same address as the guide, `notas/que-es-un-peptido`. Six steps where the scroll builds one molecule (one piece, three, one changed, a few dozen, a protein, the two meeting), then the approved guide on white with three figures: the length of the chain, a peptide built from three pieces, and the order that fits a receptor. Research's "¿Primera vez aquí?" leads to it and still offers the start page. Rules in CONVENTIONS §17d.
 - **Fixed on the way:** on a phone, a link to `#calidad` on Research's homepage landed far below it, because the folded map above shrinks after the page lands. `PhoneCollapse` now keeps the reader's place.
 - **Not tested:** Safari, a real phone, a screen reader.
 - **Pending from the owner:** I3 and I4. Not tested: Safari, a real phone.
+
+## 8cl. The panel's four launch blockers (2027-01-01)
+
+From the audit of `/ops` (`docs/auditoria-ops`, section 6). Built on `panel/bloqueos`; the owner asked for these four and nothing else from the report.
+
+- **A refund without cancelling left the label alive.** It now marks the label for cancellation and keeps the order in "Necesitan tu ayuda", by the same path as cancelling (`stopShipment`). Nobody can mark a live label cancelled by hand.
+- **A paid order without a label was missing from the help list** on Postgres, though the order's own page flagged it. The rule is now in the query, and `check:operations` compares both on 18 kinds of order. Parcels recorded by hand are no longer flagged.
+- **An address can be corrected** until the parcel leaves (Envío → "Corregir la dirección o el contacto"). The old label is cancelled first; if the carrier refuses, nothing is saved. The new label is quoted again and bought by an operator.
+- **Estado del sistema** on Inicio: payments, labels, refunds, emails and database, each on, test or off. With labels or live refunds off, the order says so instead of offering a button that fails. Failures are no longer shown in green.
+- **Checked** in an isolated copy with invented orders and simulated providers, test and live modes, 1440 and 390 px. **Not tested:** a real cancellation or re-quote at Skydropx, or a real refund at Mercado Pago.
+- **Known limits.** If the carrier refuses to cancel a stopped order's label, the order stays flagged with no way to close it here. A confirmation already sent to a wrong email is not sent again.
+
+## 8cm. Privacy, shipping and returns drafted, and a box for promotions (2026-12-31)
+
+Built on `lanzamiento/politicas`. The owner asked for the drafts, and to collect email and phone for promotions.
+
+- **Three texts** (`content/legal/privacy.ts`, `shipping.ts`, `returns.ts`), ES and EN, status `owner-review`: readable in `next dev` and on Preview, a 404 in Production. Written from what the code does and the federal privacy and consumer laws. Counsel has not read them.
+- **The returns rule is the owner's:** free cancellation before dispatch, no refunds once shipped. The text keeps one exception, which consumer law does not let a shop remove: an order that arrives damaged, wrong or incomplete, or is lost (replacement or refund, the customer chooses). **For counsel:** whether the five business days of LFPC art. 56 reach online sales, which would undo the no-change-of-mind part. "Refunds made within 5 business days" is Claude's proposal. Its one-paragraph form is `siteConfig.legal.returnsTerms`, printed in the Terms.
+- **Seller, address and courts** given by the owner (`siteConfig.legal`). No blanks are left; approval is.
+- **No cold chain** (owner). The compounds ship as powder; only the waters are liquid. **The pictures still show liquid in every vial**, which the owner had confirmed on 2026-12-22 and 2026-12-30: the owner chose a note beside them over new pictures (2027-01-01; `shipsAsPowder`, `LAUNCH_PLAN.md` B16). Cards, bag and checkout do not carry it.
+- **Promotions box** (`marketing` in `domain/acknowledgements`), at the contact step: optional, never pre-ticked, kept on the order as `marketing@0`, shown in `/ops` and on the receipt. A box and not a line in the Terms because the law treats advertising as a separate purpose the customer can refuse. Unticking it on a second visit withdraws it. **Nothing sends promotions** (`LAUNCH_PLAN.md` D16).
+- **Short privacy notice** under the contact fields, wherever the full one can be read.
+- **`siteConfig.contact.email`** is `soporte@neogenpeptides.mx`. Only the legal texts print it.
+- **To approve:** as in §8by, for each policy; `marketing` goes to `approved`, version "1", with the privacy notice. Then update the "none is approved" assertions in `check:checkout` and `check:output`.
+- **Checked** on `next dev` with simulated providers: an order from contact to the payment step with the box ticked, its receipt and its `/ops` page; the four pages; 390 and 1440 px.
+
+## 8cn. The wait after the address, shortened (2027-01-01)
+
+The owner noticed it in the rehearsal: after the address, the delivery step
+waits for Skydropx's live rates (up to 20 s).
+
+- **Asked early.** `EarlyQuote` (in the address form) asks the server to start
+  the quote once postal code, state, city and colonia are in, through
+  `POST /api/shipping/quote`, which always answers 204. `quoteForDraft` then
+  finds it ready or waits only for what is left.
+- **The address form changed order:** postal code, state, city and colonia now
+  come before street and numbers. Before, they came last and there was nothing
+  left to type while the quote ran.
+- **Kept apart.** The early quote has its own record (`<draft id>.quote`, same
+  table, no migration) so it can never overwrite the address being sent. Its
+  limit is separate too (10 per 15 min per IP). Prices, the choice of rate and
+  the 4 s / 20 s rules are unchanged.
+- **Measured** on a production build with a simulated 9 s carrier: 9 s with no
+  head start, 4 s after 5 s of typing, immediate after 10 s. Not yet measured
+  against Skydropx.
+- The privacy text says these four facts are sent while the address is typed.

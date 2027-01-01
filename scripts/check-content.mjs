@@ -1437,7 +1437,7 @@ ok(!supports("nationwide-24h"), "24 hours nationwide is NOT supported and may ne
 ok(!supports("dispatch-window"), "no dispatch window has been stated by anyone");
 ok(!supports("courier"), "no courier is chosen, so none may be named");
 ok(supports("shipping-included"), "shipping is included in every order");
-ok(!supports("cold-chain"), "cold chain is undetermined and may not be claimed");
+ok(!supports("cold-chain"), "there is no cold chain, so none may be claimed");
 
 /*
  * The copy sweep. A claim phrase is allowed ONLY inside a sentence that

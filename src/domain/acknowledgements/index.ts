@@ -66,6 +66,8 @@ export interface AcknowledgementDefinition {
   version: string;
   /** Required declarations block order creation. Optional ones do not. */
   required: boolean;
+  /** Where the checkout asks: beside the data it is about, or before paying. */
+  step: "contact" | "review";
   /** The document being agreed to. Null for a declaration that stands alone. */
   policy: PolicyId | null;
   status: AcknowledgementStatus;
@@ -91,7 +93,32 @@ const ACKNOWLEDGEMENTS: readonly AcknowledgementDefinition[] = [
     kind: "agreement",
     version: "0",
     required: true,
+    step: "review",
     policy: "terms",
+    status: "owner-review",
+  },
+  {
+    /*
+     * PROMOTIONS BY EMAIL AND PHONE — optional, and never required to buy
+     * (owner, 2026-12-31: collect both for promos, with a box at checkout).
+     *
+     * Its own box rather than a line in the Terms, because advertising is not
+     * needed to fulfil an order: under the LFPDPPP it is a separate purpose the
+     * customer must be able to refuse. So it is never pre-ticked, and buying
+     * without it changes nothing.
+     *
+     * It points at the privacy notice, so it cannot show in Production before
+     * that notice is approved. Version "0" is the draft; approve it as "1".
+     *
+     * ONLY THE CONSENT IS KEPT, on the order. Nothing sends promotions, and
+     * there is no list of who withdrew: both have to exist before a first send.
+     */
+    id: "marketing",
+    kind: "agreement",
+    version: "0",
+    required: false,
+    step: "contact",
+    policy: "privacy",
     status: "owner-review",
   },
   {
@@ -117,6 +144,7 @@ const ACKNOWLEDGEMENTS: readonly AcknowledgementDefinition[] = [
     kind: "condition-of-sale",
     version: "1",
     required: true,
+    step: "review",
     policy: null,
     status: "approved",
   },
@@ -167,6 +195,14 @@ export function requiredAcknowledgements(
   return publicAcknowledgements(drafts).filter((a) => a.required);
 }
 
+/** The ones a checkout step asks for. */
+export function acknowledgementsAt(
+  step: AcknowledgementDefinition["step"],
+  drafts: boolean = draftsVisible(),
+): readonly AcknowledgementDefinition[] {
+  return publicAcknowledgements(drafts).filter((a) => a.step === step);
+}
+
 /**
  * What opening an order from "Rastrear mi pedido" requires: the Terms.
  *
@@ -194,4 +230,30 @@ export function accept(
     .map((id) => publishable.get(id))
     .filter((a): a is AcknowledgementDefinition => a !== undefined)
     .map((a) => ({ id: a.id, version: a.version, acceptedAt: at }));
+}
+
+/**
+ * Record what a STEP asked for. Its own answers replace the earlier ones, so a
+ * box unticked on a second visit is a consent withdrawn; what another step
+ * recorded stays, unless its wording has changed since.
+ */
+export function acceptAt(
+  step: AcknowledgementDefinition["step"],
+  ids: readonly string[],
+  earlier: readonly AcceptedAcknowledgement[],
+  at?: string,
+): readonly AcceptedAcknowledgement[] {
+  const here = new Set(acknowledgementsAt(step).map((a) => a.id));
+  const elsewhere = new Set(
+    publicAcknowledgements()
+      .filter((a) => a.step !== step)
+      .map((a) => `${a.id}@${a.version}`),
+  );
+  return [
+    ...earlier.filter((a) => elsewhere.has(`${a.id}@${a.version}`)),
+    ...accept(
+      ids.filter((id) => here.has(id)),
+      at,
+    ),
+  ];
 }

@@ -1,4 +1,19 @@
-import { ErrorSummary, Field, StepForm, SubmitButton, errorsFor } from "@/components/checkout";
+import Link from "next/link";
+
+import {
+  Acknowledgements,
+  ErrorSummary,
+  Field,
+  StepForm,
+  SubmitButton,
+  errorsFor,
+} from "@/components/checkout";
+import { acknowledgementItems } from "@/components/checkout/acknowledgementItems";
+import { routes } from "@/config/routes";
+import { fillFacts } from "@/content/legal/facts";
+import { PRIVACY_SHORT } from "@/content/legal/privacy";
+import { publicPolicies } from "@/content/policies";
+import { acknowledgementsAt } from "@/domain/acknowledgements";
 import { validateContact } from "@/domain/checkout";
 import { submitContact } from "@/server/checkout/actions";
 
@@ -74,6 +89,19 @@ export default async function ContactStep({ params }: { params: Promise<{ locale
     phone: copy.phone,
   };
 
+  /*
+   * THE PRIVACY NOTICE, where the data is asked for, and the promotions box.
+   * Both only where the notice itself can be read (`content/policies`).
+   */
+  const privacy = publicPolicies().find((policy) => policy.id === "privacy");
+  const facts: Readonly<Record<string, string>> = dict.policies.draft.facts;
+  const declarations = dict.checkout.steps.review.acknowledgements;
+  const readPrivacy = declarations.read.replace("{title}", dict.policies.titles.privacy);
+  /* The notice is linked in the line above the box, so the box does not repeat it. */
+  const marketing = acknowledgementItems(acknowledgementsAt("contact"), dict, ctx.locale).map(
+    (item) => ({ ...item, policy: null }),
+  );
+
   return (
     <CheckoutShell ctx={ctx} step="contact">
       <p className={styles.note}>{copy.note}</p>
@@ -124,6 +152,28 @@ export default async function ContactStep({ params }: { params: Promise<{ locale
             required
           />
         </div>
+
+        {privacy ? (
+          <p className={styles.privacy}>
+            {fillFacts(PRIVACY_SHORT[ctx.locale], ctx.locale, (key) =>
+              dict.policies.draft.blank.replace("{fact}", facts[key] ?? key),
+            )}{" "}
+            <Link
+              href={ctx.path(routes.policy(privacy.slug))}
+              target="_blank"
+              rel="noopener"
+              aria-label={`${readPrivacy} ${declarations.newTab}`}
+            >
+              {readPrivacy}
+            </Link>
+          </p>
+        ) : null}
+
+        <Acknowledgements
+          items={marketing}
+          copy={declarations}
+          ticked={draft.acknowledged.some((a) => marketing.some((m) => m.id === a.id))}
+        />
 
         <SubmitButton busy={dict.checkout.saving}>{copy.submit}</SubmitButton>
       </StepForm>

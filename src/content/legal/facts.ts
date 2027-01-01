@@ -12,6 +12,7 @@ import type { Locale } from "@/i18n/config";
  */
 export type LegalFactId =
   | "phone"
+  | "email"
   | "nationalDays"
   | "madeToOrderDays"
   | "sellerName"
@@ -23,6 +24,7 @@ export function legalFacts(locale: Locale): Record<LegalFactId, string | null> {
   const { contact, fulfilment, legal } = siteConfig;
   return {
     phone: contact.phoneDisplay,
+    email: contact.email,
     nationalDays: String(fulfilment.estimateDays.national),
     madeToOrderDays: String(fulfilment.estimateDays.madeToOrder),
     sellerName: legal.sellerName,

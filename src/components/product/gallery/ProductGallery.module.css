@@ -244,18 +244,24 @@
 }
 
 .caption,
+.powder,
 .note {
   margin: 0;
   font-size: var(--text-xs);
   line-height: var(--leading-snug);
 }
 
-.caption {
+.caption,
+.powder {
   color: var(--ink-primary);
 }
 
+.powder,
 .note {
   margin-block-start: -0.35rem;
+}
+
+.note {
   color: var(--ink-muted);
 }
 

@@ -1,4 +1,5 @@
 import {
+  EarlyQuote,
   ErrorSummary,
   Field,
   SelectField,
@@ -9,6 +10,7 @@ import {
 } from "@/components/checkout";
 import { MX_STATES, validateAddress } from "@/domain/checkout";
 import { submitShipping } from "@/server/checkout/actions";
+import { shippingQuotesEnabled } from "@/server/shipping/quote";
 
 import { CheckoutShell, entriesFor, loadStep, messagesFor, stepMetadata } from "../shared";
 import styles from "../page.module.css";
@@ -109,6 +111,7 @@ export default async function ShippingStep({ params }: { params: Promise<{ local
         className={styles.step}
       >
         <input type="hidden" name="locale" value={ctx.locale} />
+        {shippingQuotesEnabled() ? <EarlyQuote /> : null}
 
         <ErrorSummary title={dict.checkout.errors.title} entries={entriesFor(errors, labels)} />
 
@@ -124,8 +127,51 @@ export default async function ShippingStep({ params }: { params: Promise<{ local
             required
           />
 
-          {/* The geometry the address itself has on a label: the street, then
-              its numbers and postal code together, then the colonia. */}
+          {/* Where it goes first, then the door. Those four facts are all a
+              carrier needs to quote, so the quote runs while the rest is
+              written (`EarlyQuote`) and the next step opens with it ready. */}
+          <Field
+            name="postalCode"
+            inputMode="numeric"
+            autoComplete="shipping postal-code"
+            maxLength={10}
+            copy={{ label: copy.postalCode }}
+            error={errors.postalCode}
+            defaultValue={address.postalCode}
+            required
+            span="third"
+          />
+          <SelectField
+            name="state"
+            autoComplete="shipping address-level1"
+            copy={{ label: copy.state }}
+            error={errors.state}
+            defaultValue={address.state}
+            required
+            span="twoThirds"
+            placeholder={copy.statePlaceholder}
+            options={MX_STATES.map((state) => ({ value: state.code, label: state.name }))}
+          />
+          <Field
+            name="city"
+            autoComplete="shipping address-level2"
+            maxLength={120}
+            copy={{ label: copy.city }}
+            error={errors.city}
+            defaultValue={address.city}
+            required
+            span="half"
+          />
+          <Field
+            name="colonia"
+            autoComplete="shipping address-level3"
+            maxLength={120}
+            copy={{ label: copy.colonia }}
+            error={errors.colonia}
+            defaultValue={address.colonia}
+            required
+            span="half"
+          />
           <Field
             name="street"
             autoComplete="shipping address-line1"
@@ -151,48 +197,6 @@ export default async function ShippingStep({ params }: { params: Promise<{ local
             error={errors.numeroInterior}
             defaultValue={address.numeroInterior ?? ""}
             span="third"
-          />
-          <Field
-            name="postalCode"
-            inputMode="numeric"
-            autoComplete="shipping postal-code"
-            maxLength={10}
-            copy={{ label: copy.postalCode }}
-            error={errors.postalCode}
-            defaultValue={address.postalCode}
-            required
-            span="third"
-          />
-          <Field
-            name="colonia"
-            autoComplete="shipping address-level3"
-            maxLength={120}
-            copy={{ label: copy.colonia }}
-            error={errors.colonia}
-            defaultValue={address.colonia}
-            required
-          />
-
-          <Field
-            name="city"
-            autoComplete="shipping address-level2"
-            maxLength={120}
-            copy={{ label: copy.city }}
-            error={errors.city}
-            defaultValue={address.city}
-            required
-            span="half"
-          />
-          <SelectField
-            name="state"
-            autoComplete="shipping address-level1"
-            copy={{ label: copy.state }}
-            error={errors.state}
-            defaultValue={address.state}
-            required
-            span="half"
-            placeholder={copy.statePlaceholder}
-            options={MX_STATES.map((state) => ({ value: state.code, label: state.name }))}
           />
 
           <TextareaField

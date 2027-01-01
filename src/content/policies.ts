@@ -1,4 +1,7 @@
 import { fillFacts, missingFactsIn } from "@/content/legal/facts";
+import { PRIVACY } from "@/content/legal/privacy";
+import { RETURNS } from "@/content/legal/returns";
+import { SHIPPING } from "@/content/legal/shipping";
 import { TERMS } from "@/content/legal/terms";
 
 import type { Locale } from "@/i18n/config";
@@ -6,9 +9,9 @@ import type { Locale } from "@/i18n/config";
 /**
  * POLICIES — which legal documents exist, and which may be published.
  *
- * The Terms are written (`content/legal/terms.ts`) and wait on the owner. No
- * Privacy notice, shipping policy or returns policy exists. This module holds
- * the SLOTS and a review status, and Production serves only what is
+ * The Terms, the privacy notice, and the shipping and returns policies are
+ * written (`content/legal`) and wait on the owner and counsel. This module
+ * holds the SLOTS and a review status, and Production serves only what is
  * `approved`.
  *
  * WHY A STATUS FIELD RATHER THAN "IS IT WRITTEN YET".
@@ -61,12 +64,13 @@ const POLICIES: readonly Policy[] = [
   /*
    * TO APPROVE: fill `siteConfig.legal`, set `status: "approved"` and the
    * approval date here, and approve `terms` in `domain/acknowledgements` with
-   * version "1". The page, the footer link and both checkboxes follow.
+   * version "1". The page, the footer link and both checkboxes follow. The
+   * same goes for `privacy` and the `marketing` declaration.
    */
   { id: "terms", slug: "terminos", status: "owner-review", approvedOn: null, body: TERMS },
-  { id: "privacy", slug: "privacidad", status: "draft", approvedOn: null, body: null },
-  { id: "shipping", slug: "envios", status: "draft", approvedOn: null, body: null },
-  { id: "returns", slug: "devoluciones", status: "draft", approvedOn: null, body: null },
+  { id: "privacy", slug: "privacidad", status: "owner-review", approvedOn: null, body: PRIVACY },
+  { id: "shipping", slug: "envios", status: "owner-review", approvedOn: null, body: SHIPPING },
+  { id: "returns", slug: "devoluciones", status: "owner-review", approvedOn: null, body: RETURNS },
   { id: "quality", slug: "calidad", status: "draft", approvedOn: null, body: null },
   {
     /*

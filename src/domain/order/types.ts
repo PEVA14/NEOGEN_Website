@@ -432,6 +432,8 @@ export type OrderEventKind =
   /** D1: a label cancellation at the provider requested, refused or confirmed. */
   | "carrier_cancel"
   | "order_cancelled"
+  /** An operator corrected the address or contact. `meta.fields` names them, never their values. */
+  | "delivery_corrected"
   | "refund_requested"
   | "refund_submitted"
   | "refund_failed"

@@ -72,7 +72,7 @@ export function methodsFor(address: Pick<MxAddress, "city" | "state">): readonly
       route,
       estimateDays: siteConfig.fulfilment.estimateDays[route],
       price: provisionalShipping(),
-      /* Cold chain undetermined — see siteConfig.tbd.coldChain. */
+      /* No cold chain (owner, 2026-12-31) — see siteConfig.tbd.coldChain. */
       handling: null,
     },
   ];

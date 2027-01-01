@@ -131,6 +131,11 @@ export interface ShippingProvider {
   isConfigured(): boolean;
   /** "sandbox" or "live". Null when unconfigured. */
   mode(): "sandbox" | "live" | null;
+  /**
+   * May this deployment buy a label? "off" when real labels are switched off,
+   * "incomplete" when something a label needs is missing, null when unconfigured.
+   */
+  labels(): "on" | "off" | "incomplete" | null;
   /** The parcel every order ships in, from configuration. Null when not configured. */
   parcel(): Parcel | null;
   quote(destination: QuoteDestination, parcel: Parcel): Promise<ShippingResult<QuoteResult>>;

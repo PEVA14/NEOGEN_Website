@@ -1,5 +1,6 @@
 import "server-only";
 
+import { destinationKey } from "@/domain/checkout/shipping";
 import {
   activeBooking,
   answerBooking,
@@ -48,7 +49,14 @@ import type { ShipmentSnapshot, ShippingProvider } from "@/shipping";
  * and the payment and the stock hold are untouched.
  */
 export type BookingOutcome =
-  "booked" | "creating" | "retry_later" | "failed" | "skipped" | "unconfigured";
+  | "booked"
+  | "creating"
+  | "retry_later"
+  | "failed"
+  | "skipped"
+  | "unconfigured"
+  /** Buying real labels is switched off here; the provider was never asked. */
+  | "disabled";
 
 function providerFor(order: Order): ShippingProvider | null {
   const provider = order.delivery.quote
@@ -115,15 +123,24 @@ export async function bookShipment(
   /*
    * 2. The provider, under the booking's rate. A rate an earlier shipment of
    * this order already used is spent: the provider would replay that shipment
-   * (a cancelled label, looking valid), so it goes straight to a re-quote.
+   * (a cancelled label, looking valid), so it goes straight to a re-quote. So
+   * does the customer's original rate once an operator corrected the
+   * destination: it was quoted for another place.
    */
   const rateId = shipment.booking.rateId;
   const spent = order.shipments.some(
-    (s) => s.id !== shipment.id && s.booking?.rateId === rateId && s.providerRef,
+    (s) =>
+      s.id !== shipment.id &&
+      s.booking?.rateId === rateId &&
+      (s.providerRef || s.state === "cancelled"),
   );
-  let result: Awaited<ReturnType<ShippingProvider["createShipment"]>> = spent
-    ? { ok: false, error: { code: "refused", detail: "rate_not_found" } }
-    : await provider.createShipment(order, parcel, rateId, shipment.id);
+  const quoted = order.delivery.quote!;
+  const moved =
+    rateId === quoted.rateId && quoted.destinationKey !== destinationKey(order.shipping);
+  let result: Awaited<ReturnType<ShippingProvider["createShipment"]>> =
+    spent || moved
+      ? { ok: false, error: { code: "refused", detail: "rate_not_found" } }
+      : await provider.createShipment(order, parcel, rateId, shipment.id);
 
   /* 3. One re-quote if the rate itself was refused (expired, withdrawn or spent). */
   if (
@@ -153,6 +170,10 @@ export async function bookShipment(
         order = rebooked;
         result = await provider.createShipment(order, parcel, same.rateId, shipment.id);
       }
+    } else {
+      /* No label was asked for: say why there is no rate, not only that there is none. */
+      const why = fresh.ok ? "service_unavailable" : fresh.error.code;
+      result = { ok: false, error: { code: "refused", detail: `requote_${why}` } };
     }
   }
 
@@ -183,6 +204,8 @@ export async function bookShipment(
     failBooking(o, shipment.id, code, retryable, at),
   );
   if (failed && options.afterChange) await options.afterChange(failed);
+  if (result.error.code === "not_allowed") return "disabled";
+  if (result.error.code === "unconfigured") return "unconfigured";
   return retryable ? "retry_later" : "failed";
 }
 
@@ -211,6 +234,7 @@ export async function cancelLabel(
   orderId: string,
   shipmentId: string,
   actor: Actor,
+  reason = "Pedido cancelado",
 ): Promise<"cancelled" | "refused" | "unreachable" | "skipped"> {
   const repository = orderRepository();
   const order = await repository.get(orderId);
@@ -218,7 +242,7 @@ export async function cancelLabel(
   if (!order || !shipment?.providerRef) return "skipped";
   const provider = shippingProviderById(shipment.provider);
   if (!provider?.isConfigured()) return "skipped";
-  const result = await provider.cancelShipment(shipment.providerRef, "Pedido cancelado");
+  const result = await provider.cancelShipment(shipment.providerRef, reason);
   const at = new Date().toISOString();
   if (result.ok) {
     await apply(repository, orderId, (o) => carrierCancelled(o, shipmentId, actor, at));

@@ -854,6 +854,7 @@ const es = {
         included: "Lo que recibes por cada vial. Tamaños no a escala.",
       },
       note: "Renders 3D del envase. El producto físico puede variar.",
+      powder: "Se envía en polvo. Las imágenes lo muestran líquido.",
       otherContainer: "Renders 3D con el vial de 3 ml: el envase de esta presentación es distinto.",
       zoom: "Ampliar",
       close: "Cerrar",
@@ -2226,7 +2227,7 @@ const es = {
     /* Solo se muestra fuera de Producción, mientras el texto está en revisión. */
     draft: {
       label: "Borrador en revisión",
-      note: "Este texto no se publica en Producción hasta que se apruebe. Los datos entre corchetes todavía faltan.",
+      note: "Este texto no se publica en Producción hasta que se apruebe. Si ves datos entre corchetes, todavía faltan.",
       blank: "[Falta: {fact}]",
       facts: {
         sellerName: "nombre legal del vendedor",
@@ -2480,7 +2481,7 @@ const es = {
             many: "{n} días, estimado de la paquetería",
           },
           free: "Incluido",
-          handlingPending: "Por ahora los envíos no incluyen cadena de frío.",
+          handlingPending: "Los envíos no incluyen cadena de frío.",
           none: "No hay servicio disponible para esta dirección.",
           /* Tarifas reales de paquetería (D1, Skydropx). */
           quoted: {
@@ -2524,6 +2525,9 @@ const es = {
            */
           declarations: {
             terms: "Tengo 18 años o más, y leí y acepto los Términos y condiciones de NEOGEN.",
+            /* Opcional, en el paso de contacto. Nunca viene marcada. */
+            marketing:
+              "Quiero recibir promociones y novedades de NEOGEN por correo y en mi teléfono. Es opcional y puedo cancelarlo cuando quiera.",
             "research-use":
               "Confirmo que adquiero estos materiales para uso exclusivo en investigación y que no los destinaré a consumo ni a uso humano o veterinario.",
           },

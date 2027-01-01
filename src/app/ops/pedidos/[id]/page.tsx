@@ -2,13 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 
-import { formatAddress, formatPhoneDisplay, tierOf } from "@/domain/checkout";
+import { formatAddress, formatPhoneDisplay, MX_STATES, tierOf } from "@/domain/checkout";
 import {
   ACKNOWLEDGEABLE,
   activeShipment,
   attentionReasons,
   FULFILMENT_TRANSITIONS,
+  labelUnknown,
   lastDecline,
+  liveLabel,
   openRefund,
   needsBooking,
   SHIPMENT_TRANSITIONS,
@@ -22,6 +24,7 @@ import {
   bookLabelAction,
   cancelAction,
   cancelLabelAction,
+  correctDeliveryAction,
   externalRefAction,
   holdAction,
   noteAction,
@@ -37,7 +40,9 @@ import {
 } from "@/server/ops/actions";
 import { requireOperator } from "@/server/ops/auth";
 import { lotsFor } from "@/server/orders";
+import { refundsSwitchedOn } from "@/server/payments";
 import { inventoryStore, notificationOutbox, orderRepository } from "@/server/persistence";
+import { shippingProviderById } from "@/shipping";
 
 import { age, dateTime, money, OPS } from "../../copy";
 import {
@@ -221,6 +226,144 @@ function ActionRow({
   );
 }
 
+/** Real labels are switched off: say so where the button would be, instead of offering it. */
+function LabelsOff() {
+  return (
+    <p className={`${styles.hint} ${styles.noPrint}`}>
+      La compra de guías reales está apagada en este sitio. Contrata el envío por tu cuenta y
+      regístralo cuando el pedido esté empacado, o espera a que se active.
+    </p>
+  );
+}
+
+function TextField({
+  name,
+  label,
+  value,
+  ...input
+}: {
+  name: string;
+  label: string;
+  value: string | null;
+} & Omit<React.ComponentProps<"input">, "name" | "value" | "defaultValue" | "className">) {
+  return (
+    <label className={styles.label}>
+      <span className={styles.labelText}>{label}</span>
+      <input name={name} defaultValue={value ?? ""} className={styles.input} {...input} />
+    </label>
+  );
+}
+
+/**
+ * CORRECT THE ADDRESS OR THE CONTACT, until the parcel leaves. The server
+ * validates with the same rules as checkout; the limits here only save a trip.
+ */
+function CorrectionForm({ order, replacesLabel }: { order: Order; replacesLabel: boolean }) {
+  const a = order.shipping;
+  const c = order.contact;
+  return (
+    <Fold
+      id="corregir"
+      title="Corregir la dirección o el contacto"
+      hint="Se puede hasta que el paquete salga."
+    >
+      <form action={correctDeliveryAction} className={styles.form}>
+        <Hidden order={order} />
+        <h3 className={styles.formTitle}>Dirección de entrega</h3>
+        <div className={styles.formRow}>
+          <TextField
+            name="recipient"
+            label="Quién recibe"
+            value={a.recipient}
+            maxLength={120}
+            required
+          />
+          <TextField name="street" label="Calle" value={a.street} maxLength={160} required />
+          <TextField
+            name="numeroExterior"
+            label="Número exterior"
+            value={a.numeroExterior}
+            maxLength={20}
+            required
+          />
+          <TextField
+            name="numeroInterior"
+            label="Número interior (opcional)"
+            value={a.numeroInterior}
+            maxLength={20}
+          />
+          <TextField name="colonia" label="Colonia" value={a.colonia} maxLength={120} required />
+          <TextField
+            name="postalCode"
+            label="Código postal"
+            value={a.postalCode}
+            inputMode="numeric"
+            pattern="[0-9]{5}"
+            title="5 dígitos"
+            maxLength={5}
+            required
+          />
+          <TextField name="city" label="Ciudad" value={a.city} maxLength={120} required />
+          <label className={styles.label}>
+            <span className={styles.labelText}>Estado</span>
+            <select name="state" defaultValue={a.state} className={styles.select} required>
+              {MX_STATES.map((s) => (
+                <option key={s.code} value={s.code}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <TextField
+          name="notes"
+          label="Indicaciones para la entrega (opcional)"
+          value={a.notes}
+          maxLength={400}
+        />
+        <h3 className={styles.formTitle}>Contacto</h3>
+        <div className={styles.formRow}>
+          <TextField name="name" label="Nombre" value={c.name} maxLength={120} required />
+          <TextField
+            name="phone"
+            label="Teléfono"
+            value={formatPhoneDisplay(c.phone)}
+            type="tel"
+            maxLength={40}
+            required
+          />
+          <TextField
+            name="email"
+            label="Correo"
+            value={c.email}
+            type="email"
+            maxLength={254}
+            required
+          />
+        </div>
+        <p className={styles.hint}>
+          El precio que pagó el cliente no cambia. Si cambia el correo, los avisos que falten llegan
+          al nuevo; los que ya salieron no se repiten, y el enlace del correo anterior deja de
+          servir.
+        </p>
+        {replacesLabel ? (
+          <label className={styles.check}>
+            <input type="checkbox" name="replaceLabel" value="yes" required />
+            Entiendo que, si cambio la dirección o el teléfono, la guía actual se cancela y debo
+            comprar otra
+          </label>
+        ) : null}
+        <div className={styles.actionRow}>
+          <Submit className={styles.button}>Guardar la corrección</Submit>
+          <Effects
+            items={[E.noMoney, E.noNotice, "En el historial queda qué dato cambió y quién lo hizo"]}
+          />
+        </div>
+      </form>
+    </Fold>
+  );
+}
+
 /** The next-step block's button, from the existing action it names. */
 function NextButton({ order, action }: { order: Order; action: NextAction }) {
   if (action.type === "jump") {
@@ -306,6 +449,14 @@ export default async function OrderPage({
     ? ` el ${dateTime.format(new Date(paymentAt)).replace(/\.$/, "")}`
     : "";
   const canAssign = paid && ["queued", "preparing", "ready_to_ship"].includes(f);
+  /* Until the parcel leaves, its address and contact can be corrected. */
+  const correctable =
+    paid && !order.cancellation && !dispatched && (active === null || active.state === "pending");
+  const labelToReplace = active !== null && liveLabel(active);
+  const labelsOff = order.delivery.quote
+    ? shippingProviderById(order.delivery.quote.provider)?.labels() === "off"
+    : false;
+  const refundsOff = provider !== null && !refundsSwitchedOn(provider);
   const registryEmpty = order.lines.every((l) => lotsFor(l.variantId).length === 0);
 
   /* What is flagged and not already said by the next step. */
@@ -593,31 +744,46 @@ export default async function OrderPage({
                 {f === "cancelled"
                   ? "No se envió: el pedido está cancelado."
                   : order.delivery.quote
-                    ? `${tierOf(order.delivery) === "priority" ? "Envío prioritario: el cliente pagó la diferencia" : "Envío incluido"}. Sale por ${order.delivery.quote.carrier} · ${order.delivery.quote.service}. La guía se compra sola al confirmarse el pago.`
+                    ? `${tierOf(order.delivery) === "priority" ? "Envío prioritario: el cliente pagó la diferencia" : "Envío incluido"}. Sale por ${order.delivery.quote.carrier} · ${order.delivery.quote.service}.${labelsOff ? "" : " La guía se compra sola al confirmarse el pago."}`
                     : "Aquí registrarás el envío cuando el pedido esté empacado."}
               </p>
             ) : null}
 
-            {needsBooking(order) ? (
-              <div className={styles.noPrint}>
-                <ActionRow
-                  action={bookLabelAction}
-                  order={order}
-                  label="Comprar la guía"
-                  variant="primary"
-                  effects={[
-                    "Con el servicio cotizado para este pedido",
-                    "Nunca compra dos guías para un pedido",
-                    E.noNotice,
-                  ]}
-                />
+            {correctable ? (
+              <div className={`${styles.folds} ${styles.noPrint}`}>
+                <CorrectionForm order={order} replacesLabel={labelToReplace} />
               </div>
+            ) : null}
+
+            {needsBooking(order) ? (
+              labelsOff ? (
+                <LabelsOff />
+              ) : (
+                <div className={styles.noPrint}>
+                  <ActionRow
+                    action={bookLabelAction}
+                    order={order}
+                    label="Comprar la guía"
+                    variant="primary"
+                    effects={[
+                      "Con el servicio cotizado para este pedido",
+                      "Nunca compra dos guías para un pedido",
+                      E.noNotice,
+                    ]}
+                  />
+                </div>
+              )
             ) : null}
 
             {order.shipments.map((s: Shipment) => {
               const nextMove = step.action?.type === "shipment" ? step.action : null;
               const others = SHIPMENT_TRANSITIONS[s.state].filter(
-                (to) => !(nextMove?.shipmentId === s.id && nextMove.to === to),
+                (to) =>
+                  !(nextMove?.shipmentId === s.id && nextMove.to === to) &&
+                  /* A live label is cancelled at the carrier, below; not here. */
+                  !(to === "cancelled" && liveLabel(s)) &&
+                  /* A stopped order is never handed over. */
+                  !(s.state === "pending" && to !== "cancelled" && order.cancellation),
               );
               const canRetry =
                 s.booking &&
@@ -627,7 +793,11 @@ export default async function OrderPage({
                 !order.cancellation;
               const canCancelLabel = Boolean(s.providerRef) && s.state === "pending";
               /* After a problem, or a cancelled order, these ARE the work: show them. */
-              const movesOpen = s.state === "exception";
+              const unknownLabel = labelUnknown(order, s);
+              const labelUsable =
+                s.state !== "cancelled" && !(order.cancellation && s.state === "pending");
+              const movesOpen =
+                s.state === "exception" || Boolean(order.cancellation && unknownLabel);
               const cancelOpen = canCancelLabel && Boolean(s.cancelRequestedAt);
               const moveRows = others.map((to) => {
                 const move = shipmentMove(s.state, to);
@@ -696,7 +866,8 @@ export default async function OrderPage({
                           {s.booking.lastError ? (
                             <span className={styles.muted}>
                               {" "}
-                              Motivo: <span className={styles.mono}>{s.booking.lastError}</span> (
+                              Motivo:{" "}
+                              {OPS.bookingErrors[s.booking.lastError] ?? s.booking.lastError} (
                               {s.booking.attempts}{" "}
                               {s.booking.attempts === 1 ? "intento" : "intentos"})
                             </span>
@@ -740,8 +911,17 @@ export default async function OrderPage({
                     ) : null}
                   </dl>
 
+                  {order.cancellation && unknownLabel ? (
+                    <p className={styles.hint}>
+                      Búscala en Skydropx. Si existe, cancélala ahí. Cuando estés seguro de que no
+                      hay una guía activa, anula este envío.
+                    </p>
+                  ) : null}
+
                   <div className={`${styles.actionList} ${styles.noPrint}`}>
-                    {canRetry ? (
+                    {canRetry && labelsOff ? (
+                      <LabelsOff />
+                    ) : canRetry ? (
                       <ActionRow
                         action={bookLabelAction}
                         order={order}
@@ -758,7 +938,8 @@ export default async function OrderPage({
                         ]}
                       />
                     ) : null}
-                    {s.booking && s.providerRef && s.labelRef ? (
+                    {/* A cancelled label still prints, with an address nobody should use. */}
+                    {s.booking && s.providerRef && s.labelRef && labelUsable ? (
                       <div>
                         <a
                           className={styles.button}
@@ -771,7 +952,7 @@ export default async function OrderPage({
                         </a>
                       </div>
                     ) : null}
-                    {s.booking && s.providerRef ? (
+                    {s.booking && s.providerRef && s.state !== "cancelled" ? (
                       <ActionRow
                         action={refreshShipmentAction}
                         order={order}
@@ -1019,7 +1200,16 @@ export default async function OrderPage({
               </ul>
             ) : null}
 
-            {refundToSend ? (
+            {refundToSend && refundsOff ? (
+              <div className={`${styles.callout} ${styles.noPrint}`}>
+                <h3 className={styles.formTitle}>Devuélvelo desde Mercado Pago</h3>
+                <p className={styles.sentence}>
+                  Los reembolsos reales están apagados en este sitio, así que el panel no puede
+                  enviarlo. Devuelve {money(refund.amount.amount)} desde la cuenta de Mercado Pago:
+                  cuando lo confirme, este pedido se actualiza solo.
+                </p>
+              </div>
+            ) : refundToSend ? (
               <form
                 action={submitRefundAction}
                 className={`${styles.form} ${styles.callout} ${styles.noPrint}`}
@@ -1105,14 +1295,21 @@ export default async function OrderPage({
               ) : null}
               {paid && !refund ? (
                 <Fold
-                  title="Devolver el dinero sin cancelar"
-                  hint="Para una devolución, un paquete perdido o un cobro doble."
+                  title={dispatched ? "Devolver el dinero sin cancelar" : "Devolver el dinero"}
+                  hint={
+                    dispatched
+                      ? "Para una devolución, un paquete perdido o un cobro doble."
+                      : "Como no ha salido, también detiene el pedido."
+                  }
                 >
                   <form action={requestRefundAction} className={styles.form}>
                     <Hidden order={order} />
                     <p className={styles.hint}>
                       Son dos pasos: aquí lo registras y después lo envías desde Pago. El dinero no
                       se mueve hasta el segundo paso.
+                      {dispatched
+                        ? ""
+                        : " Cuando Mercado Pago lo confirme, el pedido se cancela. Si ya tiene guía, el panel te pedirá cancelarla."}
                     </p>
                     <label className={styles.label}>
                       <span className={styles.labelText}>¿Por qué?</span>
@@ -1265,7 +1462,18 @@ export default async function OrderPage({
                               .map(([k, v]) => `${k}=${v}`)
                               .join(" ")
                           : "";
-                        const technical = [e.note && !note ? e.note : null, e.ref, meta || null]
+                        const corrected =
+                          e.kind === "delivery_corrected" && typeof e.meta?.fields === "string"
+                            ? e.meta.fields
+                                .split(",")
+                                .map((name) => OPS.correctedFields[name] ?? name)
+                                .join(", ")
+                            : null;
+                        const technical = [
+                          e.note && !note ? e.note : null,
+                          e.ref,
+                          corrected ? null : meta || null,
+                        ]
                           .filter(Boolean)
                           .join(" · ");
                         return (
@@ -1287,7 +1495,9 @@ export default async function OrderPage({
                                   {to}
                                 </span>
                               ) : null}
-                              {note ? <span className={styles.muted}>({note})</span> : null}
+                              {(note ?? corrected) ? (
+                                <span className={styles.muted}>({note ?? corrected})</span>
+                              ) : null}
                             </span>
                             <span className={styles.eventMeta}>
                               {OPS.sources[sourceOf(e)]}

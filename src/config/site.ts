@@ -86,49 +86,55 @@ export const siteConfig = {
     /** National courier not selected. */
     nationalCourier: null,
     /**
-     * Whether any product needs temperature-controlled shipping. The owner's
-     * answer was "shouldn't need it, unsure" — which is not a determination,
-     * and getting it wrong is a product-integrity question rather than a
-     * logistics one.
+     * Temperature-controlled shipping: NO (owner, 2026-12-31). The compounds
+     * ship as powder; only the waters are liquid. Never claimed anywhere.
      */
-    coldChain: null,
+    coldChain: false as boolean,
     /** Payment processor pending product/regulatory review. Never activate here. */
     paymentProvider: null,
-    /** No support email yet; the phone number below is the only channel. */
-    supportEmail: null,
   },
 
   /**
    * WHO SELLS, for the legal texts (`content/legal`).
    *
-   * All null: nobody has stated them. While one is null, a document that uses
-   * it cannot be approved, so the Terms cannot go to Production with a blank.
+   * Stated by the owner on 2026-12-31. A null is a fact nobody has stated, and
+   * while one is null a document that uses it cannot be approved.
    */
   legal: {
     /** Razón social, or the person's full name: whoever is on the invoice. */
-    sellerName: null as string | null,
+    sellerName: "Gerardo Eduardo Vargas Astorga" as string | null,
     /** Physical address of the seller, as it should be printed. */
-    sellerAddress: null as string | null,
+    sellerAddress:
+      "Av. Paseo San Arturo Norte 2000, Valle Real, C.P. 45019, Zapopan, Jalisco, México" as
+        string | null,
     /**
-     * The cancellation and returns rule, one paragraph per locale: whether an
-     * order can be cancelled before dispatch, whether a sealed vial can come
-     * back, within how many days, and who pays the return shipping.
+     * The cancellation and returns rule, one paragraph per locale. The owner's
+     * (2026-12-31): no refunds once shipped. The exception for an order that
+     * arrives wrong or never arrives is the law's, not the shop's.
+     * The full text is `content/legal/returns.ts`: change both together.
      */
-    returnsTerms: null as Readonly<Record<"es" | "en", string>> | null,
+    returnsTerms: {
+      es: "Puedes cancelar sin costo mientras el pedido no haya salido. Una vez enviado, no hay cancelaciones, devoluciones ni reembolsos por cambio de opinión. Si el material llega dañado, incompleto o equivocado, o si el paquete se pierde, tú eliges entre reemplazo y reembolso, y nosotros pagamos los envíos. El detalle está en la política de Devoluciones y reembolsos.",
+      en: "You can cancel at no cost while the order has not left. Once it has shipped, there are no cancellations, returns or refunds for a change of mind. If the material arrives damaged, incomplete or wrong, or if the parcel is lost, you choose between a replacement and a refund, and we pay the shipping. The details are in the Returns & Refunds policy.",
+    } as Readonly<Record<"es" | "en", string>> | null,
     /** City and state whose courts have jurisdiction. */
-    venue: null as string | null,
+    venue: "Zapopan, Jalisco" as string | null,
   },
 
   /**
-   * CONTACT — the only channel that currently exists.
+   * CONTACT — the phone, and the support mailbox.
    *
    * A Mexican mobile number, given by the owner. Rendered as a `tel:` link and
    * nothing more: the number was supplied without saying whether it also takes
    * WhatsApp, and labelling it as such would be inventing a capability.
+   *
+   * The mailbox forwards to the owner's inbox (live since 2026-12-05). So far
+   * only the legal texts print it.
    */
   contact: {
     phone: "+523320655447",
     phoneDisplay: "+52 33 2065 5447",
+    email: "soporte@neogenpeptides.mx",
   },
 } as const;
 

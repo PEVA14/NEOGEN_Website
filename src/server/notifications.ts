@@ -79,6 +79,25 @@ export async function notifyOrder(order: Order): Promise<void> {
 }
 
 /**
+ * THE ORDER'S EMAIL OR ADDRESS WAS CORRECTED: rewrite what still waits in the
+ * outbox, so an unsent message — and the private link in it — goes to the new
+ * email and never to the old one. Runs before anything else may send.
+ * Returns false when it could not be done, and the operator is told.
+ */
+export async function readdressNotifications(order: Order): Promise<boolean> {
+  try {
+    const outbox = notificationOutbox();
+    for (const message of messagesOwed(order, (o) => formatAddress(o.shipping))) {
+      await outbox.replaceUnsent(message);
+    }
+    return true;
+  } catch {
+    signal("notification.enqueue_failed", "error", { orderId: order.id });
+    return false;
+  }
+}
+
+/**
  * What a message needs at render time that must not be stored in the outbox:
  * the signed status link (a bearer credential, re-derived for each send) and
  * the contact line. A channel adapter calls this, then `renderEmail`.

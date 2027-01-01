@@ -539,6 +539,43 @@
   padding-block: var(--space-2xs);
 }
 
+/* What the site can really do: the part, its state, and what that means. */
+.system {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.system li {
+  align-items: baseline;
+  display: grid;
+  font-size: var(--text-sm);
+  gap: var(--space-3xs) var(--space-md);
+  grid-template-columns: 7rem minmax(0, 1fr);
+  line-height: var(--leading-normal);
+  padding-block: var(--space-2xs);
+}
+
+.system li > span:last-child {
+  color: var(--ink-secondary);
+  grid-column: 1 / -1;
+}
+
+.system li + li {
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+@media (min-width: 48rem) {
+  .system li {
+    grid-template-columns: 7rem 7rem minmax(0, 1fr);
+  }
+
+  .system li > span:last-child {
+    grid-column: auto;
+  }
+}
+
 .guide {
   display: grid;
   gap: var(--space-xs);
