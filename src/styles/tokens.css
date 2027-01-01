@@ -164,7 +164,7 @@
   /* The offer strip above it (`components/commerce/Offer`), which scrolls away. */
   --benefits-height: 2.25rem;
   /* What hangs below a product page\'s media frame: thumbnails and caption. */
-  --gallery-reserve: 9.25rem;
+  --gallery-reserve: 11rem;
 
   --container-max: 90rem;
   --container-content: 72rem;

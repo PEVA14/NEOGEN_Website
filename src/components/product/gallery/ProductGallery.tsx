@@ -23,6 +23,8 @@ export interface GalleryPresentation {
   standIn?: string | null;
   /** False where this presentation ships in a container other than the one drawn. */
   sameVial: boolean;
+  /** True where it ships as powder: the pictures show liquid. */
+  powder: boolean;
 }
 
 export interface GalleryCopy {
@@ -33,6 +35,8 @@ export interface GalleryCopy {
   note: string;
   /** Added where the presentation's own container is not the one drawn. */
   otherContainer: string;
+  /** Added where the product ships as powder: the pictures show liquid. */
+  powder: string;
   zoom: string;
   close: string;
   previous: string;
@@ -144,6 +148,7 @@ export function ProductGallery({
         <p className={styles.caption} aria-live="polite">
           {captionFor(view)}
         </p>
+        {current.powder ? <p className={styles.powder}>{copy.powder}</p> : null}
         <p className={styles.note}>{current.sameVial ? copy.note : copy.otherContainer}</p>
       </div>
 

@@ -817,6 +817,7 @@ const en: Dictionary = {
         included: "What you receive with each vial. Sizes not to scale.",
       },
       note: "3D renders of the packaging. The physical product may vary.",
+      powder: "Ships as powder. The pictures show it as liquid.",
       otherContainer:
         "3D renders of the 3 ml vial: this presentation ships in a different container.",
       zoom: "Enlarge",

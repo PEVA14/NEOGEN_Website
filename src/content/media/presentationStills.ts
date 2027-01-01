@@ -15,7 +15,7 @@
  *
  * Renders of the 3D model, never photographs, and captioned as such.
  */
-import type { Strength } from "@/data/catalog/types";
+import type { Product, Strength } from "@/data/catalog/types";
 
 import PHOTO from "./photoStills.json" with { type: "json" };
 
@@ -30,6 +30,15 @@ export const VERSION = "v1";
 const RENDERED_ML = 3;
 export const inRenderedVial = (strength: Strength) =>
   !("ml" in strength) || strength.ml <= RENDERED_ML;
+
+/**
+ * WHERE THE RENDER IS NOT THE CONTENTS. Every picture shows liquid, and
+ * everything but the waters ships as powder (owner, 2026-12-31), so the page
+ * says so beside its pictures. That includes the four 10 ml products that are
+ * not waters (owner, 2027-01-01): a volume in the strength does not mean liquid.
+ */
+export const shipsAsPowder = (product: Pick<Product, "category">) =>
+  product.category !== "solvents";
 
 /** The close-ups' own frame; the bench cut-out uses `catalogueStills.BOX`. */
 export const CLOSE_UP = { width: 1600, height: 2000 };

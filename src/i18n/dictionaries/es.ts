@@ -854,6 +854,7 @@ const es = {
         included: "Lo que recibes por cada vial. Tamaños no a escala.",
       },
       note: "Renders 3D del envase. El producto físico puede variar.",
+      powder: "Se envía en polvo. Las imágenes lo muestran líquido.",
       otherContainer: "Renders 3D con el vial de 3 ml: el envase de esta presentación es distinto.",
       zoom: "Ampliar",
       close: "Cerrar",

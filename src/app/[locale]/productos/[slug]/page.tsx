@@ -25,6 +25,7 @@ import {
   frontFile,
   angleFile,
   inRenderedVial,
+  shipsAsPowder,
   isPhotographed,
   labelFile,
 } from "@/content/media/presentationStills";
@@ -215,6 +216,7 @@ export default async function ProductPage({
       angle: angleFile(product.slug, v.id),
       standIn: standInFile(product.slug, v.id),
       sameVial: inRenderedVial(v.strength),
+      powder: shipsAsPowder(product),
     })),
     ground: SHELF_GROUND,
     closure: CLOSURE_FILE,
