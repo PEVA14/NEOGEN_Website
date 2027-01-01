@@ -365,7 +365,12 @@ export function createSkydropxProvider(
         if (!response) return fail({ code: "provider_error" });
         if (response.status === 409) return fail({ code: "in_progress" });
         if (response.status === 400 || response.status === 422) {
-          return fail({ code: "refused", detail: shipmentRefusal(await json(response)) });
+          const body = await json(response);
+          return fail({
+            code: "refused",
+            detail: shipmentRefusal(body),
+            reason: refusalReason(body, response.status),
+          });
         }
         if (!response.ok) return fail({ code: "provider_error" });
         const snapshot = shipmentSnapshot(await json(response));
@@ -502,13 +507,14 @@ export type { ShipmentSnapshot };
  * code NEOGEN acts on; the provider's prose is never stored or shown.
  *
  *   rate_not_found        `errors.rate_id` — the rate is gone (expired):
- *                         the only refusal worth a re-quote
+ *                         worth a re-quote whatever its age
  *   insufficient_credits  no credit or collection limit (`error_code`, or
  *                         the documented "créditos" message): top up
  *   carta_porte           `consignment_note` / `package_type` refused
  *   destination           `address_to` refused
  *   configuration         `address_from` / `printing_format` refused
- *   refused               anything else
+ *   refused               anything else. `bookShipment` re-quotes it too, but
+ *                         only when the rate's own validity had run out
  */
 export function shipmentRefusal(body: unknown): string {
   const b = (body ?? {}) as { errors?: unknown; error_code?: unknown };
@@ -526,6 +532,24 @@ export function shipmentRefusal(body: unknown): string {
     if (keys.includes("address_from") || keys.includes("printing_format")) return "configuration";
   }
   return "refused";
+}
+
+/**
+ * WHAT THE REFUSAL NAMED — its `error_code`, else the fields under `errors`,
+ * else `http_<status>`. Kept with the order and logged, so a refusal this
+ * adapter does not recognise can still be looked up (one was lost on
+ * 2027-01-01). Only something shaped like a code is kept, never a message.
+ */
+export function refusalReason(body: unknown, status: number): string {
+  const b = (body ?? {}) as { errors?: unknown; error_code?: unknown };
+  const isCode = (v: unknown): v is string =>
+    typeof v === "string" && /^[A-Za-z][A-Za-z0-9_.-]{1,39}$/.test(v);
+  if (isCode(b.error_code)) return b.error_code;
+  const fields =
+    b.errors && typeof b.errors === "object" && !Array.isArray(b.errors)
+      ? Object.keys(b.errors).filter(isCode).slice(0, 3)
+      : [];
+  return fields.length > 0 ? fields.join(",") : `http_${status}`;
 }
 
 /**

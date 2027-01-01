@@ -116,8 +116,11 @@ export type ShippingError =
   | { code: "no_coverage" }
   /** The provider is still working on an identical request — ask again later. */
   | { code: "in_progress" }
-  /** The provider refused the request (an expired rate, a shipment that cannot be cancelled). */
-  | { code: "refused"; detail: string }
+  /**
+   * The provider refused the request (an expired rate, a shipment that cannot
+   * be cancelled). `reason` is what its answer named, as codes only.
+   */
+  | { code: "refused"; detail: string; reason?: string }
   /** No answer in time — the request may or may not have arrived. */
   | { code: "timeout" }
   /** The provider refused NEOGEN's own configuration (origin, parcel, codes). */

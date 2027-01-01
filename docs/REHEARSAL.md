@@ -63,22 +63,33 @@ of 2026-12-31, two orders on `52e61c7` covered what had changed:
 02:04 (Mexico City) gave back 23 orders. Every one opened, `NG-MYCP9JJR-4BH`
 (01:57) was there and `NG-MYCPKZ5Z-ACW` (02:06) was not.
 
-### What is left (E2)
+### The last round (E2): passed 2027-01-01
 
 The round of 2026-12-21 covered the panel as it was. The checkout and the
 panel's refund, label and address paths changed on 2026-12-31 and 2027-01-01
-(`PROJECT_STATE.md` §8cl, §8cn), so these are still to do on `cdd0b08` or later:
+(`PROJECT_STATE.md` §8cl, §8cn), so these were done on `cdd0b08` and `a6147c1`:
 
 - [x] **A.** Order 2's missing half: promotions box **not** ticked, in Spanish. Passed on `NG-MYCPKZ5Z-ACW`: "Aceptó" lists the Terms and research use, no promotions.
-- [ ] **A2.** The wait after the address since `22a8172` (§8cn), not yet measured against Skydropx. It needs the address step of a new checkout, not a payment.
+- [x] **A2.** Passed on `NG-MYDIUO1Z-9U2` against Skydropx: 1.2 s from sending the address to seeing the delivery options. The early quote had started 27 s before, while the address was being typed.
 - [x] **B.** Passed on `NG-MYCP9JJR-4BH`, an existing order: street number corrected in `/ops`, Skydropx's sandbox confirmed the old label cancelled (`3160827165`), and a new one was quoted and bought (`2523421320`). The history names the field changed and who did it.
 - [x] **C.** Order 5, passed on the same order after B: cancelled, $2,816 refunded and confirmed by Mercado Pago, both emails sent (cancellation and refund). By design the label is a separate step: the panel asked for it under "Necesita tu ayuda", and it then read "Cancelado" with nothing pending.
-- [ ] **C2.** Stock coming back after a cancellation, on a counted product. Order 5's products were not counted.
-- [ ] **D.** A refund **without** cancelling: the label is marked for cancellation and the order stays in "Necesitan tu ayuda". **Blocked:** on `NG-MXWWIUM2-J9Y` (paid 2026-12-21, $4,244) Mercado Pago answered 422 to the refund, twice; the refund of the same day's order (case C) answered 201. The reason is unknown: the adapter reads the error's code only on a 409, so neither the log nor the panel has it, and the panel invites a retry that failed the same way. The order is still paid and its label live. The code is now kept and shown (`OPERATIONS.md` §9a): once that change is on staging, send this refund once more and read the code under "Pago".
-- [ ] **E.** Order 6: one order followed to delivered, with the shipping email.
-- [ ] **F.** Order 7: "Agotado" with stock at zero, then put the count back.
-- [ ] **G.** Order 8: the lookup with a wrong email.
+- [x] **C2.** Passed on `NG-MYDIUO1Z-9U2`, with the refund of case D: the counted unit of `5-amino-1mq-10mg` was released and is for sale again.
+- [x] **D.** A refund **without** cancelling: the label is marked for cancellation and the order stays in "Necesitan tu ayuda". Passed on `NG-MYDIUO1Z-9U2` (5-amino-1mq 10 mg, $1,299), refunded five minutes after paying: Mercado Pago answered 201, both emails were sent, and the panel asked for the label `794933820301` to be cancelled. **Not on `NG-MXWWIUM2-J9Y`:** repeated on `a6147c1`, Mercado Pago refused it a third time (422) and the panel now gives its code, `operation_not_available`. That code is not in its published refund errors for the Orders API. Another order of the same day, amount ($4,244) and payment type was refunded two minutes after paying; this one was first tried eleven days after. So age (or the test account's balance) is the suspect, not proved; the documentation allows 180 days. To ask Mercado Pago.
+- [x] **E.** Passed on `NG-MXAW0EPN-MQ3`, an existing order that had no label: new label `794933820930`, prepared, packed, collected and delivered, each step moved by hand in `/ops` (the carrier's own updates were not part of it). The owner received both emails, shipped and delivered. Stock of `semaglutide-30mg` went from 12 to 11.
+- [x] **F.** Passed with `5-amino-1mq-10mg`, whose only unit `NG-MYDIUO1Z-9U2` took: the product page said "Agotado" and refused the sale under two minutes after paying. Not tried: a bag that already held the unit when it sold out.
+- [x] **G.** Order 8, passed: a real order with another email and an order that does not exist gave the same message; the right email showed it as delivered.
 - [x] **H.** `NG-MYCPKZ5Z-ACW` (`CONT`): **does not close.** "Consultar a Mercado Pago", pressed twice two hours later, asked for the cancellation and Mercado Pago refused it (`payment.expiry_refused`). Its documentation allows cancelling only in `action_required`; this order is `processing` / `in_process` there (answer 409). Nothing was lost: no charge, no change to the order. See `LAUNCH_PLAN.md` D12.
+
+**Found on the way, 2027-01-01 (`LAUNCH_PLAN.md` D17): a late label retry does not re-quote.**
+`NG-MXAW0EPN-MQ3` (paid 2026-12-05, left without a label) was retried with its
+original rate, 27 days old. Skydropx refused it, but not with `errors.rate_id`,
+the only answer that starts a new quote (`OPERATIONS.md` had that as
+UNVERIFIED), and the real answer was not kept: only `refused`. The panel had
+promised "Si el precio venció, se cotiza de nuevo". Voiding that shipment and
+buying again, which always re-quotes, worked for the same address and service
+($114 then, $114 now), so the expired rate is the likely cause. Also
+seen: the voided shipment still offered "Intentar comprar la guía otra vez".
+Both fixed the same day (`PROJECT_STATE.md` §8cs); to confirm on staging.
 
 **Seen on the way, 2027-01-01.** One `security.rate_limit_unavailable` (rule
 `ops-login`) on Preview at 03:54, the panel's first sign-in after a pause. It

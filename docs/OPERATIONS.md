@@ -310,7 +310,15 @@ can repeat it safely:
    (96 h) and answers 409 while it is still running — a lost answer,
    repeated, returns the same shipment;
 3. if Skydropx refuses the rate (expired), the same carrier and service is
-   re-quoted once and booked on the new rate (compare-and-set).
+   re-quoted once and booked on the new rate (compare-and-set). So is a refusal
+   it does not explain, when the rate is past its validity. Two processes
+   re-quoting at once both buy on the one rate that was saved;
+4. there is no re-quote after an attempt that had no answer: a label may exist
+   on the old rate. The booking fails with `requote_unanswered` and the panel
+   says to look in Skydropx first, then void the shipment and buy again.
+
+What a refusal named (its `error_code`, its fields, or `http_<status>`) stays in
+the order's history and in the log as `reason`, never its message.
 
 A refusal marks the booking `failed`: the order stays **paid**, its stock
 stays **held**, and "Requiere atención" shows "Guía no comprada". A paid
@@ -414,8 +422,8 @@ configuration; UNVERIFIED = needs a real sandbox call.
 | `consignment_note` and `package_type` required                                                                                                              | VERIFIED                                 | Values CONFIGURABLE (Carta Porte lists)                                                                                                |
 | `unique_shipment: true` — replay 200 for the same rate for 96 h, 409 while in progress                                                                      | VERIFIED                                 | NEOGEN's idempotency layer 2                                                                                                           |
 | Creation answers 202 and resolves asynchronously                                                                                                            | VERIFIED                                 | `sync_label_creation` exists only on the un-quoted `/rate/shipments` endpoints, not used                                               |
-| 422 `{errors, error_code}` (credits, rate not found, Carta Porte…)                                                                                          | VERIFIED (examples)                      | Mapped to reasons; re-quote only for `errors.rate_id`                                                                                  |
-| A rate refused after expiry answers `errors.rate_id`                                                                                                        | UNVERIFIED                               | Assumed from the "no existe un rate con ese id" example                                                                                |
+| 422 `{errors, error_code}` (credits, rate not found, Carta Porte…)                                                                                          | VERIFIED (examples)                      | Mapped to reasons; re-quote for `errors.rate_id`, or an unexplained refusal of an expired rate                                         |
+| A rate refused after expiry answers `errors.rate_id`                                                                                                        | NOT SEEN (2027-01-01)                    | A 27-day-old rate was refused some other way; the reason was not kept then                                                             |
 | `workflow_status` values                                                                                                                                    | UNVERIFIED                               | Only `pending`/`success` documented; `success` = created, `error_detail` present = failed, anything else = still creating              |
 | Package `label_url`, `tracking_number`, `tracking_url_provider`, `tracking_status` in `included`                                                            | VERIFIED                                 | Label fetched on demand, never stored                                                                                                  |
 | Package `tracking_status` uses the webhook vocabulary                                                                                                       | VERIFIED (tracking endpoint codes match) |                                                                                                                                        |

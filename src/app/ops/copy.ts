@@ -428,6 +428,8 @@ export const OPS = {
     provider_error: "la paquetería tuvo una falla",
     provider_failed: "la paquetería no pudo generar la guía",
     requote_service_unavailable: "ese servicio ya no se ofrece para esta dirección",
+    requote_unanswered:
+      "el precio venció y un intento anterior se quedó sin respuesta, así que puede existir una guía",
     requote_invalid_address: "la paquetería no aceptó la dirección del cliente",
     requote_no_coverage: "ninguna paquetería llega a esa dirección",
     requote_timeout: "la paquetería no respondió al cotizar de nuevo",

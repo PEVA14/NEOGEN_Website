@@ -4,13 +4,16 @@ import { destinationKey } from "@/domain/checkout/shipping";
 import {
   activeBooking,
   answerBooking,
+  bookingUnanswered,
   carrierCancelled,
   carrierCancelRefused,
   failBooking,
   mutate,
   needsBooking,
+  rateExpired,
   rebook,
   requestBooking,
+  REQUOTE_UNANSWERED,
   shipmentRefKey,
 } from "@/domain/order";
 import { signal } from "@/server/observe";
@@ -38,7 +41,9 @@ import type { ShipmentSnapshot, ShippingProvider } from "@/shipping";
  *      that timed out after Skydropx accepted it, repeated, returns THAT
  *      shipment — never a second one.
  *   3. A re-quote (the rate expired) is compare-and-set on the old rate id
- *      (`rebook`), and only ever happens before a shipment id is known.
+ *      (`rebook`), and only ever happens before a shipment id is known and
+ *      when no earlier attempt went unanswered: that one may have bought a
+ *      label on the old rate, and past the 96 hours nothing would replay it.
  *
  * NEVER BEFORE PAYMENT. `needsBooking` requires `paid`, a quoted rate, no
  * cancellation, no dispute or hold and no active shipment. Declined,
@@ -137,43 +142,74 @@ export async function bookShipment(
   const quoted = order.delivery.quote!;
   const moved =
     rateId === quoted.rateId && quoted.destinationKey !== destinationKey(order.shipping);
-  let result: Awaited<ReturnType<ShippingProvider["createShipment"]>> =
-    spent || moved
-      ? { ok: false, error: { code: "refused", detail: "rate_not_found" } }
-      : await provider.createShipment(order, parcel, rateId, shipment.id);
+  const asked = !spent && !moved;
+  let result: Awaited<ReturnType<ShippingProvider["createShipment"]>> = asked
+    ? await provider.createShipment(order, parcel, rateId, shipment.id)
+    : { ok: false, error: { code: "refused", detail: "rate_not_found" } };
 
-  /* 3. One re-quote if the rate itself was refused (expired, withdrawn or spent). */
+  /*
+   * 3. One re-quote if the rate itself was refused (expired, withdrawn or
+   * spent). Skydropx does not always say it is the rate: an unrecognised
+   * refusal of a rate past its validity is read as that (seen 2027-01-01). A
+   * refusal with a known cause (credit, Carta Porte, address) never is.
+   */
+  const refusal = !result.ok && result.error.code === "refused" ? result.error : null;
   if (
-    !result.ok &&
-    result.error.code === "refused" &&
-    result.error.detail === "rate_not_found" &&
-    !shipment.providerRef
+    refusal &&
+    !shipment.providerRef &&
+    (refusal.detail === "rate_not_found" ||
+      (refusal.detail === "refused" && rateExpired(order, shipment.booking, Date.now())))
   ) {
-    const q = order.delivery.quote!;
-    const fresh = await provider.quote(destinationFor(order), parcel);
-    const same = fresh.ok
-      ? fresh.value.options.find(
-          (o) => o.carrierCode === q.carrierCode && o.serviceCode === q.serviceCode,
-        )
-      : undefined;
-    if (same) {
-      const rebooked = await apply(repository, orderId, (o) =>
-        rebook(
-          o,
-          shipment.id,
-          rateId,
-          { rateId: same.rateId, quotationId: same.quotationId, cost: same.cost },
-          new Date().toISOString(),
-        ),
-      );
-      if (rebooked) {
-        order = rebooked;
-        result = await provider.createShipment(order, parcel, same.rateId, shipment.id);
-      }
+    if (asked && bookingUnanswered(order, shipment, Date.now())) {
+      result = {
+        ok: false,
+        error: { code: "refused", detail: REQUOTE_UNANSWERED, reason: refusal.reason },
+      };
     } else {
-      /* No label was asked for: say why there is no rate, not only that there is none. */
-      const why = fresh.ok ? "service_unavailable" : fresh.error.code;
-      result = { ok: false, error: { code: "refused", detail: `requote_${why}` } };
+      const q = order.delivery.quote!;
+      const fresh = await provider.quote(destinationFor(order), parcel);
+      const same = fresh.ok
+        ? fresh.value.options.find(
+            (o) => o.carrierCode === q.carrierCode && o.serviceCode === q.serviceCode,
+          )
+        : undefined;
+      if (fresh.ok && same) {
+        const rebooked = await apply(repository, orderId, (o) =>
+          rebook(
+            o,
+            shipment.id,
+            rateId,
+            {
+              rateId: same.rateId,
+              quotationId: same.quotationId,
+              rateExpiresAt: fresh.value.expiresAt,
+              cost: same.cost,
+            },
+            new Date().toISOString(),
+            refusal.reason,
+          ),
+        );
+        /*
+         * Two processes may re-quote at once. Only one rate is saved, and both
+         * buy on THAT one, so the provider replays one label. Buying on its own
+         * rate would leave the loser with a second label nobody knows of.
+         */
+        const saved = rebooked?.shipments.find((s) => s.id === shipment.id);
+        if (saved?.providerRef) return saved.booking?.status === "created" ? "booked" : "creating";
+        /* Nothing is bought for an order cancelled, or a shipment voided, meanwhile. */
+        const open = rebooked && !rebooked.cancellation && saved?.state === "pending";
+        if (open && saved.booking && saved.booking.rateId !== rateId) {
+          order = rebooked;
+          result = await provider.createShipment(order, parcel, saved.booking.rateId, shipment.id);
+        }
+      } else {
+        /* No label was asked for: say why there is no rate, not only that there is none. */
+        const why = fresh.ok ? "service_unavailable" : fresh.error.code;
+        result = {
+          ok: false,
+          error: { code: "refused", detail: `requote_${why}`, reason: refusal.reason },
+        };
+      }
     }
   }
 
@@ -194,14 +230,16 @@ export async function bookShipment(
   /* A refusal is recorded by its reason (rate_not_found, insufficient_credits,
      carta_porte…), so an operator sees what to fix. */
   const code = result.error.code === "refused" ? result.error.detail : result.error.code;
+  const reason = result.error.code === "refused" ? result.error.reason : undefined;
   const retryable = result.error.code !== "refused" && result.error.code !== "configuration";
   signal("shipping.provider_error", retryable ? "warn" : "error", {
     orderId,
     code,
+    reason,
     view: "booking",
   });
   const failed = await apply(repository, orderId, (o) =>
-    failBooking(o, shipment.id, code, retryable, at),
+    failBooking(o, shipment.id, code, retryable, at, reason),
   );
   if (failed && options.afterChange) await options.afterChange(failed);
   if (result.error.code === "not_allowed") return "disabled";

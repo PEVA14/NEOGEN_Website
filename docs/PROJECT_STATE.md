@@ -5586,9 +5586,29 @@ Approved by the owner; on `lanzamiento/politicas`.
   processing it and that it cannot be cancelled meanwhile. Noting the refusal
   leaves `updatedAt` alone, so the order stays under "Necesita tu ayuda".
 - **Unchanged:** when a refund is sent, its amount and its idempotency key.
-- **Not known yet:** why the refund of `NG-MXWWIUM2-J9Y` was refused. Repeat it
-  on staging with this change (`REHEARSAL.md`, case D).
+- **On staging it gave the code:** `operation_not_available` for the refund of
+  `NG-MXWWIUM2-J9Y`, eleven days after paying. Not in Mercado Pago's published
+  refund errors, so its cause is a question for them (`REHEARSAL.md`, case D).
 - **When `panel/anuncios` is merged:** it edits the same places.
   `inquirePayment` / `reconcileOrder` keep the `refused` outcome, its
   "Cancelar el pago pendiente" needs a `payment_cancel_refused` message, and
   its `refundErrors` gives way to `refundError`, or the code is hidden again.
+
+## 8cs. A label retried after its rate expired (2027-01-01)
+
+Found in the rehearsal (`REHEARSAL.md`, case E), approved by the owner; on
+`lanzamiento/politicas`. Tested in the checks and in a local panel with a
+simulated carrier, not yet against Skydropx.
+
+- **Re-quoted when the rate is past its validity** and Skydropx refuses without
+  a reason NEOGEN recognises. Before, only `errors.rate_id` did it. A refusal
+  with a known cause (credit, Carta Porte, address) still is not re-quoted.
+- **Never after an attempt without an answer** (`requote_unanswered`): a label
+  may exist. The panel gives the steps instead of a retry button.
+- **The refusal's reason is kept** in the history and the log, as codes only.
+- **An older bug, fixed here:** two processes re-quoting at once (two clicks on
+  "Comprar la guía", or the job and a person) each bought on their own rate, and
+  one paid label was on no order. Both now buy on the saved rate.
+- **A voided shipment** no longer offers, nor accepts, another retry.
+- No migration: `rateExpiresAt` is optional on a booking. What the customer
+  pays does not change; a dearer new rate is NEOGEN's cost, as before.

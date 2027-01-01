@@ -79,6 +79,8 @@ const sky = {
   quotePolls: 1,
   createMode: "ok",
   refuseRates: new Set(),
+  /* Refused without naming the rate, as Skydropx did on 2027-01-01. */
+  vagueRates: new Map(),
   cancelMode: "ok",
   rejectToken: false,
   /** The reference's own contradiction: some accounts may only take JSON. */
@@ -297,6 +299,7 @@ globalThis.fetch = async (input, init = {}) => {
     if (sky.refuseRates.has(s.rate_id)) {
       return json(422, { errors: { rate_id: ["no existe un rate con ese id"] } });
     }
+    if (sky.vagueRates.has(s.rate_id)) return json(422, sky.vagueRates.get(s.rate_id));
     if (sky.createMode === "credits") {
       return json(422, {
         errors: "No tienes los créditos suficientes para este envío. Agrega créditos y continúa.",
@@ -366,6 +369,9 @@ const {
   customerView,
   upgradeOrder,
   needsBooking,
+  labelUnknown,
+  retryBooking,
+  updateShipment,
 } = await import("../src/domain/order/index.ts");
 const { desiredHold } = await import("../src/domain/inventory/index.ts");
 const { memoryOrderRepository, __resetOrderStore } =
@@ -1561,6 +1567,125 @@ __resetOutbox();
     (await load(o.id)).events.some((e) => e.note === "requoted"),
     "and the re-quote is on the record",
   );
+}
+{
+  /* The rate expired, and the refusal does not say it is the rate. */
+  const ana = { source: "operator", name: "ana" };
+  const aged = async (answer, expired = true) => {
+    const o = await order("paid");
+    const quote = {
+      ...o.delivery.quote,
+      expiresAt: new Date(Date.now() + (expired ? -1000 : 3600_000)).toISOString(),
+    };
+    const saved = await memoryOrderRepository.save({ ...o, delivery: { ...o.delivery, quote } });
+    sky.vagueRates.set(quote.rateId, answer);
+    return saved.order;
+  };
+  const note = (o, n) => o.events.find((e) => e.kind === "shipment_booking" && e.note === n);
+  const prose = { errors: "La tarifa de cliente@example.mx ya no sirve" };
+
+  const o = await aged({ errors: { base: ["no se pudo"] } });
+  const quotes = sky.quotations.size;
+  eq(await bookShipment(o.id), "booked", "an unexplained refusal of an expired rate re-quotes");
+  eq(sky.quotations.size - quotes, 1, "…once");
+  const done = await load(o.id);
+  eq(done.shipments.length, 1, "on the same shipment");
+  ok(done.shipments[0].booking.rateId !== o.delivery.quote.rateId, "with a fresh rate");
+  ok(
+    Date.parse(done.shipments[0].booking.rateExpiresAt) > Date.now(),
+    "whose own validity is kept, for a later retry",
+  );
+  eq(note(done, "requoted").meta.reason, "base", "and the history says what the refusal named");
+
+  const fresh = await aged(prose, false);
+  const before = sky.quotations.size;
+  eq(await bookShipment(fresh.id), "failed", "the same refusal of a valid rate is a failure");
+  eq(sky.quotations.size, before, "never re-quoted");
+  const kept = await load(fresh.id);
+  eq(note(kept, "failed:refused").meta.reason, "http_422", "its reason is a code");
+  ok(!JSON.stringify(kept.events).includes("tarifa de"), "never the provider's message");
+
+  const funds = await aged({ errors: "x", error_code: "INSUFFICIENT_CREDITS" });
+  eq(await bookShipment(funds.id), "failed", "a known cause on an expired rate is not re-quoted");
+  eq((await load(funds.id)).shipments[0].booking.lastError, "insufficient_credits", "it is said");
+
+  /* Still refused on the new rate: stop there. */
+  const twice = await aged({ errors: { base: ["no"] } });
+  sky.createMode = "refuse";
+  const n = sky.quotations.size;
+  eq(await bookShipment(twice.id), "failed", "a refusal of the new rate is a failure");
+  eq(sky.quotations.size - n, 1, "after one re-quote, never a loop");
+  sky.createMode = "ok";
+
+  /* A failed booking retried by an operator once its rate has expired. */
+  const late = await aged({ errors: { base: ["no"] } }, false);
+  await bookShipment(late.id);
+  const failed = await load(late.id);
+  const expired = (
+    await memoryOrderRepository.save({
+      ...failed,
+      shipments: failed.shipments.map((s) => ({
+        ...s,
+        booking: { ...s.booking, rateExpiresAt: new Date(Date.now() - 1000).toISOString() },
+      })),
+    })
+  ).order;
+  const again = retryBooking(expired, expired.shipments[0].id, ana, new Date().toISOString());
+  await memoryOrderRepository.save(again.order);
+  eq(await bookShipment(late.id), "booked", "an operator's late retry is re-quoted and booked");
+
+  /* An earlier attempt had no answer: a label may exist, so nothing else is bought. */
+  for (const [answer, what] of [
+    [{ errors: { base: ["no"] } }, "an unexplained refusal"],
+    [{ errors: { rate_id: ["no existe"] } }, "a refused rate"],
+  ]) {
+    const lost = await order("paid");
+    sky.createMode = "lost";
+    await bookShipment(lost.id);
+    sky.createMode = "ok";
+    const waiting = await load(lost.id);
+    await memoryOrderRepository.save({
+      ...waiting,
+      shipments: waiting.shipments.map((s) => ({
+        ...s,
+        booking: { ...s.booking, rateExpiresAt: new Date(Date.now() - 1000).toISOString() },
+      })),
+    });
+    sky.vagueRates.set(lost.delivery.quote.rateId, answer);
+    const [q, c] = [sky.quotations.size, sky.shipments.size];
+    eq(await bookShipment(lost.id), "failed", `${what} after a lost answer stops`);
+    eq([sky.quotations.size, sky.shipments.size], [q, c], "no new rate and no second label");
+    const stopped = await load(lost.id);
+    eq(stopped.shipments[0].booking.lastError, "requote_unanswered", "and it says why");
+    ok(labelUnknown(stopped, stopped.shipments[0]), "the label still counts as unknown");
+  }
+
+  /* Two clicks on "buy another label" at once: one label, and no false alarm. */
+  const pair = await order("paid");
+  await bookShipment(pair.id);
+  await cancelLabel(pair.id, (await load(pair.id)).shipments[0].id, ana);
+  const labels = sky.shipments.size;
+  await Promise.all([bookShipment(pair.id), bookShipment(pair.id)]);
+  const both = await load(pair.id);
+  eq(both.shipments.at(-1).booking.status, "created", "a double click buys the replacement");
+  eq(sky.shipments.size - labels, 1, "…once");
+  ok(!note(both, "failed:requote_unanswered"), "and records no lost answer");
+
+  /* A voided shipment is not retried. */
+  const voided = updateShipment(
+    expired,
+    expired.shipments[0].id,
+    "cancelled",
+    ana,
+    new Date().toISOString(),
+  );
+  const refusedRetry = retryBooking(
+    voided.order,
+    voided.order.shipments[0].id,
+    ana,
+    new Date().toISOString(),
+  );
+  eq([refusedRetry.ok, refusedRetry.reason], [false, "not_bookable"], "a voided one is over");
 }
 {
   /* Refused for good after payment: an operations exception, never unpaid. */

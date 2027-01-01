@@ -13,6 +13,7 @@ import {
   liveLabel,
   openRefund,
   needsBooking,
+  REQUOTE_UNANSWERED,
   SHIPMENT_TRANSITIONS,
 } from "@/domain/order";
 import { isOrderId } from "@/payments/instrument";
@@ -785,8 +786,12 @@ export default async function OrderPage({
                   /* A stopped order is never handed over. */
                   !(s.state === "pending" && to !== "cancelled" && order.cancellation),
               );
+              /* Retrying cannot help: someone looks for the label in Skydropx first. */
+              const lookFirst = s.booking?.lastError === REQUOTE_UNANSWERED;
               const canRetry =
                 s.booking &&
+                s.state === "pending" &&
+                !lookFirst &&
                 s.booking.status !== "created" &&
                 !s.providerRef &&
                 paid &&
@@ -797,7 +802,8 @@ export default async function OrderPage({
               const labelUsable =
                 s.state !== "cancelled" && !(order.cancellation && s.state === "pending");
               const movesOpen =
-                s.state === "exception" || Boolean(order.cancellation && unknownLabel);
+                s.state === "exception" ||
+                Boolean((order.cancellation || lookFirst) && unknownLabel);
               const cancelOpen = canCancelLabel && Boolean(s.cancelRequestedAt);
               const moveRows = others.map((to) => {
                 const move = shipmentMove(s.state, to);
@@ -915,6 +921,13 @@ export default async function OrderPage({
                     <p className={styles.hint}>
                       Búscala en Skydropx. Si existe, cancélala ahí. Cuando estés seguro de que no
                       hay una guía activa, anula este envío.
+                    </p>
+                  ) : null}
+
+                  {!order.cancellation && lookFirst && unknownLabel ? (
+                    <p className={styles.hint}>
+                      Búscala en Skydropx. Si existe, usa su número de rastreo. Si no existe, anula
+                      este envío y compra otra guía.
                     </p>
                   ) : null}
 
