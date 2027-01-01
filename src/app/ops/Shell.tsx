@@ -5,18 +5,19 @@ import { activeProvider } from "@/payments";
 import { logoutAction } from "@/server/ops/actions";
 import { orderRepository, storageKind } from "@/server/persistence";
 
-import { RevealTarget } from "./client";
+import { NavLabel, RevealTarget } from "./client";
 import { NOT_DONE, OPS } from "./copy";
 import styles from "./ops.module.css";
 
-type Section = "home" | "orders" | "inventory" | "messages" | "content";
+type Section = "home" | "orders" | "inventory" | "messages" | "announcements" | "content";
 
-/* Plain line icons, drawn here: five shapes do not need an icon library. */
+/* Plain line icons, drawn here: six shapes do not need an icon library. */
 const ICON: Record<Section, React.ReactNode> = {
   home: <path d="M3 9.5 10 4l7 5.5V16H3zM8 16v-4h4v4" />,
   orders: <path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5zM3 6.5l7 3.5 7-3.5M10 10v7" />,
   inventory: <path d="M3 4h14v12H3zM3 8h14M3 12h14M8 4v4M12 8v4M7 12v4" />,
   messages: <path d="M3 5h14v10H3zM3 5l7 6 7-6" />,
+  announcements: <path d="M3 8v4h3l8 4V4L6 8zM6 12v4h2.5v-3M17 8v4" />,
   content: <path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h2" />,
 };
 
@@ -25,11 +26,12 @@ const LINKS: readonly { id: Section; href: string }[] = [
   { id: "orders", href: "/ops/pedidos" },
   { id: "inventory", href: "/ops/inventario" },
   { id: "messages", href: "/ops/mensajes" },
+  { id: "announcements", href: "/ops/anuncios" },
   { id: "content", href: "/ops/contenido/efectos" },
 ];
 
 /**
- * The console frame: five places, who is signed in, and — always visible —
+ * The console frame: six places, who is signed in, and — always visible —
  * what kind of environment this is. An operator must never have to wonder
  * whether a payment here is real money, or whether an order here will last.
  * "Pedidos" carries the number of orders that need a person, from the same
@@ -83,7 +85,7 @@ export async function Shell({
               <svg viewBox="0 0 20 20" className={styles.navIcon} aria-hidden="true">
                 {ICON[l.id]}
               </svg>
-              <span>{OPS.nav[l.id]}</span>
+              <NavLabel>{OPS.nav[l.id]}</NavLabel>
               {l.id === "orders" && attention > 0 ? (
                 <span className={styles.navAlert}>
                   {attention}

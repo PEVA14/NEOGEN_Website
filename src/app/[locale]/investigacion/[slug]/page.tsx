@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { SectionHeader } from "@/components/layout";
-import { Container, Section } from "@/components/primitives";
-import { DocumentExplorer, EvidenceChain } from "@/components/quality";
+import { DocumentExplorer } from "@/components/quality";
 import { KnowledgeHead, ReferenceIndex } from "@/components/research";
-import { Mono } from "@/components/typography";
+import { Chain } from "@/components/research/sheet/Chain";
+import { Sheet } from "@/components/research/sheet/Sheet";
 import { routes } from "@/config/routes";
 import { hasRecord } from "@/content/compendium";
 import { researchReferenceIndex } from "@/content/research";
@@ -14,7 +13,7 @@ import { isLocale, localeTags, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
 import { alternates } from "@/lib/alternates";
-import { publicAreasFor } from "@/data/discovery";
+import { count } from "@/server/knowledge";
 
 import type { Metadata } from "next";
 
@@ -133,30 +132,22 @@ export default async function ResearchSubPage({
   });
 
   return (
-    <Section mode="quiet" aria-labelledby="explorer-title">
-      <Container width="full">
-        <SectionHeader
-          index={copy.index}
-          label={`${copy.label} // ${copy.qualifier}`}
-          title={copy.title}
-          id="explorer-title"
-          lede={copy.lede}
-          as="h1"
-        />
-        {!explorerIsPublic() ? (
-          <Mono
-            size="2xs"
-            className="mb-(--space-lg) block border-l-2 border-(--border-strong) pl-(--space-sm) text-(--ink-secondary) uppercase"
-          >
-            {copy.devNotice}
-          </Mono>
-        ) : null}
-        <div className="mb-(--space-2xl)">
-          <EvidenceChain copy={record.chain} />
-        </div>
-        <DocumentExplorer records={records} copy={copy} />
-      </Container>
-    </Section>
+    <Sheet labelledBy="explorer-title">
+      <KnowledgeHead
+        crumbs={[
+          { label: dict.knowledge.crumbs.research, href: path(routes.research) },
+          { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
+        ]}
+        current={copy.qualifier}
+        crumbsLabel={dict.knowledge.crumbs.trail}
+        title={copy.title}
+        titleId="explorer-title"
+        lede={copy.lede}
+        purpose={explorerIsPublic() ? undefined : copy.devNotice}
+      />
+      <Chain copy={record.chain} heading="h2" />
+      <DocumentExplorer records={records} copy={copy} />
+    </Sheet>
   );
 }
 
@@ -184,48 +175,43 @@ async function ReferencesPage({ locale }: { locale: Locale }) {
       href: hasRecord(slug)
         ? path(routes.compound(slug))
         : `${path(routes.compendium)}?ficha=${slug}`,
-      areas: publicAreasFor(slug).map((a) => a.id),
     })),
   }));
   const compounds = new Set(entries.flatMap((e) => e.products.map((p) => p.slug))).size;
 
   return (
-    <Section mode="quiet" aria-labelledby="references-title">
-      <Container width="full">
-        {/* The same head every Research page opens with: where this is in
+    <Sheet labelledBy="references-title">
+      {/* The same head every Research page opens with: where this is in
             Research, what it is, how much is here (architecture pass). */}
-        <KnowledgeHead
-          crumbs={[
-            { label: dict.knowledge.crumbs.research, href: path(routes.research) },
-            { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
-          ]}
-          current={dict.knowledge.crumbs.references}
-          crumbsLabel={dict.knowledge.crumbs.trail}
-          eyebrow={`${copy.label} // ${copy.qualifier}`}
-          title={copy.title}
-          titleId="references-title"
-          lede={copy.lede}
-          meta={[
-            `${copy.countLabel} ${String(entries.length).padStart(2, "0")}`,
-            `${copy.compoundsLabel} ${String(compounds).padStart(2, "0")}`,
-          ]}
-        />
-        <div className="mt-(--space-xl)" />
-        <ReferenceIndex
-          entries={entries}
-          copy={{
-            sourceTypes: dict.citations.sourceTypes,
-            doi: dict.citations.doi,
-            pmid: dict.citations.pmid,
-            open: dict.citations.open,
-            external: dict.citations.external,
-            etAl: dict.citations.etAl,
-            citedBy: copy.citedBy,
-            listLabel: copy.title,
-            years: copy.years,
-          }}
-        />
-      </Container>
-    </Section>
+      <KnowledgeHead
+        crumbs={[
+          { label: dict.knowledge.crumbs.research, href: path(routes.research) },
+          { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
+        ]}
+        current={dict.knowledge.crumbs.references}
+        crumbsLabel={dict.knowledge.crumbs.trail}
+        title={copy.title}
+        titleId="references-title"
+        lede={copy.lede}
+        meta={[
+          count(entries.length, dict.knowledge.counts.references, dict.knowledge.counts.reference),
+          `${copy.compoundsLabel}: ${compounds}`,
+        ]}
+      />
+      <ReferenceIndex
+        entries={entries}
+        copy={{
+          sourceTypes: dict.citations.sourceTypes,
+          doi: dict.citations.doi,
+          pmid: dict.citations.pmid,
+          open: dict.citations.open,
+          external: dict.citations.external,
+          etAl: dict.citations.etAl,
+          citedBy: copy.citedBy,
+          listLabel: copy.title,
+          years: copy.years,
+        }}
+      />
+    </Sheet>
   );
 }

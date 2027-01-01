@@ -285,16 +285,18 @@ export type ReconcileOutcome =
   | "skipped";
 
 /**
- * ASK THE PROVIDER WHERE ONE PAYMENT STANDS, AND APPLY THE ANSWER.
+ * ASK THE PROVIDER WHERE ONE PAYMENT STANDS, AND APPLY THE ANSWER. Only that:
+ * it never asks the provider to change anything, however old the payment is.
+ * This is what an operator's "Consultar a Mercado Pago" does.
  *
  * The same path a webhook takes (`applySnapshot`: reconcile, follow the other
  * axes, bring stock and messages into line), so the payment rules cannot
  * differ by how the answer arrived. No throttle: callers decide when to ask.
  */
-export async function reconcileOrder(
+export async function inquirePayment(
   order: Order,
   options: { now?: Date } = {},
-): Promise<{ order: Order; outcome: ReconcileOutcome }> {
+): Promise<{ order: Order; outcome: Exclude<ReconcileOutcome, "expired" | "refused"> }> {
   if (!isInFlight(order)) return { order, outcome: "skipped" };
   const repository = orderRepository();
   const now = (options.now ?? new Date()).toISOString();
@@ -318,11 +320,37 @@ export async function reconcileOrder(
     if (!status.ok) return { order, outcome: "unreachable" };
     const applied = await applySnapshot(repository, order.id, status.snapshot, provider);
     if (!applied.ok) return { order, outcome: "failed" };
-    if (applied.order.state !== order.state) return { order: applied.order, outcome: "settled" };
-    if (!paymentExpired(applied.order, now)) return { order: applied.order, outcome: "unchanged" };
-    return await expirePayment(repository, applied.order, provider);
+    return {
+      order: applied.order,
+      outcome: applied.order.state !== order.state ? "settled" : "unchanged",
+    };
   } catch {
     return { order, outcome: "unreachable" };
+  }
+}
+
+/**
+ * THE AUTOMATIC CHECK: ask first, and if the provider still has no answer
+ * past PAYMENT_EXPIRY_MS, ask it to cancel (D12). The scheduled job and the
+ * customer's own order page run this; an operator reaches it only through the
+ * separate, confirmed "Cancelar el pago pendiente" — never by asking how a
+ * payment is going.
+ */
+export async function reconcileOrder(
+  order: Order,
+  options: { now?: Date } = {},
+): Promise<{ order: Order; outcome: ReconcileOutcome }> {
+  const now = options.now ?? new Date();
+  const asked = await inquirePayment(order, { now });
+  if (asked.outcome !== "unchanged" || !paymentExpired(asked.order, now.toISOString())) {
+    return asked;
+  }
+  const provider = providerById(asked.order.provider);
+  if (!provider) return { order: asked.order, outcome: "unreachable" };
+  try {
+    return await expirePayment(orderRepository(), asked.order, provider);
+  } catch {
+    return { order: asked.order, outcome: "unreachable" };
   }
 }
 

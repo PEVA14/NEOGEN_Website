@@ -201,6 +201,13 @@ export const memoryInventoryStore: InventoryStore = {
     return [...store().holds.values()].filter((h) => h.orderId === orderId).map((h) => ({ ...h }));
   },
 
+  async heldBy(variantId) {
+    return [...store().holds.values()]
+      .filter((h) => h.variantId === variantId && h.status === "held")
+      .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt))
+      .map((h) => ({ ...h }));
+  },
+
   async movements({ variantId, orderId, limit = 100 }) {
     return [...store().movements.values()]
       .filter(

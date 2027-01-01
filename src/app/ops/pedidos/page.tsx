@@ -1,9 +1,10 @@
 import Link from "next/link";
 
-import { isOrderView } from "@/domain/order";
+import { isOrderView, oldestFirst } from "@/domain/order";
 import { requireOperator } from "@/server/ops/auth";
 import { orderRepository } from "@/server/persistence";
 
+import { AutoSelect } from "../client";
 import { OPS } from "../copy";
 import styles from "../ops.module.css";
 import { OrderRows } from "../OrderRows";
@@ -32,11 +33,11 @@ const DAILY: readonly OrderView[] = [
 const MORE: readonly OrderView[] = ["all", "awaiting_payment", "disputed", "refunded", "cancelled"];
 
 /**
- * THE ORDER LIST — what needs a person, then the work, newest first.
+ * THE ORDER LIST — what needs a person, then the work, longest wait first.
  *
  * The default view is "needs attention" when anything does, otherwise "to
- * prepare" (unchanged). Search takes an order number (prefix) or a customer's
- * exact email — what an operator is given on the phone.
+ * prepare" (unchanged). Search takes what an operator is given on the phone:
+ * a name, a phone number, an email, an order number or a tracking number.
  */
 export default async function OrdersPage({
   searchParams,
@@ -61,7 +62,10 @@ export default async function OrdersPage({
     if (search) params.set("q", search);
     return `/ops/pedidos?${params}`;
   };
-  const inMore = MORE.includes(view);
+  /* A dispute is rare and urgent: while there is one, it has a tab of its own. */
+  const daily = counts.disputed > 0 ? [...DAILY, "disputed" as const] : DAILY;
+  const more = MORE.filter((v) => !daily.includes(v));
+  const inMore = more.includes(view);
 
   const tab = (v: OrderView) => (
     <Link
@@ -84,7 +88,7 @@ export default async function OrdersPage({
       {/* ---- views on a wide screen ---------------------------------------- */}
       <nav aria-label="Vistas de pedidos" className={styles.viewNav}>
         <ul className={styles.tabs}>
-          {DAILY.map((v) => (
+          {daily.map((v) => (
             <li key={v}>{tab(v)}</li>
           ))}
           {/* The current view is never hidden inside the menu. */}
@@ -93,7 +97,7 @@ export default async function OrdersPage({
             <details className={styles.menu}>
               <summary className={styles.tab}>Más</summary>
               <ul className={styles.menuList}>
-                {MORE.map((v) => (
+                {more.map((v) => (
                   <li key={v}>{tab(v)}</li>
                 ))}
               </ul>
@@ -116,16 +120,24 @@ export default async function OrdersPage({
           <label htmlFor="vista" className={styles.labelText}>
             Qué pedidos ver
           </label>
-          <select key={view} id="vista" name="vista" defaultValue={view} className={styles.select}>
-            {[...DAILY, ...MORE].map((v) => (
+          <AutoSelect
+            key={view}
+            id="vista"
+            name="vista"
+            defaultValue={view}
+            className={styles.select}
+          >
+            {[...daily, ...more].map((v) => (
               <option key={v} value={v}>
                 {OPS.views[v]} ({counts[v]})
               </option>
             ))}
-          </select>
-          <button type="submit" className={styles.button} data-variant="quiet">
-            Ver
-          </button>
+          </AutoSelect>
+          <noscript>
+            <button type="submit" className={styles.button} data-variant="quiet">
+              Ver
+            </button>
+          </noscript>
         </form>
       </div>
 
@@ -142,7 +154,7 @@ export default async function OrdersPage({
           {/* A search looks everywhere; the tabs then narrow it. */}
           <input type="hidden" name="vista" value="all" />
           <label className="sr-only" htmlFor="q">
-            Buscar por número de pedido o correo exacto del cliente
+            Buscar por nombre, teléfono, correo, número de pedido o de rastreo
           </label>
           <input
             key={search}
@@ -151,7 +163,7 @@ export default async function OrdersPage({
             type="search"
             defaultValue={search}
             className={styles.input}
-            placeholder="Número de pedido o correo"
+            placeholder="Nombre, teléfono, pedido…"
             autoComplete="off"
             spellCheck={false}
           />
@@ -182,7 +194,8 @@ export default async function OrdersPage({
               ) : null
             }
           >
-            Escribe el inicio del número de pedido (NG-…) o el correo completo del cliente.
+            Prueba con el apellido, el teléfono, el correo, el número de pedido (NG-…) o el número
+            de rastreo.
           </EmptyState>
         ) : (
           <EmptyState title={OPS.viewEmpty[view]} />
@@ -192,7 +205,9 @@ export default async function OrdersPage({
       )}
       {truncated ? (
         <p className={styles.hint}>
-          Se muestran los 100 más recientes. Para encontrar otro, usa la búsqueda.
+          Se muestran los 100{" "}
+          {!search && oldestFirst(view) ? "que más han esperado" : "más recientes"}. Para encontrar
+          otro, usa la búsqueda.
         </p>
       ) : null}
     </Shell>

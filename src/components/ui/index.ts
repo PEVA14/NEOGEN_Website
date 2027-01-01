@@ -1,4 +1,3 @@
-export { AreaMasthead, type AreaFact } from "./AreaMasthead";
 export { Button } from "./Button";
 export {
   ProductCard,

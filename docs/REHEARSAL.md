@@ -89,7 +89,7 @@ promised "Si el precio venció, se cotiza de nuevo". Voiding that shipment and
 buying again, which always re-quotes, worked for the same address and service
 ($114 then, $114 now), so the expired rate is the likely cause. Also
 seen: the voided shipment still offered "Intentar comprar la guía otra vez".
-Both fixed the same day (`PROJECT_STATE.md` §8cs); to confirm on staging.
+Both fixed the same day (`PROJECT_STATE.md` §8ct); to confirm on staging.
 
 **Seen on the way, 2027-01-01.** One `security.rate_limit_unavailable` (rule
 `ops-login`) on Preview at 03:54, the panel's first sign-in after a pause. It

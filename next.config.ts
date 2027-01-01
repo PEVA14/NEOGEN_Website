@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+import { routes } from "./src/config/routes";
 import { securityHeaders } from "./src/config/securityHeaders";
 
 const nextConfig: NextConfig = {
@@ -43,6 +44,17 @@ const nextConfig: NextConfig = {
      * given URL never changes content and there is nothing to revalidate.
      */
     minimumCacheTTL: 31536000,
+  },
+
+  /* The old beginner's page; the guide took its place (owner, 2027-01-01). */
+  async redirects() {
+    return [
+      {
+        source: "/:locale(es|en)/peptidos",
+        destination: `/:locale${routes.peptides}`,
+        permanent: true,
+      },
+    ];
   },
 
   // Phase 2 will load .glb assets from /public/models. They are served as static

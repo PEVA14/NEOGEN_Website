@@ -50,7 +50,8 @@ export default async function PackingSlip({ params }: { params: Promise<{ id: st
           <h1 className={slip.reference}>{order.id}</h1>
           <p className={styles.hint}>
             {dateTime.format(new Date(order.createdAt))} · {units} unidades · {order.lines.length}{" "}
-            SKU{gifts.length > 0 ? " y el regalo" : ""}
+            {order.lines.length === 1 ? "producto" : "productos"}
+            {gifts.length > 0 ? " y el regalo" : ""}
           </p>
         </div>
         <p className={slip.state}>

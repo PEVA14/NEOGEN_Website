@@ -1,0 +1,405 @@
+/*
+ * THE ANNOUNCEMENT — one printed piece laid on the page. A cover: the
+ * photograph runs behind and melts, at its foot, into the colour of its own
+ * lower edge (`--tone`, measured when it was uploaded), where the words sit
+ * centred. Square like every panel of the site, no frame, no badge.
+ *
+ * Every size answers to `.stage`, the box it is drawn in, so the panel's small
+ * preview and the storefront's full window are the same layout.
+ */
+
+.stage {
+  background: rgb(20 18 14 / 0.56);
+  block-size: 100%;
+  container: announcement / size;
+  display: grid;
+  inline-size: 100%;
+  position: relative;
+}
+
+/* The effects: most of each behind the paper, a little of it in front. */
+.air {
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.air[data-front] {
+  z-index: 3;
+}
+
+.panel {
+  --ink: var(--neogen-charcoal);
+  --ground: var(--neogen-paper);
+  /* As wide as the window allows, and as tall as leaves the page in sight. */
+  --wide: calc(100cqi - 1.5rem);
+  --tall: calc(100cqb - 4rem);
+
+  background: var(--ground);
+  color: var(--ink);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  inline-size: var(--wide);
+  margin: auto auto max(0.75rem, env(safe-area-inset-bottom));
+  max-block-size: var(--tall);
+  overflow: hidden;
+  position: relative;
+}
+
+.panel:not([data-layout="text"]) {
+  --ground: var(--tone);
+}
+
+.panel[data-ink="paper"] {
+  --ink: var(--neogen-paper);
+}
+
+/* On a screen too low for the piece, the photograph gives way to the words
+   first; only then does the whole page of it scroll. */
+.scroll {
+  display: flex;
+  flex-direction: column;
+  max-block-size: var(--tall);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.close {
+  /* Its own ground, so the cross is seen over any photograph. */
+  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+  block-size: 2.75rem;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  inline-size: 2.75rem;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  padding: 0;
+  place-items: center;
+  position: absolute;
+  transition: background-color var(--motion-duration-fast) var(--ease-standard);
+  z-index: 2;
+}
+
+.close:hover {
+  background: var(--ground);
+}
+
+.close svg {
+  block-size: 1.25rem;
+  fill: none;
+  inline-size: 1.25rem;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+/* --- the words ------------------------------------------------------------ */
+
+.copy {
+  display: grid;
+  flex: none;
+  gap: 1rem;
+  justify-items: center;
+  padding: 0 1.5rem 1.5rem;
+  position: relative;
+  text-align: center;
+}
+
+.signature {
+  display: block;
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0.62;
+}
+
+.title {
+  font-size: clamp(2.375rem, 11.4cqi, 3.25rem);
+  font-stretch: var(--font-stretch-normal);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 0;
+  max-inline-size: 14ch;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.title[data-long] {
+  font-size: clamp(1.75rem, 8cqi, 2.25rem);
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  max-inline-size: 22ch;
+}
+
+.title:focus,
+.title:focus-visible {
+  outline: none;
+}
+
+.message {
+  display: grid;
+  font-size: 1.0625rem;
+  gap: 0.5rem;
+  line-height: 1.45;
+  max-inline-size: 30rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.message:empty {
+  display: none;
+}
+
+.message p {
+  margin: 0;
+}
+
+.cta {
+  align-items: center;
+  background: var(--ink);
+  color: var(--ground);
+  display: inline-flex;
+  font-size: 1rem;
+  font-weight: 500;
+  justify-content: center;
+  margin-block-start: 0.5rem;
+  min-block-size: 3rem;
+  padding: 0.625rem 1.75rem;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--motion-duration-fast) var(--ease-standard);
+}
+
+.cta:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--ground));
+}
+
+/* --- a cover: the photograph behind, the words over it --------------------- */
+
+.panel[data-layout="cover"] {
+  /* Whole if it fits; on a phone a wide one is cropped to nearly a square. */
+  --photo: min(max(var(--wide) / var(--ratio), var(--wide) * 0.96), 62cqb);
+}
+
+.picture {
+  block-size: var(--photo);
+  inset: 0 0 auto;
+  mask-image: linear-gradient(#000 72%, transparent);
+  overflow: hidden;
+  position: absolute;
+}
+
+.picture img {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
+/* Cropped from below, where the words go: what it shows is higher up. */
+.panel[data-upright] .picture img {
+  object-position: 50% 12%;
+}
+
+/* The top of the photograph is never written on, however long the message. */
+.panel[data-layout="cover"] .scroll {
+  position: relative;
+}
+
+.panel[data-layout="cover"] .scroll::before {
+  content: "";
+  flex: 1 1 calc(var(--photo) * 0.7);
+  min-block-size: 9rem;
+}
+
+/* The melt belongs to the words, so it is under them wherever they begin: the
+   picture first loses its detail, then takes its own colour. */
+.panel[data-layout="cover"] .copy::before,
+.panel[data-layout="cover"] .copy::after {
+  content: "";
+  inset: -8rem 0 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.panel[data-layout="cover"] .copy::before {
+  backdrop-filter: blur(14px);
+  mask-image: linear-gradient(transparent 2rem, #000 8rem);
+}
+
+.panel[data-layout="cover"] .copy::after {
+  background: linear-gradient(
+    color-mix(in srgb, var(--tone) 0%, transparent),
+    color-mix(in srgb, var(--tone) 42%, transparent) 4.5rem,
+    color-mix(in srgb, var(--tone) 80%, transparent) 8rem,
+    color-mix(in srgb, var(--tone) 94%, transparent) 12rem,
+    var(--tone) 18rem
+  );
+}
+
+.panel[data-layout="cover"] .copy > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- a photograph alone: whole, whatever its shape -------------------------- */
+
+.panel[data-layout="photo"] {
+  inline-size: min(var(--wide), var(--tall) * var(--ratio));
+  margin: auto;
+}
+
+.alone {
+  aspect-ratio: var(--ratio);
+  outline: none;
+}
+
+.alone a {
+  display: block;
+  outline-offset: -4px;
+}
+
+.alone img {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+}
+
+/* --- words alone: the title is the picture ---------------------------------- */
+
+.panel[data-layout="text"] .copy {
+  padding: 1.625rem 1.5rem 1.75rem;
+}
+
+.panel[data-layout="text"] .signature {
+  margin-block-end: 2.75rem;
+}
+
+.panel[data-layout="text"] .message {
+  color: var(--ink-secondary);
+}
+
+@container announcement (max-width: 47.99rem) {
+  .cta {
+    inline-size: 100%;
+  }
+}
+
+@container announcement (min-width: 48rem) {
+  .panel {
+    --wide: min(58rem, 100cqi - 5rem);
+
+    margin: auto;
+  }
+
+  .panel[data-upright] {
+    --wide: min(33rem, 100cqi - 5rem);
+  }
+
+  .panel[data-layout="photo"] {
+    --wide: min(64rem, 100cqi - 5rem);
+  }
+
+  .panel[data-layout="text"] {
+    --wide: min(42rem, 100cqi - 5rem);
+  }
+
+  .close {
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+  }
+
+  .copy {
+    gap: 1.125rem;
+    padding: 0 3rem 2.75rem;
+  }
+
+  .title {
+    font-size: 4.75rem;
+  }
+
+  .title[data-long] {
+    font-size: 3rem;
+  }
+
+  .panel[data-upright] .title,
+  .panel[data-layout="text"] .title {
+    font-size: 4rem;
+  }
+
+  .panel[data-upright] .title[data-long],
+  .panel[data-layout="text"] .title[data-long] {
+    font-size: 2.625rem;
+  }
+
+  .message {
+    font-size: 1.125rem;
+  }
+
+  .panel[data-layout="cover"] {
+    --photo: min(var(--wide) / var(--ratio), 78cqb);
+  }
+
+  .panel[data-layout="cover"] .scroll::before {
+    flex-basis: calc(var(--photo) * 0.62);
+  }
+
+  .panel[data-layout="text"] .copy {
+    padding: 2.25rem 3rem 3.25rem;
+  }
+
+  .panel[data-layout="text"] .signature {
+    margin-block-end: 4rem;
+  }
+}
+
+/* --- it arrives, and it leaves --------------------------------------------- */
+
+/* The scrim and the paper fade as interface feedback; the small travel and the
+   photograph settling are storytelling, and vanish under reduced motion. */
+.stage[data-phase="enter"] {
+  animation: announcement-fade var(--motion-duration-slow) var(--ease-standard) both;
+}
+
+.stage[data-phase="enter"] .panel {
+  animation: announcement-rise var(--cinematic-duration-sm) var(--ease-out) both;
+}
+
+.stage[data-phase="enter"] .picture img,
+.stage[data-phase="enter"] .alone img {
+  animation: announcement-settle var(--cinematic-duration-md) var(--ease-out) both;
+}
+
+.stage[data-phase="leave"] {
+  animation: announcement-leave var(--motion-duration-base) var(--ease-standard) both;
+}
+
+@keyframes announcement-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Its own name: the same one played backwards would count as already played. */
+@keyframes announcement-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes announcement-rise {
+  from {
+    transform: translateY(1.25rem);
+  }
+}
+
+@keyframes announcement-settle {
+  from {
+    transform: scale(1.035);
+  }
+}

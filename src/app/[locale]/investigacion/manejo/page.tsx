@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ResearchUseNotice } from "@/components/commerce";
-import { Container, Section } from "@/components/primitives";
-import { KnowledgeHead, RouteList, SectionIndex } from "@/components/research";
+import { KnowledgeHead, SectionIndex } from "@/components/research";
+import { Onward } from "@/components/research/sheet/Onward";
+import { Sheet } from "@/components/research/sheet/Sheet";
 import { routes } from "@/config/routes";
 import { publicArticle } from "@/content/editorial";
 import { faqByTopic } from "@/content/faq";
@@ -103,176 +104,163 @@ export default async function HandlingPage({ params }: { params: Promise<{ local
     ...(questions.length > 0 ? [{ id: "preguntas", label: copy.faq.label }] : []),
     { id: "relacionado", label: copy.related.label },
   ];
-  const number = (id: string) =>
-    String(sections.findIndex((s) => s.id === id) + 1).padStart(2, "0");
   const heading = (id: string, title: string) => (
     <h2 id={`${id}-h`} className={doc.sectionTitle}>
-      <span className={doc.sectionNumber} aria-hidden="true">
-        {number(id)}
-      </span>
       {title}
     </h2>
   );
 
   return (
-    <Section mode="quiet" aria-labelledby="handling-title">
-      <Container width="full">
-        <KnowledgeHead
-          crumbs={[
-            { label: dict.knowledge.crumbs.research, href: path(routes.research) },
-            { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
-          ]}
-          current={copy.title}
-          crumbsLabel={dict.knowledge.crumbs.trail}
-          eyebrow={`${copy.label} // ${copy.qualifier}`}
-          title={copy.title}
-          titleId="handling-title"
-          lede={copy.lede}
-          aside={
-            <ResearchUseNotice
-              copy={dict.researchUse}
-              href={path(routes.article("uso-exclusivo-en-investigacion"))}
-              variant="panel"
-            />
-          }
-        />
+    <Sheet labelledBy="handling-title">
+      <KnowledgeHead
+        crumbs={[
+          { label: dict.knowledge.crumbs.research, href: path(routes.research) },
+          { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
+        ]}
+        current={copy.title}
+        crumbsLabel={dict.knowledge.crumbs.trail}
+        title={copy.title}
+        titleId="handling-title"
+        lede={copy.lede}
+        aside={
+          <ResearchUseNotice
+            copy={dict.researchUse}
+            href={path(routes.article("uso-exclusivo-en-investigacion"))}
+            variant="panel"
+          />
+        }
+      />
 
-        <div className={doc.layout}>
-          <div className={doc.rail}>
-            <SectionIndex items={sections} label={copy.index} title={copy.index} />
-          </div>
+      <div className={doc.layout}>
+        <div className={doc.rail}>
+          <SectionIndex items={sections} label={copy.index} title={copy.index} />
+        </div>
 
-          <div className={doc.document}>
-            <section id="recepcion" aria-labelledby="recepcion-h" className={doc.section}>
-              {heading("recepcion", copy.arrives.title)}
-              <p className={doc.body}>{copy.arrives.body}</p>
-              <dl className={styles.facts}>
-                {copy.arrives.facts.map((fact) => (
-                  <div key={fact.term}>
-                    <dt>{fact.term}</dt>
-                    <dd>{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
+        <div className={doc.document}>
+          <section id="recepcion" aria-labelledby="recepcion-h" className={doc.section}>
+            {heading("recepcion", copy.arrives.title)}
+            <p className={doc.body}>{copy.arrives.body}</p>
+            <dl className={styles.facts}>
+              {copy.arrives.facts.map((fact) => (
+                <div key={fact.term}>
+                  <dt>{fact.term}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section id="registro" aria-labelledby="registro-h" className={doc.section}>
+            {heading("registro", copy.receiving.title)}
+            <ul className={styles.checklist}>
+              {copy.receiving.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="estabilidad" aria-labelledby="estabilidad-h" className={doc.section}>
+            {heading("estabilidad", copy.stability.title)}
+            <p className={doc.lede}>{copy.stability.lede}</p>
+            <dl className={styles.factors}>
+              {copy.stability.factors.map((factor) => (
+                <div key={factor.term} className={styles.factor}>
+                  <dt>{factor.term}</dt>
+                  <dd>{factor.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section id="errores" aria-labelledby="errores-h" className={doc.section}>
+            {heading("errores", copy.errors.title)}
+            <ul className={styles.errors}>
+              {copy.errors.items.map((item) => (
+                <li key={item.title}>
+                  <p className={styles.errorTitle}>{item.title}</p>
+                  <p className={styles.errorBody}>{item.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="datos" aria-labelledby="datos-h" className={doc.section}>
+            {heading("datos", copy.documented.title)}
+            <p className={doc.body}>{copy.documented.body}</p>
+            <Link href={`${path(routes.research)}#calidad`} className={doc.textLink}>
+              {dict.research.hub.paths.evaluate.quality.title} <span aria-hidden="true">→</span>
+            </Link>
+          </section>
+
+          <section id="alcance" aria-labelledby="alcance-h" className={doc.section}>
+            {heading("alcance", copy.boundary.title)}
+            <p className={styles.boundary}>{copy.boundary.body}</p>
+          </section>
+
+          {materials.length > 0 ? (
+            <section id="materiales" aria-labelledby="materiales-h" className={doc.section}>
+              {heading("materiales", copy.materials.title)}
+              <p className={doc.lede}>{copy.materials.body}</p>
+              <Onward
+                routes={materials.map((product) => ({
+                  href: path(routes.product(product.slug)),
+                  title: product.name,
+                  meta: presentationLabels(product).join(" · "),
+                }))}
+              />
             </section>
+          ) : null}
 
-            <section id="registro" aria-labelledby="registro-h" className={doc.section}>
-              {heading("registro", copy.receiving.title)}
-              <ol className={styles.checklist}>
-                {copy.receiving.items.map((item, i) => (
-                  <li key={item}>
-                    <span className={styles.checkIndex} aria-hidden="true">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {item}
-                  </li>
+          {questions.length > 0 ? (
+            <section id="preguntas" aria-labelledby="preguntas-h" className={doc.section}>
+              {heading("preguntas", copy.faq.title)}
+              <div className={styles.questions}>
+                {questions.map((q) => (
+                  <article key={q.id} className={styles.question}>
+                    <h3>{q.question}</h3>
+                    <p>{q.answer}</p>
+                  </article>
                 ))}
-              </ol>
-            </section>
-
-            <section id="estabilidad" aria-labelledby="estabilidad-h" className={doc.section}>
-              {heading("estabilidad", copy.stability.title)}
-              <p className={doc.lede}>{copy.stability.lede}</p>
-              <dl className={styles.factors}>
-                {copy.stability.factors.map((factor) => (
-                  <div key={factor.term} className={styles.factor}>
-                    <dt>{factor.term}</dt>
-                    <dd>{factor.body}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            <section id="errores" aria-labelledby="errores-h" className={doc.section}>
-              {heading("errores", copy.errors.title)}
-              <ul className={styles.errors}>
-                {copy.errors.items.map((item) => (
-                  <li key={item.title}>
-                    <p className={styles.errorTitle}>{item.title}</p>
-                    <p className={styles.errorBody}>{item.body}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section id="datos" aria-labelledby="datos-h" className={doc.section}>
-              {heading("datos", copy.documented.title)}
-              <p className={doc.body}>{copy.documented.body}</p>
-              <Link href={`${path(routes.research)}#calidad`} className={doc.textLink}>
-                {dict.research.hub.paths.evaluate.quality.title} <span aria-hidden="true">→</span>
+              </div>
+              <Link href={path(routes.faq)} className={doc.textLink}>
+                {dict.faq.all} <span aria-hidden="true">→</span>
               </Link>
             </section>
+          ) : null}
 
-            <section id="alcance" aria-labelledby="alcance-h" className={doc.section}>
-              {heading("alcance", copy.boundary.title)}
-              <p className={styles.boundary}>{copy.boundary.body}</p>
-            </section>
-
-            {materials.length > 0 ? (
-              <section id="materiales" aria-labelledby="materiales-h" className={doc.section}>
-                {heading("materiales", copy.materials.title)}
-                <p className={doc.lede}>{copy.materials.body}</p>
-                <RouteList
-                  routes={materials.map((product) => ({
-                    href: path(routes.product(product.slug)),
-                    title: product.name,
-                    meta: presentationLabels(product).join(" · "),
-                  }))}
-                />
-              </section>
-            ) : null}
-
-            {questions.length > 0 ? (
-              <section id="preguntas" aria-labelledby="preguntas-h" className={doc.section}>
-                {heading("preguntas", copy.faq.title)}
-                <div className={styles.questions}>
-                  {questions.map((q) => (
-                    <article key={q.id} className={styles.question}>
-                      <h3>{q.question}</h3>
-                      <p>{q.answer}</p>
-                    </article>
+          <section id="relacionado" aria-labelledby="relacionado-h" className={doc.section}>
+            {heading("relacionado", copy.related.title)}
+            <Onward
+              routes={[
+                ...notes.map((note) => ({
+                  href: path(routes.article(note.slug)),
+                  title: note.title[locale],
+                  body: note.summary[locale],
+                })),
+                {
+                  href: path(routes.compendium),
+                  title: dict.research.hub.paths.explore.compendium.title,
+                  body: dict.research.hub.paths.explore.body,
+                },
+              ]}
+            />
+            {terms.length > 0 ? (
+              <div className={styles.termsBlock}>
+                <p className={doc.groupTitle}>{copy.related.terms}</p>
+                <ul className={doc.terms}>
+                  {terms.map((term) => (
+                    <li key={term.id}>
+                      <Link href={path(routes.glossaryTerm(term.id))} className={doc.term}>
+                        {term.term[locale]}
+                      </Link>
+                    </li>
                   ))}
-                </div>
-                <Link href={path(routes.faq)} className={doc.textLink}>
-                  {dict.peptides.faq.action} <span aria-hidden="true">→</span>
-                </Link>
-              </section>
+                </ul>
+              </div>
             ) : null}
-
-            <section id="relacionado" aria-labelledby="relacionado-h" className={doc.section}>
-              {heading("relacionado", copy.related.title)}
-              <RouteList
-                routes={[
-                  ...notes.map((note) => ({
-                    href: path(routes.article(note.slug)),
-                    title: note.title[locale],
-                    body: note.summary[locale],
-                  })),
-                  {
-                    href: path(routes.compendium),
-                    title: dict.research.hub.paths.explore.compendium.title,
-                    body: dict.research.hub.paths.explore.body,
-                  },
-                ]}
-              />
-              {terms.length > 0 ? (
-                <div className={styles.termsBlock}>
-                  <p className={doc.groupTitle}>{copy.related.terms}</p>
-                  <ul className={doc.terms}>
-                    {terms.map((term) => (
-                      <li key={term.id}>
-                        <Link href={path(routes.glossaryTerm(term.id))} className={doc.term}>
-                          {term.term[locale]}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </section>
-          </div>
+          </section>
         </div>
-      </Container>
-    </Section>
+      </div>
+    </Sheet>
   );
 }

@@ -3173,9 +3173,10 @@ once the concepts are removed must belong to a closed framing list
 ("studied", "in", "and"…). `publicStudiedFor` renders it only when it is
 approved, breaks no rule, and every statement it rests on renders in both
 languages; its references are those statements' references. Review switch:
-`BATCH_7_PLAIN_SUMMARIES` in `content/review.ts` — **back in `owner-review`**
-(owner, 2026-10-06): nothing renders until the wording concerns below are
-read. The surfaces are wired, but while the batch is held they read exactly as
+`BATCH_7_PLAIN_SUMMARIES` in `content/review.ts` — **approved by the owner on
+2027-01-01, for Research only** (§8cq). Before that it was back in
+`owner-review` (owner, 2026-10-06): nothing renders until the wording concerns
+below are read. The surfaces are wired, but while the batch is held they read exactly as
 before.
 
 **Owner follow-up (2026-10-06): an effect-first layer.** The owner found the
@@ -5514,16 +5515,18 @@ The owner: "The homepage feels very laggy". Nothing changes in the design.
 
 ## 8ck. Research, four prototypes and the chosen design (2026-12-31)
 
-Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I6 in `docs/redesign/DECISIONS.md`.
+Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I10 in `docs/redesign/DECISIONS.md`.
 
 - **The prototypes** are at `/investigacion.lab/{a,b,c,d}`, in folders of their own (`app/investigacion.lab`, `components/investigacion-lab`, `public/investigacion-lab`, `scripts/investigacion-lab`). They read the real registries. On the public site they answer 404.
 - **Reviewing them:** `bash revision-investigacion/abrir.sh`, then http://localhost:3142. `HUB=` and `SITIO=` choose other ports. Its captures are git-ignored: `node revision-investigacion/capturas.mjs`.
 - **Pictures** are illustrations rendered in Blender, not micrographs, and the pages say so. D's are made by `scripts/investigacion-lab/mezcla.py`; the originals are in `3d assets/photo/investigacion-2026-12` (git-ignored).
-- **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes the product cards, product pages and Vista rápida.
+- **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and started at the statements while I3 and I4 were held; approving those two batches (2027-01-01) added the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes Research's homepage, its search and Vista rápida, and nothing in the shop (§8cq, "The summaries stay in Research").
 - **Texts to read, numbered:** `docs/reviews/research-texts.md`.
-- **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map keeps its old look.
-- **Next, not started:** the interactive article ("¿Qué es un péptido?").
-- **Pending from the owner:** I3 and I4. Not tested: Safari, a real phone.
+- **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map kept its old look then (now §8cq).
+- **The article** ("¿Qué es un péptido?", approved by the owner on 2027-01-01, I7, and merged into local `main` with their yes): same address as the guide, `notas/que-es-un-peptido`. Six steps where the scroll builds one molecule (one piece, three, one changed, a few dozen, a protein, the two meeting), then the approved guide on white with three figures: the length of the chain, a peptide built from three pieces, and the order that fits a receptor. Research's "¿Primera vez aquí?" leads to it and still offers the start page. Rules in CONVENTIONS §17d.
+- **Fixed on the way:** on a phone, a link to `#calidad` on Research's homepage landed far below it, because the folded map above shrinks after the page lands. `PhoneCollapse` now keeps the reader's place.
+- **Not tested:** Safari, a real phone, a screen reader.
+- **I3 and I4 were approved by the owner on 2027-01-01** (§8cq). Not tested: Safari, a real phone.
 
 ## 8cl. The panel's four launch blockers (2027-01-01)
 
@@ -5571,7 +5574,115 @@ waits for Skydropx's live rates (up to 20 s).
   against Skydropx.
 - The privacy text says these four facts are sent while the address is typed.
 
-## 8cr. Why Mercado Pago said no (2027-01-01)
+## 8co. The homepage's first visit on a phone (2027-01-01)
+
+The owner: "En el cel se laggeo un poco". Nothing changes in how it looks.
+
+- **The cause.** On a first visit Safari compiled the live vial's shader programs on the main thread, in three pieces: the reflection map, the first draw at the hero, and again at GLOW. It keeps them afterwards, so a second visit hardly showed it, and Chrome never did.
+- **The fix.**
+  - `compileScene` waits for every program, not only each material's last one. It also compiles the glass's far side, which three made at the first draw.
+  - The reflection map's programs are compiled before it is drawn (`prepareReflections`).
+  - Every homepage stage has the same lights, GLOW's at zero elsewhere. The number of lights is part of every program, so GLOW used to compile a whole set of its own.
+  - On a touch screen the 3D starts, and first draws, after a second with no scroll and no touch (`whenReaderRests`). The stage's photograph stands there meanwhile.
+- **Measured** in Safari on an iPhone 17 simulator, iOS 26.3, shader cache emptied before each run, the page scrolling itself with pauses. Before: freezes of about 1.2–1.6 s on opening, 0.5 s at the first scroll and 0.4–0.6 s at GLOW. After: none over 0.13 s with short pauses; one of 0.34 s, the first draw, with long ones. A simulator exaggerates the times.
+- **Checked:** the live vial still takes over from its photograph in the four stages, at 390 and 1440, and its GPU cost is the same. On the owner's phone: better, "lo demás creo que es lag normal".
+
+**The letters** (same day; the owner: "las letras de NEOGEN que bajan se traban mucho").
+
+- **The cause.** `HeroHandoff` cancelled the scroll by script, letter by letter. A phone scrolls without waiting for script, so each letter went up with the page and came back a frame later. And Safari's bar, hiding on the first scroll, made the hero 40 px taller over some ten frames, each a layout of the whole page.
+- **The fix, on a touch screen below 48rem only.** The browser holds both copies of each letter (`position: sticky`); script only sizes, inks and nudges them sideways. The hero is measured in `svh`, so the bar no longer changes it. A computer runs the old code at every window size, a narrow one included.
+- **What looks different.** The opening and the landed letters are the same. In between, the letters stand still instead of rising and falling, GEN waits for its own row and so lands after NEO, and with the bar hidden the hero is 40 px shorter.
+- **Measured** in the same simulator, the same slow drag, one letter's edge read from the screen recording for about a second: 15 reversals and jumps of up to 10 px before, none after.
+- **On the owner's phone** (2027-01-01): accepted. "Se ven raras tbh pero prefiero eso a que se traben."
+- **A computer is unchanged** (the owner asked for it). Compared with the build before this work, in Chrome with a mouse wheel, at 600, 768, 1280, 1440 and 1920 px wide: the letters' place, size and ink, the page's height and the pixels (the live 3D put aside) are the same.
+
+## 8cp. Announcements, and a panel that needs no training (2027-01-01)
+
+Built on `panel/anuncios` and merged into local `main` with the owner's yes.
+
+- **Payments:** "Consultar a Mercado Pago" only asks. Cancelling an overdue
+  payment is its own step and is confirmed.
+- **Panel:** search by name, phone, email, order or tracking number; oldest work
+  first; what cannot be undone asks first, and the server refuses it without
+  that answer; late parcels and low stock are flagged.
+- **Anuncios:** how it works is in `OPERATIONS.md` §3.2.
+- **The shop's window** (`src/components/announcement`) downloads its code and its
+  photograph only when there is an announcement this browser has not closed.
+- **Checked** on production builds with fictitious orders and simulated
+  providers, in Chromium at 1440 and 390 px and in Safari on a simulated iPhone:
+  publishing, scheduling, expiry on its minute, conflicts, closing in every way,
+  missing and invalid photographs, drafts and pages without a session, the
+  homepage's 3D with and without it (layout shift 0 in both), and a purchase up
+  to the contact step. With the database away the shop works without one.
+- **Not checked:** a real phone, Vercel, or a real Postgres (PGlite was used).
+- **Known limits:** one announcement for everybody, no audiences and no count of
+  who saw it. Without an English version, English pages show the Spanish text.
+- **Redrawn the same day** at the owner's request: the photograph is now the
+  background and melts into its own colour under a large centred title, and an
+  announcement can be a photograph alone. Migration 004 gained a column (`tone`)
+  before it ran on any real database.
+- **Effects, the same day**, asked for by the owner: eight to switch on and off,
+  each over the window, over the homepage or both (`OPERATIONS.md` §3.2). Merged
+  into local `main` with the owner's yes. This is the owner's exception to "nothing
+  moves unless it communicates state". Measured over the homepage while it
+  scrolls: 60 frames a second in Chrome on a phone's screen with the processor
+  four times slower, and no pause over 27 ms in Safari on a simulated iPhone
+  with snow. Not checked on a real phone.
+- **Left for the owner:** migration 004 (`LAUNCH_PLAN.md`, C12).
+
+## 8cq. Research, the remaining pages in design D (2027-01-01)
+
+Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in `docs/redesign/DECISIONS.md`) and merged into local `main` with their yes. §8cp belongs to `panel/anuncios`.
+
+- **What changes:** glossary, references, handling, lines and each line, start here, the short guides, the compounds index and its quick view, quality, the map, and the section's menu and trail. The menu and the trail also change on the pages already approved (compounds, homepage, article); nothing else on those does, apart from the map. Same addresses and anchors. Rules in `CONVENTIONS` §17d, "The white pages".
+- **New:** the references open with a chart of one dot per source by year. The glossary's search and topics stay beside the words on a wide screen.
+- **No scientific text changes.** Compared word by word in both languages, what left is decoration and repeats: the small headings above titles ("Glosario // Vocabulario"), the numbers before sections, and the count of lines per group. Start here also loses the tag "sin documento público" at the end of its four steps, as Research's homepage did in I6.
+- **Quality** still exists only in development, until there is a public document. Its table was checked with invented rows, in a scratch copy only. On a phone the table scrolls sideways to reach "Ver documento".
+- **The shop does not change.** Three things had moved and were put back: the sources' fold on product pages (12px taller on a phone, because it shares a piece with the map), the spacing of labels on the area pages and of the sources' list, and TB500's subtitle. The cause of the last two is in `CONVENTIONS`. Every Spanish product and area page, the homepage, catalogue, bag, tracking and questions measure the same as `f3b9d7e`, element by element, at 1440 and 390.
+- **Checked:** 14 kinds of page, two languages, five widths (1440 to 360): no errors, no overflow. 62 checks of use. One accessibility notice remains, as before: the map's dots at 768px are smaller than 24px. They are not pressed there; the line that holds them opens instead.
+- **Not tested:** Safari, a real phone, a screen reader.
+- **Before and after:** `revision-investigacion/paginas/antes-y-despues.html` (git-ignored).
+
+**The way back up** (same day; the owner: "se rompe un poco cuando haces scroll hasta arriba muy rápido"). Two causes, both in `research/home/Zoom.tsx`, both seen frame by frame in a recording.
+
+- **A black cut over the white page.** The white after the last picture is a circle four screens wide, and a fast scroll brought it back before the browser had drawn it, so the dark scene showed. Once all is white, the scene itself is now white (`data-paper`) and the pictures and the circle are off. Measured with a fast wheel in Chrome: in 3 of 18 frames before, in 0 of 36 after.
+- **The pictures arrived after the page.** They ease behind the scroll, and from the end they had six steps to catch up, so dark pictures and half-shown words kept passing with the page already at the top. They may now be 0.3 of a step behind at most (`BEHIND`), and no words show while they race.
+- **At rest nothing changes:** 18 positions on a computer, 18 on a phone and 18 with reduced motion, compared pixel by pixel. Not tried in Safari or on a real phone.
+
+**«Péptidos» is the guide** (same day; the owner: "solo hay que hacer que redirija a la explicación de qué es un péptido"; I9). The old page, `/peptidos`, still had the previous look and said what the guide says.
+
+- The header, the footer, Start here, the questions and the glossary link straight to `/investigacion/notas/que-es-un-peptido`. The old address redirects there for good (308, `next.config.ts`), in both languages, and leaves the sitemap.
+- On the guide the header marks "Péptidos" only, although the guide lives inside Research.
+- **What is gone with the page:** the table comparing amino acid, peptide and protein, and the chain diagram. The rest is said elsewhere: the condition of sale in its own guide and in the questions, the documents on request in the questions and the terms, handling in its page.
+- Removed with it, because nothing else used them: `PeptideDiagram`, `RouteList`, `NoteIndex` and the page's texts.
+- Removing a page changed the order in which the stylesheets load, and with it the spacing of three labels in `ContinueExploring` on the area pages. They no longer depend on it (the rule in `CONVENTIONS` §17d).
+
+**The summaries stay in Research** (same day, with the owner's yes). I3 itself was approved later that day (below); this decided where it shows.
+
+- Approving `BATCH_7_PLAIN_SUMMARIES` shows the sentences in Research: the record, its homepage and search, and Vista rápida. Cards and product pages read `shopStudiedFor`, which has its own switch, `PLAIN_SUMMARIES_IN_SHOP` in `content/review.ts`, off. **Why:** beside a price, "body weight in adults with obesity" can read as an offer of treatment. Turning it on waits for a legal review and a separate yes.
+- `check:output` now refuses a build in which a summary leaves its place: nowhere while held, only in Research once approved. Tried on scratch builds: approved with the shop off, it passes and 99 shop pages measure as they do today; built with the shop on and checked as off, it fails.
+- **Found on the way:** the prototypes (`/investigacion.lab`) answer 404 on the public site, but the held summaries travelled inside the source of that answer. In a production build they no longer read them.
+
+**I3 and I4 approved** (same day; the owner: "Apruebo los textos de I3 e I4"). Both switches in `content/review.ts` are on, so the 62 records open on their sentence and show how far the evidence goes, the three columns and, on Retatrutide, its receptors and the placebo guess. Research's homepage, its search and Vista rápida use them too. `PLAIN_SUMMARIES_IN_SHOP` stays off.
+
+- **Nobody with scientific training has read them.** The owner approved with the wording concerns of §8bc listed first on the review page.
+- **Checked** in Chrome: each of the 124 records (62, ES and EN) shows its sentence and its evidence on a phone, with nothing added to the product card at its foot; the shop measures the same as before on 99 pages at two sizes. Not tested: Safari, a real phone, a screen reader.
+- **For the legal review:** the cards and product pages already carry the older, approved effects text (`content/effects`), which names topics such as appetite and weight. Keeping the summaries out of the shop does not change that.
+
+## 8cr. The area pages, redesigned (2027-01-01)
+
+The owner: "las pestañas de cada categoría siguen estando en un estado muy antiguo, hay que actualizarlas". Built in the main checkout, committed to local `main` at the owner's request the same day; not pushed.
+
+- **What was old:** `/productos/area/<area>` still had the October look: a dark masthead, numbered sections, the drawn vial in "Compuestos de entrada", and every reference in one list. Metabolismo was 12,916 px tall at 1440; it is 5,400 now.
+- **The opening** is the homepage's "Explora por área" opened out: the eight areas as tabs, the area's symbol and name, its count and lowest price, and up to five of its own vials (three on a phone), each a link to its product.
+- **The products come right after**, with the catalogue's shelf and its filters. "Compuestos de entrada" is gone: it repeated products of the shelf. The search field is gone too: the largest area has 16 products; the catalogue keeps its own.
+- **Research** stands on two plates; three sources are open and the rest unfold.
+- **The close** is one block: the areas that share products, and the doors onward.
+- **No scientific text changes.** Headings above titles and section numbers left; the door to Materiales now says "Consumibles" above its name.
+- **Removed, used nowhere else:** `AreaMasthead`, `EntryCompounds`, the old `RelatedAreas` and `ContinueExploring`, `featuredCount` and `featuredInArea`. `PresentationLadder` is now unused and kept; its `ladderStep` is used.
+- **Checked** in Chrome: the eight areas at 1440 and 390, others at 1920, 1024, 768 and 360, English, and the design preview. Not tested: Safari, a real phone, a screen reader.
+
+## 8cs. Why Mercado Pago said no (2027-01-01)
 
 The rehearsal met two refusals the panel could not explain: a refund answered
 422, twice, and a cancellation of a card payment still being processed.
@@ -5589,12 +5700,12 @@ Approved by the owner; on `lanzamiento/politicas`.
 - **On staging it gave the code:** `operation_not_available` for the refund of
   `NG-MXWWIUM2-J9Y`, eleven days after paying. Not in Mercado Pago's published
   refund errors, so its cause is a question for them (`REHEARSAL.md`, case D).
-- **When `panel/anuncios` is merged:** it edits the same places.
-  `inquirePayment` / `reconcileOrder` keep the `refused` outcome, its
-  "Cancelar el pago pendiente" needs a `payment_cancel_refused` message, and
-  its `refundErrors` gives way to `refundError`, or the code is hidden again.
+- **Joined with the panel's work** when `main` was merged in (2027-01-01):
+  "Consultar a Mercado Pago" only asks; a refused cancellation is told by
+  "Cancelar el pago pendiente" (`payment_cancel_refused`); `refundError` is the
+  one wording for a failed refund, and it shows the code.
 
-## 8cs. A label retried after its rate expired (2027-01-01)
+## 8ct. A label retried after its rate expired (2027-01-01)
 
 Found in the rehearsal (`REHEARSAL.md`, case E), approved by the owner; on
 `lanzamiento/politicas`. Tested in the checks and in a local panel with a

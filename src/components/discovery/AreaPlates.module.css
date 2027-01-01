@@ -1,0 +1,92 @@
+/* See AreaPlates.tsx. The plates are `product/ScienceSummary`'s. */
+
+.wash {
+  isolation: isolate;
+  background: radial-gradient(
+      55% 70% at 92% 0%,
+      color-mix(in oklab, var(--area-hue) 22%, transparent),
+      transparent 70%
+    )
+    var(--area-wash);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-lg);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  font-size: var(--text-3xl);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.detail {
+  margin: 0.6rem 0 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.lede {
+  margin: 0;
+  max-inline-size: 52ch;
+  color: var(--ink-secondary);
+  line-height: var(--leading-snug);
+  text-wrap: pretty;
+}
+
+@media (min-width: 64rem) {
+  .head {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto;
+    column-gap: var(--space-lg);
+    align-items: end;
+  }
+
+  .action {
+    grid-column: 3;
+  }
+}
+
+.plates {
+  display: grid;
+  gap: var(--space-xs);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .plates {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.plate {
+  display: grid;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+  padding: var(--space-md);
+  border: 1px solid color-mix(in oklab, var(--area-hue) 45%, transparent);
+  border-block-start: 2px solid var(--area-hue);
+  border-radius: var(--radius-object);
+  background: var(--neogen-paper);
+}
+
+@media (min-width: 64rem) {
+  .plate {
+    padding: var(--space-lg);
+  }
+}
+
+.label {
+  margin: 0;
+  color: var(--area-text);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.2;
+}

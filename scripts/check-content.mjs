@@ -41,10 +41,12 @@ import {
   publicFunctions,
   publicOverview,
   publicStudiedFor,
+  shopStudiedFor,
   STUDIED_FOR,
   STUDIED_FOR_MAX_WORDS,
   studiedForIssues,
 } from "../src/content/overview/index.ts";
+import { routes } from "../src/config/routes.ts";
 import { RESEARCH_FUNCTIONS, RESEARCH_FUNCTION_GROUPS } from "../src/content/functions.ts";
 import {
   isPublicReference,
@@ -61,10 +63,12 @@ import {
 import {
   ARTICLES,
   isPublishableBlock,
+  PEPTIDE_ARTICLE,
   publicArticle,
   publicArticles,
   RESERVED_ARTICLE_SLUGS,
 } from "../src/content/editorial/index.ts";
+import { CHAINS, isStated, PIECES } from "../src/content/chains.ts";
 import { FAQ_ENTRIES, isPublishableEntry, publicFaq, tokensIn } from "../src/content/faq/index.ts";
 import {
   hasCertifications,
@@ -1053,6 +1057,14 @@ eq(auditOverviews().length, 0, "the declared overviews audit clean");
   }).map((i) => i.code);
   ok(sfAudit.includes("studied_for_rule"), "the overview audit reports a broken summary");
 
+  /* Approving a summary shows it in Research; the shop has its own switch. */
+  {
+    const deps = { overviews: { alpha: base }, references: pool, studiedFor: { alpha: entry() } };
+    ok(publicStudiedFor("alpha", "es", deps) !== null, "an approved summary renders in Research");
+    ok(shopStudiedFor("alpha", "es", deps, false) === null, "and not in the shop while it is off");
+    ok(shopStudiedFor("alpha", "es", deps, true) !== null, "and there too once it is on");
+  }
+
   /* The real registry. */
   const published = new Set(publishedProducts.map((p) => p.slug));
   const counts = { specific: 0, general: 0 };
@@ -1353,7 +1365,30 @@ ok(
   publicArticle("que-es-un-peptido") !== undefined,
   "an approved note resolves for the route to generate",
 );
+ok(
+  routes.peptides === routes.article(PEPTIDE_ARTICLE) && publicArticle(PEPTIDE_ARTICLE),
+  "the header's Péptidos link goes to the peptide guide",
+);
 ok(publicArticle("calidad") === undefined, "a reserved slug never resolves to a note");
+
+/* The peptide article's figures name a compound and a length only while its
+   own published record says both, in the words written beside it. */
+for (const chain of CHAINS) {
+  ok(isStated(chain), `\`${chain.slug}\`: its record still says how long its chain is`);
+  ok(
+    !chain.sequence || chain.sequence.length === chain.length,
+    `\`${chain.slug}\`: its pieces are as many as its length`,
+  );
+  for (const piece of chain.sequence ?? [])
+    ok(PIECES.includes(piece), `\`${chain.slug}\`: the reader can pick "${piece}"`);
+}
+/* …and the article places every block of the approved guide it was built on. */
+ok(
+  ["definition", "sequence", "why-body"].every((id) =>
+    publicArticle(PEPTIDE_ARTICLE)?.body.some((block) => block.id === id),
+  ),
+  "the blocks the peptide article's figures stand after are in the guide",
+);
 
 /* ---- FAQ ---------------------------------------------------------------- */
 

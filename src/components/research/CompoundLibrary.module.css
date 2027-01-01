@@ -1,11 +1,8 @@
 /*
  * THE COMPENDIUM.
  *
- * An index, not a card grid. Controls on one ruled band; results filed under
- * their letter like a printed reference — a large condensed letter in its own
- * column on wide screens, a mono header on a phone — and one hairline row per
- * compound. The quick view is a side sheet on wide screens and a bottom sheet
- * on a phone: the same `<dialog>`, repositioned by CSS alone.
+ * An index, not a card grid: the search and its filters, then one line per
+ * compound, filed under its letter. A line opens where it stands.
  */
 
 .library {
@@ -36,10 +33,7 @@
 
 .label {
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
 }
 
 .input,
@@ -50,7 +44,6 @@
   border-block-end: 1px solid var(--border-strong);
   border-radius: var(--radius-none);
   color: var(--ink-primary);
-  font-family: var(--font-sans);
   font-size: var(--text-base);
   inline-size: 100%;
   min-block-size: 2.75rem;
@@ -58,7 +51,15 @@
 }
 
 .input {
+  border-block-end: 2px solid var(--ink);
   font-size: var(--text-lg);
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 30rem) {
+  .input::placeholder {
+    font-size: 1rem;
+  }
 }
 
 .select {
@@ -76,26 +77,24 @@
 .filtersToggle,
 .clear {
   align-items: center;
-  background: transparent;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-none);
+  background: var(--surface-sunken);
+  border: 0;
+  border-radius: var(--radius-pill);
   color: var(--ink-primary);
   cursor: pointer;
   display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 0.9375rem;
   gap: var(--space-2xs);
   justify-content: center;
-  letter-spacing: var(--tracking-label);
   min-block-size: 2.75rem;
-  padding-inline: var(--space-sm);
-  text-transform: uppercase;
+  padding-inline: 1.15rem;
   white-space: nowrap;
 }
 
 .filtersToggle:hover,
 .clear:hover {
-  border-color: var(--border-strong);
+  background: var(--blue);
+  color: #fff;
 }
 
 .chevron {
@@ -131,7 +130,7 @@
 .check label {
   color: var(--ink-secondary);
   cursor: pointer;
-  font-size: var(--text-sm);
+  font-size: 1rem;
 }
 
 .checkbox {
@@ -194,11 +193,8 @@
 
 .count {
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
+  font-size: 0.9375rem;
   margin: 0;
-  text-transform: uppercase;
 }
 
 .letters {
@@ -222,11 +218,10 @@
   align-items: center;
   color: var(--ink-secondary);
   display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: 0.9375rem;
   justify-content: center;
   min-block-size: 2.75rem;
-  min-inline-size: 2rem;
+  min-inline-size: 1.9rem;
   text-decoration: none;
 }
 
@@ -260,10 +255,8 @@
 
 .letter {
   color: var(--ink-primary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 0.9375rem;
   font-weight: 400;
-  letter-spacing: var(--tracking-label);
   margin: 0;
   padding-block: var(--space-sm) var(--space-2xs);
 }
@@ -297,31 +290,23 @@
 }
 
 .nameText {
-  font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-stretch: var(--font-stretch-display);
-  letter-spacing: var(--tracking-tight);
   line-height: var(--leading-snug);
 }
 
 .name:hover .nameText {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  color: var(--blue);
 }
 
 .alias {
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
 }
 
 .cellAreas,
 .cellLines {
   color: var(--ink-secondary);
-  font-size: var(--text-sm);
+  font-size: 1rem;
   min-inline-size: 0;
 }
 
@@ -333,8 +318,7 @@
   align-items: center;
   color: var(--ink-muted);
   display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 0.9375rem;
   gap: var(--space-2xs);
   justify-self: end;
   white-space: nowrap;
@@ -344,14 +328,11 @@
   .head {
     color: var(--ink-muted);
     display: grid;
-    font-family: var(--font-mono);
-    font-size: var(--text-2xs);
+    font-size: 0.9375rem;
     gap: var(--space-lg);
     grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr);
-    letter-spacing: var(--tracking-label);
     padding-block-end: var(--space-2xs);
     padding-inline-start: calc(4rem + var(--space-lg));
-    text-transform: uppercase;
   }
 
   .head span:last-child {
@@ -367,10 +348,8 @@
      reference's running head, and the reader's position in the alphabet. */
   .letter {
     align-self: start;
-    font-family: var(--font-display);
     font-size: var(--text-4xl);
-    font-stretch: var(--font-stretch-display);
-    font-weight: 700;
+    font-weight: 500;
     inset-block-start: calc(var(--header-height) + var(--space-sm));
     letter-spacing: var(--tracking-display);
     line-height: 1;
@@ -424,11 +403,10 @@
   align-items: center;
   color: color-mix(in oklab, var(--ink-muted) 45%, transparent);
   display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: 0.9375rem;
   justify-content: center;
   min-block-size: 2.75rem;
-  min-inline-size: 2rem;
+  min-inline-size: 1.9rem;
 }
 
 .row {
@@ -465,10 +443,9 @@
 
 .row[data-open] .nameText {
   font-size: var(--text-3xl);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--tracking-display);
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .nameText {
@@ -559,11 +536,8 @@
 .sheetEyebrow,
 .sheetAlias,
 .position {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
+  font-size: 0.9375rem;
   margin: 0;
-  text-transform: uppercase;
 }
 
 .sheetEyebrow,
@@ -574,8 +548,9 @@
 
 .closeButton {
   align-items: center;
-  background: transparent;
-  border: 1px solid var(--border-default);
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  border: 0;
   color: var(--ink-primary);
   cursor: pointer;
   display: inline-flex;
@@ -588,8 +563,10 @@
   position: absolute;
 }
 
-.closeButton:hover {
-  border-color: var(--border-strong);
+.closeButton:hover,
+.stepButton:hover {
+  background: var(--ink);
+  color: #fff;
 }
 
 /* The evidence strip under the name: how much sourced science exists. */
@@ -597,12 +574,9 @@
   color: var(--ink-secondary);
   display: flex;
   flex-wrap: wrap;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 0.9375rem;
   gap: var(--space-3xs) var(--space-md);
-  letter-spacing: var(--tracking-label);
   margin: var(--space-2xs) 0 0;
-  text-transform: uppercase;
 }
 
 /* The price, as a second line of the product action. Inherits the button's
@@ -613,7 +587,6 @@
   letter-spacing: 0.02em;
   margin-block-start: 0.125rem;
   opacity: 0.85;
-  text-transform: none;
 }
 
 /*
@@ -715,48 +688,44 @@
 .secondary {
   align-items: center;
   display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 0.9375rem;
   gap: var(--space-2xs);
   justify-content: space-between;
-  letter-spacing: var(--tracking-label);
   min-block-size: 3rem;
   padding-inline: var(--space-md);
   text-decoration: none;
-  text-transform: uppercase;
 }
 
 .primary {
-  background: var(--neogen-charcoal);
-  color: var(--neogen-paper);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #fff;
 }
 
 .primary:hover {
-  background: var(--neogen-graphite);
+  background: var(--blue);
 }
 
 .secondary {
-  border: 1px solid var(--border-strong);
-  color: var(--ink-primary);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
 }
 
 .secondary:hover {
-  border-color: var(--ink-primary);
+  background: var(--blue);
+  color: #fff;
 }
 
 .stepButton {
   align-items: center;
-  background: transparent;
-  border: 1px solid var(--border-default);
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  border: 0;
   color: var(--ink-primary);
   cursor: pointer;
   display: inline-flex;
   justify-content: center;
   min-block-size: 2.75rem;
-}
-
-.stepButton:hover {
-  border-color: var(--border-strong);
 }
 
 .closeButton:focus-visible,
@@ -767,14 +736,11 @@
   outline-offset: var(--focus-ring-offset-width);
 }
 
-/* --- Colour: area membership, and the area as context (color pass) ---------
+/* --- An open record -------------------------------------------------------
  *
- * Every row carries its areas as registration marks beside their names (the
- * names stay: colour is never the only carrier). A row opened in place takes
- * its first area as its context colour — the rule it opens on, the frame's
- * edge, the eyebrow — and the full record keeps it (`CompoundRecord`). With
- * the index filtered to an area, the count, the filter and the letters read in
- * that area. Membership only; never effect, evidence or similarity.
+ * Every row carries its areas as marks beside their names (the names stay:
+ * colour is never the only carrier). What is open, and the filter in use, are
+ * marked in the one blue of Research.
  */
 
 .cellAreas {
@@ -784,11 +750,7 @@
 }
 
 .row[data-open] {
-  box-shadow: inset 0 2px 0 var(--area-mark, var(--ink-primary));
-}
-
-.row[data-open] .inspectFrame {
-  box-shadow: inset 3px 0 0 var(--area-mark, var(--ink-primary));
+  box-shadow: inset 0 2px 0 var(--blue);
 }
 
 .row[data-open] .sheetEyebrow {
@@ -796,38 +758,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2xs);
-  color: var(--area-text, var(--ink-muted));
-}
-
-.library[data-area] .count {
-  color: var(--area-text);
-}
-
-.library[data-area] .count::before {
-  content: "";
-  display: inline-block;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  margin-inline-end: var(--space-2xs);
-  background: var(--area-mark);
+  color: var(--quiet);
 }
 
 .library[data-area] .select[data-filter="area"] {
-  border-block-end: 2px solid var(--area-mark);
+  border-block-end: 2px solid var(--blue);
 }
 
-.library[data-area] .letters a {
-  color: var(--area-text);
-}
-
-/* The open record's head on its area's wash (the same field its full
-   record opens on); the filtered index's letters in the area. */
 .row[data-open] .inspectHead {
-  background: var(--area-wash);
-}
-
-.library[data-area] .letter {
-  color: var(--area-text);
+  background: var(--surface-raised);
 }
 
 .row[data-open] .inspectHead {
@@ -856,7 +795,7 @@
    the search comes first). A wide screen shows it beside the title. */
 .legendDisclosure {
   margin-block-end: var(--space-md);
-  border-block: 1px solid var(--border-subtle);
+  border-block-end: 1px solid var(--border-subtle);
 }
 
 .legendDisclosure > summary {
@@ -864,10 +803,7 @@
   align-items: center;
   min-block-size: 2.75rem;
   color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 

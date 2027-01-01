@@ -44,7 +44,7 @@ import { GlowComposition } from "@/components/product/glow/GlowComposition";
 import { specimenFor } from "@/components/vial-transition/specimens";
 import { hasRecord } from "@/content/compendium";
 import { publicSimpleEffects } from "@/content/effects";
-import { publicOverview } from "@/content/overview";
+import { publicOverview, shopStudiedFor } from "@/content/overview";
 import { resolveEvidence } from "@/domain/quality";
 import {
   formatStrength,
@@ -279,7 +279,7 @@ export default async function ProductPage({
     <CommercePanel
       /* "What is this?" in plain words, before any science (`StudiedFor`). The
          Resumen científico below stays the evidence; this is orientation. */
-      orientation={overview?.studiedFor?.text ?? null}
+      orientation={shopStudiedFor(product.slug, locale)?.text ?? null}
       /* Owner-authored Simple Effects — renders only when approved. */
       effects={publicSimpleEffects(product.slug, locale)}
       descriptor={

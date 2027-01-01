@@ -33,6 +33,7 @@ export const OPS = {
     orders: "Pedidos",
     inventory: "Inventario",
     messages: "Correos",
+    announcements: "Anuncios",
     content: "Textos",
   },
   signOut: "Cerrar sesión",
@@ -43,7 +44,7 @@ export const OPS = {
     to_fulfil: "Por preparar",
     preparing: "En preparación",
     ready_to_ship: "Listos para enviar",
-    in_transit: "Envíos en curso",
+    in_transit: "En camino",
     delivered: "Entregados",
     awaiting_payment: "Sin pagar",
     disputed: "En disputa",
@@ -55,10 +56,10 @@ export const OPS = {
   /* What each view holds, in one line under its title. */
   viewHelp: {
     attention: "Algo los detuvo. Abre cada uno: te dice qué pasó y qué hacer.",
-    to_fulfil: "Ya están pagados. Ábrelos y empieza a prepararlos.",
+    to_fulfil: "Ya están pagados. Empieza por el primero: es el que más ha esperado.",
     preparing: "Alguien los está empacando. Márcalos como listos al terminar.",
     ready_to_ship: "Ya están empacados. Falta entregarlos a la paquetería.",
-    in_transit: "Con guía lista o ya en camino. Puede incluir pedidos que aún preparas.",
+    in_transit: "La paquetería ya los tiene. El que salió primero va arriba.",
     delivered: "El cliente ya recibió su paquete.",
     awaiting_payment: "El cliente aún no paga o su pago falló. No los prepares.",
     disputed: "El banco del cliente reclamó el cargo (contracargo). No los envíes.",
@@ -90,7 +91,7 @@ export const OPS = {
 
   shipment: {
     not_shipped: "Sin enviar",
-    pending: "Por recoger",
+    pending: "Por entregar a la paquetería",
     in_transit: "En camino",
     exception: "Con un problema",
     delivered: "Entregado",
@@ -173,6 +174,8 @@ export const OPS = {
     illegal_transition: "Ese cambio ya no aplica: el pedido avanzó. Revisa su estado actual.",
     dispatch_required: "El pedido se marca como enviado cuando la paquetería recoge el paquete.",
     not_on_hold: "El pedido no está en pausa.",
+    payment_too_recent:
+      "No se canceló: el pago lleva menos de una hora y todavía puede aprobarse. Consulta cómo va.",
     payment_in_flight: "Hay un pago en proceso. Espera la respuesta de Mercado Pago.",
     already_dispatched:
       "El pedido ya salió y no se puede cancelar. Si regresa, regístralo como devuelto.",
@@ -244,14 +247,20 @@ export const OPS = {
       "Mercado Pago no aceptó el reembolso y no se devolvió nada. El motivo está en Pago.",
     provider_unavailable:
       "Mercado Pago falló o no respondió. Puedes enviar el reembolso otra vez: repetirlo no lo duplica.",
-    confirm_required: "Marca la casilla de confirmación para continuar.",
+    confirm_required: "No se hizo nada: faltó confirmarlo. Vuelve a pulsar el botón y confirma.",
     untracked: "Ese producto aún no se ha contado. Registra primero cuántas unidades hay.",
-    below_reserved: "No se guardó: quedarían menos unidades que las ya apartadas para pedidos.",
+    below_reserved:
+      "No se guardó: quedarían menos unidades que las ya apartadas. Abajo ves qué pedidos las tienen.",
     invalid: "Escribe una cantidad válida, en unidades enteras.",
+    announcement_gone: "Ese anuncio ya no existe. Puede que alguien lo haya eliminado.",
+    announcement_conflict:
+      "No se hizo nada: el anuncio cambió mientras tanto. Revisa cómo está ahora.",
   } satisfies Record<OpRefusal | string, string>,
 
   done: {
-    advance: "Listo. El pedido avanzó.",
+    advance_preparing: "Listo. El pedido está en preparación.",
+    advance_ready_to_ship: "Listo. El pedido está empacado. Falta entregarlo a la paquetería.",
+    advance_queued: "El pedido regresó a «Por preparar».",
     hold: "El pedido quedó en pausa.",
     resume: "El pedido se reanudó.",
     cancel: "Pedido cancelado.",
@@ -262,16 +271,25 @@ export const OPS = {
     refund_confirmed_label:
       "Mercado Pago confirmó el reembolso. Ahora cancela la guía: sigue activa en la paquetería.",
     reconcile_settled: "Mercado Pago respondió y el pago se actualizó.",
-    reconcile_unchanged: "El pago sigue igual en Mercado Pago. No cambió nada.",
+    reconcile_unchanged: "Mercado Pago todavía no decide. No cambió nada.",
     reconcile_released:
       "El intento nunca llegó a Mercado Pago: se cerró como fallido y el producto volvió a estar disponible.",
-    reconcile_expired:
-      "El pago llevaba más de una hora sin resolverse: se canceló y el producto volvió a estar disponible. El cliente puede volver a pagar.",
-    reconcile_refused:
-      "El pago sigue en proceso y Mercado Pago no permite cancelarlo todavía. No cambió nada: vuelve a consultarlo más tarde.",
     reconcile_unreachable: "No se pudo consultar a Mercado Pago. Inténtalo más tarde.",
     reconcile_failed: "Mercado Pago respondió, pero no se pudo guardar. Inténtalo de nuevo.",
     reconcile_skipped: "Este pago ya no está en curso.",
+    payment_cancel_expired:
+      "El pago se canceló sin cobrar y el producto volvió a estar disponible. El cliente puede volver a pagar.",
+    payment_cancel_settled:
+      "No hizo falta cancelarlo: Mercado Pago ya tenía respuesta y el pago se actualizó.",
+    payment_cancel_unchanged:
+      "No se canceló. Mercado Pago no lo permitió o todavía lo está procesando. Revísalo en tu cuenta de Mercado Pago.",
+    payment_cancel_refused:
+      "No se canceló: Mercado Pago sigue procesando el pago y no permite cancelarlo todavía. No cambió nada.",
+    payment_cancel_released:
+      "El intento nunca llegó a Mercado Pago: se cerró como fallido y el producto volvió a estar disponible.",
+    payment_cancel_unreachable: "No se canceló: Mercado Pago no respondió. Inténtalo más tarde.",
+    payment_cancel_failed: "Mercado Pago respondió, pero no se pudo guardar. Inténtalo de nuevo.",
+    payment_cancel_skipped: "Este pago ya no está en curso.",
     label_booked: "La guía está comprada.",
     label_creating: "La paquetería está generando la guía. Actualiza el estado en un momento.",
     label_retry_later:
@@ -296,6 +314,8 @@ export const OPS = {
     lot: "Lote actualizado.",
     shipment: "Envío registrado.",
     shipment_state: "Estado del envío actualizado.",
+    shipment_state_in_transit: "Listo. El pedido quedó como enviado.",
+    shipment_state_delivered: "Listo. El pedido quedó como entregado.",
     tracking: "Rastreo actualizado.",
     note: "Nota añadida.",
     ack: "Marcado como revisado.",
@@ -305,6 +325,13 @@ export const OPS = {
     tag_added: "Etiqueta añadida.",
     tag_updated: "Etiqueta actualizada.",
     tag_deleted: "Etiqueta eliminada.",
+    announcement_draft: "Guardado. Solo ustedes pueden verlo.",
+    announcement_published: "Publicado. Ya se ve en la tienda.",
+    announcement_scheduled: "Programado. Aparecerá solo en la fecha que elegiste.",
+    announcement_saved: "Cambios guardados. La tienda ya los muestra.",
+    announcement_disabled: "Desactivado. Ya no se ve en la tienda.",
+    announcement_copied: "Esta es la copia. Cambia lo que necesites y publícala cuando quieras.",
+    announcement_deleted: "Anuncio eliminado.",
   },
 
   /** A payment NEOGEN itself refused for lack of stock: the processor was never asked. */
@@ -377,22 +404,23 @@ export const OPS = {
 
   /* Why the last send failed, in the outbox's three codes. */
   outboxError: {
-    unconfigured:
-      "configuración del proveedor (clave, permiso o dominio sin verificar); se reintentará",
-    rejected: "el proveedor rechazó este mensaje; no se reintenta",
-    provider_error: "el proveedor no respondió; se reintentará",
+    unconfigured: "El servicio de correo no está bien configurado. Se intentará otra vez.",
+    rejected:
+      "El servicio de correo rechazó este mensaje y no se intentará otra vez. Revisa la dirección del cliente.",
+    provider_error: "El servicio de correo no respondió. Se intentará otra vez.",
   } as Record<string, string>,
 
   outboxReason: {
     noProvider: "Los pendientes no saldrán hasta que se active el correo.",
-    queued: "Los pendientes se envían solos cada día. También puedes enviarlos ahora.",
   },
 
   /* ---- orientation: what each screen is for ------------------------------ */
   pages: {
     orders: "Abre un pedido y sigue el paso que te indica.",
     inventory: "Cuánto producto hay y cuánto puedes vender.",
-    messages: "Los correos que el sistema manda a clientes y al equipo, y si salieron.",
+    messages: "Los avisos que salen solos a los clientes y al equipo.",
+    announcements:
+      "Un mensaje que aparece al entrar a la tienda. Cada visitante lo ve hasta que lo cierra.",
   },
 
   /* What each view holds, said when it is empty — and whether that is normal. */
@@ -402,7 +430,7 @@ export const OPS = {
     to_fulfil: "No hay pedidos por preparar. Llegan aquí solos en cuanto se confirma su pago.",
     preparing: "Ningún pedido se está preparando ahora.",
     ready_to_ship: "No hay pedidos empacados esperando a la paquetería.",
-    in_transit: "No hay envíos en curso.",
+    in_transit: "No hay paquetes en camino.",
     delivered: "Todavía no hay pedidos entregados.",
     awaiting_payment: "No hay pedidos sin pagar.",
     disputed: "No hay disputas. Una disputa aparece si el banco del cliente abre un contracargo.",
@@ -456,8 +484,12 @@ export const OPS = {
   /* What the site can really do right now (`server/ops/status.ts`), by code. */
   system: {
     title: "Estado del sistema",
-    help: "Qué está funcionando de verdad en este sitio.",
-    off: "Lo apagado lo activa quien administra el sitio.",
+    offTitle: "Lo que está apagado",
+    off: "Lo activa quien administra el sitio. Mientras tanto, así se trabaja:",
+    restTitle: "Lo que sí funciona",
+    restOn: "Funciona con normalidad.",
+    allOn: "Todo funciona con normalidad.",
+    testing: "Funciona, con partes en modo de prueba.",
     parts: {
       payments: "Pagos",
       labels: "Guías",
@@ -627,9 +659,12 @@ export const NOT_DONE: ReadonlySet<string> = new Set([
   "label_cancel_refused",
   "label_cancel_unreachable",
   "label_cancel_skipped",
-  "reconcile_refused",
   "reconcile_unreachable",
   "reconcile_failed",
+  "payment_cancel_unchanged",
+  "payment_cancel_refused",
+  "payment_cancel_unreachable",
+  "payment_cancel_failed",
 ]);
 
 /** Why a refund failed, in words, with Mercado Pago's code for whoever has to ask them. */
@@ -639,18 +674,25 @@ export function refundError(code: string): string {
   return known ? `${known} (código: ${code})` : `Mercado Pago no lo aceptó (código: ${code})`;
 }
 
-/** "hace 3 h", "hace 2 d" — order age at a glance. */
+/** "hace 3 h", "hace 2 días" — order age at a glance. */
 export function age(iso: string, now: number): string {
   const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
   if (minutes < 60) return `hace ${minutes} min`;
   const hours = Math.round(minutes / 60);
-  if (hours < 48) return `hace ${hours} h`;
-  return `hace ${Math.round(hours / 24)} d`;
+  if (hours < 24) return `hace ${hours} h`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "hace 1 día" : `hace ${days} días`;
 }
 
 export const dateTime = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone: "America/Mexico_City",
+});
+
+export const dateOnly = new Intl.DateTimeFormat("es-MX", {
+  day: "numeric",
+  month: "long",
   timeZone: "America/Mexico_City",
 });
 
@@ -714,3 +756,60 @@ export const EFFECTS = {
     csv_no_slug: "El CSV necesita una columna «slug».",
   } as Record<string, string>,
 };
+
+/** "Anuncios": the words the list, the editor and its answers use. */
+export const ANNOUNCEMENTS = {
+  status: {
+    draft: "Borrador",
+    scheduled: "Programado",
+    active: "Activo",
+    finished: "Finalizado",
+    disabled: "Desactivado",
+  },
+  effects: {
+    confetti: "Confeti",
+    streamers: "Serpentinas",
+    fireworks: "Fuegos artificiales",
+    balloons: "Globos",
+    snow: "Nieve",
+    sparkles: "Destellos",
+    hearts: "Corazones",
+    petals: "Pétalos de cempasúchil",
+  },
+  places: { window: "Anuncio", home: "Portada", both: "Los dos" },
+  problems: {
+    invalid_input: "No se guardó. Recarga la página e inténtalo de nuevo.",
+    conflict:
+      "No se guardó: alguien cambió este anuncio mientras lo editabas. Copia lo que escribiste y vuelve a abrirlo.",
+    confirm_required: "No se publicó: faltó confirmarlo.",
+    calendar:
+      "No se guardó: alguien cambió las fechas de otro anuncio. Recarga la página para verlas.",
+    unavailable: "No se guardó: la base de datos no respondió. Inténtalo en un momento.",
+    session: "Tu sesión terminó. Vuelve a entrar; lo que no guardaste se pierde.",
+    title_missing: "Escribe un título.",
+    message_missing: "Escribe un mensaje.",
+    alt_missing: "Describe la fotografía en una frase.",
+    link_missing: "Di a dónde lleva el botón, o borra su texto.",
+    label_missing: "Escribe el texto del botón, o borra su destino.",
+    link_unsafe:
+      "Ese enlace no es seguro. Usa una página de la tienda o una que empiece con https://",
+    link_invalid: "Eso no parece un enlace. Ejemplo: /productos",
+    link_unknown_page: "No hay una página pública de la tienda con esa dirección.",
+    en_incomplete:
+      "Falta traducir una parte. Complétala, o borra todo el inglés para usar el español en ambos sitios.",
+    start_missing: "Elige el día y la hora en que empieza.",
+    start_past: "Esa fecha ya pasó. Elige otra, o publícalo ahora.",
+    end_missing: "Elige el día y la hora en que termina.",
+    end_past: "Esa fecha ya pasó.",
+    end_before_start: "Tiene que terminar después de empezar.",
+    image_missing: "Elige una fotografía, o cambia a «Solo texto».",
+    image_gone: "La fotografía ya no está guardada. Vuelve a subirla.",
+    image_type: "Ese archivo no es una fotografía. Usa JPG, PNG o WebP.",
+    image_broken: "No se pudo leer esa fotografía. Guárdala como JPG e inténtalo de nuevo.",
+    image_small:
+      "Esa fotografía es muy pequeña y se vería borrosa. Usa una de 600 píxeles de ancho o más.",
+    image_large: "Esa fotografía pesa demasiado. Usa una de menos de 4 MB.",
+    image_many: "Subiste muchas fotografías seguidas. Espera unos minutos.",
+    image_failed: "La fotografía no se pudo subir. Inténtalo de nuevo.",
+  } as Record<string, string>,
+} as const;

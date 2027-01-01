@@ -7,8 +7,8 @@
  * model each statement names (cells, animals, people), with the exact words of
  * the statement that say so; where a statement names none, it stays empty.
  *
- * `STUDIED_FOR` still waits for the owner's approval (BATCH_7). It is used here
- * because this is a local review, and the review page says so.
+ * `STUDIED_FOR` was approved by the owner on 2027-01-01 (BATCH_7); it was used
+ * here before that because this is a local review.
  */
 import { STUDIED_FOR } from "@/content/overview/studiedFor";
 import { ARTICLES } from "@/content/editorial/registry";
@@ -23,6 +23,9 @@ import { falta, hasta, vacia } from "./matices";
 import type {
   Afirmacion, Alcance, CompuestoBreve, FichaLab, Linea, Modelo, Nota, Sala, Termino, Trozo,
 } from "./tipos";
+
+/** Nothing on the public site: the layout answers 404 there, but the page's own text still travels inside that answer. */
+const resumenDe = (slug: string) => (process.env.VERCEL_ENV === "production" ? "" : (STUDIED_FOR[slug]?.text.es ?? ""));
 
 type Marca = {
   models: { m: string; q: string }[];
@@ -66,7 +69,7 @@ export function breve(slug: string): CompuestoBreve {
   return {
     slug,
     nombre: nombre(r.product.name),
-    resumen: STUDIED_FOR[slug]?.text.es ?? "",
+    resumen: resumenDe(slug),
     sala: (r.functions[0]?.group ?? "cellular") as ResearchFunctionGroup,
     alcance,
     hasta: hasta(slug, alcance),
@@ -103,7 +106,7 @@ export function ficha(slug: string): FichaLab {
     notas,
     falta: falta(slug, b.alcance, afirmaciones, notas),
     vacia: vacia(slug),
-    resumenTrozos: trozos(STUDIED_FOR[slug]?.text.es ?? "", new Set()),
+    resumenTrozos: trozos(resumenDe(slug), new Set()),
     afirmaciones,
     lineasTexto: r.functions.map((f) => ({ id: f.id, nombre: f.label.es, pista: f.hint?.es ?? "" })),
     fuentes: r.references.map((x, i) => ({

@@ -28,7 +28,7 @@
 
 .lineLabel {
   color: var(--ink-secondary);
-  text-transform: uppercase;
+  text-transform: var(--label-case, uppercase);
   letter-spacing: var(--tracking-mono, 0.08em);
   white-space: nowrap;
 }
@@ -51,7 +51,7 @@
 
 .label {
   color: var(--ink-secondary);
-  text-transform: uppercase;
+  text-transform: var(--label-case, uppercase);
   letter-spacing: var(--tracking-mono, 0.08em);
 }
 

@@ -1,11 +1,22 @@
 import Link from "next/link";
 
+import { MX_STATES } from "@/domain/checkout";
+
+import { NavLabel } from "./client";
 import { age, dateTime, money, OPS } from "./copy";
 import { firstAttention, itemsSummary, lifecycle, nextStep, stageOf } from "./lifecycle";
 import styles from "./ops.module.css";
 import { MiniProgress, State } from "./ui";
 
 import type { Order } from "@/domain/order";
+
+const stateName = (code: string) => MX_STATES.find((s) => s.code === code)?.name ?? code;
+
+/** "Monterrey, Nuevo León", and only once when both are the same ("Querétaro"). */
+function place(city: string, state: string): string {
+  const name = stateName(state);
+  return city.toLowerCase() === name.toLowerCase() ? city : `${city}, ${name}`;
+}
 
 /**
  * ORDERS AS ROWS — who it is for, how far along it is, and what to do.
@@ -47,7 +58,7 @@ export function OrderRows({
               <tr key={o.id} data-attention={reason ? "true" : undefined}>
                 <td data-cell="id">
                   <Link href={`/ops/pedidos/${o.id}`} className={styles.orderLink}>
-                    {o.contact.name}
+                    <NavLabel>{o.contact.name}</NavLabel>
                   </Link>
                   <span className={styles.rowMeta}>{itemsSummary(o)}</span>
                   <span className={styles.rowMeta}>
@@ -55,7 +66,7 @@ export function OrderRows({
                     <span title={dateTime.format(new Date(o.createdAt))}>
                       {age(o.createdAt, nowMs)}
                     </span>{" "}
-                    · {o.shipping.city}, {o.shipping.state}
+                    · {place(o.shipping.city, o.shipping.state)}
                   </span>
                 </td>
                 <td data-cell="stage">

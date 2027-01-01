@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { Container, Section } from "@/components/primitives";
 import { GlossaryExplorer, KnowledgeHead, type GlossaryEntry } from "@/components/research";
+import { Sheet } from "@/components/research/sheet/Sheet";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { compoundRecord, recordSlugs } from "@/content/compendium";
@@ -19,7 +19,6 @@ import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
 import { alternates } from "@/lib/alternates";
 import { socialMetadata } from "@/lib/meta";
-import { publicAreasFor } from "@/data/discovery";
 import { count, fill } from "@/server/knowledge";
 
 import type { Metadata } from "next";
@@ -172,14 +171,12 @@ export default async function GlossaryPage({ params }: { params: Promise<{ local
           .map((slug) => ({
             name: names.get(slug) ?? slug,
             href: path(routes.compound(slug)),
-            /* Its catalogue areas, for its registration marks (color pass). */
-            areas: publicAreasFor(slug).map((a) => a.id),
           }))
           .sort((a, b) => a.name.localeCompare(b.name, "es")),
         ...(used.get(term.id)?.notes ?? [])
           /* The note a term already offers as "read more" is not also listed
              as a place the word is used: one destination, one route. */
-          .filter((slug) => slug !== term.note)
+          .filter((slug) => slug !== term.note && routes.article(slug) !== destination)
           .map((slug) => ({
             name: publicArticle(slug)?.title[locale] ?? slug,
             href: path(routes.article(slug)),
@@ -210,55 +207,45 @@ export default async function GlossaryPage({ params }: { params: Promise<{ local
   };
 
   return (
-    <Section mode="quiet" aria-labelledby="glossary-title">
-      <Container width="full">
-        <KnowledgeHead
-          crumbs={[
-            { label: dict.knowledge.crumbs.research, href: path(routes.research) },
-            { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
-          ]}
-          current={copy.title}
-          crumbsLabel={dict.knowledge.crumbs.trail}
-          eyebrow={`${copy.label} // ${copy.qualifier}`}
-          title={copy.title}
-          titleId="glossary-title"
-          lede={copy.lede}
-          meta={[count(entries.length, dict.knowledge.counts.terms, dict.knowledge.counts.term)]}
-          aside={
-            <p className="m-0 border-s-2 border-(--ink-primary) ps-(--space-md) text-sm leading-(--leading-relaxed) text-(--ink-secondary)">
-              {copy.scope}
-            </p>
-          }
-        />
-        <div className="mt-(--space-xl)">
-          <GlossaryExplorer
-            entries={entries}
-            categories={GLOSSARY_CATEGORIES.map((id) => ({ id, label: copy.categories[id] }))}
-            copy={{
-              search: copy.search,
-              searchPlaceholder: copy.searchPlaceholder,
-              categoryAll: copy.categories.all,
-              view: copy.view,
-              results: copy.results,
-              result: copy.result,
-              empty: copy.empty,
-              seeAlso: copy.seeAlso,
-              usedIn: copy.usedIn,
-              more: copy.more,
-              readMore: copy.readMore,
-              letters: copy.letters,
-              goTo: copy.goTo,
-              backTerm: copy.backTerm,
-              backRecord: copy.backRecord,
-              dismiss: copy.dismiss,
-            }}
-          />
-        </div>
-      </Container>
+    <Sheet labelledBy="glossary-title">
+      <KnowledgeHead
+        crumbs={[
+          { label: dict.knowledge.crumbs.research, href: path(routes.research) },
+          { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
+        ]}
+        current={copy.title}
+        crumbsLabel={dict.knowledge.crumbs.trail}
+        title={copy.title}
+        titleId="glossary-title"
+        lede={copy.lede}
+        meta={[count(entries.length, dict.knowledge.counts.terms, dict.knowledge.counts.term)]}
+        purpose={copy.scope}
+      />
+      <GlossaryExplorer
+        entries={entries}
+        categories={GLOSSARY_CATEGORIES.map((id) => ({ id, label: copy.categories[id] }))}
+        copy={{
+          search: copy.search,
+          categoryAll: copy.categories.all,
+          view: copy.view,
+          results: copy.results,
+          result: copy.result,
+          empty: copy.empty,
+          seeAlso: copy.seeAlso,
+          usedIn: copy.usedIn,
+          more: copy.more,
+          readMore: copy.readMore,
+          letters: copy.letters,
+          goTo: copy.goTo,
+          backTerm: copy.backTerm,
+          backRecord: copy.backRecord,
+          dismiss: copy.dismiss,
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
-    </Section>
+    </Sheet>
   );
 }

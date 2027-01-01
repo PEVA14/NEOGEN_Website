@@ -110,19 +110,20 @@ Events never carry tokens, payloads or addresses.
 ## 3. The console (`/ops`)
 
 A separate root layout: Spanish, no storefront chrome, Quiet Mode. Written for
-someone on their first day (2026-12-19): five sections, plain words, one main
+someone on their first day (2026-12-19): six sections, plain words, one main
 button per order, and everything rarely needed in a closed fold named by the
 question a person would ask.
 
-| Page                        | What it does                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/ops`                      | Inicio: how many orders are at each stage, the first ones to work on, what else needs a look (sold-out products, unsent emails), what the site can really do ("Estado del sistema": payments, labels, refunds, emails, database, from `server/ops/status.ts`), how an order works in four steps, and a short glossary. Reads only. Sign-in lands here.                                                     |
-| `/ops/pedidos`              | Six daily views with counts (Necesitan tu ayuda, Por preparar, En preparación, Listos para enviar, Envíos en curso, Entregados); the other five under "Más". A selector on a phone. Each row: customer, items, number, age, destination, how far along it is and what to do. Search takes an order-number prefix or an exact email, and looks in every order.                                              |
-| `/ops/pedidos/[id]`         | The four steps and one "Qué hacer ahora" block with the main button. Then items (lots optional), shipping, payment, customer, summary and notes. Under "¿Necesitas hacer otra cosa?": step back, pause, refund without cancelling, cancel, external reference. Under "Registro": history, emails, held stock, technical payment detail. Every action states what it does to money, the customer and stock. |
-| `/ops/pedidos/[id]/empaque` | A printable packing slip: order number, recipient, and per line SKU, product, presentation, quantity and lots, with a tick box. It has no prices and no invented warehouse bins.                                                                                                                                                                                                                           |
-| `/ops/inventario`           | Every product: in the warehouse, held for orders, available to sell. "Actualizar" asks what happened (counted, arrived, damaged, expired, returned, correction) and shows the result before saving. Folds: the last 50 changes, the lot registry, and the full form with every type and reason.                                                                                                            |
-| `/ops/mensajes`             | Correos: whether emails are going out, send pending ones now, the last 100 with their status, and a sandboxed preview of the exact email. Provider detail folded.                                                                                                                                                                                                                                          |
-| `/ops/contenido/efectos`    | Textos: the product texts (§3.1).                                                                                                                                                                                                                                                                                                                                                                          |
+| Page                        | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/ops`                      | Inicio: how many orders are at each stage, the first ones to work on, what else needs a look (late parcels, sold-out, low and uncounted products, unsent emails), what the site can really do (payments, labels, refunds, emails, database, from `server/ops/status.ts`: what is off is shown, the rest is folded), how an order works in four steps, and a short glossary. Reads only. Sign-in lands here.                                                                                                                                                                 |
+| `/ops/pedidos`              | Six daily views with counts (Necesitan tu ayuda, Por preparar, En preparación, Listos para enviar, En camino, Entregados), the work ones oldest first; the rest under "Más", and "En disputa" beside them while there is one. A selector on a phone. Each row: customer, items, number, age, destination, how far along it is and what to do. Search takes a name, phone, email, order number or tracking number, whole or in part (`domain/order/search.ts`), and looks in every order.                                                                                    |
+| `/ops/pedidos/[id]`         | The four steps and one "Qué hacer ahora" block with the main button, the paper that step needs, and a way back from the last one. Then items (lots optional), shipping, payment, customer, summary and notes. Under "¿Necesitas hacer otra cosa?": pause, refund without cancelling, cancel, external reference. Under "Registro": history, emails, held stock, technical payment detail. Every action states what it does to money, the customer and stock; what cannot be undone asks first in a window (`ConfirmSubmit`), and the server refuses it without that answer. |
+| `/ops/pedidos/[id]/empaque` | A printable packing slip: order number, recipient, and per line SKU, product, presentation, quantity and lots, with a tick box. It has no prices and no invented warehouse bins.                                                                                                                                                                                                                                                                                                                                                                                            |
+| `/ops/inventario`           | Every product: in the warehouse, held for orders, available to sell. "Actualizar" asks what happened (counted, arrived, damaged, expired, returned, correction) and shows the result before saving, with the orders that hold units of it. "Quedan pocos" is 5 or fewer left to sell (`LOW_STOCK`). Folds: the last 50 changes, the lot registry, and the full form with every type and reason.                                                                                                                                                                             |
+| `/ops/mensajes`             | Correos: whether emails are going out, send the unsent ones now, the last 100 with who they are for and their status, a "Sin enviar" view with the reason beside each, and a sandboxed preview of the exact email.                                                                                                                                                                                                                                                                                                                                                          |
+| `/ops/anuncios`             | Anuncios (§3.2): what visitors see now, every announcement with its state and dates, and create, edit, preview, duplicate, take down or delete.                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `/ops/contenido/efectos`    | Textos: the product texts (§3.1).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 **Anchors are a contract.** Server actions return to `#preparacion`, `#envio`,
 `#pago`, `#articulos`, `#notas` and `#cancelar`; keep those ids on the order
@@ -215,6 +216,65 @@ revision number that refuses a save from a stale tab.
 To unpublish, set the entry (or a selection) back to "Borrador" and repeat
 step 4. "En revisión" is an optional holding state for your own use; it
 never renders.
+
+### 3.2 Announcements (`/ops/anuncios`, 2027-01-01)
+
+A message that opens over the shop, written and published by an operator. Rules
+in `src/domain/announcement`, data in migration 004 (§11).
+
+**For the operator.** "Crear anuncio", then how it looks:
+
+- **Foto con texto:** the photograph fills the background and the words sit
+  centred over its foot. Title, photograph and its description are required.
+- **Solo foto:** the photograph whole, never cropped, for a finished design.
+  Only its description is required; a link makes the whole photograph lead there.
+- **Solo texto:** title and message on paper.
+
+"Efectos" is a list of eight, each with its own switch: confetti, streamers,
+fireworks, balloons, snow, sparkles, hearts and marigold petals. Each one says
+where it is seen: **Anuncio** (while the window is open), **Portada** (over the
+homepage for as long as the announcement is active, also for who closed it) or
+**Los dos**. They start and end with the announcement.
+
+A button, a start, an end and an English version are optional. Changing the
+layout keeps what was written. The preview beside it is the storefront's own
+component. "Publicar ahora" first says
+when it will be seen and which other announcements it ends. Times are Mexico
+City's. To take it down: "Desactivar", immediate.
+
+- **One at a time.** When one starts, the one before it ends and does not come
+  back. "Programado", "Activo" and "Terminado" follow from the dates and the
+  clock: no scheduled job.
+- **Where it appears:** the homepage, products, Investigación, Péptidos and
+  Preguntas (`places.ts`, a list of what is allowed). Never in the bag,
+  checkout, an order's pages, "Rastrear", the policies or the panel.
+- **When:** after the page has loaded and is still. Not after the visitor has
+  clicked or typed on that page; the next page tries again. Once per visit.
+- **Who sees it again.** Closing it, by any way, is kept in that browser
+  (`neogen.announcements.v1`); nothing is sent. Correcting a typo does not
+  bring it back. "Mostrarlo otra vez a quienes ya lo cerraron" does. A browser that cannot store
+  anything is never shown one.
+- **Photographs:** JPG, PNG or WebP, 4 MB at most, 600 px wide at least. Each is
+  redrawn as WebP (640, 1080, 1760) and kept in Postgres, not on the server's
+  disk and not in a paid service. If it fails to load, the words are shown alone;
+  a photograph alone is then not shown, and does not count as seen.
+- **The effects** are names in `content.effects`, checked against a closed list
+  (`effects.ts`), so they need no migration; an announcement saved before them
+  has none. They are drawn on a canvas (`components/announcement/effects`), with
+  no library and no picture, and downloaded only when there is one to show. In
+  the window most of each passes behind the paper, so the words stay readable.
+  On the homepage they go under the header, nothing in them can be pressed, and
+  a small button turns them off; the browser remembers it for that announcement
+  (`neogen.effects-off.v1`). A device that asks for less motion gets none, and
+  one that falls behind gets fewer pieces.
+- **The colour under the words** is the photograph's own: its lower edge,
+  averaged on upload and moved until the words stand out (`toneFrom`, at least
+  11:1). Nobody chooses it. On a phone a wide photograph loses its sides.
+- **Links:** a page of the shop, or `https://`. Plain text only, no HTML.
+- **Privacy of drafts.** `GET /api/anuncios/actual` and the public picture route
+  answer only for the announcement visible at that moment.
+- **If something is missing.** Without migration 004 or with the database away,
+  the panel says so and the shop shows no announcement; nothing else changes.
 
 ## 4. Inventory
 
@@ -562,7 +622,7 @@ outbox — the outbox still decides what is owed and records every attempt.
 
 - **Off until switched on.** It sends only with `RESEND_API_KEY`,
   `EMAIL_FROM` and `EMAIL_SENDING=enabled` all set. Until then every message
-  stays `pending` and `/ops/mensajes` names what is missing (names, never
+  stays `pending` and `/ops/mensajes` says it is switched off (`missingEmailEnv` names the variables, never
   values). Set `EMAIL_SENDING=enabled` only once the sending domain is
   verified in Resend; the messages still pending then go out on the next
   retry.
@@ -666,7 +726,9 @@ sends one), nothing asks again: the order sits in "Procesando" with its stock
 held until someone opens its page. Two things ask on purpose:
 
 - **The console's "Consultar a Mercado Pago"** (order page, Pago panel,
-  shown only while a payment is in flight). One order, on demand. This is the
+  shown only while a payment is in flight). One order, on demand. **It only
+  asks** (`inquirePayment`): it applies an answer Mercado Pago already has and
+  never requests a cancellation, however old the payment is. This is the
   way to settle a stuck order on a Preview deployment, where scheduled jobs do
   not run.
 - **The scheduled job** `GET /api/cron/reconcile-payments`, listed in
@@ -683,14 +745,19 @@ operator. An attempt that never produced a provider reference is released as
 failed after 15 minutes (`recoverStalledAttempt`), as before.
 
 **After one hour, the payment is cancelled at the provider** (owner,
-2026-10-15; LAUNCH_PLAN D12; `PAYMENT_EXPIRY_MS`). When a check — the job,
-the console's button, or the customer reopening their order — finds a
+2026-10-15; LAUNCH_PLAN D12; `PAYMENT_EXPIRY_MS`). When an automatic check
+(`reconcileOrder`) — the job, or the customer reopening their order — finds a
 payment still unresolved an hour after its attempt, it asks Mercado Pago to
 cancel it (`POST /v1/orders/{id}/cancel`, one idempotency key per attempt),
 then reads and applies the result. Only an accepted cancellation releases
 the stock: the attempt becomes "failed", the customer may pay again, and the
 money can no longer be taken late. If Mercado Pago cannot be reached, the
 next check tries again.
+
+An operator can do the same by hand, as a separate and confirmed act:
+"Cancelar el pago pendiente", on the order page, appears only once the payment
+is past its hour. It asks Mercado Pago for an answer first, so a payment that
+was just approved is recorded as paid instead.
 
 **Mercado Pago refuses it for a card payment it is still processing** (seen in
 the sandbox on 2027-01-01; its documentation, "Reembolsos y cancelaciones",
@@ -711,7 +778,7 @@ follows once Mercado Pago confirms it.
 
 **Timing.** The hour is a minimum. On Vercel Hobby the job runs once a day,
 so an abandoned payment's stock comes back at the next daily run, or sooner
-when the customer or an operator opens the order.
+when the customer reopens the order or an operator cancels the payment.
 
 **Closed by default.** The route answers 503 without `CRON_SECRET` (32+
 characters) and 401 without `Authorization: Bearer <CRON_SECRET>`; it answers
@@ -723,7 +790,7 @@ production deployment only. To run it by hand against any deployment:
 
 (add Vercel's protection-bypass header on a protected preview.)
 
-**Tests:** `check:payments` § 8c (35 assertions: stays put when the provider
+**Tests:** `check:payments` § 8c (asking by hand never cancels, and the automatic check still does; stays put when the provider
 still processes, settles an approval or a failure the webhook missed, releases
 stock on a failure, leaves an unreachable or unknown order alone, skips orders
 changed in the last 5 minutes, ignores abandoned `created` orders, is bounded
@@ -791,21 +858,21 @@ for it to recur and read Vercel's logs within the hour.
 signal is one JSON line `{"neogen":{"signal":…,"severity":…,"context":…}}`).
 Context never carries a customer's name, email, address, token or secret.
 
-| Signal                                                                | Severity   | Means                                                                                                  | Do                                                                                                                             |
-| --------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `payment.provider_error`                                              | warn/error | Mercado Pago did not answer or refused a request                                                       | If repeated: Mercado Pago's status page; check credentials                                                                     |
-| `payment.webhook_unauthenticated`                                     | warn       | A notification failed its signature (answered 401)                                                     | Many in a row: the webhook secret in Vercel does not match the account that charges (see LAUNCH_PLAN 1.3 for the test account) |
-| `payment.webhook_rejected`                                            | warn       | A payment answer was refused: wrong amount, another order's reference, or an earlier attempt           | The order is in "Requiere atención"; reconcile in Mercado Pago's panel                                                         |
-| `payment.webhook_unsettled`                                           | warn       | A verified notification could not be applied yet (`provider_unreachable`)                              | Mercado Pago retries; if it persists, use "Consultar a Mercado Pago"                                                           |
-| `payment.not_persisted`                                               | error      | A payment answer could not be saved                                                                    | Check the database (`/api/health`); the reconcile repairs it once it is back                                                   |
-| `payment.expired` / `payment.expiry_refused`                          | info/warn  | D12: an hour-old payment was cancelled / Mercado Pago refused to cancel it (`code`)                    | Refused: wait for its answer; the order stays in "Requiere atención" and "Consultar a Mercado Pago" asks again                 |
-| `refund.provider_error`                                               | warn       | A refund did not go through: `provider_error` is an outage, any other `code` is Mercado Pago's refusal | Outage: send it again. Refusal: refund from Mercado Pago's account (§9a)                                                       |
-| `inventory.short` / `inventory.hold_failed` / `inventory.sync_failed` | warn       | Stock could not be held, or the store could not be read                                                | The order is flagged "Faltaron existencias"; recount in `/ops/inventario`                                                      |
-| `notification.send_failed` / `notification.enqueue_failed`            | warn       | An email could not be sent or queued                                                                   | `/ops/mensajes`; retries are automatic, a permanent failure stays visible there                                                |
-| `persistence.conflict`                                                | warn       | Two writes raced on one order                                                                          | Usually harmless (one won); repeated on one order: look at it                                                                  |
-| `ops.login_failed` / `ops.login_locked`                               | warn       | Console sign-in failures / a locked account                                                            | Unexpected names or volume: rotate `OPS_SESSION_SECRET` and passwords                                                          |
-| `security.rate_limit_unavailable`                                     | error      | The shared rate limiter is down; limits fall back                                                      | Check the database                                                                                                             |
-| `security.csp_violation`                                              | warn       | The browser blocked a resource                                                                         | A new third-party host needs adding to the CSP, or something injected                                                          |
+| Signal                                                                | Severity   | Means                                                                                                  | Do                                                                                                                                                                           |
+| --------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `payment.provider_error`                                              | warn/error | Mercado Pago did not answer or refused a request                                                       | If repeated: Mercado Pago's status page; check credentials                                                                                                                   |
+| `payment.webhook_unauthenticated`                                     | warn       | A notification failed its signature (answered 401)                                                     | Many in a row: the webhook secret in Vercel does not match the account that charges (see LAUNCH_PLAN 1.3 for the test account)                                               |
+| `payment.webhook_rejected`                                            | warn       | A payment answer was refused: wrong amount, another order's reference, or an earlier attempt           | The order is in "Requiere atención"; reconcile in Mercado Pago's panel                                                                                                       |
+| `payment.webhook_unsettled`                                           | warn       | A verified notification could not be applied yet (`provider_unreachable`)                              | Mercado Pago retries; if it persists, use "Consultar a Mercado Pago"                                                                                                         |
+| `payment.not_persisted`                                               | error      | A payment answer could not be saved                                                                    | Check the database (`/api/health`); the reconcile repairs it once it is back                                                                                                 |
+| `payment.expired` / `payment.expiry_refused`                          | info/warn  | D12: an hour-old payment was cancelled / Mercado Pago refused to cancel it (`code`)                    | Refused: wait for its answer; the order stays in "Requiere atención". "Consultar a Mercado Pago" reads its answer; "Cancelar el pago pendiente" tries the cancellation again |
+| `refund.provider_error`                                               | warn       | A refund did not go through: `provider_error` is an outage, any other `code` is Mercado Pago's refusal | Outage: send it again. Refusal: refund from Mercado Pago's account (§9a)                                                                                                     |
+| `inventory.short` / `inventory.hold_failed` / `inventory.sync_failed` | warn       | Stock could not be held, or the store could not be read                                                | The order is flagged "Faltaron existencias"; recount in `/ops/inventario`                                                                                                    |
+| `notification.send_failed` / `notification.enqueue_failed`            | warn       | An email could not be sent or queued                                                                   | `/ops/mensajes`; retries are automatic, a permanent failure stays visible there                                                                                              |
+| `persistence.conflict`                                                | warn       | Two writes raced on one order                                                                          | Usually harmless (one won); repeated on one order: look at it                                                                                                                |
+| `ops.login_failed` / `ops.login_locked`                               | warn       | Console sign-in failures / a locked account                                                            | Unexpected names or volume: rotate `OPS_SESSION_SECRET` and passwords                                                                                                        |
+| `security.rate_limit_unavailable`                                     | error      | The shared rate limiter is down; limits fall back                                                      | Check the database                                                                                                                                                           |
+| `security.csp_violation`                                              | warn       | The browser blocked a resource                                                                         | A new third-party host needs adding to the CSP, or something injected                                                                                                        |
 
 **When to add a tool.** If an incident is missed because it happened more
 than an hour before anyone looked, add a log drain or an error service as a
@@ -877,6 +944,10 @@ report-only again.
 `db/migrations/003_rate_limits.sql` adds `neogen_rate_limits` (key, window
 start, hits) for §10a. Rows older than a day are deleted as the limiter runs.
 
+`db/migrations/004_announcements.sql` adds `neogen_announcements`,
+`neogen_announcement_images` and `neogen_announcement_image_files` for §3.2. It
+holds no customer data.
+
 **Running migrations.** `npm run db:migrate` (`scripts/db-migrate.mjs`, rules
 in `scripts/lib/migrate.mjs`) uses `DATABASE_URL_UNPOOLED` when set, otherwise
 `DATABASE_URL`, and records every file it applies in `neogen_schema_migrations`
@@ -912,5 +983,7 @@ the route is public and never cached.
   - analytics privacy
   - rate limits (memory, PGlite and concurrent hits, failing open), CSP report
     parsing and the header sets
+- **`npm run check:announcements`** (181 assertions) covers dates and conflicts,
+  links, layouts, uploads, both stores, where one may appear and what a browser remembers.
 - **`npm run check:payments`** adds stock holds around real submissions,
   signal redaction and the refund mapping.

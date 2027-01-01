@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Container, Section } from "@/components/primitives";
-import { EvidenceChain } from "@/components/quality";
-import { CitationRail, KnowledgeHead, RouteList, SectionIndex } from "@/components/research";
+import { CitationRail, KnowledgeHead, SectionIndex } from "@/components/research";
 import doc from "@/components/research/KnowledgeDocument.module.css";
+import { Chain } from "@/components/research/sheet/Chain";
+import { Onward } from "@/components/research/sheet/Onward";
+import { Sheet } from "@/components/research/sheet/Sheet";
 import { routes } from "@/config/routes";
 import { compendiumStats, compoundRecord, recordSlugs } from "@/content/compendium";
 import { publicArticle } from "@/content/editorial";
@@ -91,12 +92,8 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
     { id: "documentacion", label: copy.evidence.label },
     { id: "siguiente", label: copy.next.label },
   ];
-  const number = (id: string) => String(steps.findIndex((s) => s.id === id) + 1).padStart(2, "0");
   const heading = (id: string, title: string) => (
     <h2 id={`${id}-h`} className={doc.sectionTitle}>
-      <span className={doc.sectionNumber} aria-hidden="true">
-        {number(id)}
-      </span>
       {title}
     </h2>
   );
@@ -130,195 +127,180 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
   ].filter((level) => level.n > 0);
 
   return (
-    <Section mode="quiet" aria-labelledby="start-title">
-      <Container width="full">
-        <KnowledgeHead
-          crumbs={[{ label: dict.knowledge.crumbs.research, href: path(routes.research) }]}
-          current={copy.title}
-          crumbsLabel={dict.knowledge.crumbs.trail}
-          eyebrow={`${copy.label} // ${copy.qualifier}`}
-          title={copy.title}
-          titleId="start-title"
-          lede={copy.lede}
-        />
+    <Sheet labelledBy="start-title">
+      <KnowledgeHead
+        crumbs={[{ label: dict.knowledge.crumbs.research, href: path(routes.research) }]}
+        current={copy.title}
+        crumbsLabel={dict.knowledge.crumbs.trail}
+        title={copy.title}
+        titleId="start-title"
+        lede={copy.lede}
+      />
 
-        <div className={doc.layout}>
-          <div className={doc.rail}>
-            <SectionIndex items={steps} label={copy.progress} title={copy.progress} />
-          </div>
-
-          <div className={doc.document}>
-            {/* 01 — what this is */}
-            <section id="que-es" aria-labelledby="que-es-h" className={doc.section}>
-              {heading("que-es", copy.what.title)}
-              <p className={doc.body}>{copy.what.body}</p>
-              <p className={styles.condition}>{copy.what.condition}</p>
-              <div className={styles.links}>
-                <Link href={path(routes.peptides)} className={doc.textLink}>
-                  {copy.what.peptides} <span aria-hidden="true">→</span>
-                </Link>
-                <Link
-                  href={path(routes.article("uso-exclusivo-en-investigacion"))}
-                  className={doc.textLink}
-                >
-                  {copy.what.research} <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </section>
-
-            {/* 02 — how it is organised: five levels, each a door */}
-            <section id="organizacion" aria-labelledby="organizacion-h" className={doc.section}>
-              {heading("organizacion", copy.map.title)}
-              <p className={doc.body}>{copy.map.body}</p>
-              <ol className={styles.map}>
-                {levels.map((level, i) => (
-                  <li key={level.key} className={styles.level}>
-                    <Link href={level.href} className={styles.levelLink}>
-                      <span className={styles.levelIndex} aria-hidden="true">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className={styles.levelCount}>{level.n}</span>
-                      <span className={styles.levelTitle}>{level.title}</span>
-                      <span className={styles.levelBody}>{level.body}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            {/* 03 — how to read a record: a real excerpt, annotated */}
-            {specimen && excerpt ? (
-              <section id="lectura" aria-labelledby="lectura-h" className={doc.section}>
-                {heading("lectura", copy.anatomy.title)}
-                <p className={doc.body}>
-                  {fill(copy.anatomy.body, { name: specimen.product.name })}
-                </p>
-
-                <figure className={styles.specimen}>
-                  <figcaption className={doc.srOnly}>
-                    {fill(copy.anatomy.figure, { name: specimen.product.name })}
-                  </figcaption>
-                  <div className={styles.excerpt}>
-                    <p className={styles.excerptSection}>
-                      <span className={styles.callout} aria-hidden="true">
-                        1
-                      </span>
-                      {excerptSection}
-                    </p>
-                    <p className={styles.excerptText}>
-                      <span className={styles.callout} aria-hidden="true">
-                        2
-                      </span>
-                      {excerpt.text}{" "}
-                      <span className={styles.excerptMark}>
-                        [{excerpt.citations.map((n) => String(n).padStart(2, "0")).join(", ")}]
-                        <span className={styles.callout} aria-hidden="true">
-                          3
-                        </span>
-                      </span>
-                    </p>
-                    {excerptReference ? (
-                      <div className={styles.excerptRef}>
-                        <CitationRail references={[excerptReference]} copy={dict.citations} />
-                      </div>
-                    ) : null}
-                  </div>
-                  <ol className={styles.annotations}>
-                    {(["section", "statement", "marker", "model"] as const).map((key, i) => (
-                      <li key={key}>
-                        <span
-                          className={styles.key}
-                          aria-hidden="true"
-                          data-plain={i > 2 ? "true" : undefined}
-                        >
-                          {i < 3 ? i + 1 : "·"}
-                        </span>
-                        <div>
-                          <p className={styles.annotationTitle}>{copy.anatomy.notes[key].title}</p>
-                          <p className={styles.annotationBody}>{copy.anatomy.notes[key].body}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </figure>
-
-                {terms.length > 0 ? (
-                  <ul className={doc.terms}>
-                    {terms.map((term) => (
-                      <li key={term.id}>
-                        <Link href={path(routes.glossaryTerm(term.id))} className={doc.term}>
-                          {term.term[locale]}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                <Link href={path(routes.compound(specimen.product.slug))} className={doc.textLink}>
-                  {copy.anatomy.open} — {specimen.product.name} <span aria-hidden="true">→</span>
-                </Link>
-              </section>
-            ) : null}
-
-            {/* 04 — how to weigh documentation */}
-            <section id="documentacion" aria-labelledby="documentacion-h" className={doc.section}>
-              {heading("documentacion", copy.evidence.title)}
-              <p className={doc.body}>{copy.evidence.body}</p>
-              <ol className={styles.questions}>
-                {copy.evidence.questions.map((q, i) => (
-                  <li key={q}>
-                    <span className={styles.questionIndex} aria-hidden="true">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {q}
-                  </li>
-                ))}
-              </ol>
-              <div className={styles.chain}>
-                <EvidenceChain copy={dict.quality.record.chain} />
-              </div>
-              {coaNote ? (
-                <Link href={path(routes.article(coaNote.slug))} className={doc.textLink}>
-                  {copy.evidence.note} <span aria-hidden="true">→</span>
-                </Link>
-              ) : null}
-            </section>
-
-            {/* 05 — where next */}
-            <section id="siguiente" aria-labelledby="siguiente-h" className={doc.section}>
-              {heading("siguiente", copy.next.title)}
-              <RouteList
-                routes={[
-                  {
-                    href: path(routes.compendium),
-                    title: copy.next.compendium.title,
-                    body: copy.next.compendium.body,
-                    meta: fill(hub.paths.explore.compendium.body, {
-                      n: stats.compounds,
-                      records: stats.records,
-                    }),
-                  },
-                  {
-                    href: path(routes.lines),
-                    title: copy.next.lines.title,
-                    body: copy.next.lines.body,
-                  },
-                  {
-                    href: path(routes.glossary),
-                    title: copy.next.glossary.title,
-                    body: copy.next.glossary.body,
-                  },
-                  {
-                    href: path(routes.handling),
-                    title: copy.next.handling.title,
-                    body: copy.next.handling.body,
-                  },
-                ]}
-              />
-            </section>
-          </div>
+      <div className={doc.layout}>
+        <div className={doc.rail}>
+          <SectionIndex items={steps} label={copy.progress} title={copy.progress} />
         </div>
-      </Container>
-    </Section>
+
+        <div className={doc.document}>
+          {/* what this is */}
+          <section id="que-es" aria-labelledby="que-es-h" className={doc.section}>
+            {heading("que-es", copy.what.title)}
+            <p className={doc.body}>{copy.what.body}</p>
+            <p className={styles.condition}>{copy.what.condition}</p>
+            <div className={styles.links}>
+              <Link href={path(routes.peptides)} className={doc.textLink}>
+                {copy.what.peptides} <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href={path(routes.article("uso-exclusivo-en-investigacion"))}
+                className={doc.textLink}
+              >
+                {copy.what.research} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </section>
+
+          {/* how it is organised: five levels, each a door */}
+          <section id="organizacion" aria-labelledby="organizacion-h" className={doc.section}>
+            {heading("organizacion", copy.map.title)}
+            <p className={doc.body}>{copy.map.body}</p>
+            <ol className={styles.map}>
+              {levels.map((level) => (
+                <li key={level.key} className={styles.level}>
+                  <Link href={level.href} className={styles.levelLink}>
+                    <span className={styles.levelCount}>{level.n}</span>
+                    <span className={styles.levelTitle}>{level.title}</span>
+                    <span className={styles.levelBody}>{level.body}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {/* how to read a record: a real excerpt, annotated */}
+          {specimen && excerpt ? (
+            <section id="lectura" aria-labelledby="lectura-h" className={doc.section}>
+              {heading("lectura", copy.anatomy.title)}
+              <p className={doc.body}>{fill(copy.anatomy.body, { name: specimen.product.name })}</p>
+
+              <figure className={styles.specimen}>
+                <figcaption className={doc.srOnly}>
+                  {fill(copy.anatomy.figure, { name: specimen.product.name })}
+                </figcaption>
+                <div className={styles.excerpt}>
+                  <p className={styles.excerptSection}>
+                    <span className={styles.callout} aria-hidden="true">
+                      1
+                    </span>
+                    {excerptSection}
+                  </p>
+                  <p className={styles.excerptText}>
+                    <span className={styles.callout} aria-hidden="true">
+                      2
+                    </span>
+                    {excerpt.text}{" "}
+                    <span className={styles.excerptMark}>
+                      [{excerpt.citations.map((n) => String(n).padStart(2, "0")).join(", ")}]
+                      <span className={styles.callout} aria-hidden="true">
+                        3
+                      </span>
+                    </span>
+                  </p>
+                  {excerptReference ? (
+                    <div className={styles.excerptRef}>
+                      <CitationRail references={[excerptReference]} copy={dict.citations} />
+                    </div>
+                  ) : null}
+                </div>
+                <ol className={styles.annotations}>
+                  {(["section", "statement", "marker", "model"] as const).map((key, i) => (
+                    <li key={key}>
+                      <span
+                        className={styles.key}
+                        aria-hidden="true"
+                        data-plain={i > 2 ? "true" : undefined}
+                      >
+                        {i < 3 ? i + 1 : "·"}
+                      </span>
+                      <div>
+                        <p className={styles.annotationTitle}>{copy.anatomy.notes[key].title}</p>
+                        <p className={styles.annotationBody}>{copy.anatomy.notes[key].body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </figure>
+
+              {terms.length > 0 ? (
+                <ul className={doc.terms}>
+                  {terms.map((term) => (
+                    <li key={term.id}>
+                      <Link href={path(routes.glossaryTerm(term.id))} className={doc.term}>
+                        {term.term[locale]}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
+              <Link href={path(routes.compound(specimen.product.slug))} className={doc.textLink}>
+                {copy.anatomy.open} — {specimen.product.name} <span aria-hidden="true">→</span>
+              </Link>
+            </section>
+          ) : null}
+
+          {/* how to weigh documentation */}
+          <section id="documentacion" aria-labelledby="documentacion-h" className={doc.section}>
+            {heading("documentacion", copy.evidence.title)}
+            <p className={doc.body}>{copy.evidence.body}</p>
+            <ol className={styles.questions}>
+              {copy.evidence.questions.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ol>
+            <Chain copy={dict.quality.record.chain} />
+            {coaNote ? (
+              <Link href={path(routes.article(coaNote.slug))} className={doc.textLink}>
+                {copy.evidence.note} <span aria-hidden="true">→</span>
+              </Link>
+            ) : null}
+          </section>
+
+          {/* where next */}
+          <section id="siguiente" aria-labelledby="siguiente-h" className={doc.section}>
+            {heading("siguiente", copy.next.title)}
+            <Onward
+              routes={[
+                {
+                  href: path(routes.compendium),
+                  title: copy.next.compendium.title,
+                  body: copy.next.compendium.body,
+                  meta: fill(hub.paths.explore.compendium.body, {
+                    n: stats.compounds,
+                    records: stats.records,
+                  }),
+                },
+                {
+                  href: path(routes.lines),
+                  title: copy.next.lines.title,
+                  body: copy.next.lines.body,
+                },
+                {
+                  href: path(routes.glossary),
+                  title: copy.next.glossary.title,
+                  body: copy.next.glossary.body,
+                },
+                {
+                  href: path(routes.handling),
+                  title: copy.next.handling.title,
+                  body: copy.next.handling.body,
+                },
+              ]}
+            />
+          </section>
+        </div>
+      </div>
+    </Sheet>
   );
 }

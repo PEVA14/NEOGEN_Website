@@ -18,9 +18,9 @@ export type { PlaceboGuess } from "./features";
  * compound's cited literature goes. A reading of approved statements, pinned
  * to their own words, that adds no finding.
  *
- * Held as one batch (`BATCH_8_EVIDENCE_READING`): until the owner approves it,
- * `recordEvidence` is null and a record shows its statements, notes and
- * sources as it did before.
+ * Approved as one batch (`BATCH_8_EVIDENCE_READING`, owner, 2027-01-01). Held
+ * again, `recordEvidence` is null and a record shows its statements, notes and
+ * sources without it.
  */
 export interface StatementEvidence {
   seenIn: readonly { model: EvidenceModel; quote: string }[];

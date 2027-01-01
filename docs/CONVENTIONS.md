@@ -942,19 +942,30 @@ pending — nothing is emailed.
 
 ## 14. Discovery area pages (Phase 12.1)
 
-**A section renders because a function returned something.** The derivations
-live in `domain/discovery` (`featuredCount`, `entryOrder`, `featuredInArea`,
-`relatedAreas`, `continuePlan`), `content/areas` (`publicAreaOverview`),
-`content/research` (`areaResearch`) and `domain/quality`
-(`evidenceCoverage`). The page never decides visibility inline, has no empty
-states for context, research or evidence, and numbers its Quiet spine from
-what rendered. `check:output` reads each built area page back and fails if a
-section's presence disagrees with its derivation.
+**They speak the homepage's language** (redesigned 2027-01-01). An area page is
+the "Explora por área" panel opened out: `discovery/AreaOpening` is the area's
+wash, its symbol on a plate, the eight areas as tabs (`AreaTabs`, links with
+`aria-current`) and up to five of its own vials, each a link. The catalogue's
+shelf comes right after, then the sourced sections on paper plates
+(`AreaPlates`), then one closing block (`KeepExploring`). No section numbers, no
+dark slabs, and no second showing of a product above the shelf that holds it.
 
-**Variation comes from data only:** how many entry compounds (area size),
-the lead's surface (a flagship's world, else the area wash), related-area
-layout (count of relations), which continuation rows exist, and browser
-controls (≥ 8 compounds). There is no per-area configuration.
+**The vials' shadow is the ledge's photograph**, multiplied onto the wash and cut
+where the ledge's wall begins: nothing between it and the ground may isolate it.
+
+**A section renders because a function returned something.** The derivations
+live in `domain/discovery` (`entryOrder`, `relatedAreas`, `continuePlan`),
+`content/areas` (`publicAreaOverview`), `content/research` (`areaResearch`) and
+`domain/quality` (`evidenceCoverage`). The page never decides visibility inline
+and has no empty states for context, research or evidence. `check:output` reads
+each built area page back and fails if a section's presence disagrees with its
+derivation.
+
+**Long source lists fold.** Three references stand open and the rest are in a
+native `<details>`, in the HTML and in one numbering.
+
+**Variation comes from data only:** how many vials stand, how many areas are
+related and which doors exist. There is no per-area configuration.
 
 **Evidence is counted, never generalised.** An area may show how many public
 records exist among its compounds, how many compounds and presentations they
@@ -965,8 +976,8 @@ that turns one presentation's document into a property of the area.
 asserts it. Area-ledger states carry `data-area-evidence-state`, counted
 separately from the product page's `data-evidence-state`.
 
-**No ranking language.** Entry order is "flagship first, then catalogue
-order", labelled as entry compounds. Popularity, recommendation and sales
+**No ranking language.** The vials stand "flagship first, then catalogue
+order", and nothing calls them featured. Popularity, recommendation and sales
 vocabulary is banned from the dictionaries by `check:content`.
 
 ## 15. Catalogue filtering and the design preview
@@ -1306,12 +1317,12 @@ a sourced sentence to insert links.
 **Identity** (`content/identity.ts`) — formula, mass, sequence, CAS — is empty
 and renders only with an approved source. No "pending" row, ever.
 
-**Components** (`components/research`): `KnowledgeHead` (breadcrumb, eyebrow,
-h1, lede, counts, aside), `SectionIndex` (sticky scroll-spy index; a strip
+**Components** (`components/research`): `KnowledgeHead` (breadcrumb, h1,
+lede, purpose, counts, aside), `SectionIndex` (sticky scroll-spy index; a strip
 under the header below 64rem), `KnowledgeDocument.module.css` (the shared
 document skeleton), `CompoundLibrary` (URL-state filters via `lib/useUrlSearch`,
 native-`<dialog>` quick view), `GlossaryExplorer`, `DepthMarks`,
-`CitationMarks`, `RouteList`, `PeptideDiagram`. A grid that holds a
+`CitationMarks`. A grid that holds a
 horizontally scrolling child needs an explicit `minmax(0, 1fr)` track, or
 the column sizes to the child's unscrolled width and the page overflows —
 found three times in this pass.
@@ -1331,9 +1342,9 @@ captioned as an illustration.
 how far the cited literature goes, what stays open. It adds no finding. Each
 mark keeps the exact words it reads, in both languages, and `check:content`
 fails when they are not in the statement or when a new statement has no mark.
-`mention` is for a text that names a model and reports no result in it. Held
-by `BATCH_8_EVIDENCE_READING`; while held, `recordEvidence` is null and the
-page starts at the statements.
+`mention` is for a text that names a model and reports no result in it. Approved
+by the owner on 2027-01-01 (`BATCH_8_EVIDENCE_READING`); if it is held again,
+`recordEvidence` is null and the page starts at the statements.
 
 **Research's homepage** (`components/research/home`, design D, 2027-01-01) is
 six distances from a vial to three amino acids, then a white page. `Zoom` is
@@ -1378,6 +1389,57 @@ record.
 where the header is two rows). Anything sticky or anchored under the header
 must read it.
 
+### The peptide article (2027-01-01)
+
+`notas/que-es-un-peptido` renders `research/article/PeptideArticle` instead of
+the generic note; its address, metadata, dates and text stay those of the
+record in `content/editorial`. Figures stand after a block **by id**, so a block
+added to the guide appears in the article, and `check:content` fails when a
+block a figure needs is gone.
+
+- **The molecule** is `experience/molecule`: plain `three`, two instanced
+  meshes moved by one number (0 to 5), loaded by dynamic import. It draws only
+  when that number or a hand moves it; at rest it asks for no frames.
+- **On a phone the texts take turns in one place** (the owner's correction,
+  2027-01-01): they stand below the molecule, and one sliding away would cross
+  it. The stylesheet decides with `--swap`; the scroll then moves only the
+  molecule. Beside the molecule, on a wide screen, they still pass.
+- **The stills** (`/images/research/peptide-1…6-v1.webp`) are that same scene at
+  each step. They paint first and are all there is without script, without
+  WebGL or with reduced motion. `mount.ts` and `.still` frame the scene with
+  the same numbers: change them together, and take the stills again.
+- **What the figures may name** is `content/chains.ts`: only compounds whose
+  published record states the length, each beside the words that state it. Any
+  other order of pieces is "another molecule that none of our pages names";
+  never say whether it exists.
+- A page that opens on a dark picture is listed in `ResearchNav`'s `opensDark`.
+
+### The white pages (2027-01-01)
+
+Glossary, references, quality, handling, lines, one line, start here, the short
+guides and the compounds index are `research/sheet/Sheet`: the reading side of
+design D, with no dark picture.
+
+- **The sheet sets tokens, not components.** `sheet.module.css` redefines the
+  tokens the shared pieces already read: one typeface, sentence case, nothing
+  under 15px, white, one blue for links and marks. A shared piece asks
+  `var(--label-case, uppercase)`, so outside the sheet it stays as it was.
+- **A piece shared with the shop keeps the shop's look.** What only Research
+  needs is a variant (`PhoneCollapse` has `line`), never an edit of the base.
+  `CitationRail`, `PhoneCollapse`, `TermLens` and `ResearchUseNotice` are on
+  product pages too.
+- **Never give a `Mono` a `letter-spacing` from a module.** `Mono` sets its own
+  with a single class, so the two tie, and the order in which Next loads the
+  stylesheets decides. That order changes when an unrelated page changes its
+  imports. It moved labels on product and area pages in this pass.
+- **The references' chart** (`ReferenceIndex`) is one dot per source over its
+  year, on a true time axis: a year without sources leaves its gap. Each year
+  links to its sources. On a phone it opens on the newest. It counts our
+  sources; it says nothing about how much has been published.
+- **The map** (`ArchiveMap`): a blue dot is one sourced statement. Area colour
+  is only the line that files the columns. Under 64rem the dots are read, not
+  pressed: the line opens to its compounds.
+
 ### Research architecture: simple on the surface, deep on demand (2026-10-05)
 
 **Research is compound-centred, not architecture-centred.** A reader never
@@ -1420,9 +1482,11 @@ rápida → Registro científico → depth inside the record.**
   summary), how many of the record's statements it shows, the record's
   totals, and **"Leer el registro científico completo"**. Without a record,
   the PDP shows every statement. The record is the authoritative destination.
-- **One beginner door: Empezar aquí.** "Péptidos, explicados" is its step 1
-  (a journey line at the top), and the "¿Qué es un péptido?" guide points to
-  the path.
+- **One beginner door: Empezar aquí.** Its first step leads to
+  the "¿Qué es un péptido?" guide, and the guide points back to the path. The
+  header's "Péptidos" is that same guide (`routes.peptides`, 2027-01-01);
+  `/peptidos` redirects to it. On it the header marks "Péptidos" alone, not
+  Research as well (`NavLink`, `others`).
 - **Navigation words vs scientific words.** Navigation: Compuestos (the page
   keeps "Compendio de compuestos"), Guías breves, Profundizar, Mapa:
   compuestos por línea, Cómo se documenta la calidad, Vista rápida. Scientific
@@ -1666,23 +1730,23 @@ The interface adapts to what a product actually has. Each capability has one
 source of truth; its absence renders nothing — never a placeholder claim, an
 empty spectacle or invented science.
 
-| capability                   | source of truth                                        | when absent                                                    |
-| ---------------------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
-| studio specimen (layered)    | `specimenFor(slug)` (`vial-transition/specimens.json`) | the drawn vial (`SpecimenPlate`) — STANDARD                    |
-| photographs / isolated image | `productMedia(slug)` (`content/media`)                 | the drawn product object                                       |
-| 3D model                     | `productMedia(slug).model`                             | the poster or the drawn object (`VialFallback`)                |
-| flagship world               | `product.world` → `config/worlds.ts`                   | the bench                                                      |
-| presentations / strengths    | `product.variants`                                     | — (every published product has ≥1)                             |
-| prices / availability        | the commerce layer                                     | "Sin precio"; the bag stays honest                             |
-| sourced scientific profile   | `publicOverview(slug, locale)`                         | no Resumen científico; Research routes only                    |
-| plain-language summary       | `publicStudiedFor(slug, locale)` (`StudiedFor`)        | no orientation line on the card, PDP, Vista rápida or record   |
-| scientific record            | `hasRecord` / `compoundRecord` (`content/compendium`)  | the PDP shows its whole profile; Research links the quick view |
-| references                   | `referencesForProduct` / the record                    | no rail                                                        |
-| glossary terms               | `termsInText` over the published text                  | no terms                                                       |
-| research lines               | the record's sourced function tags (`linkableLines`)   | no lines                                                       |
-| public documents / quality   | `resolveEvidence(product)` (`domain/quality`)          | the honest empty state; no status without a document           |
-| area membership              | `publicAreasFor(slug)`                                 | no area colour, no badge (2 products)                          |
-| related navigation           | `productsInArea`, `relatedByLines`                     | the section does not render                                    |
+| capability                   | source of truth                                        | when absent                                                                        |
+| ---------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| studio specimen (layered)    | `specimenFor(slug)` (`vial-transition/specimens.json`) | the drawn vial (`SpecimenPlate`) — STANDARD                                        |
+| photographs / isolated image | `productMedia(slug)` (`content/media`)                 | the drawn product object                                                           |
+| 3D model                     | `productMedia(slug).model`                             | the poster or the drawn object (`VialFallback`)                                    |
+| flagship world               | `product.world` → `config/worlds.ts`                   | the bench                                                                          |
+| presentations / strengths    | `product.variants`                                     | — (every published product has ≥1)                                                 |
+| prices / availability        | the commerce layer                                     | "Sin precio"; the bag stays honest                                                 |
+| sourced scientific profile   | `publicOverview(slug, locale)`                         | no Resumen científico; Research routes only                                        |
+| plain-language summary       | `publicStudiedFor(slug, locale)` (`StudiedFor`)        | no orientation line on the record or Vista rápida; the shop reads `shopStudiedFor` |
+| scientific record            | `hasRecord` / `compoundRecord` (`content/compendium`)  | the PDP shows its whole profile; Research links the quick view                     |
+| references                   | `referencesForProduct` / the record                    | no rail                                                                            |
+| glossary terms               | `termsInText` over the published text                  | no terms                                                                           |
+| research lines               | the record's sourced function tags (`linkableLines`)   | no lines                                                                           |
+| public documents / quality   | `resolveEvidence(product)` (`domain/quality`)          | the honest empty state; no status without a document                               |
+| area membership              | `publicAreasFor(slug)`                                 | no area colour, no badge (2 products)                                              |
+| related navigation           | `productsInArea`, `relatedByLines`                     | the section does not render                                                        |
 
 ### 20.5 Colour semantics
 
@@ -1768,9 +1832,12 @@ material identity is never inferred from literature.
 **Plain-language summaries (`StudiedFor`, 2026-10-06).** One sentence per
 compound saying what it is studied for, for a reader with no biology —
 `content/overview/studiedFor.ts`, one canonical entry per slug, consumed
-unchanged by the catalogue card (clamped: three lines, four on a phone's
-two-up card), the PDP (under the name), Vista rápida (first line of the
-overview) and the record (the head's lede). Never authored per surface.
+unchanged by the record (the head's lede), Research's homepage and search,
+Vista rápida (first line of the overview) and, only while
+`PLAIN_SUMMARIES_IN_SHOP` is on, the catalogue card (clamped: three lines,
+four on a phone's two-up card) and the PDP (under the name). Never authored
+per surface. **Research reads `publicStudiedFor`, a page that sells reads
+`shopStudiedFor`** (2027-01-01); `check:output` refuses a summary elsewhere.
 
 - It is a restatement, not a statement. Every idea is a **concept** pinned to
   an approved statement of the same product and to the exact words of that

@@ -88,7 +88,9 @@ export {
   type AttentionReason,
   type OrderColumns,
   type OrderView,
+  oldestFirst,
 } from "./attention";
+export { matchesSearch } from "./search";
 
 const mxn = (amount: number): Money => ({ amount, currency: "MXN" });
 

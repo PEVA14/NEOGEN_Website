@@ -55,8 +55,6 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     },
     matches: { es: ["peptido", "peptidos"], en: ["peptide", "peptides"] },
     seeAlso: ["proteina", "secuencia"],
-    /* The guide, not the short note: /peptidos links the note itself, and two
-       links reading "what is a peptide" side by side helped nobody. */
     destination: "peptides",
   },
   {

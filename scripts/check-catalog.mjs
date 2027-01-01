@@ -35,13 +35,7 @@ import {
   productsInArea as productsInAreaForCheck,
   publicAreasFor,
 } from "../src/data/discovery/index.ts";
-import {
-  continuePlan,
-  entryOrder,
-  featuredCount,
-  featuredInArea,
-  relatedAreas,
-} from "../src/domain/discovery/index.ts";
+import { continuePlan, entryOrder, relatedAreas } from "../src/domain/discovery/index.ts";
 import {
   activeFilterCount,
   applyFilters,
@@ -405,22 +399,6 @@ for (const area of AREAS) {
     if (!condition) fail(what, detail);
   };
 
-  /* featuredCount: the thresholds, including the floor. */
-  for (const [total, expected] of [
-    [0, 0],
-    [4, 0],
-    [5, 2],
-    [11, 2],
-    [12, 3],
-    [16, 3],
-  ]) {
-    check(
-      featuredCount(total) === expected,
-      "featuredCount threshold",
-      `${total} → ${featuredCount(total)}`,
-    );
-  }
-
   /* entryOrder: flagships first, catalogue order otherwise, stable. */
   const fx = [
     { slug: "a", world: null },
@@ -439,13 +417,6 @@ for (const area of AREAS) {
       .map((p) => p.slug)
       .join(","),
   );
-  check(
-    featuredInArea(fx).length === 2,
-    "five compounds feature two",
-    String(featuredInArea(fx).length),
-  );
-  check(featuredInArea(fx.slice(0, 4)).length === 0, "four compounds feature none");
-
   /* relatedAreas: by shared compounds only, ranked, never self, never empty. */
   const areasFx = [
     { id: "metabolic", order: 1, slug: "m" },
@@ -499,23 +470,14 @@ for (const area of AREAS) {
   /* The real registry. */
   for (const area of publicAreas()) {
     const items = productsInAreaForCheck(area.id);
-    const featured = featuredInArea(items);
+    const order = entryOrder(items).map((p) => p.slug);
     const slugs = new Set(items.map((p) => p.slug));
     check(
-      featured.length === featuredCount(items.length),
-      "featured size follows featuredCount",
+      order.length === items.length && order.every((slug) => slugs.has(slug)),
+      "entryOrder keeps every compound of the area and adds none",
       area.id,
     );
-    check(
-      featured.every((p) => slugs.has(p.slug)),
-      "featured compounds belong to the area",
-      area.id,
-    );
-    check(
-      new Set(featured.map((p) => p.slug)).size === featured.length,
-      "featured compounds are distinct",
-      area.id,
-    );
+    check(new Set(order).size === order.length, "entryOrder repeats no compound", area.id);
     for (const r of relatedAreas(area.id)) {
       check(r.area.id !== area.id, "an area is never related to itself", area.id);
       check(

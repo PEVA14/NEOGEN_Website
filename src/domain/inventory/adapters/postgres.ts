@@ -33,6 +33,14 @@ interface HoldRow {
   updated_at: string | Date;
 }
 
+const toHold = (h: HoldRow): HoldLine => ({
+  orderId: h.order_id,
+  variantId: h.variant_id,
+  quantity: Number(h.quantity),
+  status: h.status,
+  updatedAt: iso(h.updated_at),
+});
+
 interface MovementRow {
   id: string;
   variant_id: string;
@@ -335,13 +343,16 @@ export function createPostgresInventoryStore(sql: SqlClient): InventoryStore {
           where order_id = $1 order by variant_id`,
         [orderId],
       );
-      return r.rows.map((h) => ({
-        orderId: h.order_id,
-        variantId: h.variant_id,
-        quantity: Number(h.quantity),
-        status: h.status,
-        updatedAt: iso(h.updated_at),
-      }));
+      return r.rows.map(toHold);
+    },
+
+    async heldBy(variantId) {
+      const r = await sql.query<HoldRow>(
+        `select order_id, variant_id, quantity, status, updated_at from neogen_inventory_holds
+          where variant_id = $1 and status = 'held' order by updated_at, order_id`,
+        [variantId],
+      );
+      return r.rows.map(toHold);
     },
 
     async movements({ variantId, orderId, limit = 100 }) {

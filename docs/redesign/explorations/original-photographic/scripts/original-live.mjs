@@ -1,0 +1,7 @@
+/** The original's two live 3D views do not survive a full-page capture. This photographs them on screen and lays them back at their own position. */
+import path from "node:path"; import { fileURLToPath } from "node:url"; import { createRequire } from "node:module"; import { chromium } from "playwright-core";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), sharp = createRequire(path.join(root, "../../../../package.json"))("sharp"), f = path.join(root, "comparisons/original/home-1440.jpg");
+const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] }), p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, locale: "es-MX", reducedMotion: "reduce" })).newPage();
+await p.goto("http://localhost:3177/es"); await p.waitForTimeout(5000); const hero = await p.screenshot(); await sharp(hero).jpeg({ quality: 88 }).toFile(f.replace(".jpg", "-fold.jpg"));
+const top = await p.evaluate(() => Math.round(document.querySelector("#reta").getBoundingClientRect().top + scrollY)); await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top - 64); await p.waitForTimeout(4000); const reta = await p.screenshot(); await b.close();
+const buf = await sharp(f).composite([{ input: hero, left: 0, top: 0 }, { input: await sharp(reta).extract({ left: 0, top: 64, width: 1440, height: 836 }).toBuffer(), left: 0, top }]).jpeg({ quality: 82 }).toBuffer(); await sharp(buf).toFile(f); console.log("RETA at", top);

@@ -115,10 +115,7 @@ export function DocumentExplorer({
       </div>
 
       <Mono size="2xs" className={styles.count} aria-live="polite">
-        {(results.length === 1 ? copy.result : copy.results).replace(
-          "{n}",
-          String(results.length).padStart(2, "0"),
-        )}
+        {(results.length === 1 ? copy.result : copy.results).replace("{n}", String(results.length))}
       </Mono>
 
       {results.length === 0 ? (

@@ -1157,12 +1157,75 @@ __resetOutbox();
   await reconcileInFlight(hoursLater(3));
   eq((await load(g.id)).state, "payment_failed", "the next run completes the expiry");
 
-  /* The operator's button takes the same path. */
+  /* ASKING IS NOT CANCELLING. The console's "Consultar a Mercado Pago" reads
+     the payment and applies the answer; however old the payment is, it never
+     asks for a cancellation. The automatic check still does. */
+  const { inquirePayment, reconcileOrder } = await import("../src/server/payments.ts");
   const h = await placed(12000);
   await submitPayment(h.id, card("CONT"));
-  const { reconcileOrder } = await import("../src/server/payments.ts");
-  const button = await reconcileOrder(await load(h.id), hoursLater(2));
-  eq(button.outcome, "expired", "the console's check expires an overdue payment too");
+  const hRef = (await load(h.id)).providerRef;
+  const cancelsH = mp.cancels.length;
+  const heldH = await reserved();
+  for (const hours of [0.1, 2, 72]) {
+    const asked = await inquirePayment(await load(h.id), hoursLater(hours));
+    eq(asked.outcome, "unchanged", `asking ${hours} h in changes nothing`);
+  }
+  eq(mp.cancels.length, cancelsH, "asking by hand never requests a cancellation");
+  eq(mp.orders.get(hRef).status !== "canceled", true, "the payment stays alive at Mercado Pago");
+  eq((await load(h.id)).state, "payment_processing", "the order keeps waiting");
+  eq(await reserved(), heldH, "and keeps its stock");
+
+  /* An answer that exists is applied, even on an overdue payment. */
+  mp.set(hRef, "processed", "accredited");
+  const answered = await inquirePayment(await load(h.id), hoursLater(2));
+  eq(answered.outcome, "settled", "asking applies an approval");
+  eq((await load(h.id)).state, "paid", "so an overdue payment that was approved is paid");
+  eq(mp.cancels.length, cancelsH, "again with no cancellation");
+  eq(
+    (await inquirePayment(await load(h.id), hoursLater(2))).outcome,
+    "skipped",
+    "a settled payment is not asked about",
+  );
+
+  /* Mercado Pago cannot be reached: nothing moves. */
+  const k = await placed(12000);
+  await submitPayment(k.id, card("CONT"));
+  const kRef = (await load(k.id)).providerRef;
+  const kAtProvider = mp.orders.get(kRef);
+  mp.orders.delete(kRef);
+  eq(
+    (await inquirePayment(await load(k.id), hoursLater(2))).outcome,
+    "unreachable",
+    "an inquiry with no answer says so",
+  );
+  eq((await load(k.id)).state, "payment_processing", "and changes nothing");
+  mp.orders.set(kRef, kAtProvider);
+
+  /* The automatic check, and the confirmed "Cancelar el pago pendiente",
+     run the expiry: same payment, different responsibility. */
+  const automatic = await reconcileOrder(await load(k.id), hoursLater(2));
+  eq(automatic.outcome, "expired", "the automatic check still expires an overdue payment");
+  eq(mp.cancels.at(-1)?.id, kRef, "by cancelling it at Mercado Pago");
+
+  /* And the console's two actions are wired to the right one. */
+  {
+    const { readFileSync } = await import("node:fs");
+    const source = readFileSync(new URL("../src/server/ops/actions.ts", import.meta.url), "utf8");
+    const body = (name) =>
+      source.split(`export async function ${name}(`)[1]?.split("\nexport async function ")[0] ?? "";
+    ok(body("reconcileAction").includes("inquirePayment("), "the button asks with inquirePayment");
+    ok(!body("reconcileAction").includes("reconcileOrder("), "and never with the expiring check");
+    ok(
+      body("expirePaymentAction").includes('form.get("confirm") !== "yes"') &&
+        body("expirePaymentAction").includes("paymentExpired("),
+      "cancelling by hand needs a confirmation and an overdue payment",
+    );
+    const { NOT_DONE, OPS } = await import("../src/app/ops/copy.ts");
+    ok(
+      "payment_cancel_refused" in OPS.done && NOT_DONE.has("payment_cancel_refused"),
+      "a refused cancellation has its own words, shown as a problem",
+    );
+  }
 
   /* A REFUND MERCADO PAGO DOES NOT TAKE — the reason is kept, nothing moves. */
   {

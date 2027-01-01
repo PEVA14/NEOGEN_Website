@@ -1,35 +1,33 @@
-/* The legend: the four record-depth positions, each named once. */
+/* THE COMPOUNDS INDEX: what its marks mean, and where to go next. */
+
 .legend {
-  border: 1px solid var(--border-default);
   display: grid;
-  gap: var(--space-xs);
-  padding: var(--space-md);
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  background: var(--surface-raised);
 }
 
 .legendLabel {
-  color: var(--ink-primary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
   margin: 0;
-  text-transform: uppercase;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .legendMarks {
   display: grid;
-  gap: var(--space-2xs) var(--space-md);
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  list-style: none;
+  gap: 0.4rem 1rem;
   margin: 0;
   padding: 0;
+  color: var(--ink);
+  list-style: none;
 }
 
 .legendMarks li {
-  align-items: center;
-  color: var(--ink-secondary);
   display: flex;
-  font-size: var(--text-sm);
-  gap: var(--space-2xs);
+  align-items: baseline;
+  gap: 0.6rem;
+  line-height: 1.35;
 }
 
 .legendMark {
@@ -39,52 +37,46 @@
 }
 
 .legendMark span {
-  block-size: 0.5rem;
-  border: 1px solid var(--border-strong);
   inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: #c6cad2;
 }
 
 .legendMark span[data-on="true"] {
-  background: var(--ink-primary);
-  border-color: var(--ink-primary);
+  background: var(--blue);
 }
 
 .legendNote {
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
   margin: 0;
-}
-
-.library {
-  margin-block-start: var(--space-xl);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .next {
   display: grid;
-  gap: var(--space-lg);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  padding-block-start: clamp(4rem, 8vw, 7rem);
+}
+
+.nextTitle {
+  margin: 0;
+  font-size: clamp(1.9rem, 1.4rem + 1.7vw, 3rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
 @media (min-width: 64rem) {
   .next {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
 
-.nextTitle {
-  color: var(--ink-primary);
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 700;
-  letter-spacing: var(--tracking-display);
-  line-height: 1;
-  margin: 0;
-  text-transform: uppercase;
-}
-
-/* The legend beside the title on a wide screen only; on a phone it folds
-   under the search (`CompoundLibrary`'s disclosure). */
+/* On a phone the legend folds under the search (`CompoundLibrary`). */
 @media (max-width: 47.999rem) {
   .legendWide {
     display: none;
