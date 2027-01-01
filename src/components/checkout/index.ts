@@ -1,5 +1,6 @@
 export { ErrorSummary, Field, SelectField, TextareaField, type FieldCopy } from "./Field";
 export { errorsFor, type FieldErrors } from "./errors";
+export { EarlyQuote } from "./EarlyQuote";
 export { StepForm } from "./StepForm";
 export { SubmitButton } from "./SubmitButton";
 export { CheckoutSteps, type StepRow, type StepsCopy } from "./CheckoutSteps";

@@ -145,6 +145,19 @@ export function validateAddress(address: Partial<MxAddress>): readonly Validatio
   return issues;
 }
 
+/**
+ * The four facts a shipping price depends on, once all four are good — or null.
+ * Known before the address is complete, so the price can be asked for early.
+ */
+export function destinationOf(
+  address: Partial<MxAddress>,
+): Pick<MxAddress, "postalCode" | "state" | "city" | "colonia"> | null {
+  const needed = ["postalCode", "state", "city", "colonia"];
+  if (validateAddress(address).some((issue) => needed.includes(issue.field))) return null;
+  const { postalCode, state, city, colonia } = normaliseAddress(address);
+  return { postalCode, state, city, colonia };
+}
+
 /** Normalise a validated draft into the stored contact. */
 export function normaliseContact(contact: Partial<Contact>): Contact {
   return {

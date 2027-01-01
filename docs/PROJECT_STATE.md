@@ -5059,7 +5059,8 @@ source); stale/expired rate — `currentDelivery` in checkout actions
   refusal recorded; customer — `exceptionDetail` (ES/EN) and the
   `order.delivery_issue.customer` email (once per shipment).
 
-**Data to Skydropx:** destination postal code/state/city/colonia for quotes;
+**Data to Skydropx:** destination postal code/state/city/colonia for quotes
+(since 2027-01-01, sent while the address is being typed, before "Continuar");
 recipient name, street, colonia, notes and phone for labels; NOT the
 customer's email (the label uses `SHIPPING_ORIGIN_EMAIL`). The privacy
 notice must name Skydropx and the carrier.
@@ -5507,9 +5508,30 @@ Built on `lanzamiento/politicas`. The owner asked for the drafts, and to collect
 - **Three texts** (`content/legal/privacy.ts`, `shipping.ts`, `returns.ts`), ES and EN, status `owner-review`: readable in `next dev` and on Preview, a 404 in Production. Written from what the code does and the federal privacy and consumer laws. Counsel has not read them.
 - **The returns rule is the owner's:** free cancellation before dispatch, no refunds once shipped. The text keeps one exception, which consumer law does not let a shop remove: an order that arrives damaged, wrong or incomplete, or is lost (replacement or refund, the customer chooses). **For counsel:** whether the five business days of LFPC art. 56 reach online sales, which would undo the no-change-of-mind part. "Refunds made within 5 business days" is Claude's proposal. Its one-paragraph form is `siteConfig.legal.returnsTerms`, printed in the Terms.
 - **Seller, address and courts** given by the owner (`siteConfig.legal`). No blanks are left; approval is.
-- **No cold chain** (owner). The compounds ship as powder; only the waters are liquid. **The pictures still show liquid in every vial**, which the owner had confirmed on 2026-12-22 and 2026-12-30: whether to re-shoot them is open (`LAUNCH_PLAN.md` B16).
+- **No cold chain** (owner). The compounds ship as powder; only the waters are liquid. **The pictures still show liquid in every vial**, which the owner had confirmed on 2026-12-22 and 2026-12-30: the owner chose a note beside them over new pictures (2027-01-01; `shipsAsPowder`, `LAUNCH_PLAN.md` B16). Cards, bag and checkout do not carry it.
 - **Promotions box** (`marketing` in `domain/acknowledgements`), at the contact step: optional, never pre-ticked, kept on the order as `marketing@0`, shown in `/ops` and on the receipt. A box and not a line in the Terms because the law treats advertising as a separate purpose the customer can refuse. Unticking it on a second visit withdraws it. **Nothing sends promotions** (`LAUNCH_PLAN.md` D16).
 - **Short privacy notice** under the contact fields, wherever the full one can be read.
 - **`siteConfig.contact.email`** is `soporte@neogenpeptides.mx`. Only the legal texts print it.
 - **To approve:** as in §8by, for each policy; `marketing` goes to `approved`, version "1", with the privacy notice. Then update the "none is approved" assertions in `check:checkout` and `check:output`.
 - **Checked** on `next dev` with simulated providers: an order from contact to the payment step with the box ticked, its receipt and its `/ops` page; the four pages; 390 and 1440 px.
+
+## 8ck. The wait after the address, shortened (2027-01-01)
+
+The owner noticed it in the rehearsal: after the address, the delivery step
+waits for Skydropx's live rates (up to 20 s).
+
+- **Asked early.** `EarlyQuote` (in the address form) asks the server to start
+  the quote once postal code, state, city and colonia are in, through
+  `POST /api/shipping/quote`, which always answers 204. `quoteForDraft` then
+  finds it ready or waits only for what is left.
+- **The address form changed order:** postal code, state, city and colonia now
+  come before street and numbers. Before, they came last and there was nothing
+  left to type while the quote ran.
+- **Kept apart.** The early quote has its own record (`<draft id>.quote`, same
+  table, no migration) so it can never overwrite the address being sent. Its
+  limit is separate too (10 per 15 min per IP). Prices, the choice of rate and
+  the 4 s / 20 s rules are unchanged.
+- **Measured** on a production build with a simulated 9 s carrier: 9 s with no
+  head start, 4 s after 5 s of typing, immediate after 10 s. Not yet measured
+  against Skydropx.
+- The privacy text says these four facts are sent while the address is typed.

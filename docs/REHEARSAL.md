@@ -42,5 +42,12 @@ fields: until now they have only been simulated on the new design.
 
 ## Results
 
-| #   | Date | Result | To fix |
-| --- | ---- | ------ | ------ |
+Full round on 2026-12-21 (`PROJECT_STATE.md` §8bx). After the checkout redesign
+of 2026-12-31, two orders on `52e61c7` covered what had changed:
+
+| Order             | Date       | What                                                                     | Result                                                                                                                |
+| ----------------- | ---------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `NG-MYCP9JJR-4BH` | 2027-01-01 | Phone, English, promotions ticked, priority shipping, `OTHE` then `APRO` | Passed: one order, paid on the second try, two emails, label requested by itself, difference added correctly          |
+| `NG-MYCPKZ5Z-ACW` | 2027-01-01 | Safari on a computer, Spanish, `CONT`                                    | Passed: "Estamos confirmando tu pago". Slow after the address: that step waits for Skydropx's live quote (up to 20 s) |
+
+Not done in this round: the restore drill.

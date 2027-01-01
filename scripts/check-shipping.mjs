@@ -1231,6 +1231,126 @@ function stored(at = NOW, options) {
 }
 
 /* ======================================================================== */
+/* 3b. THE EARLY QUOTE — a head start that can never undo what was sent      */
+/* ======================================================================== */
+{
+  const { quoteEarly, quoteForDraft, earlyQuoteId } =
+    await import("../src/server/shipping/quote.ts");
+  const { draftStore } = await import("../src/server/persistence.ts");
+  const { createDraft, touch } = await import("../src/domain/checkout/draft.ts");
+  const { destinationOf } = await import("../src/domain/checkout/validate.ts");
+  const { RULES } = await import("../src/server/security/rateLimit.ts");
+  const store = draftStore();
+  const asked = () => sky.quotations.size;
+  const early = async (id) => (await store.get(earlyQuoteId(id)))?.shippingQuote ?? null;
+  const fresh = async (id) => store.put(touch(createDraft(id), { address: ADDRESS }));
+  const deliver = (draft) => quoteForDraft(draft, async (d) => void (await store.put(d)));
+  /* Outside a request `headers()` throws, and it is read only when the delivery
+     step asks the provider itself. So a throw here means "it asked for itself". */
+  const asksItself = (draft) =>
+    deliver(draft).then(
+      () => false,
+      () => true,
+    );
+
+  /* Which addresses are enough. */
+  const four = { postalCode: " 44100 ", state: "JAL", city: "Guadalajara", colonia: "Centro" };
+  eq(
+    destinationOf(four),
+    { postalCode: "44100", state: "JAL", city: "Guadalajara", colonia: "Centro" },
+    "the four facts are enough, with no name, street or number",
+  );
+  for (const missing of Object.keys(four))
+    eq(destinationOf({ ...four, [missing]: "" }), null, `no early quote without ${missing}`);
+  eq(destinationOf({ ...four, postalCode: "4410" }), null, "nor with half a postal code");
+  eq(destinationOf({ ...four, state: "XX" }), null, "nor with an unknown state");
+
+  /* Ready before the step opens: used, and nothing is asked twice. */
+  let draft = await fresh("early-1");
+  let before = asked();
+  await quoteEarly(draft, ADDRESS, "1.1.1.1");
+  eq(asked() - before, 1, "the address step asks once");
+  eq((await store.get("early-1")).shippingQuote, undefined, "the draft itself is not written");
+  await quoteEarly(draft, ADDRESS, "1.1.1.1");
+  eq(asked() - before, 1, "the same destination is not asked for again");
+  let got = await deliver(draft);
+  ok(got.stored?.quote?.options.length > 0, "the delivery step has its rates");
+  eq(asked() - before, 1, "…from the early quote, without asking again");
+  eq(
+    (await store.get("early-1")).shippingQuote?.quote?.quotationId,
+    got.stored.quote.quotationId,
+    "…and keeps them on the draft, where a choice is checked",
+  );
+
+  /* Still on its way: joined, not repeated. And the address sent meanwhile stays. */
+  sky.quotePolls = 2;
+  draft = await fresh("early-2");
+  before = asked();
+  const running = quoteEarly(draft, ADDRESS, "1.1.1.2");
+  await new Promise((r) => setTimeout(r, 50));
+  const sent = await store.put(touch(draft, { address: { ...ADDRESS, street: "Calle Nueva" } }));
+  got = await deliver(sent);
+  await running;
+  ok(got.stored?.quote, "a quote on its way is waited for");
+  eq(asked() - before, 1, "…instead of starting a second one");
+  eq(
+    (await store.get("early-2")).address.street,
+    "Calle Nueva",
+    "the early quote never undoes the address sent while it ran",
+  );
+
+  /* The address changed while it ran: the old answer is dropped. */
+  const other = { ...ADDRESS, colonia: "Americana" };
+  draft = await fresh("early-3");
+  const old = quoteEarly(draft, ADDRESS, "1.1.1.3");
+  await new Promise((r) => setTimeout(r, 50));
+  await quoteEarly(draft, other, "1.1.1.3");
+  await old;
+  eq(
+    (await early("early-3")).destinationKey,
+    shipping.destinationKey(other),
+    "the newest destination wins, whichever answer comes last",
+  );
+  ok(await asksItself(draft), "a quote for another destination is never offered");
+
+  /* The order was placed while it ran: nothing is left behind. */
+  draft = await fresh("early-4");
+  const late = quoteEarly(draft, ADDRESS, "1.1.1.4");
+  await new Promise((r) => setTimeout(r, 50));
+  await store.delete(earlyQuoteId("early-4"));
+  await late;
+  eq(await early("early-4"), null, "a finished checkout's early quote is not written back");
+  sky.quotePolls = 1;
+
+  /* Failures. */
+  const keep = (id, quote) =>
+    store.put(touch(createDraft(earlyQuoteId(id)), { shippingQuote: quote }));
+  const failed = (error, ageMs = 0) => ({
+    destinationKey: shipping.destinationKey(ADDRESS),
+    quotedAt: iso(Date.now() - ageMs),
+    quote: null,
+    error,
+  });
+  draft = await fresh("early-5");
+  await keep("early-5", failed("provider_error"));
+  ok(await asksItself(draft), "a failure the customer never waited for is asked again");
+  await keep("early-5", failed("rate_limited"));
+  ok(await asksItself(draft), "the early limit never blocks the delivery step");
+  await keep("early-5", failed(null, 60_000));
+  ok(await asksItself(draft), "a quote that never answered is not waited for");
+  await keep("early-5", failed("no_coverage"));
+  eq((await deliver(draft)).stored.error, "no_coverage", "no coverage is told at once");
+
+  before = asked();
+  await Promise.all(
+    Array.from({ length: RULES.shippingQuoteEarly.limit + 3 }, async (_, i) =>
+      quoteEarly(await fresh(`early-6-${i}`), ADDRESS, "1.1.1.6"),
+    ),
+  );
+  eq(asked() - before, RULES.shippingQuoteEarly.limit, "one address cannot ask without end");
+}
+
+/* ======================================================================== */
 /* 4. BOOKING — only paid orders, exactly one label                           */
 /* ======================================================================== */
 

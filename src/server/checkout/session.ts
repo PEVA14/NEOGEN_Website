@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { createDraft, newDraftId } from "@/domain/checkout";
 import { orderProof, verifyOrderProof, type ProofPurpose } from "@/server/orderAccess";
 import { draftStore } from "@/server/persistence";
+import { earlyQuoteId } from "@/server/shipping/quote";
 
 import type { CheckoutDraft } from "@/domain/checkout";
 
@@ -78,7 +79,7 @@ export async function saveDraft(draft: CheckoutDraft): Promise<CheckoutDraft> {
 export async function clearDraft(): Promise<void> {
   const jar = await cookies();
   const id = jar.get(COOKIE)?.value;
-  if (id) await draftStore().delete(id);
+  if (id) await Promise.all([draftStore().delete(id), draftStore().delete(earlyQuoteId(id))]);
   jar.delete(COOKIE);
 }
 

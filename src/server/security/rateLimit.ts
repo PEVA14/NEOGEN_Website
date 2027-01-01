@@ -42,6 +42,8 @@ export const RULES = {
   trackOrder: { name: "track-order", limit: 5, windowMs: 15 * MINUTE },
   /** Shipping quotes requested from one address — each one is a provider call. */
   shippingQuote: { name: "shipping-quote", limit: 20, windowMs: 15 * MINUTE },
+  /** Quotes asked for while the address is typed. Counted apart, so they never use up the above. */
+  shippingQuoteEarly: { name: "shipping-quote-early", limit: 10, windowMs: 15 * MINUTE },
   /** Atlas generations — each one costs a model call. */
   atlas: { name: "atlas", limit: 8, windowMs: 10 * MINUTE },
   /** CSP violation reports a browser may send. */

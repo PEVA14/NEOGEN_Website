@@ -50,7 +50,7 @@ export const PRIVACY: PolicyBody = {
       heading: "Con quién los compartimos",
       paragraphs: [
         "No vendemos tus datos ni los damos a terceros para que te hagan publicidad.",
-        "Mercado Pago recibe tu correo, el total, el número de pedido y los datos que escribes en su formulario, para cobrar. El servicio de envíos y la paquetería reciben el nombre, el teléfono y la dirección de entrega, para entregar. Estos envíos de datos son necesarios para cumplir tu compra, así que no requieren un consentimiento aparte.",
+        "Mercado Pago recibe tu correo, el total, el número de pedido y los datos que escribes en su formulario, para cobrar. El servicio de envíos y la paquetería reciben el nombre, el teléfono y la dirección de entrega, para entregar. Mientras escribes tu dirección, el servicio de envíos recibe solo el código postal, el estado, la ciudad y la colonia, para calcular el envío. Estos envíos de datos son necesarios para cumplir tu compra, así que no requieren un consentimiento aparte.",
         "También trabajan para nosotros proveedores de alojamiento, base de datos y correo electrónico, que tratan los datos solo para darnos su servicio. Algunos operan fuera de México, por ejemplo en Estados Unidos.",
         "Podemos entregar datos a una autoridad cuando la ley nos obliga.",
       ],
@@ -119,7 +119,7 @@ export const PRIVACY: PolicyBody = {
       heading: "Who we share it with",
       paragraphs: [
         "We do not sell your data or give it to third parties so they can advertise to you.",
-        "Mercado Pago receives your email, the total, the order number and the details you type into its form, to take the payment. The shipping service and the carrier receive the name, phone and delivery address, to deliver. Sharing this data is necessary to fulfil your purchase, so it does not need separate consent.",
+        "Mercado Pago receives your email, the total, the order number and the details you type into its form, to take the payment. The shipping service and the carrier receive the name, phone and delivery address, to deliver. While you write your address, the shipping service receives only the postal code, state, city and colonia, to calculate the shipping. Sharing this data is necessary to fulfil your purchase, so it does not need separate consent.",
         "Hosting, database and email providers also work for us, and process the data only to give us their service. Some operate outside Mexico, for example in the United States.",
         "We may hand data to an authority when the law requires it.",
       ],
