@@ -63,7 +63,7 @@
  * passes in front of the NEOGEN wordmark.
  *
  * ANCHORED TO THE OBJECT, not to the stage: laid out on the composition's own
- * grid, in a box the media frame's exact size and place, centred in it.
+ * grid and centred on the media frame.
  * Centred on the whole stage, a short name sat between the object and the
  * panel, and on a short laptop screen it rode up and down with a stage taller
  * than the window instead of with the vial. A long name still runs past the
@@ -71,6 +71,14 @@
  *
  * Sized by the window's height as well as its width (the frame is), so a
  * short, wide screen does not get a name taller than its object.
+ *
+ * THE BOX IS THE WORD, not the frame (owner, 2026-12-31: "las letras de GLOW se
+ * cortan"). A world paints its name through `background-clip: text`, and that
+ * paint stops at the box. In the frame's box, a window shorter than it is wide
+ * made the frame narrower than the name: the last letter was cut and the name
+ * sat off centre. And GLOW's gold, which repeats per line from the top of the
+ * box, met the letters at any height, with a hard seam across them. The side
+ * padding covers the last letter, which negative tracking sets past the box.
  *
  * Held at 0.07: the field is the darkest surface on the site and this type is
  * enormous, so the opacity that reads as "ghosted poster" here is roughly half
@@ -88,12 +96,12 @@
 }
 
 .wordmark {
-  display: grid;
   grid-column: 1;
-  place-items: center;
   justify-self: center;
-  inline-size: var(--well-inline);
-  aspect-ratio: 4 / 5;
+  inline-size: max-content;
+  /* Its middle on the frame's: half the 4:5 frame, less half its own line. */
+  margin-block-start: calc(var(--well-inline) * 0.625 - 0.4em);
+  padding-inline: 0.05em calc(0.05em - var(--tracking-display));
   font-family: var(--font-display);
   font-stretch: var(--font-stretch-display);
   font-weight: 700;
