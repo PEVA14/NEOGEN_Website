@@ -5621,6 +5621,13 @@ Built on `panel/anuncios` and merged into local `main` with the owner's yes.
   background and melts into its own colour under a large centred title, and an
   announcement can be a photograph alone. Migration 004 gained a column (`tone`)
   before it ran on any real database.
+- **Effects, the same day**, asked for by the owner: eight to switch on and off,
+  each over the window, over the homepage or both (`OPERATIONS.md` §3.2). Merged
+  into local `main` with the owner's yes. This is the owner's exception to "nothing
+  moves unless it communicates state". Measured over the homepage while it
+  scrolls: 60 frames a second in Chrome on a phone's screen with the processor
+  four times slower, and no pause over 27 ms in Safari on a simulated iPhone
+  with snow. Not checked on a real phone.
 - **Left for the owner:** migration 004 (`LAUNCH_PLAN.md`, C12).
 
 ## 8cq. Research, the remaining pages in design D (2027-01-01)

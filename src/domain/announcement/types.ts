@@ -29,6 +29,18 @@ export interface AnnouncementImage {
  */
 export type AnnouncementLayout = "cover" | "photo" | "text";
 
+/** Drawn in `components/announcement/effects`, listed in `effects.ts`. */
+export type EffectId =
+  "confetti" | "streamers" | "fireworks" | "balloons" | "snow" | "sparkles" | "hearts" | "petals";
+
+/** Over the announcement's window, over the homepage while it is up, or both. */
+export type EffectPlace = "window" | "home" | "both";
+
+export interface AnnouncementEffect {
+  id: EffectId;
+  place: EffectPlace;
+}
+
 /** The words a visitor reads, in one language. */
 export interface AnnouncementText {
   title: string;
@@ -46,6 +58,8 @@ export interface AnnouncementContent extends AnnouncementText {
    */
   ctaHref: string;
   image: AnnouncementImage | null;
+  /** Absent in an announcement saved before there were any. */
+  effects?: readonly AnnouncementEffect[];
   /** The English site's words. Without them it shows the Spanish ones. */
   en: AnnouncementText | null;
 }

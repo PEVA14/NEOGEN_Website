@@ -387,6 +387,8 @@ const es = {
   announcement: {
     close: "Cerrar el anuncio",
     newTab: "se abre en otra pestaña",
+    effectsOff: "Quitar los efectos",
+    effectsOn: "Mostrar los efectos",
   },
 
   nav: {

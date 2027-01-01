@@ -3,8 +3,10 @@
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 
 import {
+  EFFECTS,
   LAYOUTS,
   LIMITS,
+  PLACES,
   cleanLink,
   conflictKey,
   consequences,
@@ -30,6 +32,8 @@ import type {
   AnnouncementLayout,
   AnnouncementStatus,
   AnnouncementText,
+  EffectId,
+  EffectPlace,
 } from "@/domain/announcement";
 
 type Other = Pick<Announcement, "id" | "name" | "state" | "startsAt" | "endsAt" | "publishedAt">;
@@ -192,6 +196,21 @@ export function Editor({
   const change = (part: Partial<AnnouncementContent>) => {
     setLocal({});
     setContent((c) => ({ ...c, ...part }));
+  };
+  /* The preview goes to where the effect just changed is seen. */
+  const [look, setLook] = useState<{ place: "window" | "home"; at: number }>({
+    place: "window",
+    at: 0,
+  });
+  const placed = new Map((content.effects ?? []).map((e) => [e.id, e.place]));
+  const setEffect = (id: EffectId, place: EffectPlace | null) => {
+    const next = new Map(placed);
+    if (place) next.set(id, place);
+    else next.delete(id);
+    change({
+      effects: EFFECTS.filter((e) => next.has(e)).map((e) => ({ id: e, place: next.get(e)! })),
+    });
+    if (place) setLook((l) => ({ place: place === "home" ? "home" : "window", at: l.at + 1 }));
   };
   const say = (field: string) =>
     errors[field] ? (ANNOUNCEMENTS.problems[errors[field]] ?? errors[field]) : null;
@@ -374,6 +393,56 @@ export function Editor({
           </div>
         </section>
 
+        <section className={panel.panel} aria-labelledby={`${ids}effects`}>
+          <h2 id={`${ids}effects`} className={`${panel.panelTitle} ${styles.sectionTitle}`}>
+            Efectos <span className={styles.optional}>opcional</span>
+          </h2>
+          <div className={`${panel.panelBody} ${styles.stack}`}>
+            <p className={panel.hint}>
+              En el anuncio se ven mientras la ventana está abierta. En la portada siguen todo el
+              tiempo que el anuncio esté activo, también para quien ya lo cerró.
+            </p>
+            <ul className={styles.effects}>
+              {EFFECTS.map((id) => {
+                const place = placed.get(id);
+                const name = ANNOUNCEMENTS.effects[id];
+                return (
+                  <li key={id} className={styles.effect}>
+                    <label className={styles.effectName}>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        className={styles.switch}
+                        checked={place !== undefined}
+                        onChange={(e) => setEffect(id, e.target.checked ? "window" : null)}
+                      />
+                      {name}
+                    </label>
+                    {place ? (
+                      <fieldset className={styles.places}>
+                        <legend className="sr-only">Dónde se ve: {name}</legend>
+                        {PLACES.map((p) => (
+                          <label key={p} className={styles.place}>
+                            <input
+                              type="radio"
+                              className="sr-only"
+                              name={`${ids}place-${id}`}
+                              checked={place === p}
+                              onChange={() => setEffect(id, p)}
+                            />
+                            {ANNOUNCEMENTS.places[p]}
+                          </label>
+                        ))}
+                        <input type="hidden" name="effect" value={`${id}:${place}`} />
+                      </fieldset>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
         <section className={panel.panel} aria-labelledby={`${ids}when`}>
           <h2 id={`${ids}when`} className={`${panel.panelTitle} ${styles.sectionTitle}`}>
             Cuándo se ve
@@ -388,7 +457,6 @@ export function Editor({
                   timeZone: "America/Mexico_City",
                 })}
               </span>
-              .
             </p>
             {inForce ? (
               <p className={panel.sentence}>
@@ -580,6 +648,7 @@ export function Editor({
           Así se verá
         </h2>
         <Preview
+          look={look}
           announcement={publicView(
             {
               id,

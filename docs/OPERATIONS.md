@@ -230,6 +230,12 @@ in `src/domain/announcement`, data in migration 004 (§11).
   Only its description is required; a link makes the whole photograph lead there.
 - **Solo texto:** title and message on paper.
 
+"Efectos" is a list of eight, each with its own switch: confetti, streamers,
+fireworks, balloons, snow, sparkles, hearts and marigold petals. Each one says
+where it is seen: **Anuncio** (while the window is open), **Portada** (over the
+homepage for as long as the announcement is active, also for who closed it) or
+**Los dos**. They start and end with the announcement.
+
 A button, a start, an end and an English version are optional. Changing the
 layout keeps what was written. The preview beside it is the storefront's own
 component. "Publicar ahora" first says
@@ -252,6 +258,15 @@ City's. To take it down: "Desactivar", immediate.
   redrawn as WebP (640, 1080, 1760) and kept in Postgres, not on the server's
   disk and not in a paid service. If it fails to load, the words are shown alone;
   a photograph alone is then not shown, and does not count as seen.
+- **The effects** are names in `content.effects`, checked against a closed list
+  (`effects.ts`), so they need no migration; an announcement saved before them
+  has none. They are drawn on a canvas (`components/announcement/effects`), with
+  no library and no picture, and downloaded only when there is one to show. In
+  the window most of each passes behind the paper, so the words stay readable.
+  On the homepage they go under the header, nothing in them can be pressed, and
+  a small button turns them off; the browser remembers it for that announcement
+  (`neogen.effects-off.v1`). A device that asks for less motion gets none, and
+  one that falls behind gets fewer pieces.
 - **The colour under the words** is the photograph's own: its lower edge,
   averaged on upload and moved until the words stand out (`toneFrom`, at least
   11:1). Nobody chooses it. On a phone a wide photograph loses its sides.
@@ -944,7 +959,7 @@ the route is public and never cached.
   - analytics privacy
   - rate limits (memory, PGlite and concurrent hits, failing open), CSP report
     parsing and the header sets
-- **`npm run check:announcements`** (170 assertions) covers dates and conflicts,
+- **`npm run check:announcements`** (181 assertions) covers dates and conflicts,
   links, layouts, uploads, both stores, where one may appear and what a browser remembers.
 - **`npm run check:payments`** adds stock holds around real submissions,
   signal redaction and the refund mapping.

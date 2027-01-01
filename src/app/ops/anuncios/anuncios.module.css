@@ -222,6 +222,121 @@
   max-inline-size: min(100%, 14rem);
 }
 
+/* --- the effects: a switch each, and where it is seen --- */
+
+.effects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.effect {
+  align-items: center;
+  border-block-start: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-sm);
+  justify-content: space-between;
+  min-block-size: 3.25rem;
+  padding-block: 0.25rem;
+}
+
+.effectName {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-xs);
+  min-block-size: 2.75rem;
+}
+
+.switch {
+  appearance: none;
+  background: var(--surface-base);
+  block-size: 1.5rem;
+  border: 1px solid var(--ink-muted);
+  border-radius: 1rem;
+  cursor: pointer;
+  flex: none;
+  inline-size: 2.625rem;
+  margin: 0;
+  position: relative;
+  transition: background-color var(--motion-duration-fast) var(--ease-standard);
+}
+
+.switch::before {
+  background: var(--ink-muted);
+  block-size: 1rem;
+  border-radius: 50%;
+  content: "";
+  inline-size: 1rem;
+  inset-block-start: calc(0.25rem - 1px);
+  inset-inline-start: calc(0.25rem - 1px);
+  position: absolute;
+  transition: transform var(--motion-duration-fast) var(--ease-standard);
+}
+
+.switch:checked {
+  background: var(--neogen-charcoal);
+  border-color: var(--neogen-charcoal);
+}
+
+.switch:checked::before {
+  background: var(--neogen-paper);
+  transform: translateX(1.125rem);
+}
+
+.switch:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset-width);
+}
+
+@media (forced-colors: active) {
+  .switch {
+    appearance: auto;
+  }
+}
+
+.places {
+  border: 1px solid var(--border-strong);
+  display: flex;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+.place {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: var(--text-sm);
+  min-block-size: 2.5rem;
+  padding-inline: var(--space-xs);
+}
+
+.place:has(input:checked) {
+  background: var(--neogen-charcoal);
+  color: var(--neogen-paper);
+}
+
+.place:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset-width);
+}
+
+@media (max-width: 35.99rem) {
+  .places {
+    flex: 1 1 100%;
+    margin-block-end: var(--space-2xs);
+  }
+
+  .place {
+    flex: 1 1 0;
+    justify-content: center;
+    min-block-size: 2.75rem;
+  }
+}
+
 .clash {
   display: grid;
   font-size: var(--text-sm);
@@ -290,6 +405,13 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-sm);
+}
+
 .screens {
   border: 1px solid var(--border-strong);
   display: inline-flex;
@@ -331,6 +453,40 @@
   inset-inline-start: 0;
   position: absolute;
   transform-origin: 0 0;
+}
+
+.home {
+  background: var(--neogen-paper);
+  block-size: 100%;
+  display: grid;
+  grid-template-rows: 62% 1fr;
+  position: relative;
+}
+
+.homeHero {
+  background: #050607;
+  overflow: hidden;
+}
+
+.homeHero img {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
+.homePaper {
+  color: var(--neogen-charcoal);
+  font-size: 2.5rem;
+  margin: auto;
+}
+
+.air {
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
 }
 
 .blank {

@@ -297,6 +297,42 @@ eq(
 }
 ok(view("es", { edition: 2 }).key !== view("es").key, "asking to show it again does");
 
+/* ----------------------------------------------------------------- effects */
+eq(d.readEffects([]), [], "none is an answer");
+eq(
+  d.readEffects(["snow:home", "confetti:window", "snow:both"]),
+  [
+    { id: "confetti", place: "window" },
+    { id: "snow", place: "both" },
+  ],
+  "each once, in the list's order, with the last place chosen",
+);
+for (const bad of [
+  "rain:home",
+  "snow",
+  "snow:",
+  "snow:checkout",
+  "snow:home:x",
+  "__proto__:home",
+]) {
+  eq(d.readEffects(["confetti:home", bad]), null, `"${bad}" is not an effect and a place`);
+}
+{
+  const effects = [
+    { id: "confetti", place: "window" },
+    { id: "snow", place: "both" },
+    { id: "hearts", place: "home" },
+  ];
+  const shown = view("es", { content: { ...content, effects } });
+  eq(
+    shown.effects,
+    { window: ["confetti", "snow"], home: ["snow", "hearts"] },
+    "each effect only where it was asked for",
+  );
+  eq(view("es").effects, { window: [], home: [] }, "one saved before effects has none");
+  eq(shown.key, view("es").key, "adding effects does not show the window again");
+}
+
 /* ------------------------------------------------------------------- where */
 const { routes, checkoutSegments } = await import("../src/config/routes.ts");
 for (const path of [
