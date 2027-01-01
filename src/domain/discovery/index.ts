@@ -18,7 +18,7 @@ import type { DiscoveryArea, DiscoveryAreaId } from "@/data/discovery";
  * WHAT NONE OF THIS MAY EVER SAY: that a compound is popular, recommended,
  * best-selling or better than another. There is no data for any of that, so
  * the ordering rules below are stated as what they are — flagship designation,
- * then catalogue order — and the page labels the result "entry compounds".
+ * then catalogue order.
  */
 
 /** The minimum a derivation needs from a product. */
@@ -29,23 +29,6 @@ export interface AreaSubject {
 }
 
 /**
- * HOW MANY ENTRY COMPOUNDS AN AREA FEATURES — a function of its size.
- *
- *   12 or more   three: one lead and two beside it
- *   5 – 11       two: one lead and one beside it
- *   4 or fewer   none
- *
- * The floor matters more than the steps. Featuring two of three materials
- * repeats most of the list directly above the list, which is not an editorial
- * choice but an echo; below five compounds the full index IS the page.
- */
-export function featuredCount(total: number): 0 | 2 | 3 {
-  if (total >= 12) return 3;
-  if (total >= 5) return 2;
-  return 0;
-}
-
-/**
  * THE ENTRY ORDER — flagships first, then catalogue order.
  *
  * A flagship is an owner decision already public across the site (its world,
@@ -53,9 +36,8 @@ export function featuredCount(total: number): 0 | 2 | 3 {
  * after it keeps the registry's own sequence. The sort is stable, so two
  * flagships in one area keep their catalogue order relative to each other.
  *
- * The masthead's "way in" line and the featured section read this same order,
- * so the names a reader sees in the masthead are the compounds that lead the
- * section below it — never a second, disagreeing list.
+ * The vials standing in an area's opening are the first of this order. It is an
+ * order, never a recommendation.
  */
 export function entryOrder<T extends AreaSubject>(items: readonly T[]): T[] {
   return items
@@ -65,11 +47,6 @@ export function entryOrder<T extends AreaSubject>(items: readonly T[]): T[] {
         Number(b.item.world !== null) - Number(a.item.world !== null) || a.position - b.position,
     )
     .map(({ item }) => item);
-}
-
-/** The featured entry compounds for an area of these products. */
-export function featuredInArea<T extends AreaSubject>(items: readonly T[]): T[] {
-  return entryOrder(items).slice(0, featuredCount(items.length));
 }
 
 export interface RelatedArea<T extends AreaSubject = AreaSubject> {

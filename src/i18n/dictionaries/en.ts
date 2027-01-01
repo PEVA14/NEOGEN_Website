@@ -2840,7 +2840,6 @@ const en: Dictionary = {
     productLabel: "Research area",
     all: "Full catalogue",
     countLabel: "Compounds",
-    /** Area masthead copy — see `components/ui/AreaMasthead`. */
     /** The area as a scope (areas identity pass, 2026-10-05). */
     scope: {
       products: "{n} compounds in the catalogue",
@@ -2850,10 +2849,6 @@ const en: Dictionary = {
       toResearch: "The area's research",
       productsOf: "{area} products",
     },
-    masthead: {
-      compounds: "Compounds in this area",
-      examples: "Way in",
-    },
     /** Design preview — development only; see the Spanish source. */
     preview: {
       label: "Design preview · Sample data",
@@ -2861,52 +2856,29 @@ const en: Dictionary = {
       back: "See the real page",
     },
     research: {
-      label: "Research",
-      qualifier: "Public references",
       title: "Connected research",
       lede: "The references cited by this area's compounds and its context.",
       references: "References",
       citingCompounds: "Citing compounds",
       hub: "NEOGEN Research index",
+      /** The sources folded after the first ones. */
+      more: "See the other {n} references",
     },
     related: {
-      label: "Areas",
-      qualifier: "Shared compounds",
       title: "Related areas",
       shared: "{n} shared",
-      ofTotal: "of {total} in this area",
-      sharedCompounds: "Shared compounds",
-      enter: "Enter the area",
     },
     /** Area page sections after the masthead — see the Spanish source. */
     page: {
-      entry: {
-        label: "Entry",
-        qualifier: "{n} of {total}",
-        title: "Entry compounds",
-        presentations: "Presentations",
-        pack: "{n} vial",
-        documentation: "Documentation",
-        alsoIn: "Also in",
-        cta: "View compound",
-        records: "{n} public records",
-        record: "1 public record",
-      },
       context: {
-        label: "Context",
-        qualifier: "With published sources",
         title: "Area context",
         themes: "Research themes",
         pathways: "Pathways studied",
       },
       compounds: {
-        label: "Index",
-        qualifier: "{n} compounds",
         title: "All compounds",
       },
       evidence: {
-        label: "Quality",
-        qualifier: "Public records",
         title: "Documentation in this area",
         lede: "Each document covers only the presentation or lot it examines. A record never extends to the rest of the area.",
         records: "Public records",
@@ -2916,8 +2888,6 @@ const en: Dictionary = {
         explorer: "Explore the documentation",
       },
       continue: {
-        label: "Continue",
-        qualifier: "From this area",
         title: "Keep exploring",
         nextArea: "Next area",
         catalogue: "Catalogue",
@@ -2925,8 +2895,7 @@ const en: Dictionary = {
         research: "Research",
         researchName: "NEOGEN Research",
         researchMeta: "Compound and area index",
-        materials: "Materials",
-        count: "{n} compounds",
+        materials: "Consumables",
       },
     },
     areas: {

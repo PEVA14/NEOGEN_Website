@@ -5654,3 +5654,16 @@ Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in 
 - Approving `BATCH_7_PLAIN_SUMMARIES` shows the sentences in Research: the record, its homepage and search, and Vista rápida. Cards and product pages read `shopStudiedFor`, which has its own switch, `PLAIN_SUMMARIES_IN_SHOP` in `content/review.ts`, off. **Why:** beside a price, "body weight in adults with obesity" can read as an offer of treatment. Turning it on waits for a legal review and a separate yes.
 - `check:output` now refuses a build in which a summary leaves its place: nowhere while held, only in Research once approved. Tried on scratch builds: approved with the shop off, it passes and 99 shop pages measure as they do today; built with the shop on and checked as off, it fails.
 - **Found on the way:** the prototypes (`/investigacion.lab`) answer 404 on the public site, but the held summaries travelled inside the source of that answer. In a production build they no longer read them.
+
+## 8cr. The area pages, redesigned (2027-01-01)
+
+The owner: "las pestañas de cada categoría siguen estando en un estado muy antiguo, hay que actualizarlas". Built in the main checkout, committed to local `main` at the owner's request the same day; not pushed.
+
+- **What was old:** `/productos/area/<area>` still had the October look: a dark masthead, numbered sections, the drawn vial in "Compuestos de entrada", and every reference in one list. Metabolismo was 12,916 px tall at 1440; it is 5,400 now.
+- **The opening** is the homepage's "Explora por área" opened out: the eight areas as tabs, the area's symbol and name, its count and lowest price, and up to five of its own vials (three on a phone), each a link to its product.
+- **The products come right after**, with the catalogue's shelf and its filters. "Compuestos de entrada" is gone: it repeated products of the shelf. The search field is gone too: the largest area has 16 products; the catalogue keeps its own.
+- **Research** stands on two plates; three sources are open and the rest unfold.
+- **The close** is one block: the areas that share products, and the doors onward.
+- **No scientific text changes.** Headings above titles and section numbers left; the door to Materiales now says "Consumibles" above its name.
+- **Removed, used nowhere else:** `AreaMasthead`, `EntryCompounds`, the old `RelatedAreas` and `ContinueExploring`, `featuredCount` and `featuredInArea`. `PresentationLadder` is now unused and kept; its `ladderStep` is used.
+- **Checked** in Chrome: the eight areas at 1440 and 390, others at 1920, 1024, 768 and 360, English, and the design preview. Not tested: Safari, a real phone, a screen reader.

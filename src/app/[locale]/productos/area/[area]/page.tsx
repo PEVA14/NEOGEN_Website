@@ -23,22 +23,18 @@ import type { Metadata } from "next";
  * products were all withdrawn stops being a route at all. `dynamicParams =
  * false` makes that a true HTTP 404 rather than a soft one.
  *
- * THE PAGE, AFTER THE APPROVED MASTHEAD (Phase 12.1):
+ * THE PAGE (redesigned 2027-01-01, `area-page.tsx`):
  *
- *   entry       entry compounds — when the area is large enough (`featuredCount`)
- *   context     sourced area context — only when `publicAreaOverview` resolves
+ *   opening     the eight areas as tabs, the area, and its own vials — always
  *   compounds   every compound in the area — always; the shopping surface
+ *   context     sourced area context — only when `publicAreaOverview` resolves
  *   research    connected references — only when public references resolve
  *   evidence    public documentation records — only when the resolver accepts one
- *   related     areas sharing compounds — only when overlap exists
- *   continue    where to go next — always
+ *   continue    where to go next — always; the areas sharing compounds only
+ *               when an overlap exists
  *
  * Every conditional section is decided by a function, and a section whose
- * function returns nothing has no heading, no empty state and no number: the
- * Quiet spine is numbered from what renders. Today that means Metabolism shows
- * entry → compounds → related → continue, and Hormonal shows entry → compounds
- * → continue. Context, research and evidence appear on their own the day real
- * sources and documents are approved — no page change needed.
+ * function returns nothing has no heading and no empty state.
  */
 export async function generateMetadata({
   params,
