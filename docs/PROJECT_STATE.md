@@ -5709,7 +5709,8 @@ Approved by the owner; on `lanzamiento/politicas`.
 
 Found in the rehearsal (`REHEARSAL.md`, case E), approved by the owner; on
 `lanzamiento/politicas`. Tested in the checks and in a local panel with a
-simulated carrier, not yet against Skydropx.
+simulated carrier. On staging (`fc1c99d`) replacing a cancelled label works; an
+expired rate has not been met again at Skydropx.
 
 - **Re-quoted when the rate is past its validity** and Skydropx refuses without
   a reason NEOGEN recognises. Before, only `errors.rate_id` did it. A refusal

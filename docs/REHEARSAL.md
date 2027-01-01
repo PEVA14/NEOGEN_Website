@@ -89,7 +89,19 @@ promised "Si el precio venció, se cotiza de nuevo". Voiding that shipment and
 buying again, which always re-quotes, worked for the same address and service
 ($114 then, $114 now), so the expired rate is the likely cause. Also
 seen: the voided shipment still offered "Intentar comprar la guía otra vez".
-Both fixed the same day (`PROJECT_STATE.md` §8ct); to confirm on staging.
+Both fixed the same day (`PROJECT_STATE.md` §8ct).
+
+**After the fix, on staging (`fc1c99d`):** a cancelled label of
+`NG-MXWWIUM2-J9Y` was replaced: one new quote, one label (`3391923242`), no
+errors in the log. The expired rate itself was not repeated against Skydropx:
+no existing order has one, and a new order buys its label at once.
+
+**With `main` merged in, on staging (`797ab76`):** "Consultar a Mercado Pago" on
+`NG-MYCPKZ5Z-ACW` changed nothing, "Cancelar el pago pendiente" was refused and
+said so, and "Anuncios" opened. The shop, Research and policy pages answer, and
+the log has no errors of ours. While Vercel's login protects the site, the shop
+cannot show an announcement: it asks for it without cookies, on purpose, and the
+login page answers instead. It can be checked once the site is public.
 
 **Seen on the way, 2027-01-01.** One `security.rate_limit_unavailable` (rule
 `ops-login`) on Preview at 03:54, the panel's first sign-in after a pause. It
