@@ -87,11 +87,12 @@ export const routes = {
   handling: "/investigacion/manejo",
   start: "/investigacion/empezar",
   /**
-   * The peptide guide — the one page that explains what this catalogue is.
-   * Linked from the header, because "what is this" is the first question a
-   * first-time visitor has and it should not be a footnote.
+   * «¿Qué es un péptido?», the guide the reader builds. Linked from the header,
+   * because "what is this" is the first question a first-time visitor has and
+   * it should not be a footnote. `/peptidos`, the page this replaced
+   * (2027-01-01), redirects here (`next.config.ts`).
    */
-  peptides: "/peptidos",
+  peptides: "/investigacion/notas/que-es-un-peptido",
   /** Customer questions, answered from the facts. */
   faq: "/preguntas",
   /**

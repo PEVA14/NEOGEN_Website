@@ -223,7 +223,7 @@ export default async function HandlingPage({ params }: { params: Promise<{ local
                 ))}
               </div>
               <Link href={path(routes.faq)} className={doc.textLink}>
-                {dict.peptides.faq.action} <span aria-hidden="true">→</span>
+                {dict.faq.all} <span aria-hidden="true">→</span>
               </Link>
             </section>
           ) : null}

@@ -35,8 +35,6 @@ const es = {
         "Documentación de calidad de NEOGEN, vinculada a la presentación y al lote exactos que examina.",
       research:
         "Índice de compuestos NEOGEN, áreas de investigación y el modelo con que se documenta la calidad de cada presentación.",
-      peptides:
-        "Qué es un péptido, por qué se estudian y bajo qué condición se venden los compuestos de NEOGEN en México.",
       faq: "Envíos, documentación, pagos y uso en investigación: las preguntas frecuentes de NEOGEN México.",
       articles:
         "Notas de NEOGEN sobre vocabulario de laboratorio, documentación analítica y manejo de materiales liofilizados.",
@@ -3006,136 +3004,6 @@ const es = {
   },
 
   /**
-   * GUÍA DE PÉPTIDOS — la página que explica de qué trata este catálogo.
-   *
-   * Texto general y definicional. No describe lo que hace ningún compuesto:
-   * eso se documenta producto por producto, con referencias.
-   */
-  peptides: {
-    eyebrow: "Guía NEOGEN",
-    title: "Péptidos, explicados",
-    /* Esta página es el primer paso de «Empezar aquí»: una sola puerta de
-       entrada para quien empieza de cero. */
-    journey: {
-      label: "Empezar aquí · Paso 1 de 5",
-      back: "El recorrido completo",
-      next: "Siguiente: cómo está organizado el archivo",
-    },
-    lede: "Qué son, por qué se estudian y bajo qué condición se venden. Sin promesas, sin jerga y sin rodeos.",
-    sections: {
-      what: {
-        index: "01",
-        label: "Definición",
-        title: "Qué es un péptido",
-        body: "Un péptido es una cadena corta de aminoácidos, las mismas piezas con las que se construyen las proteínas. La diferencia con una proteína es sobre todo de tamaño: unas decenas de piezas frente a cientos o miles. El orden de esas piezas —la secuencia— es lo que identifica a cada péptido, y cambiar una sola produce una molécula distinta.",
-      },
-      why: {
-        index: "02",
-        label: "Contexto",
-        title: "Por qué se estudian",
-        body: "Porque combinan dos propiedades poco frecuentes: son específicos, porque su secuencia determina con qué interactúan, y son sintetizables, porque su tamaño permite producirlos y purificarlos de forma reproducible. Esa combinación los convierte en herramientas de laboratorio con un grado de control que moléculas más grandes no permiten.",
-      },
-      anatomy: {
-        index: "02",
-        label: "Estructura",
-        title: "De aminoácido a proteína",
-        lede: "Un esquema, no una molécula real: la misma unidad, unida en cadena, a tres escalas.",
-        diagram: {
-          label: "Esquema de una cadena peptídica",
-          aminoAcid: "Aminoácido",
-          bond: "Enlace peptídico",
-          nTerm: "Extremo N",
-          cTerm: "Extremo C",
-          sequence: "Secuencia: el orden de los aminoácidos, de N a C",
-        },
-        scale: {
-          label: "Tres escalas",
-          aminoAcid: "Una unidad",
-          peptide: "Decenas de unidades",
-          protein: "Cientos o miles, plegados",
-        },
-        table: {
-          caption: "Aminoácido, péptido y proteína, comparados",
-          property: "Propiedad",
-          columns: ["Aminoácido", "Péptido", "Proteína"],
-          rows: [
-            {
-              label: "Qué es",
-              values: [
-                "Una molécula: la unidad",
-                "Una cadena corta de aminoácidos",
-                "Una cadena larga de aminoácidos, plegada",
-              ],
-            },
-            {
-              label: "Tamaño",
-              values: ["Una unidad", "Decenas de unidades", "Cientos o miles de unidades"],
-            },
-            {
-              label: "Forma",
-              values: ["—", "A menudo flexible", "Una estructura tridimensional estable"],
-            },
-            {
-              label: "Cómo se obtiene en laboratorio",
-              values: [
-                "Síntesis química o fuentes naturales",
-                "Síntesis química, un aminoácido tras otro",
-                "Habitualmente, producción en células",
-              ],
-            },
-            {
-              label: "Qué lo identifica",
-              values: ["Su estructura química", "Su secuencia", "Su secuencia y su plegamiento"],
-            },
-          ],
-        },
-        terms: "Términos de esta sección",
-      },
-      condition: {
-        index: "03",
-        label: "Condición",
-        title: "Uso exclusivo en investigación",
-        body: "Todo el catálogo se vende bajo esta condición, sin excepciones. Este sitio no publica cantidades de uso, formas de empleo ni indicaciones, y ninguna página afirma que un compuesto sirva para diagnosticar, tratar, curar o prevenir algo. Antes de registrar un pedido pedimos una confirmación explícita de la condición, que queda asociada al pedido.",
-      },
-      quality: {
-        index: "04",
-        label: "Documentación",
-        title: "Cómo documentamos",
-        body: "La documentación analítica pertenece a un lote y a una presentación concretos, nunca al compuesto en abstracto. Los certificados y la documentación de validación están disponibles bajo solicitud después de la compra; no se publican en el sitio, y en su lugar no aparece un sello: una cifra de pureza sin informe detrás es exactamente el tipo de dato que este sitio no publica.",
-        action: "Ver el modelo completo",
-      },
-      handling: {
-        index: "05",
-        label: "Manejo",
-        title: "Manejo y envío",
-        body: "El material viaja liofilizado y sellado, protegido de la luz y del golpe. Los materiales liofilizados se conservan secos, fríos y en oscuridad, y la estabilidad de la temperatura importa tanto como su valor. Las condiciones concretas de un compuesto son un dato documentado y aparecen en su ficha cuando existe el documento.",
-      },
-      catalogue: {
-        index: "06",
-        label: "Catálogo",
-        title: "Por dónde entrar",
-        body: "El catálogo está organizado por áreas de investigación. Cada compuesto aparece con su nombre exacto, sus presentaciones y la documentación que tenga.",
-        action: "Ver el catálogo",
-      },
-    },
-    notes: {
-      title: "Guías breves",
-      lede: "Cuatro lecturas breves sobre vocabulario, documentación y manejo.",
-      action: "Todas las guías",
-    },
-    continue: {
-      title: "Seguir en NEOGEN Research",
-      start: "Empezar aquí",
-      glossary: "Glosario",
-      compendium: "Compendio de compuestos",
-    },
-    faq: {
-      title: "Preguntas frecuentes",
-      action: "Ver todas las preguntas",
-    },
-  },
-
-  /**
    * NOTAS — la sección editorial.
    *
    * Vive bajo /investigacion porque una nota es material de lectura del mismo
@@ -3172,6 +3040,7 @@ const es = {
     eyebrow: "Ayuda",
     title: "Preguntas frecuentes",
     lede: "Lo que la gente pregunta antes de comprar, respondido con lo que realmente sabemos.",
+    all: "Ver todas las preguntas",
     topics: {
       peptides: "Sobre los péptidos",
       "research-use": "Uso en investigación",
@@ -3202,7 +3071,6 @@ const es = {
     productLabel: "Área de investigación",
     all: "Todo el catálogo",
     countLabel: "Compuestos",
-    /** Copia de la portada de área — ver `components/ui/AreaMasthead`. */
     /**
      * EL ÁREA COMO ALCANCE (pase de identidad de áreas, 2026-10-05): lo que
      * una lista muestra al acotarse a un área — su signo, su nombre, cuánto
@@ -3215,10 +3083,6 @@ const es = {
       toProducts: "Productos del área",
       toResearch: "Investigación del área",
       productsOf: "Productos · {area}",
-    },
-    masthead: {
-      compounds: "Compuestos en esta área",
-      examples: "Punto de entrada",
     },
     /**
      * VISTA PREVIA DE DISEÑO — solo en desarrollo.
@@ -3239,63 +3103,36 @@ const es = {
      * simplemente no la muestra.
      */
     research: {
-      label: "Investigación",
-      qualifier: "Referencias públicas",
       title: "Investigación conectada",
       lede: "Las referencias que citan los compuestos de esta área y su contexto.",
       references: "Referencias",
       citingCompounds: "Compuestos que citan",
       hub: "Índice de NEOGEN Research",
+      /** The sources folded after the first ones. */
+      more: "Ver las {n} referencias restantes",
     },
     related: {
-      label: "Áreas",
-      qualifier: "Compuestos compartidos",
       title: "Áreas relacionadas",
       /* "{n} compuestos en común" */
       shared: "{n} en común",
-      /* "de 16 en esta área" */
-      ofTotal: "de {total} en esta área",
-      sharedCompounds: "Compuestos compartidos",
-      enter: "Entrar al área",
     },
     /**
      * LA PÁGINA DE ÁREA — secciones después de la portada.
      *
      * Cada sección aparece solo cuando sus datos existen. Ningún texto de esta
      * sección dice que un compuesto sea popular, recomendado o más vendido: no
-     * existe dato que lo respalde. El orden de entrada es "insignia primero,
-     * luego orden de catálogo", y la sección lo llama por lo que es.
+     * existe dato que lo respalde.
      */
     page: {
-      entry: {
-        label: "Entrada",
-        /* "3 de 16" */
-        qualifier: "{n} de {total}",
-        title: "Compuestos de entrada",
-        presentations: "Presentaciones",
-        pack: "{n} vial",
-        documentation: "Documentación",
-        alsoIn: "También en",
-        cta: "Ver compuesto",
-        records: "{n} registros públicos",
-        record: "1 registro público",
-      },
       context: {
-        label: "Contexto",
-        qualifier: "Con fuentes publicadas",
         title: "Contexto del área",
         themes: "Temas de investigación",
         pathways: "Vías estudiadas",
       },
       compounds: {
-        label: "Índice",
-        /* "16 compuestos" */
-        qualifier: "{n} compuestos",
         title: "Todos los compuestos",
       },
       evidence: {
-        label: "Calidad",
-        qualifier: "Registros públicos",
         title: "Documentación en esta área",
         lede: "Cada documento cubre únicamente la presentación o el lote que examina. Un registro no se extiende al resto del área.",
         records: "Registros públicos",
@@ -3305,8 +3142,6 @@ const es = {
         explorer: "Explorar la documentación",
       },
       continue: {
-        label: "Continuar",
-        qualifier: "Desde esta área",
         title: "Seguir explorando",
         nextArea: "Siguiente área",
         catalogue: "Catálogo",
@@ -3314,9 +3149,7 @@ const es = {
         research: "Investigación",
         researchName: "NEOGEN Research",
         researchMeta: "Índice de compuestos y áreas",
-        materials: "Materiales",
-        /* "16 compuestos" */
-        count: "{n} compuestos",
+        materials: "Consumibles",
       },
     },
     /**

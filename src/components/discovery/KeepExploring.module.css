@@ -1,0 +1,214 @@
+/* See KeepExploring.tsx. */
+
+.related {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-lg);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.areas,
+.doors {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .areas[data-count="2"],
+  .areas[data-count="3"],
+  .areas[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .areas[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .areas[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--area-line);
+  border-radius: var(--radius-object);
+  background: var(--area-wash);
+}
+
+.areaLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--ink-primary);
+  text-decoration: none;
+}
+
+.signet {
+  background: var(--neogen-paper);
+}
+
+.areaText {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.areaName,
+.doorName {
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.shared,
+.meta {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.compounds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compound {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-object);
+  background: var(--neogen-paper);
+  color: var(--ink-primary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.compound:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* One relation: its products sit beside its name. */
+@media (min-width: 64rem) {
+  .areas[data-count="1"] .area {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .areas[data-count="1"] .areaLink {
+    flex: 0 0 24rem;
+  }
+}
+
+/* --- Doors ------------------------------------------------------------------ */
+
+@media (min-width: 40rem) {
+  .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .doors {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+.door {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 0.375rem var(--space-sm);
+  block-size: 100%;
+  padding: var(--space-sm);
+  border: 1px solid var(--area-line);
+  border-block-start: 2px solid var(--area-hue);
+  border-radius: var(--radius-object);
+  color: var(--ink-primary);
+  text-decoration: none;
+  transition: background-color var(--motion-duration-base) var(--ease-standard);
+}
+
+/* The catalogue and Research are no area: the page's own colour is not theirs. */
+li:not([data-area]) > .door {
+  --area-line: var(--border-default);
+  --area-hue: var(--neogen-charcoal);
+  --area-wash: var(--surface-raised);
+}
+
+.door:hover {
+  background: var(--area-wash);
+}
+
+.kind {
+  grid-column: 1;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.doorName,
+.meta {
+  grid-column: 1;
+}
+
+.door .go {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+}
+
+.go {
+  font-size: var(--text-lg);
+  line-height: 1;
+  transition: translate var(--motion-duration-base) var(--ease-standard);
+}
+
+.door:hover .go,
+.areaLink:hover .go {
+  translate: 3px 0;
+}
+
+.areaLink:focus-visible,
+.compound:focus-visible,
+.door:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door,
+  .go {
+    transition: none;
+  }
+
+  .door:hover .go,
+  .areaLink:hover .go {
+    translate: none;
+  }
+}

@@ -1,124 +1,115 @@
-/*
- * CONTEXT AND RESEARCH — statements or figures on the left, a citation rail
- * on the right, sticky beside long reading on a wide screen.
- */
-
-.split {
-  display: grid;
-  gap: var(--space-xl);
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 64rem) {
-  .split {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-  }
-
-  .rail {
-    position: sticky;
-    inset-block-start: calc(var(--header-height) + var(--space-md));
-  }
-}
-
-.statements {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  min-inline-size: 0;
-}
+/* What stands on the plates (`AreaPlates`): statements, compounds, sources. */
 
 .summary {
   margin: 0;
-  max-inline-size: var(--container-prose);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   line-height: var(--leading-snug);
-  color: var(--ink-primary);
   text-wrap: pretty;
 }
 
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding-block-start: var(--space-sm);
-  border-block-start: 1px solid var(--border-default);
+  display: grid;
+  gap: var(--space-xs);
 }
 
-/* Its spacing is `Mono`'s: saying another here would let the order in which the
-   two stylesheets load decide which one wins. */
-.groupLabel {
-  color: var(--ink-muted);
-  text-transform: uppercase;
+.heading {
+  margin: 0;
+  color: var(--area-text);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .statement {
   margin: 0;
-  max-inline-size: var(--container-prose);
-  font-size: var(--text-lg);
-  line-height: var(--leading-editorial);
-  color: var(--ink-secondary);
+  max-inline-size: 68ch;
+  line-height: var(--leading-relaxed);
+  text-wrap: pretty;
 }
 
 .cite {
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
   white-space: nowrap;
 }
 
-.figures {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xl);
-}
-
-.figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-}
-
-.figure dd {
-  margin: 0;
-}
-
-.figureValue {
-  font-family: var(--font-display);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 700;
-  font-size: var(--text-6xl);
-  line-height: 0.82;
-  letter-spacing: var(--tracking-display);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-primary);
-}
+/* --- The compounds that cite: the product page's research-line chips ---------- */
 
 .compounds {
-  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
   margin: 0;
   padding: 0;
-  border-block-end: 1px solid var(--border-subtle);
+  list-style: none;
 }
 
 .compound {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 0.5em;
   min-block-size: 2.75rem;
-  border-block-start: 1px solid var(--border-subtle);
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-object);
+  background: var(--area-wash);
   color: var(--ink-primary);
-  font-family: var(--font-display);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 600;
-  font-size: var(--text-xl);
+  font-size: var(--text-sm);
   text-decoration: none;
+  transition: background-color var(--motion-duration-base) var(--ease-standard);
 }
 
 .compound:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: color-mix(in oklab, var(--area-hue) 24%, var(--area-wash));
 }
 
-.compound:focus-visible {
+.compound:focus-visible,
+.more summary:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset-width);
+  outline-offset: 2px;
+}
+
+/* --- The rest of the sources --------------------------------------------------- */
+
+.more {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-block-size: 3rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.caret {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: 0.25rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+
+.more[open] .caret {
+  rotate: 225deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compound {
+    transition: none;
+  }
 }

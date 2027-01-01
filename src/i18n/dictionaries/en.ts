@@ -33,8 +33,6 @@ const en: Dictionary = {
         "NEOGEN quality documentation, tied to the exact presentation and lot each document examines.",
       research:
         "NEOGEN compound index, research areas, and the model each presentation's quality is documented by.",
-      peptides:
-        "What a peptide is, why they are studied, and the condition NEOGEN's compounds are sold under in Mexico.",
       faq: "Shipping, documentation, payment and research use: frequently asked questions for NEOGEN Mexico.",
       articles:
         "NEOGEN notes on laboratory vocabulary, analytical documentation and the handling of lyophilised materials.",
@@ -2789,128 +2787,6 @@ const en: Dictionary = {
     and: "and",
   },
 
-  peptides: {
-    eyebrow: "NEOGEN guide",
-    title: "Peptides, explained",
-    journey: {
-      label: "Start here · Step 1 of 5",
-      back: "The whole path",
-      next: "Next: how the archive is organised",
-    },
-    lede: "What they are, why they are studied, and the condition they are sold under. No promises, no jargon, no hedging.",
-    sections: {
-      what: {
-        index: "01",
-        label: "Definition",
-        title: "What a peptide is",
-        body: "A peptide is a short chain of amino acids — the same parts proteins are built from. The difference from a protein is mostly one of size: a few dozen parts rather than hundreds or thousands. The order of those parts, the sequence, is what identifies each peptide, and changing one produces a different molecule.",
-      },
-      why: {
-        index: "02",
-        label: "Context",
-        title: "Why they are studied",
-        body: "Because they combine two uncommon properties: they are specific, since their sequence determines what they interact with, and they are synthesisable, since their size makes them reproducible to produce and purify. That combination makes them laboratory tools with a degree of control larger molecules do not allow.",
-      },
-      anatomy: {
-        index: "02",
-        label: "Structure",
-        title: "From amino acid to protein",
-        lede: "A diagram, not a real molecule: the same unit, joined in a chain, at three scales.",
-        diagram: {
-          label: "Diagram of a peptide chain",
-          aminoAcid: "Amino acid",
-          bond: "Peptide bond",
-          nTerm: "N-terminus",
-          cTerm: "C-terminus",
-          sequence: "Sequence: the order of the amino acids, from N to C",
-        },
-        scale: {
-          label: "Three scales",
-          aminoAcid: "One unit",
-          peptide: "Tens of units",
-          protein: "Hundreds or thousands, folded",
-        },
-        table: {
-          caption: "Amino acid, peptide and protein, compared",
-          property: "Property",
-          columns: ["Amino acid", "Peptide", "Protein"],
-          rows: [
-            {
-              label: "What it is",
-              values: [
-                "A molecule: the unit",
-                "A short chain of amino acids",
-                "A long chain of amino acids, folded",
-              ],
-            },
-            {
-              label: "Size",
-              values: ["One unit", "Tens of units", "Hundreds or thousands of units"],
-            },
-            {
-              label: "Shape",
-              values: ["—", "Often flexible", "A stable three-dimensional structure"],
-            },
-            {
-              label: "How it is made in the laboratory",
-              values: [
-                "Chemical synthesis or natural sources",
-                "Chemical synthesis, one amino acid after another",
-                "Usually, production in cells",
-              ],
-            },
-            {
-              label: "What identifies it",
-              values: ["Its chemical structure", "Its sequence", "Its sequence and its folding"],
-            },
-          ],
-        },
-        terms: "Terms in this section",
-      },
-      condition: {
-        index: "03",
-        label: "Condition",
-        title: "Research use only",
-        body: "The whole catalogue is sold under this condition, with no exceptions. This site publishes no usage amounts, methods or indications, and no page claims that a compound diagnoses, treats, cures or prevents anything. Before an order is registered we ask for an explicit confirmation of the condition, which is recorded with the order.",
-      },
-      quality: {
-        index: "04",
-        label: "Documentation",
-        title: "How we document",
-        body: "Analytical documentation belongs to a specific lot and presentation, never to the compound in the abstract. Certificates and validation documentation are available on request after purchase; they are not published on the site, and no seal appears in their place: a purity figure with no report behind it is exactly the kind of data this site does not publish.",
-        action: "See the full model",
-      },
-      handling: {
-        index: "05",
-        label: "Handling",
-        title: "Handling and shipping",
-        body: "Material travels lyophilised and sealed, protected from light and impact. Lyophilised materials are kept dry, cold and in the dark, and the steadiness of the temperature matters as much as its value. The specific conditions for a compound are a documented fact and appear on its page when that document exists.",
-      },
-      catalogue: {
-        index: "06",
-        label: "Catalogue",
-        title: "Where to start",
-        body: "The catalogue is organised by research area. Every compound appears with its exact name, its presentations and whatever documentation it carries.",
-        action: "See the catalogue",
-      },
-    },
-    notes: {
-      title: "Short guides",
-      lede: "Four short reads on vocabulary, documentation and handling.",
-      action: "All guides",
-    },
-    continue: {
-      title: "Continue in NEOGEN Research",
-      start: "Start here",
-      glossary: "Glossary",
-      compendium: "Compound compendium",
-    },
-    faq: {
-      title: "Frequently asked questions",
-      action: "See all questions",
-    },
-  },
-
   editorial: {
     eyebrow: "NEOGEN Research",
     title: "Short guides",
@@ -2935,6 +2811,7 @@ const en: Dictionary = {
     eyebrow: "Help",
     title: "Frequently asked questions",
     lede: "What people ask before buying, answered with what we actually know.",
+    all: "See all questions",
     topics: {
       peptides: "About peptides",
       "research-use": "Research use",
@@ -2965,7 +2842,6 @@ const en: Dictionary = {
     productLabel: "Research area",
     all: "Full catalogue",
     countLabel: "Compounds",
-    /** Area masthead copy — see `components/ui/AreaMasthead`. */
     /** The area as a scope (areas identity pass, 2026-10-05). */
     scope: {
       products: "{n} compounds in the catalogue",
@@ -2975,10 +2851,6 @@ const en: Dictionary = {
       toResearch: "The area's research",
       productsOf: "{area} products",
     },
-    masthead: {
-      compounds: "Compounds in this area",
-      examples: "Way in",
-    },
     /** Design preview — development only; see the Spanish source. */
     preview: {
       label: "Design preview · Sample data",
@@ -2986,52 +2858,29 @@ const en: Dictionary = {
       back: "See the real page",
     },
     research: {
-      label: "Research",
-      qualifier: "Public references",
       title: "Connected research",
       lede: "The references cited by this area's compounds and its context.",
       references: "References",
       citingCompounds: "Citing compounds",
       hub: "NEOGEN Research index",
+      /** The sources folded after the first ones. */
+      more: "See the other {n} references",
     },
     related: {
-      label: "Areas",
-      qualifier: "Shared compounds",
       title: "Related areas",
       shared: "{n} shared",
-      ofTotal: "of {total} in this area",
-      sharedCompounds: "Shared compounds",
-      enter: "Enter the area",
     },
     /** Area page sections after the masthead — see the Spanish source. */
     page: {
-      entry: {
-        label: "Entry",
-        qualifier: "{n} of {total}",
-        title: "Entry compounds",
-        presentations: "Presentations",
-        pack: "{n} vial",
-        documentation: "Documentation",
-        alsoIn: "Also in",
-        cta: "View compound",
-        records: "{n} public records",
-        record: "1 public record",
-      },
       context: {
-        label: "Context",
-        qualifier: "With published sources",
         title: "Area context",
         themes: "Research themes",
         pathways: "Pathways studied",
       },
       compounds: {
-        label: "Index",
-        qualifier: "{n} compounds",
         title: "All compounds",
       },
       evidence: {
-        label: "Quality",
-        qualifier: "Public records",
         title: "Documentation in this area",
         lede: "Each document covers only the presentation or lot it examines. A record never extends to the rest of the area.",
         records: "Public records",
@@ -3041,8 +2890,6 @@ const en: Dictionary = {
         explorer: "Explore the documentation",
       },
       continue: {
-        label: "Continue",
-        qualifier: "From this area",
         title: "Keep exploring",
         nextArea: "Next area",
         catalogue: "Catalogue",
@@ -3050,8 +2897,7 @@ const en: Dictionary = {
         research: "Research",
         researchName: "NEOGEN Research",
         researchMeta: "Compound and area index",
-        materials: "Materials",
-        count: "{n} compounds",
+        materials: "Consumables",
       },
     },
     areas: {

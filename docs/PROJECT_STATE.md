@@ -5514,12 +5514,12 @@ The owner: "The homepage feels very laggy". Nothing changes in the design.
 
 ## 8ck. Research, four prototypes and the chosen design (2026-12-31)
 
-Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I8 in `docs/redesign/DECISIONS.md`.
+Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I10 in `docs/redesign/DECISIONS.md`.
 
 - **The prototypes** are at `/investigacion.lab/{a,b,c,d}`, in folders of their own (`app/investigacion.lab`, `components/investigacion-lab`, `public/investigacion-lab`, `scripts/investigacion-lab`). They read the real registries. On the public site they answer 404.
 - **Reviewing them:** `bash revision-investigacion/abrir.sh`, then http://localhost:3142. `HUB=` and `SITIO=` choose other ports. Its captures are git-ignored: `node revision-investigacion/capturas.mjs`.
 - **Pictures** are illustrations rendered in Blender, not micrographs, and the pages say so. D's are made by `scripts/investigacion-lab/mezcla.py`; the originals are in `3d assets/photo/investigacion-2026-12` (git-ignored).
-- **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes the product cards, product pages and Vista rápida.
+- **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes Research's homepage, its search and Vista rápida, and nothing in the shop (§8cq, "The summaries stay in Research").
 - **Texts to read, numbered:** `docs/reviews/research-texts.md`.
 - **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map kept its old look then (now §8cq).
 - **The article** ("¿Qué es un péptido?", approved by the owner on 2027-01-01, I7, and merged into local `main` with their yes): same address as the guide, `notas/que-es-un-peptido`. Six steps where the scroll builds one molecule (one piece, three, one changed, a few dozen, a protein, the two meeting), then the approved guide on white with three figures: the length of the chain, a peptide built from three pieces, and the order that fits a receptor. Research's "¿Primera vez aquí?" leads to it and still offers the start page. Rules in CONVENTIONS §17d.
@@ -5621,8 +5621,8 @@ Built on `panel/anuncios` and merged into local `main` with the owner's yes.
   announcement can be a photograph alone. Migration 004 gained a column (`tone`)
   before it ran on any real database.
 - **Effects, the same day**, asked for by the owner: eight to switch on and off,
-  each over the window, over the homepage or both (`OPERATIONS.md` §3.2). On
-  `panel/anuncios`, after the merge. This is the owner's exception to "nothing
+  each over the window, over the homepage or both (`OPERATIONS.md` §3.2). Merged
+  into local `main` with the owner's yes. This is the owner's exception to "nothing
   moves unless it communicates state". Measured over the homepage while it
   scrolls: 60 frames a second in Chrome on a phone's screen with the processor
   four times slower, and no pause over 27 ms in Safari on a simulated iPhone
@@ -5641,3 +5641,36 @@ Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in 
 - **Checked:** 14 kinds of page, two languages, five widths (1440 to 360): no errors, no overflow. 62 checks of use. One accessibility notice remains, as before: the map's dots at 768px are smaller than 24px. They are not pressed there; the line that holds them opens instead.
 - **Not tested:** Safari, a real phone, a screen reader.
 - **Before and after:** `revision-investigacion/paginas/antes-y-despues.html` (git-ignored).
+
+**The way back up** (same day; the owner: "se rompe un poco cuando haces scroll hasta arriba muy rápido"). Two causes, both in `research/home/Zoom.tsx`, both seen frame by frame in a recording.
+
+- **A black cut over the white page.** The white after the last picture is a circle four screens wide, and a fast scroll brought it back before the browser had drawn it, so the dark scene showed. Once all is white, the scene itself is now white (`data-paper`) and the pictures and the circle are off. Measured with a fast wheel in Chrome: in 3 of 18 frames before, in 0 of 36 after.
+- **The pictures arrived after the page.** They ease behind the scroll, and from the end they had six steps to catch up, so dark pictures and half-shown words kept passing with the page already at the top. They may now be 0.3 of a step behind at most (`BEHIND`), and no words show while they race.
+- **At rest nothing changes:** 18 positions on a computer, 18 on a phone and 18 with reduced motion, compared pixel by pixel. Not tried in Safari or on a real phone.
+
+**«Péptidos» is the guide** (same day; the owner: "solo hay que hacer que redirija a la explicación de qué es un péptido"; I9). The old page, `/peptidos`, still had the previous look and said what the guide says.
+
+- The header, the footer, Start here, the questions and the glossary link straight to `/investigacion/notas/que-es-un-peptido`. The old address redirects there for good (308, `next.config.ts`), in both languages, and leaves the sitemap.
+- On the guide the header marks "Péptidos" only, although the guide lives inside Research.
+- **What is gone with the page:** the table comparing amino acid, peptide and protein, and the chain diagram. The rest is said elsewhere: the condition of sale in its own guide and in the questions, the documents on request in the questions and the terms, handling in its page.
+- Removed with it, because nothing else used them: `PeptideDiagram`, `RouteList`, `NoteIndex` and the page's texts.
+- Removing a page changed the order in which the stylesheets load, and with it the spacing of three labels in `ContinueExploring` on the area pages. They no longer depend on it (the rule in `CONVENTIONS` §17d).
+
+**The summaries stay in Research** (same day, with the owner's yes). I3 itself is still pending; this only decides where it will show.
+
+- Approving `BATCH_7_PLAIN_SUMMARIES` shows the sentences in Research: the record, its homepage and search, and Vista rápida. Cards and product pages read `shopStudiedFor`, which has its own switch, `PLAIN_SUMMARIES_IN_SHOP` in `content/review.ts`, off. **Why:** beside a price, "body weight in adults with obesity" can read as an offer of treatment. Turning it on waits for a legal review and a separate yes.
+- `check:output` now refuses a build in which a summary leaves its place: nowhere while held, only in Research once approved. Tried on scratch builds: approved with the shop off, it passes and 99 shop pages measure as they do today; built with the shop on and checked as off, it fails.
+- **Found on the way:** the prototypes (`/investigacion.lab`) answer 404 on the public site, but the held summaries travelled inside the source of that answer. In a production build they no longer read them.
+
+## 8cr. The area pages, redesigned (2027-01-01)
+
+The owner: "las pestañas de cada categoría siguen estando en un estado muy antiguo, hay que actualizarlas". Built in the main checkout, committed to local `main` at the owner's request the same day; not pushed.
+
+- **What was old:** `/productos/area/<area>` still had the October look: a dark masthead, numbered sections, the drawn vial in "Compuestos de entrada", and every reference in one list. Metabolismo was 12,916 px tall at 1440; it is 5,400 now.
+- **The opening** is the homepage's "Explora por área" opened out: the eight areas as tabs, the area's symbol and name, its count and lowest price, and up to five of its own vials (three on a phone), each a link to its product.
+- **The products come right after**, with the catalogue's shelf and its filters. "Compuestos de entrada" is gone: it repeated products of the shelf. The search field is gone too: the largest area has 16 products; the catalogue keeps its own.
+- **Research** stands on two plates; three sources are open and the rest unfold.
+- **The close** is one block: the areas that share products, and the doors onward.
+- **No scientific text changes.** Headings above titles and section numbers left; the door to Materiales now says "Consumibles" above its name.
+- **Removed, used nowhere else:** `AreaMasthead`, `EntryCompounds`, the old `RelatedAreas` and `ContinueExploring`, `featuredCount` and `featuredInArea`. `PresentationLadder` is now unused and kept; its `ladderStep` is used.
+- **Checked** in Chrome: the eight areas at 1440 and 390, others at 1920, 1024, 768 and 360, English, and the design preview. Not tested: Safari, a real phone, a screen reader.

@@ -61,8 +61,6 @@ function resolveLinks(
       };
     }
     switch (id) {
-      case "peptides":
-        return { href: path(routes.peptides), label: dict.peptides.title };
       case "products":
         return { href: path(routes.products), label: dict.nav.products };
       case "research":
@@ -160,8 +158,8 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
                 </a>
               </div>
 
-              <nav className={styles.more} aria-label={dict.peptides.title}>
-                <TextLink href={path(routes.peptides)}>{dict.peptides.title}</TextLink>
+              <nav className={styles.more} aria-label={dict.editorial.readNext}>
+                <TextLink href={path(routes.peptides)}>{dict.footer.links.peptides}</TextLink>
                 <TextLink href={path(routes.start)}>{dict.knowledge.start.title}</TextLink>
                 <TextLink href={path(routes.glossary)}>{dict.knowledge.glossary.title}</TextLink>
                 <TextLink href={path(routes.articles)}>{dict.editorial.title}</TextLink>

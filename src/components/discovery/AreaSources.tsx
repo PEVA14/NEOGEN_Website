@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { CitationRail, type CitationRailCopy } from "@/components/research/CitationRail";
-import { Mono } from "@/components/typography";
 
+import { Plate, Plates } from "./AreaPlates";
 import styles from "./AreaSources.module.css";
 
 import type { PublicAreaOverview } from "@/content/areas";
@@ -21,15 +21,13 @@ import type { Reference } from "@/content/references";
 export interface AreaContextCopy {
   themes: string;
   pathways: string;
+  references: string;
 }
 
 /**
- * AREA CONTEXT — sourced statements beside the citations they rest on.
- *
- * The left column is the area's publishable statements, grouped as themes and
- * pathways, each ending in the numbers of its references; the right column is
- * the citation rail those numbers point into. The same composition the product
- * overview uses, so a reader learns one way to read a sourced sentence.
+ * AREA CONTEXT — sourced statements beside the citations they rest on, as the
+ * product page's scientific summary sets them: one plate for what is said,
+ * ending in the numbers of its references, and one for the sources.
  */
 export function AreaContext({
   overview,
@@ -47,54 +45,54 @@ export function AreaContext({
   ]);
   const number = (id: string) =>
     String(references.findIndex((r) => r.id === id) + 1).padStart(2, "0");
+  const groups = [
+    { heading: copy.themes, statements: overview.themes },
+    { heading: copy.pathways, statements: overview.pathways },
+  ].filter((group) => group.statements.length > 0);
 
   return (
-    <div className={styles.split}>
-      <div className={styles.statements}>
+    <Plates>
+      <Plate>
         {overview.summary ? <p className={styles.summary}>{overview.summary}</p> : null}
-        {(
-          [
-            [copy.themes, overview.themes],
-            [copy.pathways, overview.pathways],
-          ] as const
-        ).map(([heading, statements]) =>
-          statements.length > 0 ? (
-            <div key={heading} className={styles.group}>
-              <Mono size="2xs" className={styles.groupLabel}>
-                {heading}
-              </Mono>
-              {statements.map((statement) => (
-                <p key={statement.id} className={styles.statement}>
-                  {statement.text}{" "}
-                  <Mono size="2xs" className={styles.cite}>
-                    [{statement.references.map((r) => number(r.id)).join(", ")}]
-                  </Mono>
-                </p>
-              ))}
-            </div>
-          ) : null,
-        )}
-      </div>
-      <div className={styles.rail}>
-        <CitationRail references={references} copy={citations} />
-      </div>
-    </div>
+        {groups.map(({ heading, statements }) => (
+          <div key={heading} className={styles.group}>
+            <h3 className={styles.heading}>{heading}</h3>
+            {statements.map((statement) => (
+              <p key={statement.id} className={styles.statement}>
+                {statement.text}{" "}
+                <span className={styles.cite}>
+                  [{statement.references.map((r) => number(r.id)).join(", ")}]
+                </span>
+              </p>
+            ))}
+          </div>
+        ))}
+      </Plate>
+      <Plate label={copy.references}>
+        <CitationRail references={references} copy={citations} dense />
+      </Plate>
+    </Plates>
   );
 }
 
 export interface AreaResearchCopy {
   references: string;
   citingCompounds: string;
+  /** "Ver las {n} referencias restantes". */
+  more: string;
 }
 
+/** Shown open; the rest wait behind one line. */
+const OPEN = 3;
+
 /**
- * RESEARCH CONNECTION — how much of the literature this area touches.
+ * RESEARCH CONNECTION — the area's compounds whose own public overviews cite
+ * these references, and the references themselves. A compound appears here only
+ * if its overview cites one of them; being filed in the area is not enough.
  *
- * Two figures that are counts of things that exist — public references, and
- * the area's compounds whose overviews cite them — then the compounds as links
- * and the references as a rail. A compound appears here only if its own public
- * overview cites one of these references; being filed in the area is not
- * enough.
+ * An area can cite more than thirty sources, which used to be five screens of
+ * list. The first three stand open and the rest are one native disclosure away,
+ * in the page's HTML and numbered in one sequence.
  */
 export function AreaResearch({
   references,
@@ -107,41 +105,42 @@ export function AreaResearch({
   copy: AreaResearchCopy;
   citations: CitationRailCopy;
 }) {
-  return (
-    <div className={styles.split}>
-      <div className={styles.statements}>
-        <dl className={styles.figures}>
-          <div className={styles.figure}>
-            <Mono as="dt" size="2xs" className={styles.groupLabel}>
-              {copy.references}
-            </Mono>
-            <dd className={styles.figureValue}>{String(references.length).padStart(2, "0")}</dd>
-          </div>
-          {compounds.length > 0 ? (
-            <div className={styles.figure}>
-              <Mono as="dt" size="2xs" className={styles.groupLabel}>
-                {copy.citingCompounds}
-              </Mono>
-              <dd className={styles.figureValue}>{String(compounds.length).padStart(2, "0")}</dd>
-            </div>
-          ) : null}
-        </dl>
-        {compounds.length > 0 ? (
-          <ul className={styles.compounds}>
-            {compounds.map((compound) => (
-              <li key={compound.slug}>
-                <Link href={compound.href} className={styles.compound}>
-                  {compound.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+  /* Never fold a single source: its line would take the place of the source. */
+  const open = references.length > OPEN + 1 ? OPEN : references.length;
+  const rest = references.slice(open);
+  const rail = (
+    <Plate label={copy.references}>
+      <div>
+        <CitationRail references={references.slice(0, open)} copy={citations} dense />
+        {rest.length > 0 ? (
+          <details className={styles.more}>
+            <summary>
+              {copy.more.replace("{n}", String(rest.length))}
+              <span className={styles.caret} aria-hidden="true" />
+            </summary>
+            <CitationRail references={rest} copy={citations} startAt={open + 1} dense />
+          </details>
         ) : null}
       </div>
-      <div className={styles.rail}>
-        <CitationRail references={references} copy={citations} />
-      </div>
-    </div>
+    </Plate>
+  );
+  if (compounds.length === 0) return rail;
+
+  return (
+    <Plates>
+      <Plate label={copy.citingCompounds}>
+        <ul className={styles.compounds}>
+          {compounds.map((compound) => (
+            <li key={compound.slug}>
+              <Link href={compound.href} className={styles.compound}>
+                {compound.name} <span aria-hidden="true">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Plate>
+      {rail}
+    </Plates>
   );
 }
 

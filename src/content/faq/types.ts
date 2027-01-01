@@ -55,7 +55,6 @@ export type FaqValueId =
  * not exist.
  */
 export type FaqLinkId =
-  | "peptides"
   | "products"
   | "research"
   | "articles"

@@ -24,6 +24,9 @@ import type {
   Afirmacion, Alcance, CompuestoBreve, FichaLab, Linea, Modelo, Nota, Sala, Termino, Trozo,
 } from "./tipos";
 
+/** Nothing on the public site: the layout answers 404 there, but the page's own text still travels inside that answer. */
+const resumenDe = (slug: string) => (process.env.VERCEL_ENV === "production" ? "" : (STUDIED_FOR[slug]?.text.es ?? ""));
+
 type Marca = {
   models: { m: string; q: string }[];
   n?: number;
@@ -66,7 +69,7 @@ export function breve(slug: string): CompuestoBreve {
   return {
     slug,
     nombre: nombre(r.product.name),
-    resumen: STUDIED_FOR[slug]?.text.es ?? "",
+    resumen: resumenDe(slug),
     sala: (r.functions[0]?.group ?? "cellular") as ResearchFunctionGroup,
     alcance,
     hasta: hasta(slug, alcance),
@@ -103,7 +106,7 @@ export function ficha(slug: string): FichaLab {
     notas,
     falta: falta(slug, b.alcance, afirmaciones, notas),
     vacia: vacia(slug),
-    resumenTrozos: trozos(STUDIED_FOR[slug]?.text.es ?? "", new Set()),
+    resumenTrozos: trozos(resumenDe(slug), new Set()),
     afirmaciones,
     lineasTexto: r.functions.map((f) => ({ id: f.id, nombre: f.label.es, pista: f.hint?.es ?? "" })),
     fuentes: r.references.map((x, i) => ({
