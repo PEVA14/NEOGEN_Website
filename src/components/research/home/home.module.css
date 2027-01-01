@@ -77,6 +77,27 @@
   mask-image: none;
 }
 
+/* The picture painted once, edge included (`draw` in Zoom.tsx). Until then, the image. */
+.picture {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  visibility: hidden;
+}
+
+.layer[data-drawn] {
+  mask-image: none;
+}
+
+.layer[data-drawn] > img {
+  visibility: hidden;
+}
+
+.layer[data-drawn] > .picture {
+  visibility: inherit;
+}
+
 /* More of the same wall above it, in the colours of its top edge: a tall screen
    sees over the picture. */
 .layer[data-first]::before {
@@ -91,7 +112,9 @@
 .dusk {
   position: absolute;
   inset: -50%;
-  background: radial-gradient(circle at 50% 50%, #23130a, #0a0604 11%, #050608 24%);
+  inline-size: 200%;
+  max-inline-size: none;
+  block-size: 200%;
   opacity: 0;
 }
 
@@ -112,10 +135,9 @@
   inset-inline-start: var(--fx);
   z-index: 6;
   inline-size: 300vmax;
+  max-inline-size: none;
   block-size: 300vmax;
   margin: -150vmax 0 0 -150vmax;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, #fff 88%, rgb(255 255 255 / 0));
   visibility: hidden;
 }
 

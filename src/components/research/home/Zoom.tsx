@@ -61,6 +61,69 @@ const WHITE = 0.62;
 /** How far behind the scroll the pictures may be, in steps. On a fast way up they would otherwise still be passing once the page is at the top. */
 const BEHIND = 0.3;
 
+/** Each picture's own width in its file, in pixels: a canvas larger than it gains nothing. */
+const FIRST_PX = 2400;
+const NEXT_PX = 1700;
+
+type Stops = readonly (readonly [number, string])[];
+
+/** A round gradient over a square canvas; `reach` is its radius, in sides of the square. */
+function round(c: CanvasRenderingContext2D, px: number, reach: number, stops: Stops) {
+  const g = c.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px * reach);
+  for (const [at, colour] of stops) g.addColorStop(at, colour);
+  c.fillStyle = g;
+  c.fillRect(0, 0, px, px);
+}
+
+/**
+ * Paints a picture on its canvas, soft edge included. A canvas is painted once
+ * and then only moved. An element this large is painted in tiles, again at every
+ * size, and a fast way up arrives before they are: the picture shows in pieces.
+ * The image stays for the first paint and for a page without script.
+ */
+function draw(layer: HTMLElement, first: boolean) {
+  const img = layer.querySelector("img");
+  const canvas = layer.querySelector<HTMLCanvasElement>("canvas[data-picture]");
+  if (!img?.complete || !img.naturalWidth || !canvas) return;
+  const px = Math.min(
+    first ? FIRST_PX : NEXT_PX,
+    Math.ceil(layer.offsetWidth * window.devicePixelRatio),
+  );
+  const c = canvas.getContext("2d", { alpha: !first });
+  if (!c || !px) return;
+  canvas.width = canvas.height = px;
+  c.drawImage(img, 0, 0, px, px);
+  if (!first) {
+    c.globalCompositeOperation = "destination-in";
+    round(c, px, 0.5, [
+      [0.5, "#000"],
+      [0.97, "rgb(0 0 0 / 0)"],
+    ]);
+  }
+  layer.toggleAttribute("data-drawn", true);
+}
+
+/** The two gradients that grow with the pictures, for the same reason. */
+function drawLight(dusk: HTMLCanvasElement | null, paper: HTMLCanvasElement | null) {
+  const d = dusk?.getContext("2d");
+  if (dusk && d) {
+    dusk.width = dusk.height = 1024;
+    round(d, 1024, Math.SQRT1_2, [
+      [0, "#23130a"],
+      [0.11, "#0a0604"],
+      [0.24, "#050608"],
+    ]);
+  }
+  const p = paper?.getContext("2d");
+  if (paper && p) {
+    paper.width = paper.height = 1024;
+    round(p, 1024, 0.5, [
+      [0.88, "#fff"],
+      [1, "rgb(255 255 255 / 0)"],
+    ]);
+  }
+}
+
 const modified = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
 
 /**
@@ -94,8 +157,8 @@ export function Zoom({
   const scene = useRef<HTMLDivElement>(null);
   const layers = useRef<(HTMLDivElement | null)[]>([]);
   const texts = useRef<(HTMLElement | null)[]>([]);
-  const dusk = useRef<HTMLSpanElement>(null);
-  const paper = useRef<HTMLDivElement>(null);
+  const dusk = useRef<HTMLCanvasElement>(null);
+  const paper = useRef<HTMLCanvasElement>(null);
   const needle = useRef<HTMLSpanElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   /** The level whose text takes the focus once it is there: the button that asked for it has gone. */
@@ -214,6 +277,14 @@ export function Zoom({
       if (!frame && target !== now) frame = requestAnimationFrame(tick);
     };
     const onResize = () => {
+      layers.current.forEach((layer, i) => {
+        const canvas = layer?.querySelector<HTMLCanvasElement>("canvas[data-picture]");
+        const needed = Math.min(
+          i ? NEXT_PX : FIRST_PX,
+          (layer?.offsetWidth ?? 0) * window.devicePixelRatio,
+        );
+        if (layer?.hasAttribute("data-drawn") && canvas && canvas.width < needed) draw(layer, !i);
+      });
       target = read();
       if (!frame) frame = requestAnimationFrame(tick);
     };
@@ -228,6 +299,7 @@ export function Zoom({
       go(Math.round(Math.min(last, target)) + d);
     };
 
+    drawLight(dusk.current, paper.current);
     now = target = read();
     paint();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -292,13 +364,18 @@ export function Zoom({
                   loading="eager"
                   fetchPriority={i === 0 ? "high" : undefined}
                   draggable={false}
+                  onLoad={() => {
+                    const layer = layers.current[i];
+                    if (layer) draw(layer, i === 0);
+                  }}
                 />
               ) : null}
-              {i === 0 ? <span ref={dusk} className={styles.dusk} /> : null}
+              <canvas data-picture="" className={styles.picture} />
+              {i === 0 ? <canvas ref={dusk} className={styles.dusk} /> : null}
             </div>
           ))}
           <div className={styles.veil} />
-          <div ref={paper} className={styles.paper} />
+          <canvas ref={paper} className={styles.paper} />
 
           <div className={styles.texts}>
             {levels.map((l, i) => {
