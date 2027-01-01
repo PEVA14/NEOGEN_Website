@@ -1,7 +1,8 @@
 import Link from "next/link";
 
-import { Body, Mono } from "@/components/typography";
 import { formatPrice } from "@/data/commerce/format";
+
+import { OrderScene, SceneActions } from "./OrderScene";
 
 import styles from "./Notices.module.css";
 
@@ -17,7 +18,6 @@ export interface AdjustmentCopy {
   repriced: string;
   /** "{name}: {from} → {to}" */
   quantityClamped: string;
-  acknowledge: string;
 }
 
 /**
@@ -54,19 +54,15 @@ export function AdjustmentNotice({
 
   return (
     <div className={styles.adjust} role="status">
-      <Mono size="2xs" className={styles.adjustTitle}>
-        {copy.title}
-      </Mono>
-      <ul className={styles.adjustList}>
+      <p className={styles.title}>{copy.title}</p>
+      <ul className={styles.list}>
         {adjustments.map((adjustment, index) => (
           <li key={`${adjustment.kind}-${adjustment.variantId}-${index}`}>
-            <Body size="sm">{describe(adjustment, copy, localeTag)}</Body>
+            {describe(adjustment, copy, localeTag)}
           </li>
         ))}
       </ul>
-      <Mono size="2xs" className={styles.adjustNote}>
-        {copy.note}
-      </Mono>
+      <p className={styles.note}>{copy.note}</p>
     </div>
   );
 }
@@ -106,22 +102,21 @@ export function BlockNotice({
   title,
   body,
   action,
+  quiet = false,
 }: {
   title: string;
   body: string;
   action?: { href: string; label: string };
+  /** Something changed, and nothing is stopped by it. */
+  quiet?: boolean;
 }) {
   return (
-    <div className={styles.block} role="alert">
-      <Mono size="2xs" className={styles.blockTitle}>
-        {title}
-      </Mono>
-      <Body size="sm" className={styles.blockBody}>
-        {body}
-      </Body>
+    <div className={quiet ? styles.adjust : styles.block} role={quiet ? "status" : "alert"}>
+      <p className={styles.title}>{title}</p>
+      <p>{body}</p>
       {action ? (
-        <Link href={action.href} className={styles.blockAction}>
-          {action.label} →
+        <Link href={action.href} className={styles.action}>
+          {action.label}
         </Link>
       ) : null}
     </div>
@@ -134,46 +129,22 @@ export function BlockNotice({
  * Deliberately NOT a 404 and not a redirect. The customer asked for the
  * checkout, so the checkout answers — and says which of the several possible
  * reasons applies. A silent bounce to the catalogue leaves someone who filled
- * in an address wondering what they did wrong.
+ * in an address wondering what they did wrong. The ledge stands empty, as the
+ * bag's does.
  */
 export function FlowNotice({
-  index,
-  label,
   title,
   body,
   actions,
 }: {
-  index: string;
-  label: string;
   title: string;
   body: string;
   actions: readonly { href: string; label: string; primary?: boolean }[];
 }) {
   return (
-    <div className={styles.flow}>
-      <div className={styles.flowHead}>
-        <Mono size="2xs" className={styles.flowIndex}>
-          {index}
-        </Mono>
-        <Mono size="2xs" className={styles.flowLabel}>
-          {label}
-        </Mono>
-      </div>
-      <h1 className={styles.flowTitle}>{title}</h1>
-      <Body tone="muted" className={styles.flowBody}>
-        {body}
-      </Body>
-      <div className={styles.flowActions}>
-        {actions.map((action) => (
-          <Link
-            key={action.href}
-            href={action.href}
-            className={action.primary ? styles.flowPrimary : styles.flowSecondary}
-          >
-            {action.label}
-          </Link>
-        ))}
-      </div>
-    </div>
+    <OrderScene title={title}>
+      <p>{body}</p>
+      <SceneActions actions={actions} />
+    </OrderScene>
   );
 }

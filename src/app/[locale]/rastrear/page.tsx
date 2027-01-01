@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { OrderLookupForm } from "@/components/checkout/OrderLookupForm";
 import { acknowledgementItems } from "@/components/checkout/acknowledgementItems";
-import { SectionHeader } from "@/components/layout";
+import { Ledge } from "@/components/commerce";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -47,18 +47,12 @@ export default async function TrackOrderPage({ params }: { params: Promise<{ loc
   const copy = dict.track;
 
   return (
-    <Section mode="quiet" rhythm="record" aria-labelledby="track-title">
+    <Section mode="quiet" padded={false} aria-labelledby="track-title">
       <Container width="full">
-        <SectionHeader
-          index={copy.index}
-          label={copy.label}
-          title={copy.title}
-          id="track-title"
-          as="h1"
-          scale="record"
-        />
         <div className={styles.layout}>
+          <Ledge carton className={styles.picture} />
           <div className={styles.main}>
+            <h1 id="track-title">{copy.title}</h1>
             <p className={styles.intro}>{copy.intro}</p>
             <OrderLookupForm
               locale={locale}
@@ -66,17 +60,15 @@ export default async function TrackOrderPage({ params }: { params: Promise<{ loc
               acknowledgements={acknowledgementItems(lookupAcknowledgements(), dict, locale)}
               acknowledgementCopy={dict.checkout.steps.review.acknowledgements}
             />
+            <section className={styles.notes} aria-label={copy.notesLabel}>
+              <p>{copy.where}</p>
+              <p>{copy.privacy}</p>
+              <p>
+                {copy.help}{" "}
+                <a href={`tel:${siteConfig.contact.phone}`}>{siteConfig.contact.phoneDisplay}</a>
+              </p>
+            </section>
           </div>
-          <aside className={styles.notes} aria-label={copy.notesLabel}>
-            <p>{copy.where}</p>
-            <p>{copy.privacy}</p>
-            <p>
-              {copy.help}{" "}
-              <a href={`tel:${siteConfig.contact.phone}`} className={styles.phone}>
-                {siteConfig.contact.phoneDisplay}
-              </a>
-            </p>
-          </aside>
         </div>
       </Container>
     </Section>

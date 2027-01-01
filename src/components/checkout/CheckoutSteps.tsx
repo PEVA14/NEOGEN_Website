@@ -1,0 +1,102 @@
+import Link from "next/link";
+
+import styles from "./CheckoutSteps.module.css";
+
+import type { CheckoutStepId } from "@/domain/checkout";
+import type { ReactNode } from "react";
+
+export interface StepsCopy {
+  /** Names the whole progression for assistive technology. */
+  label: string;
+  /** "Paso {n} de {total}". */
+  stepOf: string;
+  completed: string;
+  edit: string;
+  steps: Record<CheckoutStepId, string>;
+}
+
+export interface StepRow {
+  id: CheckoutStepId;
+  state: "done" | "current" | "upcoming";
+  /** What was answered, for a step that is done: the first line matters most. */
+  answer?: readonly string[];
+  /** Where it can be changed; null when it no longer can. */
+  href?: string | null;
+}
+
+/**
+ * THE WHOLE CHECKOUT, ON ONE SHEET.
+ *
+ * Every step is always there: the ones already answered keep their answer in
+ * view with a way to change it, the current one is open, and the ones to come
+ * are named. So the progress bar, the back button and the review are all the
+ * same thing, and a customer can see at any moment what has been said, what is
+ * asked now and how much is left.
+ *
+ * WHY ANSWERED STEPS ARE LINKS. Going back to fix an address is the single
+ * most common thing anyone does in a checkout, and making them use the
+ * browser's back button — which re-posts, or lands on a stale render — is how
+ * a flow feels fragile. Steps to come are NOT links: `canEnter` would refuse
+ * them anyway, and a link that bounces you back is worse than no link.
+ */
+export function CheckoutSteps({
+  rows,
+  copy,
+  full = false,
+  children,
+}: {
+  rows: readonly StepRow[];
+  copy: StepsCopy;
+  /** At review, every answer is shown whole. */
+  full?: boolean;
+  /** The current step. */
+  children: ReactNode;
+}) {
+  return (
+    <ol className={styles.steps} aria-label={copy.label} data-full={full ? "" : undefined}>
+      {rows.map((row, i) => {
+        const name = copy.steps[row.id];
+        if (row.state === "current") {
+          return (
+            <li key={row.id} className={styles.current} aria-current="step">
+              <div className={styles.head}>
+                <h2 id={`step-${row.id}`}>{name}</h2>
+                <p>
+                  {copy.stepOf
+                    .replace("{n}", String(i + 1))
+                    .replace("{total}", String(rows.length))}
+                </p>
+              </div>
+              {children}
+            </li>
+          );
+        }
+        if (row.state === "upcoming") {
+          return (
+            <li key={row.id} className={styles.upcoming}>
+              {name}
+            </li>
+          );
+        }
+        return (
+          <li key={row.id} className={styles.done}>
+            <h2>
+              {name}
+              <span className="sr-only"> ({copy.completed})</span>
+            </h2>
+            <div className={styles.answer}>
+              {(row.answer ?? []).map((line, n) => (
+                <p key={n}>{line}</p>
+              ))}
+            </div>
+            {row.href ? (
+              <Link href={row.href} className={styles.edit} aria-label={`${copy.edit}: ${name}`}>
+                {copy.edit}
+              </Link>
+            ) : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

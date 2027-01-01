@@ -37,22 +37,7 @@ export interface ShippingCopy {
  * pending" row: a fact we do not have is absent (`PROJECT_STATE.md` §4).
  */
 export function ShippingNote({ copy, className }: { copy: ShippingCopy; className?: string }) {
-  const facts = fulfilmentFacts();
-  const fill = (template: string, values: Record<string, string>) =>
-    template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
-
-  const lines: string[] = [];
-  if (supports("national")) lines.push(copy.national);
-  if (supports("shipping-included")) lines.push(copy.free);
-  if (supports("next-day-priority")) {
-    lines.push(
-      fill(copy.priority, {
-        zone: priorityZone(copy.and),
-        days: String(facts.priorityDays),
-      }),
-    );
-    lines.push(fill(copy.standard, { days: String(facts.nationalDays) }));
-  }
+  const lines = shippingLines(copy);
 
   return (
     <div className={[styles.note, className].filter(Boolean).join(" ")}>
@@ -70,4 +55,26 @@ export function ShippingNote({ copy, className }: { copy: ShippingCopy; classNam
       </ul>
     </div>
   );
+}
+
+/** The sentences themselves: also what the bag says under its summary. */
+export function shippingLines(copy: ShippingCopy): readonly string[] {
+  const facts = fulfilmentFacts();
+  const fill = (template: string, values: Record<string, string>) =>
+    template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+
+  const lines: string[] = [];
+  if (supports("national")) lines.push(copy.national);
+  if (supports("shipping-included")) lines.push(copy.free);
+  if (supports("next-day-priority")) {
+    lines.push(
+      fill(copy.priority, {
+        zone: priorityZone(copy.and),
+        days: String(facts.priorityDays),
+      }),
+    );
+    lines.push(fill(copy.standard, { days: String(facts.nationalDays) }));
+  }
+
+  return lines;
 }

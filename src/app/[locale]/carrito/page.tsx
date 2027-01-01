@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { BagLines, ResearchUseNotice, ShippingNote } from "@/components/commerce";
-import { SectionHeader } from "@/components/layout";
+import { BagLines, shippingLines } from "@/components/commerce";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
+import { bagPictures } from "@/content/media/bagPictures";
 import { isLocale, localeTags } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
@@ -55,19 +56,12 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
   const commerce = bagEnabled();
 
   return (
-    <Section mode="quiet" aria-labelledby="bag-title">
+    <Section mode="quiet" padded={false} className={styles.page} aria-labelledby="bag-title">
       <Container width="full">
-        <SectionHeader
-          index={cart.index}
-          label={`${cart.label} // ${cart.qualifier}`}
-          title={cart.title}
-          id="bag-title"
-          as="h1"
-        />
-
         <BagLines
           copy={{
-            countLabel: cart.countLabel,
+            heading: cart.heading,
+            items: cart.items,
             empty: cart.empty,
             /*
              * WHY THIS IS CONDITIONAL. The note explaining that purchasing is
@@ -78,23 +72,23 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
              */
             emptyNote: commerce ? cart.emptyNoteEnabled : cart.emptyNote,
             browse: cart.browse,
-            presentation: bagUi.presentation,
-            quantity: bagUi.quantity,
-            unitPrice: bagUi.unitPrice,
-            lineTotal: bagUi.lineTotal,
+            each: bagUi.each,
             remove: bagUi.remove,
+            removed: bagUi.removed,
+            undo: bagUi.undo,
             decrease: bagUi.decrease,
             increase: bagUi.increase,
-            subtotal: cart.summary.subtotal,
+            summary: cart.summary.title,
             shipping: cart.summary.shipping,
             shippingFree: bagUi.shippingFree,
             total: cart.summary.total,
-            gift: dict.offer.line,
+            gift: { name: bagUi.giftRow, price: dict.offer.line.price, count: bagUi.giftCount },
             checkout: cart.checkout,
             checkoutBusy: cart.checkoutBusy,
             checkoutPending: cart.checkoutPending,
             totalsNote: bagUi.totalsNote,
           }}
+          pictures={bagPictures()}
           productBase={localizePath(routes.products, locale)}
           catalogHref={localizePath(routes.products, locale)}
           /*
@@ -109,23 +103,29 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
              server/client boundary. */
           localeTag={tag}
           locale={locale}
+          /*
+           * THE CONDITIONS, BESIDE THE ACTION. The bag is the last screen
+           * before a customer commits to a flow, so it is where the fulfilment
+           * facts stop being marketing and start being what they bought, and
+           * where the research-use condition is stated once more before the
+           * step that asks them to accept it.
+           */
+          notes={
+            <div className={styles.conditions}>
+              <ul>
+                {shippingLines(dict.shipping).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p>
+                <strong>{dict.researchUse.label}.</strong> {dict.researchUse.statement}{" "}
+                <Link href={localizePath(routes.article("uso-exclusivo-en-investigacion"), locale)}>
+                  {dict.researchUse.readMore}
+                </Link>
+              </p>
+            </div>
+          }
         />
-
-        {/*
-         * THE CONDITIONS, BETWEEN THE BAG AND THE CHECKOUT.
-         *
-         * The bag is the last screen before a customer commits to a flow, so
-         * it is where the fulfilment facts stop being marketing and start
-         * being what they bought — and where the research-use condition is
-         * stated once more before the step that asks them to accept it.
-         */}
-        <div className={styles.conditions}>
-          <ShippingNote copy={dict.shipping} />
-          <ResearchUseNotice
-            copy={dict.researchUse}
-            href={localizePath(routes.article("uso-exclusivo-en-investigacion"), locale)}
-          />
-        </div>
       </Container>
     </Section>
   );

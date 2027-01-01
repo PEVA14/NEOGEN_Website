@@ -1,4 +1,3 @@
-import { Body, Mono } from "@/components/typography";
 import { formatPrice } from "@/data/commerce/format";
 
 import styles from "./PaymentSlot.module.css";
@@ -29,7 +28,7 @@ import { siteConfig } from "@/config/site";
  * number never passes through markup this project writes.
  *
  * THE INACTIVE STATE IS DESIGNED, not disabled. `no_provider` gets a real
- * frame, a real explanation and a real next action — the phone number that is
+ * explanation and a real next action — the phone number that is
  * NEOGEN's live channel — because "intentional" and "broken" look identical
  * when the answer is a greyed box.
  */
@@ -54,7 +53,6 @@ export interface PaymentStateCopy {
 }
 
 export interface PaymentSlotCopy {
-  stateLabel: string;
   states: {
     no_provider: PaymentStateCopy & { contactLabel: string };
     embedded: PaymentStateCopy & { mountLabel: string };
@@ -68,8 +66,6 @@ export interface PaymentSlotCopy {
     failed: PaymentStateCopy & { reasons: Record<PaymentErrorCode, string> };
     approved: PaymentStateCopy;
   };
-  /** Short mono badge per state — "SIN PROCESADOR", "APROBADO"… */
-  badges: Record<PaymentView["kind"], string>;
 }
 
 export function PaymentSlot({
@@ -91,28 +87,12 @@ export function PaymentSlot({
 
   return (
     <div className={styles.slot} data-state={view.kind}>
-      <header className={styles.head}>
-        <Mono size="2xs" className={styles.stateLabel}>
-          {copy.stateLabel}
-        </Mono>
-        <Mono size="2xs" className={styles.badge}>
-          {copy.badges[view.kind]}
-        </Mono>
-      </header>
-
       <h3 className={styles.title}>{state.title}</h3>
-      <Body tone="muted" size="sm" className={styles.body}>
-        {state.body}
-      </Body>
+      <p className={styles.body}>{state.body}</p>
 
       {view.kind === "no_provider" ? (
         <p className={styles.contact}>
-          <Mono size="2xs" className={styles.contactLabel}>
-            {copy.states.no_provider.contactLabel}
-          </Mono>
-          <a href={contact.href} className={styles.contactLink}>
-            {contact.display}
-          </a>
+          {copy.states.no_provider.contactLabel} <a href={contact.href}>{contact.display}</a>
         </p>
       ) : null}
 
@@ -130,25 +110,19 @@ export function PaymentSlot({
 
       {view.kind === "instructions" ? (
         <dl className={styles.reference}>
-          <div className={styles.referenceRow}>
-            <Mono as="dt" size="2xs" className={styles.referenceKey}>
-              {copy.states.instructions.referenceLabel}
-            </Mono>
+          <div>
+            <dt>{copy.states.instructions.referenceLabel}</dt>
             {/* Selectable and monospaced: this is a number someone retypes
                 into a banking app, so digit shapes must not be ambiguous. */}
-            <dd className={styles.referenceValue}>{view.reference}</dd>
+            <dd className={styles.number}>{view.reference}</dd>
           </div>
-          <div className={styles.referenceRow}>
-            <Mono as="dt" size="2xs" className={styles.referenceKey}>
-              {copy.states.instructions.amountLabel}
-            </Mono>
-            <dd className={styles.referenceValue}>{formatPrice(view.amount, localeTag)}</dd>
+          <div>
+            <dt>{copy.states.instructions.amountLabel}</dt>
+            <dd>{formatPrice(view.amount, localeTag)}</dd>
           </div>
-          <div className={styles.referenceRow}>
-            <Mono as="dt" size="2xs" className={styles.referenceKey}>
-              {copy.states.instructions.expiresLabel}
-            </Mono>
-            <dd className={styles.referenceValue}>
+          <div>
+            <dt>{copy.states.instructions.expiresLabel}</dt>
+            <dd>
               {new Intl.DateTimeFormat(localeTag, {
                 dateStyle: "medium",
                 timeStyle: "short",
@@ -160,9 +134,7 @@ export function PaymentSlot({
       ) : null}
 
       {view.kind === "failed" ? (
-        <Mono size="2xs" className={styles.reason}>
-          {copy.states.failed.reasons[view.code]}
-        </Mono>
+        <p className={styles.reason}>{copy.states.failed.reasons[view.code]}</p>
       ) : null}
     </div>
   );

@@ -1,16 +1,27 @@
 import { notFound, redirect } from "next/navigation";
 
-import { CheckoutProgress, FlowNotice, OrderSummary } from "@/components/checkout";
-import { Body, Mono } from "@/components/typography";
-import { SectionHeader } from "@/components/layout";
+import {
+  CheckoutSteps,
+  deliveryEstimate,
+  FlowNotice,
+  OrderSummary,
+  type StepRow,
+} from "@/components/checkout";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
+import { siteConfig } from "@/config/site";
+import { formatPrice } from "@/data/commerce/format";
 import {
   CHECKOUT_STEPS,
   canEnter,
   firstIncomplete,
+  formatAddress,
+  formatPhoneDisplay,
+  normaliseAddress,
+  normaliseContact,
   progression,
   provisionalShipping,
+  tierOf,
 } from "@/domain/checkout";
 import { giftsFor } from "@/domain/gift";
 import { isLocale, localeTags, type Locale } from "@/i18n/config";
@@ -21,7 +32,12 @@ import { currentDraft } from "@/server/checkout/session";
 
 import styles from "./page.module.css";
 
-import type { CheckoutDraft, CheckoutStepId, StepState } from "@/domain/checkout";
+import type {
+  CheckoutDraft,
+  CheckoutStepId,
+  DeliverySelection,
+  MxAddress,
+} from "@/domain/checkout";
 import type { Order } from "@/domain/order";
 import type { Dictionary } from "@/i18n/types";
 import type { ReactNode } from "react";
@@ -105,11 +121,9 @@ function Notice({
   path: (to: string) => string;
 }) {
   return (
-    <Section mode="quiet">
+    <Section mode="quiet" padded={false}>
       <Container width="full">
         <FlowNotice
-          index={copy.index}
-          label={copy.label}
           title={copy.title}
           body={copy.body}
           actions={[
@@ -122,19 +136,107 @@ function Notice({
   );
 }
 
+/** Confirmation is where the checkout ends, not one more step of it. */
+const SHOWN_STEPS = CHECKOUT_STEPS.filter((id) => id !== "confirmation");
+
 /**
- * THE CHECKOUT SHELL — masthead, progression, form column, summary column.
- *
- * ASYMMETRIC BY DESIGN: 7 columns of process against 4 of account, with a
- * column of air between them. An even split would read as two equal panels;
- * this reads as a document with a margin note, which is what it is.
- *
- * DOM ORDER IS THE FORM, THEN THE SUMMARY, on every breakpoint — so the
- * visual order and the focus order never disagree. On a phone the columns
- * simply stack in that same order: the step a customer is on comes first,
- * which is also where their attention already is, and the summary follows
- * without anything being hidden or duplicated.
+ * WHAT HAS BEEN ANSWERED, as the lines its step shows once it is done. The
+ * first line is the one that identifies the answer: it is all that shows until
+ * the review opens every step whole.
  */
+function answers(
+  given: {
+    contact: Order["contact"];
+    address: MxAddress;
+    delivery: DeliverySelection | null;
+  },
+  dict: Dictionary,
+  tag: string,
+): Partial<Record<CheckoutStepId, readonly string[]>> {
+  const { contact, address, delivery } = given;
+  const words = dict.checkout.progress.answers;
+  const options = dict.checkout.steps.delivery.options;
+  const estimate = delivery ? deliveryEstimate(delivery, options) : null;
+  return {
+    contact: [contact.email, contact.name, formatPhoneDisplay(contact.phone)],
+    shipping: [
+      formatAddress(address),
+      `${words.recipient}: ${address.recipient}`,
+      ...(address.notes ? [`${words.notes}: ${address.notes}`] : []),
+    ],
+    delivery: delivery
+      ? [
+          `${options.tiers[tierOf(delivery)].title}, ${
+            delivery.price?.amount ? formatPrice(delivery.price, tag) : options.free.toLowerCase()
+          }`,
+          ...(estimate ? [estimate] : []),
+        ]
+      : [],
+  };
+}
+
+/**
+ * THE SHEET — the steps, and the order beside them.
+ *
+ * On a computer the order stands at the right and stays in view. On a phone it
+ * is a bar at the top that always shows the total and opens in place, so the
+ * amount is never below a form. Both are the same component with the same
+ * server figures; CSS shows one or the other.
+ *
+ * `data-checkout` quiets the site around it: the header gives up its
+ * navigation and the footer keeps only its legal line (see their CSS).
+ */
+function Sheet({
+  dict,
+  rows,
+  full = false,
+  summary,
+  children,
+}: {
+  dict: Dictionary;
+  rows: readonly StepRow[];
+  full?: boolean;
+  summary: Omit<Parameters<typeof OrderSummary>[0], "form" | "open" | "copy" | "giftCopy">;
+  children: ReactNode;
+}) {
+  const { checkout, offer } = dict;
+  const shared = { ...summary, copy: checkout.summary, giftCopy: offer.line };
+  return (
+    <Section mode="quiet" padded={false} aria-labelledby="checkout-title">
+      <Container width="full">
+        <div data-checkout="" className={styles.sheet}>
+          <h1 className="sr-only" id="checkout-title">
+            {checkout.title}
+          </h1>
+
+          <OrderSummary form="bar" open={full} {...shared} />
+
+          <div className={styles.flow}>
+            <CheckoutSteps rows={rows} copy={checkout.progress} full={full}>
+              {children}
+            </CheckoutSteps>
+            <p className={styles.help}>
+              {checkout.help}{" "}
+              <a href={`tel:${siteConfig.contact.phone}`}>{siteConfig.contact.phoneDisplay}</a>
+            </p>
+          </div>
+
+          {/*
+           * A plain div, not an <aside>: a complementary landmark nested
+           * inside <main> is reported as a landmark violation, and the order
+           * is not complementary content — it is the point of the page. The
+           * summary inside carries its own labelled <section>.
+           */}
+          <div className={styles.aside}>
+            <OrderSummary form="aside" {...shared} />
+          </div>
+        </div>
+      </Container>
+    </Section>
+  );
+}
+
+/** One step of an order that is still being put together: it reads the DRAFT. */
 export function CheckoutShell({
   ctx,
   step,
@@ -145,134 +247,99 @@ export function CheckoutShell({
   children: ReactNode;
 }) {
   const { dict, draft, tag, path, stepPath } = ctx;
-  const checkout = dict.checkout;
-  const steps = progression(draft, step);
-
-  /* Included, unless the customer chose to pay for the priority service. */
-  const shipping = draft.delivery?.price ?? provisionalShipping();
-  const total = {
-    amount: draft.snapshot.subtotal.amount + shipping.amount,
-    currency: "MXN" as const,
-  };
+  const given = answers(
+    {
+      contact: normaliseContact(draft.contact),
+      address: normaliseAddress(draft.address),
+      delivery: draft.delivery,
+    },
+    dict,
+    tag,
+  );
+  const rows = progression(draft, step)
+    .filter((s) => s.id !== "confirmation")
+    .map((s): StepRow => {
+      if (s.current) return { id: s.id, state: "current" };
+      if (!s.complete || !s.available) return { id: s.id, state: "upcoming" };
+      return { id: s.id, state: "done", answer: given[s.id], href: stepPath(s.id) };
+    });
 
   return (
-    <Section mode="quiet" rhythm="record" aria-labelledby="checkout-title">
-      <Container width="full">
-        {/* Record scale and no lede: a checkout's first screen belongs to the
-            step being completed, not to a masthead about the process. */}
-        <SectionHeader
-          index={checkout.index}
-          label={`${checkout.label} // ${checkout.qualifier}`}
-          title={checkout.title}
-          id="checkout-title"
-          as="h1"
-          scale="record"
-        />
-
-        <CheckoutProgress
-          steps={steps}
-          copy={checkout.progress}
-          /* Only completed steps link. `hrefFor` returning null for the rest
-             keeps that decision in one place rather than in the component. */
-          hrefFor={(id) => (id === "confirmation" ? null : stepPath(id))}
-        />
-
-        <div className={styles.layout}>
-          <div className={styles.flow}>{children}</div>
-
-          {/*
-           * A plain div, not an <aside>: a complementary landmark nested
-           * inside <main> is reported as a landmark violation, and the order
-           * is not complementary content — it is the point of the page. The
-           * summary inside carries its own labelled <section>.
-           */}
-          <div className={styles.aside}>
-            <OrderSummary
-              lines={draft.snapshot.lines}
-              subtotal={draft.snapshot.subtotal}
-              gifts={giftsFor(draft.snapshot.lines, ctx.locale)}
-              delivery={draft.delivery}
-              shipping={shipping}
-              total={total}
-              copy={checkout.summary}
-              giftCopy={dict.offer.line}
-              localeTag={tag}
-              bagHref={path(routes.cart)}
-            />
-          </div>
-        </div>
-      </Container>
-    </Section>
+    <Sheet
+      dict={dict}
+      rows={rows}
+      full={step === "review"}
+      summary={{
+        lines: draft.snapshot.lines,
+        subtotal: draft.snapshot.subtotal,
+        gifts: giftsFor(draft.snapshot.lines, ctx.locale),
+        delivery: draft.delivery,
+        /* Included, unless the customer chose to pay for the priority service. */
+        shipping: draft.delivery?.price ?? provisionalShipping(),
+        localeTag: tag,
+        bagHref: path(routes.cart),
+      }}
+    >
+      {children}
+    </Sheet>
   );
 }
 
 /**
- * THE SHELL FOR AN ORDER — the payment step.
- *
- * Same masthead, progression and summary column as `CheckoutShell`, read from
- * the ORDER instead of the draft: once review registers an order the draft is
- * spent, and what is shown and charged from here on is the order's frozen
- * snapshot. Earlier steps are complete and no longer links — the order they
- * produced cannot be edited, only paid (or abandoned for a new one from the
- * bag, which is untouched).
+ * THE PAYMENT STEP'S — the same sheet, read from the ORDER instead of the
+ * draft: once review registers an order the draft is spent, and what is shown
+ * and charged from here on is the order's frozen snapshot. Earlier steps keep
+ * their answers and are no longer links — the order they produced cannot be
+ * edited, only paid (or abandoned for a new one from the bag, which is
+ * untouched).
  */
 export function OrderShell({
   dict,
   order,
   tag,
-  path,
   children,
 }: {
   dict: Dictionary;
   order: Order;
   tag: string;
-  path: (to: string) => string;
   children: ReactNode;
 }) {
-  const checkout = dict.checkout;
-  const steps: readonly StepState[] = CHECKOUT_STEPS.map((id, i) => ({
-    id,
-    index: String(i + 1).padStart(2, "0"),
-    complete: i < CHECKOUT_STEPS.indexOf("payment"),
-    available: i <= CHECKOUT_STEPS.indexOf("payment"),
-    current: id === "payment",
-  }));
+  const given = answers(
+    { contact: order.contact, address: order.shipping, delivery: order.delivery },
+    dict,
+    tag,
+  );
+  /* Review leaves nothing behind but the order itself. */
+  const rows = SHOWN_STEPS.map((id): StepRow =>
+    id === "payment"
+      ? { id, state: "current" }
+      : {
+          id,
+          state: "done",
+          answer:
+            id === "review"
+              ? [`${dict.checkout.steps.payment.card.orderLabel} ${order.id}`]
+              : given[id],
+          href: null,
+        },
+  );
 
   return (
-    <Section mode="quiet" rhythm="record" aria-labelledby="checkout-title">
-      <Container width="full">
-        {/* Record scale and no lede: a checkout's first screen belongs to the
-            step being completed, not to a masthead about the process. */}
-        <SectionHeader
-          index={checkout.index}
-          label={`${checkout.label} // ${checkout.qualifier}`}
-          title={checkout.title}
-          id="checkout-title"
-          as="h1"
-          scale="record"
-        />
-
-        <CheckoutProgress steps={steps} copy={checkout.progress} hrefFor={() => null} />
-
-        <div className={styles.layout}>
-          <div className={styles.flow}>{children}</div>
-          <div className={styles.aside}>
-            <OrderSummary
-              lines={order.lines}
-              subtotal={order.totals.subtotal}
-              gifts={order.gifts ?? []}
-              delivery={order.delivery}
-              shipping={order.totals.shipping}
-              total={order.totals.total}
-              copy={checkout.summary}
-              giftCopy={dict.offer.line}
-              localeTag={tag}
-              bagHref={path(routes.cart)}
-            />
-          </div>
-        </div>
-      </Container>
-    </Section>
+    <Sheet
+      dict={dict}
+      rows={rows}
+      summary={{
+        lines: order.lines,
+        subtotal: order.totals.subtotal,
+        gifts: order.gifts ?? [],
+        delivery: order.delivery,
+        shipping: order.totals.shipping,
+        localeTag: tag,
+        bagHref: null,
+      }}
+    >
+      {children}
+    </Sheet>
   );
 }
 
@@ -280,17 +347,8 @@ export function OrderShell({
 export async function stepMetadata(rawLocale: string, step: CheckoutStepId) {
   if (!isLocale(rawLocale)) return {};
   const dict = await getDictionary(rawLocale);
-  const steps = dict.checkout.steps;
-  const titles: Record<CheckoutStepId, string> = {
-    contact: steps.contact.title,
-    shipping: steps.shipping.title,
-    delivery: steps.delivery.title,
-    payment: steps.payment.title,
-    review: steps.review.title,
-    confirmation: dict.checkout.confirmation.title,
-  };
   return {
-    title: `${dict.checkout.title} — ${titles[step]}`,
+    title: `${dict.checkout.title} — ${dict.checkout.progress.steps[step]}`,
     description: dict.meta.descriptions.checkout,
     /*
      * NOINDEX, and deliberately without an `alternates` block. A checkout
@@ -300,43 +358,6 @@ export async function stepMetadata(rawLocale: string, step: CheckoutStepId) {
      */
     robots: { index: false, follow: false },
   };
-}
-
-/**
- * A STEP'S OWN HEADING — index, title, note.
- *
- * Repeated on all five collecting steps, so it is one component rather than
- * five near-identical blocks. `<h2>` because the page's `<h1>` is the
- * checkout itself: a step is a section of one process, not a separate page,
- * and a document with two `<h1>`s tells a screen-reader user they have
- * arrived somewhere new when they have not.
- */
-export function StepHead({
-  index,
-  title,
-  note,
-  id,
-}: {
-  index: string;
-  title: string;
-  note: string;
-  id: string;
-}) {
-  return (
-    <>
-      <div className={styles.stepHead}>
-        <Mono size="2xs" className={styles.stepIndex}>
-          {index}
-        </Mono>
-        <h2 className={styles.stepTitle} id={id}>
-          {title}
-        </h2>
-      </div>
-      <Body tone="muted" size="sm" className={styles.stepNote}>
-        {note}
-      </Body>
-    </>
-  );
 }
 
 /**
@@ -356,4 +377,14 @@ export function messagesFor(
     out[field] = copy[code as keyof typeof copy] ?? copy.required;
   }
   return out;
+}
+
+/** Those messages as the list above a form, each with its field's name. */
+export function entriesFor(
+  errors: Record<string, string | null>,
+  labels: Record<string, string>,
+): { field: string; label: string; message: string }[] {
+  return Object.entries(errors).flatMap(([field, message]) =>
+    message ? [{ field, label: labels[field] ?? field, message }] : [],
+  );
 }

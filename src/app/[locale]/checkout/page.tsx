@@ -95,8 +95,6 @@ function Notice({
   path,
 }: {
   copy: {
-    index: string;
-    label: string;
     title: string;
     body: string;
     catalogue: string;
@@ -105,11 +103,9 @@ function Notice({
   path: (to: string) => string;
 }) {
   return (
-    <Section mode="quiet">
+    <Section mode="quiet" padded={false}>
       <Container width="full">
         <FlowNotice
-          index={copy.index}
-          label={copy.label}
           title={copy.title}
           body={copy.body}
           actions={[

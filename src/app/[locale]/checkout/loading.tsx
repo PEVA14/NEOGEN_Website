@@ -21,9 +21,7 @@ export default function Loading() {
     >
       {/* Localized text is not available here (no params in loading.tsx), so the
           status is exposed structurally and announced by aria-live. */}
-      <span className="neogen-mono text-xs tracking-(--tracking-label) text-(--ink-muted) uppercase">
-        NEOGEN
-      </span>
+      <span className="text-sm text-(--ink-muted)">NEOGEN</span>
     </div>
   );
 }

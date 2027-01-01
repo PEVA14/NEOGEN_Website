@@ -1838,11 +1838,9 @@ const en: Dictionary = {
   },
 
   cart: {
-    index: "01",
-    label: "Bag",
-    qualifier: "Order",
     title: "Bag",
-    countLabel: "Items",
+    heading: "Your bag",
+    items: { one: "{n} item", many: "{n} items" },
     empty: "Your bag is empty.",
     emptyNote:
       "Purchasing is not enabled yet. The catalogue can be browsed in full; ordering opens once regulatory review is complete.",
@@ -1851,17 +1849,14 @@ const en: Dictionary = {
     emptyNoteEnabled: "Add compounds from the catalogue to see them here.",
     browse: "View catalog",
     summary: {
-      title: "Order summary",
-      subtotal: "Subtotal",
+      title: "Summary",
       shipping: "Shipping",
-      taxes: "Taxes",
       total: "Total",
-      note: "Shipping and IVA included.",
     },
     checkout: "Continue to payment",
     /* Shown while the server reprices the bag and opens the checkout draft. */
     checkoutBusy: "Preparing your order…",
-    checkoutPending: "Purchasing not enabled — pending regulatory review",
+    checkoutPending: "Purchasing opens once the regulatory review is complete.",
   },
 
   /**
@@ -2031,71 +2026,57 @@ const en: Dictionary = {
   },
 
   checkout: {
-    index: "01",
-    label: "Purchase",
-    qualifier: "Process",
-    title: "Purchase",
-    lede: "Contact, shipping and delivery; you review the order and pay last.",
+    title: "Checkout",
+    help: "Need help? Call us:",
+    saving: "Saving…",
+    optional: "optional",
 
     progress: {
-      label: "Checkout progress",
-      stepOf: "step {n} of {total}",
+      label: "Checkout steps",
+      stepOf: "Step {n} of {total}",
       completed: "completed",
-      current: "current step",
+      edit: "Edit",
       steps: {
         contact: "Contact",
-        shipping: "Shipping",
+        shipping: "Address",
         delivery: "Delivery",
-        payment: "Payment",
         review: "Review",
+        payment: "Payment",
         confirmation: "Confirmation",
       },
+      answers: { recipient: "Recipient", notes: "Instructions" },
     },
 
     steps: {
       contact: {
-        index: "01",
-        title: "Contact",
-        note: "The minimum needed to send your receipt and to let delivery reach you.",
-        guestNote: "No account required.",
+        note: "To send your receipt and arrange delivery. You do not need an account.",
         email: "Email",
-        emailHint: "Where the order receipt is sent.",
+        emailHint: "Your order receipt is sent here.",
         name: "Full name",
-        nameHint: "As it appears on your identification.",
         phone: "Phone",
-        phoneHint: "10 digits. Delivery may need to call you.",
-        submit: "Continue to shipping",
+        phoneHint: "10 digits. The carrier may need to call you.",
+        submit: "Continue to address",
       },
 
       shipping: {
-        index: "02",
-        title: "Shipping",
-        note: "Delivery address within Mexico.",
+        note: "We deliver anywhere in Mexico.",
         recipient: "Recipient",
-        recipientHint: "May differ from the person buying.",
+        recipientHint: "It can be someone else.",
         street: "Street",
         numeroExterior: "Exterior no.",
         numeroInterior: "Interior no.",
-        numeroInteriorHint: "Optional.",
-        colonia: "Colonia",
         postalCode: "Postal code",
-        postalCodeHint: "Five digits.",
+        colonia: "Neighbourhood (colonia)",
         city: "City or municipality",
         state: "State",
         statePlaceholder: "Select a state",
-        postalNote:
-          "We do not autocomplete the colonia: we would rather you typed it than guess it from an unverified source.",
         country: "Country",
-        countryLocked: "Mexico — the only destination available.",
         notes: "Delivery instructions",
-        notesHint: "Optional. Landmarks, hours, gate.",
+        notesHint: "Landmarks, hours, gate.",
         submit: "Continue to delivery",
-        back: "Back to contact",
       },
 
       delivery: {
-        index: "03",
-        title: "Delivery",
         note: "Shipping is included in your order.",
         options: {
           legend: "Delivery service",
@@ -2106,53 +2087,44 @@ const en: Dictionary = {
               detail: "The fastest service for your address. You pay only the difference.",
             },
           },
-          estimate: "Estimate",
           estimateDays: { one: "{n} business day", many: "{n} business days" },
           carrierDays: {
-            one: "{n} day (carrier's estimate)",
-            many: "{n} days (carrier's estimate)",
+            one: "{n} day, carrier's estimate",
+            many: "{n} days, carrier's estimate",
           },
-          cost: "Cost",
           free: "Included",
-          handlingPending:
-            "Special handling (cold chain) has not been determined and is not applied yet.",
+          handlingPending: "Shipments do not include cold chain at the moment.",
           none: "No service is available for this address.",
           /* Real carrier rates (D1, Skydropx). */
           quoted: {
-            note: "Shipping is included. If you need it sooner, choose priority.",
+            errorTitle: "We could not work out your shipping",
             errors: {
               invalid_address:
-                "We could not quote shipping for this address. Check the postal code, neighbourhood and city.",
+                "We did not recognise this address. Check the postal code, neighbourhood and city.",
               no_coverage: "No carrier serves this address at the moment.",
-              timeout: "The quote took too long. Please try again in a moment.",
+              timeout: "Checking took too long. Please try again in a moment.",
               provider_error: "We could not check shipping right now. Please try again.",
-              rate_limited: "You asked for many quotes in a row. Wait a few minutes and try again.",
+              rate_limited: "You checked many times in a row. Wait a few minutes and try again.",
             },
-            retry: "Quote again",
+            retry: "Check again",
             editAddress: "Correct the address",
-            unavailable:
-              "The shipping service you had chosen is no longer available. Choose another option.",
+            unavailableTitle: "Choose your shipping again",
+            unavailable: "The service you had chosen is no longer available.",
             loading: {
               title: "Preparing your shipping…",
               note: "We are checking delivery times for your address.",
             },
-            shipTo: "Ship to",
-            changeAddress: "Change address",
           },
         },
         submit: "Continue to review",
-        back: "Back to shipping",
       },
 
       review: {
-        index: "04",
-        title: "Review",
-        note: "Confirm this is exactly what you are ordering. Continuing registers the order at these amounts and takes you to payment.",
+        note: "Check your details and what you are ordering. Continuing registers your order at these amounts and takes you to payment.",
         submit: "Continue to payment",
-        back: "Back to delivery",
+        busy: "Registering your order…",
         acknowledgements: {
           title: "Declarations",
-          requiredNote: "Marked declarations are required.",
           read: "Read {title}",
           newTab: "(opens in a new tab)",
           declarations: {
@@ -2163,90 +2135,81 @@ const en: Dictionary = {
         },
         blocked: {
           title: "A step is missing",
+          notNow: "We cannot register your order yet",
           empty: "There are no items in the order.",
           contact_incomplete: "Contact details are incomplete.",
           shipping_incomplete: "The shipping address is incomplete.",
           delivery_missing: "A delivery service has not been chosen.",
-          delivery_unquotable: "The order cannot be totalled: the delivery service is missing.",
-          acknowledgements_missing: "Required declarations are missing.",
+          delivery_unquotable: "The delivery service is missing, so there is no total yet.",
+          acknowledgements_missing: "Tick the declarations to continue.",
           already_placed: "This order has already been registered.",
-          payment_unavailable:
-            "Payment is not available right now, so the order cannot be registered yet.",
+          payment_unavailable: "Payment is not available right now. Your details are still saved.",
           rate_limited:
             "Too many orders were placed from this connection in a short time. Wait a few minutes and try again.",
           action: "Go to step",
         },
         /* The priority rate expired and was re-quoted. */
+        shippingRepricedTitle: "The shipping cost changed",
         shippingRepriced:
-          "The shipping cost changed since you chose it (the rate was re-quoted). Check the total before continuing.",
+          "The rate you chose expired and was checked again. Look at the total before continuing.",
       },
 
       payment: {
-        index: "05",
-        title: "Payment",
-        note: "Enter your card details in Mercado Pago's secure fields, inside this page. NEOGEN never receives or stores the card number.",
+        note: "Enter your card details in Mercado Pago's secure fields. NEOGEN never receives or stores the number.",
+        frozen:
+          "This order is registered and can no longer be changed. To change something, start a new one from your bag.",
         slot: {
-          stateLabel: "Payment state",
-          badges: {
-            no_provider: "No processor",
-            embedded: "Card",
-            redirect: "Redirect",
-            instructions: "Transfer",
-            processing: "Processing",
-            failed: "Declined",
-            approved: "Approved",
-          },
           states: {
             no_provider: {
               title: "Payment is not available right now",
-              body: "There is no active payment processor, so nothing can be charged. Your order stays registered and unpaid.",
-              contactLabel: "Available channel",
+              body: "Nothing can be charged at the moment. Your order stays registered and unpaid.",
+              contactLabel: "For any question, call us:",
             },
             embedded: {
               title: "Credit or debit card",
-              body: "The fields below belong to Mercado Pago. The charge is exactly your order total.",
+              body: "The charge is exactly your order total.",
               mountLabel: "Mercado Pago secure fields",
             },
             redirect: {
-              title: "Continue with the processor",
-              body: "We will take you to the processor's site to complete payment and you will return here afterwards.",
-              action: "Go to the processor",
+              title: "Continue on the payment site",
+              body: "We will take you to the payment site and you will return here afterwards.",
+              action: "Go to the payment site",
             },
             instructions: {
               title: "Bank transfer",
-              body: "Make the transfer using the reference below. The order waits until the processor confirms receipt.",
+              body: "Make the transfer with this reference. Your order waits until it is confirmed as received.",
               referenceLabel: "Reference",
               amountLabel: "Amount",
               expiresLabel: "Valid until",
             },
             processing: {
               title: "Payment in progress",
-              body: "The processor is resolving the transaction. Nothing further is needed.",
+              body: "We are waiting for the answer. Nothing further is needed.",
             },
             failed: {
               title: "Payment did not complete",
               body: "Nothing was charged. You can try again.",
-              action: "Try again",
               reasons: {
-                unavailable: "No payment processor is configured.",
-                invalid_state: "The order is not in a state that can be paid.",
-                declined: "The processor declined the transaction.",
-                provider_error: "Temporary processor failure. You can retry.",
+                unavailable: "Payment is not available right now.",
+                invalid_state: "This order no longer accepts a payment.",
+                declined: "The payment was declined.",
+                provider_error: "There was a temporary failure. You can try again.",
               },
             },
             approved: {
               title: "Payment approved",
-              body: "The processor confirmed the payment.",
+              body: "Your payment is confirmed.",
             },
           },
         },
         card: {
           amountLabel: "Total to pay",
           orderLabel: "Order",
-          provider: "Payment processed by Mercado Pago",
+          provider: "Payment processed by Mercado Pago.",
           loading: "Loading Mercado Pago's secure fields…",
-          loadError: "The payment fields could not load. Check your connection and reload them.",
-          reload: "Reload",
+          loadErrorTitle: "The payment fields did not load",
+          loadError: "Nothing was charged. Check your connection and load them again.",
+          reload: "Load again",
           submitting: "Processing the payment. Do not close this page…",
           testMode:
             "Test mode: Mercado Pago is in its test environment and no real charge is made. Use Mercado Pago's test cards.",
@@ -2263,8 +2226,8 @@ const en: Dictionary = {
           },
         },
         retry: {
-          title: "The previous attempt did not complete",
-          note: "Your order is still registered and your bag is unchanged. You can try again with the same card or another one.",
+          title: "Payment did not complete",
+          note: "Your order is still registered and your bag is unchanged.",
         },
         declines: {
           insufficient_funds: "The card has insufficient funds. Try another card.",
@@ -2272,8 +2235,7 @@ const en: Dictionary = {
           call_for_authorize:
             "Your bank needs to authorise this payment. Contact them and try again, or use another card.",
           card_disabled: "The card is disabled. Use another card or contact your bank.",
-          high_risk:
-            "The payment was declined by the processor's security review. Try another card.",
+          high_risk: "The payment was declined by a security review. Try another card.",
           issuer_rejected:
             "The issuing bank declined the payment. Try another card or contact your bank.",
           amount_limit: "The amount exceeds the card's limit. Try another card.",
@@ -2288,36 +2250,32 @@ const en: Dictionary = {
             "One of the presentations in your order no longer has enough stock. Nothing was charged.",
           generic: "The payment was declined. Try again or use another card.",
         },
-        back: "Edit the bag",
+        back: "Go to my bag",
       },
     },
 
     summary: {
-      title: "Order summary",
-      itemsLabel: "Items",
-      linesLabel: "Order items",
-      quantity: "×",
+      title: "Your order",
+      items: { one: "{n} item", many: "{n} items" },
       subtotal: "Subtotal",
       shipping: "Shipping",
       shippingFree: "Included",
       total: "Total",
-      totalPending: "To be confirmed",
-      estimate: "Delivery estimate",
+      estimate: "Estimated delivery",
       estimateDays: { one: "{n} business day", many: "{n} business days" },
-      carrierDays: { one: "{n} day (carrier's estimate)", many: "{n} days (carrier's estimate)" },
+      carrierDays: { one: "{n} day", many: "{n} days" },
       note: "Prices in MXN, IVA included.",
       editBag: "Edit the bag",
     },
 
     adjustments: {
       title: "Changes to your order",
-      note: "These changes are already reflected in the amounts above.",
+      note: "The total already includes these changes.",
       removedUnknown: "An item that is no longer in the catalogue was removed ({id}).",
       removedUnpriced: "{name} was removed: it has no confirmed price.",
       removedUnavailable: "{name} was removed: it is not available.",
-      repriced: "{name} changed price: {was} → {now}.",
+      repriced: "{name} changed price: it was {was}, it is now {now}.",
       quantityClamped: "{name}: the quantity was adjusted from {from} to {to}.",
-      acknowledge: "Understood",
     },
 
     errors: {
@@ -2332,16 +2290,12 @@ const en: Dictionary = {
     },
 
     unavailable: {
-      index: "—",
-      label: "Purchase // Not enabled",
       title: "Purchasing is not enabled yet",
       body: "The catalogue can be browsed in full. Orders will be activated once regulatory review is complete.",
       catalogue: "View catalogue",
       bag: "View the bag",
     },
     expired: {
-      index: "—",
-      label: "Purchase // No order",
       title: "There is no order in progress",
       body: "Your bag is empty, or the checkout session ended. You can return to the catalogue and start again.",
       catalogue: "View catalogue",
@@ -2349,14 +2303,10 @@ const en: Dictionary = {
     },
 
     confirmation: {
-      index: "06",
-      label: "Confirmation",
-      qualifier: "Order",
       title: "Order registered",
-      referenceLabel: "Reference",
-      placedLabel: "Registered",
-      stateLabel: "Payment state",
-      statusLabel: "Order status",
+      referenceLabel: "Order number",
+      referenceNote: "Keep it. With this number and your email you can track your order.",
+      placedLabel: "Registered on {date}",
       states: {
         created: {
           badge: "Awaiting payment",
@@ -2366,17 +2316,17 @@ const en: Dictionary = {
         pending_payment: {
           badge: "Awaiting",
           title: "Payment still needs to be completed",
-          body: "The processor is waiting for an action to complete the payment. The order stays registered until it confirms.",
+          body: "Mercado Pago is waiting for an action to complete the payment. Your order stays registered in the meantime.",
         },
         payment_processing: {
           badge: "Processing",
           title: "We are confirming your payment",
-          body: "The processor is resolving the transaction. This page updates itself; do not pay again.",
+          body: "Mercado Pago is resolving the transaction. This page updates itself; do not pay again.",
         },
         paid: {
           badge: "Paid",
-          title: "Payment confirmed",
-          body: "The processor confirmed payment for this order.",
+          title: "Thank you. Your payment is confirmed.",
+          body: "Your order is queued for preparation.",
         },
         payment_failed: {
           badge: "Declined",
@@ -2399,44 +2349,26 @@ const en: Dictionary = {
           body: "The cardholder disputed the charge with their bank. The order stays under review until the dispute is resolved.",
         },
       },
-      statuses: {
-        unfulfilled: "Registered",
-        queued: "Confirmed",
-        preparing: "Being prepared",
-        ready_to_ship: "Ready to ship",
-        fulfilled: "Shipped",
-        on_hold: "Under review",
-        cancelled: "Cancelled",
-      },
       nextSteps: {
         title: "What happens next",
-        body: "Keep the reference: it is how your order is identified. For any question, NEOGEN's direct channel is its phone line.",
-        contactLabel: "Receipt registered to",
+        prepare: "We prepare your order.",
+        ship: "When it leaves, you will see the carrier and tracking number on your order's page.",
+        arrive: "Estimated delivery: {estimate}.",
       },
-      items: { title: "Items", quantity: "×" },
-      contact: { title: "Contact", email: "Email", phone: "Phone" },
-      shipping: { title: "Shipping", estimate: "Estimate" },
-      totals: {
-        subtotal: "Subtotal",
-        shipping: "Shipping",
-        free: "Included",
-        total: "Total",
-        shippingUpgrade: "You paid only the difference for priority shipping.",
-      },
-      estimateDays: { one: "{n} business day", many: "{n} business days" },
-      carrierDays: { one: "{n} day (carrier's estimate)", many: "{n} days (carrier's estimate)" },
-      acknowledgedLabel: "Declarations accepted",
+      order: "What you ordered",
+      contact: "Contact",
+      shipping: "Delivery address",
+      shippingUpgrade: "You paid only the difference for priority shipping.",
+      acknowledgedLabel: "What you declared",
+      acknowledgedOn: "Accepted on {date}",
       actions: {
-        catalogue: "Keep exploring",
-        research: "NEOGEN Research",
+        catalogue: "See more products",
         pay: "Complete the payment",
         retry: "Try the payment again",
       },
       watching: "Updating the payment state…",
       watchStopped: "The payment is still processing. Reload the page later to see its state.",
       notFound: {
-        index: "—",
-        label: "Confirmation // Not found",
         title: "We could not find that order",
         body: "The reference does not match an order from this browser. If you have it written down, keep it and get in touch by phone.",
         catalogue: "View catalogue",
@@ -2446,19 +2378,14 @@ const en: Dictionary = {
 
     /* --- order status: following an order after checkout ----------- */
     status: {
-      index: "07",
-      label: "Order",
-      qualifier: "Status",
       title: "Order status",
-      referenceLabel: "Reference",
-      placedLabel: "Placed",
       headline: {
         unpaid: "Your order is waiting for payment",
         confirmed: "Order confirmed",
         preparing: "We are preparing your order",
         ready: "Your order is ready to leave",
         in_transit: "Your order is on its way",
-        exception: "The carrier reported an issue",
+        exception: "There is a problem with the delivery",
         delivered: "Your order was delivered",
         returned: "The parcel came back to NEOGEN",
         review: "Your order is under review",
@@ -2468,21 +2395,18 @@ const en: Dictionary = {
       },
       body: {
         unpaid: "Nothing has been charged yet. The order moves forward once payment is confirmed.",
-        confirmed:
-          "The payment processor confirmed your payment. The order is queued for preparation.",
+        confirmed: "Your payment is confirmed. The order is queued for preparation.",
         preparing: "Your order is being prepared for shipping.",
         ready: "Your order is packed and waiting for the carrier.",
         in_transit: "The carrier has your order.",
-        exception:
-          "The carrier reported a delivery problem. For any question, call NEOGEN's phone line.",
+        exception: "The carrier reported a problem. For any question, call us.",
         delivered: "The carrier reports your order as delivered.",
-        returned: "The parcel came back to NEOGEN. For any question, call NEOGEN's phone line.",
-        review:
-          "Your order is under review before it continues. For any question, call NEOGEN's phone line.",
+        returned: "The parcel came back to NEOGEN. For any question, call us.",
+        review: "We are reviewing it before it continues. For any question, call us.",
         disputed:
           "The cardholder disputed the charge with their bank. The order is paused until the dispute is resolved.",
         cancelled: "This order was cancelled and will not ship.",
-        refunded: "The payment processor confirmed the refund for this order.",
+        refunded: "The refund for this order is confirmed.",
       },
       steps: {
         label: "Order progress",
@@ -2491,85 +2415,43 @@ const en: Dictionary = {
         shipped: "On its way",
         delivered: "Delivered",
         done: "Done",
-        current: "Current step",
+        current: "Now",
         upcoming: "Upcoming",
       },
       refund: {
-        open: "The refund is recorded and not yet confirmed by the payment processor.",
-        confirmed: "The payment processor confirmed a refund of {amount}.",
+        open: "The refund is recorded and not yet confirmed.",
+        confirmed: "A refund of {amount} was confirmed.",
       },
       tracking: {
-        title: "Shipment",
+        title: "Tracking",
         carrier: "Carrier",
         number: "Tracking number",
-        link: "Track on the carrier's site",
-        none: "Tracking details will appear here once they exist.",
+        link: "Track with the carrier",
+        newTab: "(opens in a new tab)",
+        none: "The carrier and tracking number will appear here when your order leaves.",
       },
       /* What a carrier exception means for the customer (D1). */
       exceptionDetail: {
         delivery_attempt:
-          "The carrier tried to deliver your order and could not. Check the carrier's tracking or call NEOGEN's phone line to arrange delivery.",
+          "The carrier tried to deliver your order and could not. Check the tracking or call us to arrange delivery.",
         at_branch:
-          "Your order is at a carrier branch, waiting for you to collect it. Check the carrier's tracking for the details.",
-        returning:
-          "Your order is on its way back to NEOGEN. Call NEOGEN's phone line to sort it out.",
-        carrier:
-          "The carrier reported an issue with your shipment. Check the tracking or call NEOGEN's phone line.",
+          "Your order is at a carrier branch, waiting for you to collect it. Check the tracking for the details.",
+        returning: "Your order is on its way back to NEOGEN. Call us to sort it out.",
+        carrier: "The carrier reported an issue with your shipment. Check the tracking or call us.",
       },
       destination: "Destination",
-      items: "Items",
+      items: "What you ordered",
       total: "Total",
       payment: "Payment",
-      help: "For any question about your order, NEOGEN's direct channel is its phone line:",
+      help: "Any question about your order? Call us:",
       pay: "Complete payment",
       notFound: {
-        index: "—",
-        label: "Order // Not found",
         title: "We could not find that order",
         body: "The reference does not match an order from this browser, or the link is no longer valid. If you have the reference in writing, keep it and contact us by phone.",
         catalogue: "Browse the catalogue",
         track: "Track an order",
       },
       follow: "Follow my order",
-    },
-
-    review: {
-      items: {
-        title: "Items",
-        product: "Compound",
-        presentation: "Presentation",
-        quantity: "Qty",
-        unit: "Unit",
-        total: "Amount",
-      },
-      contact: { title: "Contact", email: "Email", name: "Name", phone: "Phone" },
-      shipping: {
-        title: "Shipping",
-        recipient: "Recipient",
-        address: "Address",
-        notes: "Instructions",
-      },
-      delivery: {
-        title: "Delivery",
-        method: "Service",
-        estimate: "Estimate",
-        cost: "Cost",
-        free: "Included",
-        pending: "To be confirmed",
-        upgrade: "you pay only the difference",
-      },
-      tiers: { standard: "Standard shipping", priority: "Priority shipping" },
-      totals: {
-        subtotal: "Subtotal",
-        shipping: "Shipping",
-        total: "Total",
-        pending: "To be confirmed",
-        note: "Prices in MXN, IVA included.",
-      },
-      edit: "Edit",
-      estimateDays: { one: "{n} business day", many: "{n} business days" },
-      carrierDays: { one: "{n} day (carrier's estimate)", many: "{n} days (carrier's estimate)" },
-      snapshotLabel: "Prices retrieved",
     },
   },
 
@@ -2580,21 +2462,23 @@ const en: Dictionary = {
    * 2026-12-30). Both are facts, not offers with a condition.
    */
   bagUi: {
-    presentation: "Presentation",
-    quantity: "Quantity",
-    unitPrice: "Unit price",
-    lineTotal: "Amount",
+    each: "each",
     remove: "Remove",
+    removed: "You removed {name}.",
+    undo: "Undo",
+    giftRow: "Free bacteriostatic water",
+    giftCount: "{n} free",
     decrease: "Decrease quantity",
     increase: "Increase quantity",
     shippingFree: "Included",
-    totalsNote: "Prices in MXN, IVA included. Shipping anywhere in Mexico is on us.",
+    totalsNote: "Prices in MXN, IVA included.",
   },
 
   /** Commerce controls on a product page. */
   commerceUi: {
     add: "Add to bag",
     added: "Added",
+    confirmation: { title: "Added to your bag", view: "View bag", close: "Close" },
     soldOut: "Sold out",
     unavailable: "Purchasing opens once the regulatory review is complete.",
     decrease: "Decrease quantity",
@@ -3013,8 +2897,6 @@ const en: Dictionary = {
   },
 
   track: {
-    index: "08",
-    label: "Order // Tracking",
     title: "Track my order",
     intro:
       "Enter your order number and the email you placed it with. You will see which step it is at and, once it ships, its carrier and tracking number.",

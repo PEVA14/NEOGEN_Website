@@ -2,16 +2,15 @@ import {
   ErrorSummary,
   Field,
   SelectField,
-  StepActions,
+  StepForm,
+  SubmitButton,
   TextareaField,
   errorsFor,
 } from "@/components/checkout";
-import { Mono } from "@/components/typography";
-import { routes } from "@/config/routes";
 import { MX_STATES, validateAddress } from "@/domain/checkout";
 import { submitShipping } from "@/server/checkout/actions";
 
-import { CheckoutShell, StepHead, loadStep, messagesFor, stepMetadata } from "../shared";
+import { CheckoutShell, entriesFor, loadStep, messagesFor, stepMetadata } from "../shared";
 import styles from "../page.module.css";
 
 import type { Metadata } from "next";
@@ -41,7 +40,7 @@ export async function generateMetadata({
 }
 
 /**
- * 02 SHIPPING — a Mexican address, in the shape Mexican addresses take.
+ * ADDRESS — a Mexican address, in the shape Mexican addresses take.
  *
  * WHY THIS IS NOT A GENERIC ADDRESS FORM. `numero exterior` is a separate
  * field because it is separate on every Mexican label, form and courier
@@ -55,14 +54,18 @@ export async function generateMetadata({
  * "Jalisco" and "JALISCO" arriving as three values would make every
  * downstream question harder than it needs to be.
  *
- * NO POSTAL-CODE LOOKUP, and the form says so. Filling colonia, municipio and
+ * NO POSTAL-CODE LOOKUP. Filling colonia, municipio and
  * state from the CP via SEPOMEX is the right thing to do — later, against a
  * verified source. Guessing them from an unverified one would put a wrong
  * address on a package with more confidence than a typed one.
  *
- * COUNTRY IS LOCKED and rendered as a statement rather than a disabled
+ * COUNTRY IS A STATEMENT ("Entregamos en todo México") rather than a disabled
  * select. There is one destination; offering a control that cannot change
  * anything is worse than saying so in a sentence.
+ *
+ * WHO RECEIVES IT starts as who is buying, which is nearly always right and is
+ * there to be changed. Only before the first answer: once the step has been
+ * sent, what the customer left is what they see.
  */
 export default async function ShippingStep({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -70,7 +73,7 @@ export default async function ShippingStep({ params }: { params: Promise<{ local
   if (load.kind === "notice") return load.node;
 
   const { ctx } = load;
-  const { dict, draft, path } = ctx;
+  const { dict, draft } = ctx;
   const copy = dict.checkout.steps.shipping;
 
   const issues = validateAddress(draft.address);
@@ -92,132 +95,117 @@ export default async function ShippingStep({ params }: { params: Promise<{ local
     country: copy.country,
   };
 
+  const { address } = draft;
+  const attempted = draft.attempted.shipping === true;
+  const optional = dict.checkout.optional;
+
   return (
     <CheckoutShell ctx={ctx} step="shipping">
-      <form action={submitShipping} className={styles.step} noValidate>
+      <p className={styles.note}>{copy.note}</p>
+      <StepForm
+        action={submitShipping}
+        step="shipping"
+        messages={dict.checkout.errors}
+        className={styles.step}
+      >
         <input type="hidden" name="locale" value={ctx.locale} />
 
-        <StepHead index={copy.index} title={copy.title} note={copy.note} id="step-shipping" />
-
-        <ErrorSummary
-          title={dict.checkout.errors.title}
-          entries={Object.entries(errors)
-            .filter(([, message]) => Boolean(message))
-            .map(([field, message]) => ({
-              field,
-              label: labels[field] ?? field,
-              message: message as string,
-            }))}
-        />
+        <ErrorSummary title={dict.checkout.errors.title} entries={entriesFor(errors, labels)} />
 
         <div className={styles.fields}>
           <Field
             name="recipient"
-            autoComplete="name"
+            autoComplete="shipping name"
+            autoCapitalize="words"
             maxLength={120}
             copy={{ label: copy.recipient, hint: copy.recipientHint }}
             error={errors.recipient}
-            defaultValue={draft.address.recipient}
+            defaultValue={address.recipient || (attempted ? "" : draft.contact.name)}
             required
           />
 
-          {/* Street across eight, exterior and interior numbers beside it —
-              the geometry the address itself has. */}
+          {/* The geometry the address itself has on a label: the street, then
+              its numbers and postal code together, then the colonia. */}
           <Field
             name="street"
-            autoComplete="address-line1"
+            autoComplete="shipping address-line1"
             maxLength={160}
             copy={{ label: copy.street }}
             error={errors.street}
-            defaultValue={draft.address.street}
+            defaultValue={address.street}
             required
-            span="half"
           />
           <Field
             name="numeroExterior"
             maxLength={20}
             copy={{ label: copy.numeroExterior }}
             error={errors.numeroExterior}
-            defaultValue={draft.address.numeroExterior}
+            defaultValue={address.numeroExterior}
             required
             span="third"
           />
           <Field
             name="numeroInterior"
             maxLength={20}
-            copy={{ label: copy.numeroInterior, hint: copy.numeroInteriorHint }}
+            copy={{ label: copy.numeroInterior, optional }}
             error={errors.numeroInterior}
-            defaultValue={draft.address.numeroInterior ?? ""}
-            span="quarter"
-          />
-
-          <Field
-            name="colonia"
-            autoComplete="address-level3"
-            maxLength={120}
-            copy={{ label: copy.colonia }}
-            error={errors.colonia}
-            defaultValue={draft.address.colonia}
-            required
-            span="half"
+            defaultValue={address.numeroInterior ?? ""}
+            span="third"
           />
           <Field
             name="postalCode"
             inputMode="numeric"
-            autoComplete="postal-code"
+            autoComplete="shipping postal-code"
             maxLength={10}
-            copy={{ label: copy.postalCode, hint: copy.postalCodeHint }}
+            copy={{ label: copy.postalCode }}
             error={errors.postalCode}
-            defaultValue={draft.address.postalCode}
+            defaultValue={address.postalCode}
             required
-            span="half"
+            span="third"
+          />
+          <Field
+            name="colonia"
+            autoComplete="shipping address-level3"
+            maxLength={120}
+            copy={{ label: copy.colonia }}
+            error={errors.colonia}
+            defaultValue={address.colonia}
+            required
           />
 
           <Field
             name="city"
-            autoComplete="address-level2"
+            autoComplete="shipping address-level2"
             maxLength={120}
             copy={{ label: copy.city }}
             error={errors.city}
-            defaultValue={draft.address.city}
+            defaultValue={address.city}
             required
             span="half"
           />
           <SelectField
             name="state"
-            autoComplete="address-level1"
+            autoComplete="shipping address-level1"
             copy={{ label: copy.state }}
             error={errors.state}
-            defaultValue={draft.address.state}
+            defaultValue={address.state}
             required
             span="half"
             placeholder={copy.statePlaceholder}
             options={MX_STATES.map((state) => ({ value: state.code, label: state.name }))}
           />
 
-          <Mono size="2xs" className={styles.postalNote}>
-            {copy.postalNote}
-          </Mono>
-
           <TextareaField
             name="notes"
             maxLength={400}
-            copy={{ label: copy.notes, hint: copy.notesHint }}
+            copy={{ label: copy.notes, hint: copy.notesHint, optional }}
             error={errors.notes}
-            defaultValue={draft.address.notes ?? ""}
+            defaultValue={address.notes ?? ""}
           />
-
-          {/* A statement, not a disabled control. There is one destination. */}
-          <Mono size="2xs" className={styles.locked}>
-            {copy.country} — {copy.countryLocked}
-          </Mono>
         </div>
 
-        <StepActions
-          submit={copy.submit}
-          back={{ href: path(routes.checkoutStep("contact")), label: copy.back }}
-        />
-      </form>
+        <SubmitButton busy={dict.checkout.saving}>{copy.submit}</SubmitButton>
+      </StepForm>
     </CheckoutShell>
   );
 }

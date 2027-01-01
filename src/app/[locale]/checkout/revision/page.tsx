@@ -2,24 +2,16 @@ import {
   Acknowledgements,
   AdjustmentNotice,
   BlockNotice,
-  ReviewPanel,
-  StepActions,
+  SubmitButton,
 } from "@/components/checkout";
 import { acknowledgementItems } from "@/components/checkout/acknowledgementItems";
 import { routes } from "@/config/routes";
 import { publicAcknowledgements } from "@/domain/acknowledgements";
-import {
-  formatAddress,
-  normaliseAddress,
-  normaliseContact,
-  placementBlock,
-} from "@/domain/checkout";
-import { giftsFor } from "@/domain/gift";
-import { quote } from "@/domain/order";
+import { placementBlock } from "@/domain/checkout";
 import { paymentAvailable } from "@/payments";
 import { placeOrder } from "@/server/checkout/actions";
 
-import { CheckoutShell, StepHead, loadStep, stepMetadata } from "../shared";
+import { CheckoutShell, loadStep, stepMetadata } from "../shared";
 import styles from "../page.module.css";
 
 import type { Metadata } from "next";
@@ -49,16 +41,17 @@ export async function generateMetadata({
 }
 
 /**
- * 05 REVIEW — the screen that answers "is this exactly what I'm ordering?"
+ * REVIEW — the screen that answers "is this exactly what I'm ordering?"
  *
  * Everything that would compete with that question is absent: no upsell, no
  * newsletter, no shipping protection, no last-minute cross-sell. This is the
  * screen before a commitment and its job is certainty, not conversion.
  *
- * THE NUMBERS ARE THE SERVER'S SNAPSHOT — the same object `createOrder`
+ * NOTHING IS REPEATED TO BE REVIEWED. The steps above open to show every
+ * answer whole, each with its way back, and the order beside them is open too.
+ * Its numbers are the server's snapshot — the same object `createOrder`
  * freezes — so there is no transformation between what is reviewed and what
- * is recorded. Its timestamp is printed, because a price someone is asked to
- * approve should say when it was quoted.
+ * is recorded.
  *
  * THE PLACE BUTTON IS DISABLED ONLY WITH AN EXPLANATION. `placementBlock`
  * returns a code, the block notice names it and links to the step that fixes
@@ -88,15 +81,9 @@ export default async function ReviewStep({
   const { ctx } = load;
   const { dict, draft, tag, path } = ctx;
   const copy = dict.checkout.steps.review;
-  const reviewCopy = dict.checkout.review;
-
-  const contact = normaliseContact(draft.contact);
-  const address = normaliseAddress(draft.address);
-  const totals = quote(draft.snapshot.lines, draft.delivery);
 
   /* `canEnter` guarantees a delivery selection exists by this point. */
-  const delivery = draft.delivery;
-  if (!delivery) return null;
+  if (!draft.delivery) return null;
 
   const block = placementBlock(draft);
   /*
@@ -111,6 +98,16 @@ export default async function ReviewStep({
    */
   const payable = paymentAvailable();
 
+  /* The step that clears the block; an unticked declaration is on this one. */
+  const fix =
+    block === "contact_incomplete"
+      ? "contact"
+      : block === "shipping_incomplete"
+        ? "shipping"
+        : block === "delivery_missing" || block === "delivery_unquotable"
+          ? "delivery"
+          : null;
+
   const acknowledgements = acknowledgementItems(publicAcknowledgements(), dict, ctx.locale);
 
   return (
@@ -123,10 +120,9 @@ export default async function ReviewStep({
        * that stops an accidental submit with no JavaScript at all. The server
        * still refuses the order either way.
        */}
+      <p className={styles.note}>{copy.note}</p>
       <form action={placeOrder} className={styles.step}>
         <input type="hidden" name="locale" value={ctx.locale} />
-
-        <StepHead index={copy.index} title={copy.title} note={copy.note} id="step-review" />
 
         {/* What the server changed since the bag — dropped lines, moved
             prices, clamped quantities. Never silent. */}
@@ -143,55 +139,24 @@ export default async function ReviewStep({
             action={
               block === "empty"
                 ? { href: path(routes.cart), label: dict.checkout.summary.editBag }
-                : {
-                    href: path(
-                      routes.checkoutStep(
-                        block === "contact_incomplete"
-                          ? "contact"
-                          : block === "shipping_incomplete"
-                            ? "shipping"
-                            : block === "delivery_missing" || block === "delivery_unquotable"
-                              ? "delivery"
-                              : "review",
-                      ),
-                    ),
-                    label: copy.blocked.action,
-                  }
+                : fix
+                  ? { href: path(routes.checkoutStep(fix)), label: copy.blocked.action }
+                  : undefined
             }
           />
         ) : null}
 
         {!block && !payable ? (
-          <BlockNotice title={copy.blocked.title} body={copy.blocked.payment_unavailable} />
+          <BlockNotice title={copy.blocked.notNow} body={copy.blocked.payment_unavailable} />
         ) : null}
 
         {draft.deliveryNotice === "repriced" ? (
-          <BlockNotice title={dict.checkout.steps.delivery.title} body={copy.shippingRepriced} />
+          <BlockNotice title={copy.shippingRepricedTitle} body={copy.shippingRepriced} quiet />
         ) : null}
 
         {!block && payable && limited ? (
-          <BlockNotice title={copy.blocked.title} body={copy.blocked.rate_limited} />
+          <BlockNotice title={copy.blocked.notNow} body={copy.blocked.rate_limited} />
         ) : null}
-
-        <ReviewPanel
-          lines={draft.snapshot.lines}
-          gifts={giftsFor(draft.snapshot.lines, ctx.locale)}
-          giftCopy={dict.offer.line}
-          contact={contact}
-          address={address}
-          delivery={delivery}
-          totals={totals}
-          pricedAt={draft.snapshot.pricedAt}
-          copy={reviewCopy}
-          localeTag={tag}
-          editHrefs={{
-            items: path(routes.cart),
-            contact: path(routes.checkoutStep("contact")),
-            shipping: path(routes.checkoutStep("shipping")),
-            delivery: path(routes.checkoutStep("delivery")),
-          }}
-          formatAddressLine={formatAddress(address)}
-        />
 
         <Acknowledgements items={acknowledgements} copy={copy.acknowledgements} />
 
@@ -206,11 +171,12 @@ export default async function ReviewStep({
          * own — no JavaScript involved — and `placeOrder` re-checks regardless.
          * The disabled state is a courtesy; the gate is the server.
          */}
-        <StepActions
-          submit={copy.submit}
+        <SubmitButton
+          busy={copy.busy}
           disabled={(block !== null && !unacknowledgedOnly) || !payable}
-          back={{ href: path(routes.checkoutStep("delivery")), label: copy.back }}
-        />
+        >
+          {copy.submit}
+        </SubmitButton>
       </form>
     </CheckoutShell>
   );

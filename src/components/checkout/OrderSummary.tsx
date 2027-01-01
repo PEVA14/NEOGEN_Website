@@ -1,8 +1,11 @@
 import Link from "next/link";
 
-import { deliveryEstimate } from "./days";
-import { Mono } from "@/components/typography";
+import { Ledge, Standing } from "@/components/commerce/Ledge";
+import { frontFile } from "@/content/media/presentationStills";
 import { formatPrice } from "@/data/commerce/format";
+
+import { deliveryEstimate } from "./days";
+import { ShippingFigure, TotalFigure } from "./SummaryFigures";
 
 import styles from "./OrderSummary.module.css";
 
@@ -12,9 +15,8 @@ import type { OrderGift } from "@/domain/gift";
 
 export interface SummaryCopy {
   title: string;
-  itemsLabel: string;
-  linesLabel: string;
-  quantity: string;
+  /** "{n} artículo" / "{n} artículos". */
+  items: { one: string; many: string };
   subtotal: string;
   shipping: string;
   shippingFree: string;
@@ -27,30 +29,157 @@ export interface SummaryCopy {
   editBag: string;
 }
 
+/** What stands on the ledge: each line's vials, then the free water. */
+export function OrderVials({
+  lines,
+  gifts,
+  sizes,
+}: {
+  lines: readonly { variantId: string; slug: string; quantity: number }[];
+  gifts: readonly OrderGift[];
+  sizes?: string;
+}) {
+  return [...lines, ...gifts].map((item, i) => (
+    <Standing
+      key={`${item.variantId}-${i}`}
+      image={frontFile(item.slug, item.variantId)}
+      slug={item.slug}
+      count={item.quantity}
+      sizes={sizes}
+    />
+  ));
+}
+
 /**
- * THE ORDER SUMMARY — the same numbers, on every screen of the flow.
+ * What is in an order, by name, strength and count. Without a `localeTag` it
+ * says no prices: a browser that only looked an order up is not shown them.
+ */
+export function OrderLines({
+  lines,
+  gifts,
+  giftCopy,
+  localeTag,
+}: {
+  lines: readonly Pick<
+    PricedLine,
+    "variantId" | "name" | "presentation" | "quantity" | "lineTotal"
+  >[];
+  gifts: readonly OrderGift[];
+  /** `dict.offer.line`. */
+  giftCopy: { tag: string; price: string };
+  localeTag?: string;
+}) {
+  return (
+    <ul className={styles.lines}>
+      {lines.map((line) => (
+        <li key={line.variantId}>
+          <p>
+            <strong>{line.name}</strong>
+            <span>
+              {line.presentation} × {line.quantity}
+            </span>
+          </p>
+          {localeTag ? <p>{formatPrice(line.lineTotal, localeTag)}</p> : null}
+        </li>
+      ))}
+      {gifts.map((gift) => (
+        <li key={`gift-${gift.variantId}`}>
+          <p>
+            <strong>{gift.name}</strong>
+            <span>
+              {gift.presentation} × {gift.quantity}, {giftCopy.tag.toLowerCase()}
+            </span>
+          </p>
+          <p>{giftCopy.price}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What it costs. Shipping is a line even when it is included. */
+export function OrderTotals({
+  subtotal,
+  shipping,
+  delivery,
+  copy,
+  localeTag,
+}: {
+  subtotal: Money;
+  shipping: Money;
+  /** The chosen method, once there is one — for the estimate row. */
+  delivery: DeliverySelection | null;
+  copy: SummaryCopy;
+  localeTag: string;
+}) {
+  const estimate = delivery ? deliveryEstimate(delivery, copy) : null;
+  return (
+    <dl className={styles.totals}>
+      <div>
+        <dt>{copy.subtotal}</dt>
+        <dd>{formatPrice(subtotal, localeTag)}</dd>
+      </div>
+      <div>
+        <dt>{copy.shipping}</dt>
+        <dd>
+          <ShippingFigure
+            shipping={shipping.amount}
+            free={copy.shippingFree}
+            localeTag={localeTag}
+          />
+        </dd>
+      </div>
+      {estimate ? (
+        <div>
+          <dt>{copy.estimate}</dt>
+          <dd>{estimate}</dd>
+        </div>
+      ) : null}
+      <div className={styles.grand}>
+        <dt>{copy.total}</dt>
+        <dd>
+          <TotalFigure
+            subtotal={subtotal.amount}
+            shipping={shipping.amount}
+            localeTag={localeTag}
+          />
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+/**
+ * THE ORDER SUMMARY — the same things and the same numbers, on every screen.
  *
- * Its job is continuity. A customer who saw MX$37,500 in the bag must see
- * MX$37,500 at contact, at shipping, at delivery and at review, and any change
- * must be announced rather than discovered. So this component takes the
- * SERVER'S priced snapshot — never the browser's bag — and every step renders
- * the same one.
+ * Its job is continuity. A customer who saw a total in the bag must see that
+ * total at every step, and any change must be announced rather than
+ * discovered. So it takes the SERVER'S priced snapshot — never the browser's
+ * bag — and every step renders the same one, under the same vials on the same
+ * ledge they stood on in the bag.
  *
  * WHAT IS INCLUDED IS LISTED WITH WHAT WAS BOUGHT: the free water as a line of
  * its own at no charge, and shipping as "included" (owner, 2026-12-30).
+ *
+ * Two forms of one thing. `aside` stands beside the steps on a computer; `bar`
+ * stays at the top of a phone, showing the total, and opens in place.
  */
 export function OrderSummary({
+  form,
+  open = false,
   lines,
   subtotal,
   gifts,
   delivery,
   shipping,
-  total,
   copy,
   giftCopy,
   localeTag,
   bagHref,
 }: {
+  form: "aside" | "bar";
+  /** The phone's bar starts open: at review, where the order is the subject. */
+  open?: boolean;
   lines: readonly PricedLine[];
   subtotal: Money;
   /** The free water (`domain/gift`). */
@@ -59,115 +188,71 @@ export function OrderSummary({
   delivery: DeliverySelection | null;
   /** Zero unless the priority service is chosen. */
   shipping: Money;
-  total: Money;
   copy: SummaryCopy;
   /** `dict.offer.line`. */
   giftCopy: { tag: string; price: string };
   localeTag: string;
-  bagHref: string;
+  /** Null once an order is registered: the bag no longer changes it. */
+  bagHref: string | null;
 }) {
   const units = lines.reduce((n, l) => n + l.quantity, 0);
+  const total = (
+    <TotalFigure subtotal={subtotal.amount} shipping={shipping.amount} localeTag={localeTag} />
+  );
+
+  const body = (
+    <>
+      <Ledge className={styles.ledge}>
+        <OrderVials lines={lines} gifts={gifts} sizes="4rem" />
+      </Ledge>
+
+      <OrderLines lines={lines} gifts={gifts} giftCopy={giftCopy} localeTag={localeTag} />
+      <OrderTotals
+        subtotal={subtotal}
+        shipping={shipping}
+        delivery={delivery}
+        copy={copy}
+        localeTag={localeTag}
+      />
+
+      <p className={styles.note}>
+        {copy.note}{" "}
+        {bagHref ? (
+          <Link href={bagHref} className={styles.editBag}>
+            {copy.editBag}
+          </Link>
+        ) : null}
+      </p>
+    </>
+  );
+
+  const count = (units === 1 ? copy.items.one : copy.items.many).replace("{n}", String(units));
+
+  if (form === "bar") {
+    return (
+      <details className={styles.bar} open={open}>
+        <summary>
+          <span className={styles.barTitle}>
+            {copy.title}
+            <span>{count}</span>
+          </span>
+          <strong>{total}</strong>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </summary>
+        <div className={styles.barBody}>{body}</div>
+      </details>
+    );
+  }
 
   return (
-    <section className={styles.panel} aria-labelledby="checkout-summary">
-      <header className={styles.head}>
-        <Mono size="2xs" className={styles.title} id="checkout-summary">
-          {copy.title}
-        </Mono>
-        <Mono size="2xs" className={styles.count}>
-          {copy.itemsLabel} — {String(units).padStart(2, "0")}
-        </Mono>
-      </header>
-
-      {/*
-       * A capped, scrollable list rather than a disclosure.
-       *
-       * On a phone this panel sits ABOVE the form (see the CSS `order`), so an
-       * eight-line order would otherwise push the fields off the screen. A
-       * `<details>` would solve that but cannot be opened by default on
-       * desktop and closed on mobile without JavaScript — and this flow ships
-       * none. Capping the height keeps every line reachable, hides nothing,
-       * and keeps the total in view.
-       *
-       * `tabIndex` because a scrollable region that cannot be reached by
-       * keyboard is unreachable content for anyone not using a pointer.
-       */}
-      <div className={styles.linesWrap} tabIndex={0} role="group" aria-label={copy.linesLabel}>
-        <ul className={styles.lines}>
-          {lines.map((line) => (
-            <li key={line.variantId} className={styles.line}>
-              <div className={styles.lineMain}>
-                <span className={styles.lineName}>{line.name}</span>
-                <Mono size="2xs" className={styles.lineMeta}>
-                  {line.presentation} · {copy.quantity} {line.quantity}
-                </Mono>
-              </div>
-              <Mono size="2xs" className={styles.lineTotal}>
-                {formatPrice(line.lineTotal, localeTag)}
-              </Mono>
-            </li>
-          ))}
-          {gifts.map((gift) => (
-            <li key={`gift-${gift.variantId}`} className={styles.line}>
-              <div className={styles.lineMain}>
-                <span className={styles.lineName}>{gift.name}</span>
-                <Mono size="2xs" className={styles.giftMeta}>
-                  {giftCopy.tag} · {gift.presentation} · {copy.quantity} {gift.quantity}
-                </Mono>
-              </div>
-              <Mono size="2xs" className={styles.giftPrice}>
-                {giftCopy.price}
-              </Mono>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <dl className={styles.totals}>
-        <div className={styles.row}>
-          <Mono as="dt" size="2xs" className={styles.key}>
-            {copy.subtotal}
-          </Mono>
-          <Mono as="dd" size="2xs" className={styles.value}>
-            {formatPrice(subtotal, localeTag)}
-          </Mono>
-        </div>
-
-        <div className={styles.row}>
-          <Mono as="dt" size="2xs" className={styles.key}>
-            {copy.shipping}
-          </Mono>
-          <Mono as="dd" size="2xs" className={styles.value}>
-            {shipping.amount === 0 ? copy.shippingFree : formatPrice(shipping, localeTag)}
-          </Mono>
-        </div>
-
-        {delivery && deliveryEstimate(delivery, copy) !== null ? (
-          <div className={styles.row}>
-            <Mono as="dt" size="2xs" className={styles.key}>
-              {copy.estimate}
-            </Mono>
-            <Mono as="dd" size="2xs" className={styles.value}>
-              {deliveryEstimate(delivery, copy)}
-            </Mono>
-          </div>
-        ) : null}
-
-        <div className={`${styles.row} ${styles.grand}`}>
-          <Mono as="dt" size="2xs" className={styles.key}>
-            {copy.total}
-          </Mono>
-          <dd className={styles.grandValue}>{formatPrice(total, localeTag)}</dd>
-        </div>
-      </dl>
-
-      <Link href={bagHref} className={styles.editBag}>
-        {copy.editBag}
-      </Link>
-
-      <Mono size="2xs" className={styles.note}>
-        {copy.note}
-      </Mono>
+    <section className={styles.aside} aria-labelledby="checkout-summary">
+      <h2 className={styles.title} id="checkout-summary">
+        {copy.title}
+        <span>{count}</span>
+      </h2>
+      {body}
     </section>
   );
 }

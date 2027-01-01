@@ -2,7 +2,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { FlowNotice, MercadoPagoCardForm, PaymentSlot } from "@/components/checkout";
 import { Container, Section } from "@/components/primitives";
-import { Mono } from "@/components/typography";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { formatPrice } from "@/data/commerce/format";
@@ -15,7 +14,7 @@ import { ownsOrder } from "@/server/checkout/session";
 import { refreshPayment } from "@/server/payments";
 import { orderRepository } from "@/server/persistence";
 
-import { OrderShell, StepHead } from "../../shared";
+import { OrderShell } from "../../shared";
 import styles from "../../page.module.css";
 
 import type { DeclineReason } from "@/payments";
@@ -35,13 +34,13 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
   return {
-    title: `${dict.checkout.title} — ${dict.checkout.steps.payment.title}`,
+    title: `${dict.checkout.title} — ${dict.checkout.progress.steps.payment}`,
     robots: { index: false, follow: false },
   };
 }
 
 /**
- * 05 PAYMENT — pay one registered order.
+ * PAYMENT — pay one registered order.
  *
  * ACCESS. The same rule as the confirmation: this browser must have created
  * the order (httpOnly cookie), checked before the order is loaded.
@@ -70,19 +69,10 @@ export default async function OrderPaymentPage({
   const copy = dict.checkout.steps.payment;
   const confirmation = dict.checkout.confirmation;
 
-  const notice = (c: {
-    index: string;
-    label: string;
-    title: string;
-    body: string;
-    catalogue: string;
-    bag: string;
-  }) => (
-    <Section mode="quiet">
+  const notice = (c: { title: string; body: string; catalogue: string; bag: string }) => (
+    <Section mode="quiet" padded={false}>
       <Container width="full">
         <FlowNotice
-          index={c.index}
-          label={c.label}
           title={c.title}
           body={c.body}
           actions={[
@@ -114,34 +104,23 @@ export default async function OrderPaymentPage({
         ? (declineNote as DeclineReason)
         : "generic";
 
-  return (
-    <OrderShell dict={dict} order={order} tag={tag} path={path}>
-      <div className={styles.step}>
-        <StepHead index={copy.index} title={copy.title} note={copy.note} id="step-payment" />
+  const contact = {
+    href: `tel:${siteConfig.contact.phone}`,
+    display: siteConfig.contact.phoneDisplay,
+  };
 
+  return (
+    <OrderShell dict={dict} order={order} tag={tag}>
+      <p className={styles.note}>{copy.note}</p>
+      <div className={styles.step}>
         {action?.kind === "embedded" && action.testMode ? (
           <p className={styles.testMode}>{copy.card.testMode}</p>
         ) : null}
 
-        {decline ? (
-          <div className={styles.retry}>
-            <p className={styles.retryTitle}>{copy.retry.title}</p>
-            <p className={styles.retryNote}>{copy.retry.note}</p>
-          </div>
-        ) : null}
-
-        <dl className={styles.payFacts}>
+        <dl className={styles.facts}>
           <div>
-            <Mono as="dt" size="2xs" className={styles.payKey}>
-              {copy.card.orderLabel}
-            </Mono>
-            <dd className={styles.payValue}>{order.id}</dd>
-          </div>
-          <div>
-            <Mono as="dt" size="2xs" className={styles.payKey}>
-              {copy.card.amountLabel}
-            </Mono>
-            <dd className={styles.payValue}>{formatPrice(order.totals.total, tag)}</dd>
+            <dt>{copy.card.amountLabel}</dt>
+            <dd>{formatPrice(order.totals.total, tag)}</dd>
           </div>
         </dl>
 
@@ -150,10 +129,7 @@ export default async function OrderPaymentPage({
             view={{ kind: "embedded" }}
             copy={copy.slot}
             localeTag={tag}
-            contact={{
-              href: `tel:${siteConfig.contact.phone}`,
-              display: siteConfig.contact.phoneDisplay,
-            }}
+            contact={contact}
           >
             <MercadoPagoCardForm
               orderId={order.id}
@@ -162,28 +138,24 @@ export default async function OrderPaymentPage({
               amount={action.amount.amount}
               sdkLocale={locale === "en" ? "en-US" : "es-MX"}
               copy={copy.card}
+              retry={copy.retry}
               declines={copy.declines}
               initialDecline={decline}
             />
-            <Mono as="p" size="2xs" className={styles.provider}>
-              {copy.card.provider}
-            </Mono>
           </PaymentSlot>
         ) : (
           <PaymentSlot
             view={{ kind: "no_provider" }}
             copy={copy.slot}
             localeTag={tag}
-            contact={{
-              href: `tel:${siteConfig.contact.phone}`,
-              display: siteConfig.contact.phoneDisplay,
-            }}
+            contact={contact}
           />
         )}
 
-        <a href={path(routes.cart)} className={styles.backLink}>
-          ← {copy.back}
-        </a>
+        <p className={styles.frozen}>
+          {action ? `${copy.card.provider} ` : ""}
+          {copy.frozen} <a href={path(routes.cart)}>{copy.back}</a>
+        </p>
       </div>
     </OrderShell>
   );

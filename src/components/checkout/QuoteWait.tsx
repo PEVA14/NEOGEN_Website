@@ -1,5 +1,3 @@
-import { Body, Mono } from "@/components/typography";
-
 import styles from "./QuoteWait.module.css";
 
 /**
@@ -13,43 +11,13 @@ import styles from "./QuoteWait.module.css";
 export function QuoteWait({ title, note }: { title: string; note: string }) {
   return (
     <div className={styles.wait} role="status" aria-live="polite">
+      <p className={styles.title}>{title}</p>
+      <p className={styles.note}>{note}</p>
       <span className={styles.track} aria-hidden="true">
         <span className={styles.bar} />
       </span>
-      <Mono size="2xs" className={styles.title}>
-        {title}
-      </Mono>
-      <Body tone="muted" size="sm">
-        {note}
-      </Body>
-    </div>
-  );
-}
-
-/** The address the quote is for, kept in view while it is fetched and after. */
-export function ShipTo({
-  label,
-  recipient,
-  address,
-  change,
-}: {
-  label: string;
-  recipient: string;
-  address: string;
-  change: { href: string; label: string };
-}) {
-  return (
-    <div className={styles.shipTo}>
-      <Mono size="2xs" className={styles.label}>
-        {label}
-      </Mono>
-      <Body size="sm">{recipient}</Body>
-      <Body size="sm" tone="muted">
-        {address}
-      </Body>
-      <a href={change.href} className={styles.change}>
-        {change.label}
-      </a>
+      <span className={styles.shape} aria-hidden="true" />
+      <span className={styles.shape} aria-hidden="true" />
     </div>
   );
 }

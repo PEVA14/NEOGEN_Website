@@ -5489,3 +5489,13 @@ The owner, on the field of vials under the directory: "que de esa imagen tambié
 - **The picture** (`explora.py --scene closing`, with and without `--bare`, then `page-light.mjs … top,bottom`) has no ground: vials and shadows on transparency, as Productos in Explora (§8cg). Exported as `images/home/closing-rows-v1`.
 - **Whole vials.** The old picture cut its front row and dissolved its back one; on white both would read as mistakes. Only the sides of the screen cut it now. Its height is a quarter of the width, never under 13rem.
 - **Labels** are the catalogue's provisional ones, as everywhere else.
+
+## 8ci. Bag, checkout and order pages, redesigned (2026-12-31)
+
+Built on `explora/compra`; **design approved by the owner the same day**. Decisions C1 to C3 in `docs/redesign/DECISIONS.md`. **Purchasing stays off.** Nothing in `src/server`, the payment adapter, prices or the database schema changes.
+
+- **The ledge** (`commerce/Ledge`) is one empty photograph, one vial's shadow and the catalogue's cut-outs, all measured in vial heights, so any bag can stand on it. Made by `scripts/photo/scenes/bolsa.py` and `scripts/photo/bag.mjs`; the originals are in `3d assets/photo/compra-2026-12` (git-ignored). Its shadows are multiplied onto the stone: a `clip-path` or anything else that isolates them paints a white box.
+- **The steps** are one sheet: what is done folds to a line with "Editar", what is left is listed below.
+- **A declined card** brings its reason into view and says what is still safe to do.
+- **Reviewing it:** `bash revision-compra/abrir.sh`, then http://localhost:3160. Mercado Pago and Skydropx are simulated there and nothing leaves the computer; its values are invented and the site never loads it. Before and after of 26 states: `node revision-compra/comparar.mjs`.
+- **Not tested:** Mercado Pago's real card fields (Preview with test credentials), Safari, a real phone. With JavaScript off altogether, `checkout/loading.tsx` leaves the page on its waiting screen, as before.

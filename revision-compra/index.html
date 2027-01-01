@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>NEOGEN: revisión de bag y compra</title>
+  <style>
+    @font-face { font-family: S; src: url(fuentes/sans.woff2); font-weight: 400 700; }
+    body { font: 16px/1.5 S, system-ui; background: #faf9f6; color: #111; max-width: 90rem; margin: auto; padding: 2rem 1.25rem 5rem; }
+    h1 { font-size: 2.5rem; line-height: 1; margin: 0 0 0.75rem; }
+    p { max-width: 44rem; margin: 0 0 0.75rem; }
+    a { color: inherit; }
+    .barra { background: #faf9f6; border-bottom: 1px solid #c9c4b8; display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding: 0.75rem 0; position: sticky; top: 0; z-index: 1; }
+    select, button { background: #fff; border: 1px solid #77736a; color: #111; font: inherit; min-height: 2.75rem; padding: 0 0.9rem; }
+    button[aria-pressed="true"] { background: #111; color: #fff; }
+    .par { align-items: start; display: grid; gap: 1.5rem; grid-template-columns: 1fr 1fr; margin-top: 1rem; }
+    .par[data-ancho="390"] { grid-template-columns: repeat(2, minmax(0, 24rem)); justify-content: center; }
+    figure { margin: 0; }
+    figcaption { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+    img { border: 1px solid #c9c4b8; display: block; width: 100%; }
+  </style>
+  <h1>Bag y compra</h1>
+  <p>Todo corre en esta computadora con proveedores simulados. No hay cobros, pedidos ni envíos reales.</p>
+  <p>
+    Recorrido completo: empieza en
+    <a href="http://localhost:3141/es/productos/reta">la página de RETA</a>. En el pago, elige qué
+    responde el banco.
+  </p>
+  <p>
+    Direcciones: <a href="direcciones/a/index.html?bolsa=reta:1,glow:1,bpc:2">A, La repisa</a> (la
+    que está construida) y
+    <a href="direcciones/b/index.html?bolsa=reta:1,glow:1,bpc:2">B, La noche</a>.
+  </p>
+  <div class="barra">
+    <select id="estado" aria-label="Página o estado"></select>
+    <button data-ancho="1440" aria-pressed="true">Computadora</button>
+    <button data-ancho="390" aria-pressed="false">Teléfono</button>
+    <button id="antes" aria-label="Estado anterior">←</button>
+    <button id="despues" aria-label="Estado siguiente">→</button>
+  </div>
+  <div class="par" id="par">
+    <figure><figcaption><strong>Actual</strong><a id="va">Abrir en vivo</a></figcaption><img id="ia" alt="" /></figure>
+    <figure><figcaption><strong>Propuesta</strong><a id="vp">Abrir en vivo</a></figcaption><img id="ip" alt="" /></figure>
+  </div>
+  <script type="module">
+    import { ESTADOS } from "./estados.js";
+    const $ = (id) => document.getElementById(id);
+    const ACTUAL = "http://localhost:3151", PROPUESTA = "http://localhost:3141";
+    let ancho = "1440";
+    $("estado").innerHTML = ESTADOS.map((e) => `<option value="${e.id}">${e.nombre}</option>`).join("");
+    if (ESTADOS.some((e) => e.id === location.hash.slice(1))) $("estado").value = location.hash.slice(1);
+    function ver() {
+      const e = ESTADOS[$("estado").selectedIndex];
+      $("par").dataset.ancho = ancho;
+      for (const [img, link, sitio, base] of [["ia", "va", "actual", ACTUAL], ["ip", "vp", "propuesta", PROPUESTA]]) {
+        $(img).src = `capturas/${sitio}/${e.id}-${ancho}.jpg`;
+        $(img).alt = `${e.nombre}, ${sitio}`;
+        $(link).href = base + e.ruta;
+      }
+      for (const b of document.querySelectorAll("[data-ancho]")) if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", String(b.dataset.ancho === ancho));
+      history.replaceState(null, "", "#" + e.id);
+    }
+    const mover = (n) => { $("estado").selectedIndex = (($("estado").selectedIndex + n) + ESTADOS.length) % ESTADOS.length; ver(); };
+    $("estado").onchange = ver;
+    $("antes").onclick = () => mover(-1);
+    $("despues").onclick = () => mover(1);
+    for (const b of document.querySelectorAll("button[data-ancho]")) b.onclick = () => { ancho = b.dataset.ancho; ver(); };
+    ver();
+  </script>
+</html>

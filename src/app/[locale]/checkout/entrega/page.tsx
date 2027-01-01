@@ -1,25 +1,13 @@
 import { Suspense } from "react";
 
-import {
-  BlockNotice,
-  DeliveryOptions,
-  QuoteWait,
-  ShipTo,
-  StepActions,
-} from "@/components/checkout";
+import { BlockNotice, DeliveryOptions, QuoteWait, SubmitButton } from "@/components/checkout";
 import { routes } from "@/config/routes";
-import {
-  formatAddress,
-  methodsFor,
-  normaliseAddress,
-  quotedMethods,
-  validateAddress,
-} from "@/domain/checkout";
+import { methodsFor, normaliseAddress, quotedMethods, validateAddress } from "@/domain/checkout";
 import { refreshShippingQuote, submitDelivery } from "@/server/checkout/actions";
 import { saveDraft } from "@/server/checkout/session";
 import { quoteForDraft, shippingQuotesEnabled } from "@/server/shipping/quote";
 
-import { CheckoutShell, StepHead, loadStep, stepMetadata } from "../shared";
+import { CheckoutShell, loadStep, stepMetadata } from "../shared";
 import styles from "../page.module.css";
 
 import type { StepContext } from "../shared";
@@ -51,15 +39,15 @@ export async function generateMetadata({
 }
 
 /**
- * 03 DELIVERY — shipping is included; a faster service is optional.
+ * DELIVERY — shipping is included; a faster service is optional.
  *
  * The customer is not asked to pick a carrier (owner, 2026-12-30). The included
  * service is selected already, so the step can be passed with one press. When a
  * carrier quotes something faster, it is offered for the difference.
  *
  * THE WAIT. A carrier quote can take ~10 s (the quote policy allows up to
- * ~20 s), so the step does not wait for it: the heading and the address the
- * quote is for render at once, and only the options stream in behind
+ * ~20 s), so the step does not wait for it: the heading renders at once, with
+ * the address the quote is for in the step above it, and only the options stream in behind
  * `QuoteWait`. Everything that depends on the quote — its notices, the
  * options, the actions — lives in `DeliveryChoices`. The order summary does
  * not depend on it: a changed address already cleared the delivery choice.
@@ -70,47 +58,22 @@ export default async function DeliveryStep({ params }: { params: Promise<{ local
   if (load.kind === "notice") return load.node;
 
   const { ctx } = load;
-  const { dict, path } = ctx;
+  const { dict } = ctx;
   const copy = dict.checkout.steps.delivery;
-  const quoted = copy.options.quoted;
+  const { loading } = copy.options.quoted;
 
   /* `canEnter` has already proved the address is valid, so this cannot fail —
      but normalising through the validator keeps one definition of "valid". */
   const address =
     validateAddress(ctx.draft.address).length === 0 ? normaliseAddress(ctx.draft.address) : null;
   const quoting = shippingQuotesEnabled();
-  const back = { href: path(routes.checkoutStep("shipping")), label: copy.back };
 
   return (
     <CheckoutShell ctx={ctx} step="delivery">
-      <div className={styles.step}>
-        <StepHead
-          index={copy.index}
-          title={copy.title}
-          note={quoting ? quoted.note : copy.note}
-          id="step-delivery"
-        />
-
-        {quoting && address ? (
-          <ShipTo
-            label={quoted.shipTo}
-            recipient={address.recipient}
-            address={formatAddress(address)}
-            change={{ href: back.href, label: quoted.changeAddress }}
-          />
-        ) : null}
-
-        <Suspense
-          fallback={
-            <>
-              <QuoteWait title={quoted.loading.title} note={quoted.loading.note} />
-              <StepActions submit={copy.submit} back={back} disabled />
-            </>
-          }
-        >
-          <DeliveryChoices ctx={ctx} address={address} quoting={quoting} />
-        </Suspense>
-      </div>
+      <p className={styles.note}>{copy.note}</p>
+      <Suspense fallback={<QuoteWait title={loading.title} note={loading.note} />}>
+        <DeliveryChoices ctx={ctx} address={address} quoting={quoting} />
+      </Suspense>
     </CheckoutShell>
   );
 }
@@ -146,45 +109,46 @@ async function DeliveryChoices({
       : methodsFor(address);
   const quoteError = quoting ? (stored?.error ?? null) : null;
 
+  const addressProblem = quoteError === "invalid_address" || quoteError === "no_coverage";
+
   return (
     <>
-      <form action={submitDelivery} className={styles.step} noValidate>
-        <input type="hidden" name="locale" value={ctx.locale} />
-
-        {draft.deliveryNotice === "unavailable" ? (
-          <BlockNotice title={copy.title} body={quoted.unavailable} />
-        ) : null}
-
-        {quoteError ? (
-          <BlockNotice
-            title={copy.title}
-            body={quoted.errors[quoteError]}
-            action={
-              quoteError === "invalid_address" || quoteError === "no_coverage"
-                ? { href: path(routes.checkoutStep("shipping")), label: quoted.editAddress }
-                : undefined
-            }
-          />
-        ) : null}
-
-        <DeliveryOptions
-          methods={methods}
-          selected={draft.delivery?.quote?.rateId ?? draft.delivery?.methodId ?? null}
-          copy={copy.options}
-          localeTag={tag}
+      {quoteError ? (
+        <BlockNotice
+          title={quoted.errorTitle}
+          body={quoted.errors[quoteError]}
+          action={
+            addressProblem
+              ? { href: path(routes.checkoutStep("shipping")), label: quoted.editAddress }
+              : undefined
+          }
         />
-
-        <StepActions
-          submit={copy.submit}
-          back={{ href: path(routes.checkoutStep("shipping")), label: copy.back }}
-        />
-      </form>
-
-      {/* Outside the step's form: asking again is its own action. */}
-      {quoteError && quoteError !== "invalid_address" && quoteError !== "no_coverage" ? (
-        <form action={refreshShippingQuote} className={styles.step}>
+      ) : (
+        <form action={submitDelivery} className={styles.step} noValidate>
           <input type="hidden" name="locale" value={ctx.locale} />
-          <StepActions submit={quoted.retry} />
+
+          {draft.deliveryNotice === "unavailable" ? (
+            <BlockNotice title={quoted.unavailableTitle} body={quoted.unavailable} quiet />
+          ) : null}
+
+          <DeliveryOptions
+            methods={methods}
+            selected={draft.delivery?.quote?.rateId ?? draft.delivery?.methodId ?? null}
+            copy={copy.options}
+            localeTag={tag}
+          />
+
+          <SubmitButton busy={dict.checkout.saving} disabled={methods.length === 0}>
+            {copy.submit}
+          </SubmitButton>
+        </form>
+      )}
+
+      {/* Asking again is its own action, with nothing else to press. */}
+      {quoteError && !addressProblem ? (
+        <form action={refreshShippingQuote} className={styles.retry}>
+          <input type="hidden" name="locale" value={ctx.locale} />
+          <SubmitButton busy={quoted.loading.title}>{quoted.retry}</SubmitButton>
         </form>
       ) : null}
     </>

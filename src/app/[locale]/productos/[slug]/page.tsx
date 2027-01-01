@@ -362,6 +362,10 @@ export default async function ProductPage({
           decrease: dict.commerceUi.decrease,
           increase: dict.commerceUi.increase,
           availability: dict.commerce.availability,
+          confirmation: {
+            ...dict.commerceUi.confirmation,
+            href: localizePath(routes.cart, locale),
+          },
         }}
         /* The BAG gate, not the payment gate: adding to a bag needs prices
            and a business decision, not a processor. Decided on the server so

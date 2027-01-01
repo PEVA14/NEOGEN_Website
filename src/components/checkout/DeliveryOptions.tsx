@@ -1,6 +1,10 @@
-import { Body, Mono } from "@/components/typography";
+"use client";
+
+import { useEffect } from "react";
+
 import { formatPrice } from "@/data/commerce/format";
 
+import { chooseShipping } from "./chosenShipping";
 import { formatDays, type DayCount } from "./days";
 
 import styles from "./DeliveryOptions.module.css";
@@ -10,7 +14,6 @@ import type { DeliveryMethod, DeliveryTier } from "@/domain/checkout";
 export interface DeliveryCopy {
   legend: string;
   tiers: Record<DeliveryTier, { title: string; detail: string }>;
-  estimate: string;
   /** Singular and plural — see `formatDays`. */
   estimateDays: DayCount;
   /** A carrier's own day count — not promised as business days. */
@@ -27,6 +30,8 @@ export interface DeliveryCopy {
  * already, and a faster one for the difference when the carriers quote one. No
  * carrier is named: a customer chooses when it arrives, not who drives it.
  *
+ * Choosing one moves the order's total at once (`chosenShipping`).
+ *
  * `handling` is null for every method: whether any compound needs
  * temperature-controlled shipping has not been determined, and a method that
  * silently claimed "standard handling" would be determining it.
@@ -42,22 +47,22 @@ export function DeliveryOptions({
   copy: DeliveryCopy;
   localeTag: string;
 }) {
-  if (methods.length === 0) {
-    return (
-      <Body tone="muted" size="sm">
-        {copy.none}
-      </Body>
-    );
-  }
+  /* A choice from an older quote may no longer be on the list. The included
+     service is the default: it costs nothing, so it is never a guess at what
+     someone would pay for. */
+  const initial =
+    methods.find((m) => m.id === selected) ?? methods.find((m) => m.tier === "standard");
+  const price = initial?.price.amount ?? null;
+  useEffect(() => {
+    chooseShipping(price);
+    return () => chooseShipping(null);
+  }, [price]);
 
-  /* A choice from an older quote may no longer be on the list. */
-  const chosen = methods.some((m) => m.id === selected) ? selected : null;
+  if (methods.length === 0) return <p className={styles.none}>{copy.none}</p>;
 
   return (
     <fieldset className={styles.set}>
-      <legend className={styles.legend}>
-        <Mono size="2xs">{copy.legend}</Mono>
-      </legend>
+      <legend className="sr-only">{copy.legend}</legend>
 
       {methods.map((method) => {
         const name = copy.tiers[method.tier];
@@ -67,44 +72,30 @@ export function DeliveryOptions({
               type="radio"
               name="method"
               value={method.id}
-              /* The included service is the default: it costs nothing, so it is
-                 never a guess at what someone would pay for. */
-              defaultChecked={chosen ? chosen === method.id : method.tier === "standard"}
+              defaultChecked={method === initial}
               required
-              className={styles.radio}
+              onChange={() => chooseShipping(method.price.amount)}
             />
-
             <span className={styles.body}>
-              <span className={styles.titleRow}>
-                <span className={styles.title}>{name.title}</span>
-                <Mono size="2xs" className={styles.price}>
-                  {method.price.amount === 0
-                    ? copy.free
-                    : `+ ${formatPrice(method.price, localeTag)}`}
-                </Mono>
-              </span>
-
+              <span className={styles.title}>{name.title}</span>
               {method.estimateDays !== null ? (
-                <Mono size="2xs" className={styles.meta}>
-                  {copy.estimate} —{" "}
+                <span className={styles.days}>
                   {formatDays(
                     method.estimateDays,
                     method.kind === "quoted" ? copy.carrierDays : copy.estimateDays,
                   )}
-                </Mono>
+                </span>
               ) : null}
-
-              <Body size="sm" tone="muted" className={styles.detail}>
-                {name.detail}
-              </Body>
+              <span className={styles.detail}>{name.detail}</span>
+            </span>
+            <span className={styles.price}>
+              {method.price.amount === 0 ? copy.free : `+ ${formatPrice(method.price, localeTag)}`}
             </span>
           </label>
         );
       })}
 
-      <Mono size="2xs" className={styles.handling}>
-        {copy.handlingPending}
-      </Mono>
+      <p className={styles.handling}>{copy.handlingPending}</p>
     </fieldset>
   );
 }

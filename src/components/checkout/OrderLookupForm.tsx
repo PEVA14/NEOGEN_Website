@@ -6,6 +6,7 @@ import { lookupOrder, type LookupState } from "@/server/orderLookup";
 
 import { Acknowledgements, type AcknowledgementItem } from "./Acknowledgements";
 import { Field } from "./Field";
+import { SubmitButton } from "./SubmitButton";
 
 import styles from "./OrderLookupForm.module.css";
 
@@ -38,9 +39,9 @@ export function OrderLookupForm({
   locale: string;
   copy: OrderLookupCopy;
   acknowledgements: readonly AcknowledgementItem[];
-  acknowledgementCopy: { title: string; requiredNote: string; newTab: string };
+  acknowledgementCopy: { title: string; newTab: string };
 }) {
-  const [state, action, pending] = useActionState(lookupOrder, INITIAL);
+  const [state, action] = useActionState(lookupOrder, INITIAL);
   const failed = state.status !== "idle";
 
   return (
@@ -57,6 +58,7 @@ export function OrderLookupForm({
         <Field
           name="order"
           autoComplete="off"
+          autoCapitalize="characters"
           maxLength={40}
           copy={copy.order}
           defaultValue={state.order}
@@ -67,6 +69,7 @@ export function OrderLookupForm({
           type="email"
           inputMode="email"
           autoComplete="email"
+          autoCapitalize="none"
           maxLength={254}
           copy={copy.email}
           defaultValue={state.email}
@@ -80,11 +83,7 @@ export function OrderLookupForm({
         ticked={state.accepted}
       />
 
-      <div>
-        <button type="submit" className={styles.submit} disabled={pending}>
-          {pending ? copy.pending : copy.submit}
-        </button>
-      </div>
+      <SubmitButton busy={copy.pending}>{copy.submit}</SubmitButton>
     </form>
   );
 }

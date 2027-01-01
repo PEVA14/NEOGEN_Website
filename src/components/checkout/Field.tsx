@@ -1,27 +1,28 @@
-import { Mono } from "@/components/typography";
+"use client";
 
 import { FocusOnMount } from "./FocusOnMount";
+import { useFieldError } from "./StepForm";
 
 import styles from "./Field.module.css";
 
-import type { IssueCode, ValidationIssue } from "@/domain/checkout";
+import type { ReactNode } from "react";
 
 /**
  * CHECKOUT FORM PRIMITIVES.
  *
- * These are server components rendering plain HTML controls inside a plain
- * `<form>` — no client JavaScript in the checkout's field layer, with one
- * enhancement: `FocusOnMount` moves focus to the error summary after a failed
- * submit. Without JavaScript the summary still renders; it just is not focused.
- * Validation happens in the server action and its result comes back as the
- * next render, so the error a customer sees is produced by the same code that
- * decides whether the order may be created. There is no client-side copy of
- * any rule to drift.
+ * Plain HTML controls inside a plain `<form>`. They render on the server and
+ * work without JavaScript; validation happens in the server action and its
+ * result comes back as the next render. `StepForm` adds an answer while the
+ * form is being filled in, from the same validator.
+ *
+ * THE LABEL NEVER MOVES. It stands above its box at full size, before, during
+ * and after typing, so a filled form can be checked at a glance. Optional
+ * fields say so; the rest are needed.
  *
  * ERROR ASSOCIATION IS THE POINT OF THIS FILE.
  * --------------------------------------------
  * A message sitting visually below an input is not connected to it for anyone
- * using a screen reader. So each field wires three things:
+ * using a screen reader. So each field wires two things:
  *
  *   `aria-invalid` — states the condition, not just its colour.
  *   `aria-describedby` — points at the message AND the hint, so both are
@@ -29,27 +30,14 @@ import type { IssueCode, ValidationIssue } from "@/domain/checkout";
  *   `aria-errormessage` is deliberately NOT used: support is still uneven, and
  *     `describedby` is announced reliably everywhere today.
  *
- * COLOUR IS NEVER THE ONLY SIGNAL. The rule beside an invalid field thickens,
- * the message is text, and `aria-invalid` carries it programmatically — so the
- * state survives a monochrome display, a colour-blind reader and a screen
- * reader equally.
+ * COLOUR IS NEVER THE ONLY SIGNAL. The invalid box's edge thickens, the
+ * message is text with a mark, and `aria-invalid` carries it programmatically.
  */
-
-export type FieldErrors = Record<string, IssueCode | undefined>;
-
-/** Reduce a validator's output to one message per field — the first wins. */
-export function errorsFor(issues: readonly ValidationIssue[], show: boolean): FieldErrors {
-  if (!show) return {};
-  const map: FieldErrors = {};
-  for (const issue of issues) {
-    map[issue.field] ??= issue.code;
-  }
-  return map;
-}
-
 export interface FieldCopy {
   label: string;
   hint?: string;
+  /** "opcional" — only on a field that may be left empty. */
+  optional?: string;
 }
 
 interface BaseFieldProps {
@@ -59,48 +47,58 @@ interface BaseFieldProps {
   error?: string | null;
   defaultValue?: string;
   required?: boolean;
-  span?: "full" | "half" | "third" | "quarter";
+  /** Of six columns; a phone folds them (see the CSS). */
+  span?: "full" | "half" | "third" | "twoThirds";
   autoComplete?: string;
 }
 
-function ids(name: string) {
-  return { input: `f-${name}`, hint: `f-${name}-hint`, error: `f-${name}-error` };
-}
+const ids = (name: string) => ({
+  input: `f-${name}`,
+  hint: `f-${name}-hint`,
+  error: `f-${name}-error`,
+});
 
-function describedBy(name: string, hasHint: boolean, hasError: boolean): string | undefined {
+function Frame({
+  name,
+  copy,
+  error,
+  span = "full",
+  children,
+}: Pick<BaseFieldProps, "name" | "copy" | "span"> & {
+  error: string | null;
+  children: (aria: {
+    id: string;
+    "aria-invalid": true | undefined;
+    "aria-describedby": string | undefined;
+  }) => ReactNode;
+}) {
   const id = ids(name);
-  const parts = [hasError ? id.error : null, hasHint ? id.hint : null].filter(Boolean);
-  return parts.length ? parts.join(" ") : undefined;
-}
-
-function Label({ name, copy }: { name: string; copy: FieldCopy }) {
+  const described = [error ? id.error : null, copy.hint ? id.hint : null].filter(Boolean).join(" ");
   return (
-    <label className={styles.label} htmlFor={ids(name).input}>
-      <Mono size="2xs" className={styles.labelText}>
+    <div className={styles.field} data-span={span} data-invalid={error ? "true" : undefined}>
+      <label className={styles.label} htmlFor={id.input}>
         {copy.label}
-      </Mono>
-    </label>
-  );
-}
-
-function Messages({ name, copy, error }: { name: string; copy: FieldCopy; error?: string | null }) {
-  const id = ids(name);
-  return (
-    <>
-      {copy.hint ? (
-        <Mono size="2xs" className={styles.hint} id={id.hint}>
-          {copy.hint}
-        </Mono>
-      ) : null}
+        {copy.optional ? <span className={styles.optional}> ({copy.optional})</span> : null}
+      </label>
+      {children({
+        id: id.input,
+        "aria-invalid": error ? true : undefined,
+        "aria-describedby": described || undefined,
+      })}
       {error ? (
-        <Mono size="2xs" className={styles.error} id={id.error}>
-          {/* A mark as well as the colour, so the state does not depend on
-              being able to see the difference between two greys. */}
-          <span aria-hidden="true">✕ </span>
+        <p className={styles.error} id={id.error}>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM8 4.6v4.2m0 2.4v.1" />
+          </svg>
           {error}
-        </Mono>
+        </p>
       ) : null}
-    </>
+      {copy.hint ? (
+        <p className={styles.hint} id={id.hint}>
+          {copy.hint}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -110,35 +108,36 @@ export function Field({
   error,
   defaultValue,
   required,
-  span = "full",
+  span,
   autoComplete,
   type = "text",
   inputMode,
   maxLength,
+  autoCapitalize,
 }: BaseFieldProps & {
   type?: "text" | "email" | "tel";
   inputMode?: "text" | "email" | "tel" | "numeric";
   maxLength?: number;
+  autoCapitalize?: "none" | "words" | "characters";
 }) {
-  const id = ids(name);
   return (
-    <div className={styles.field} data-span={span} data-invalid={error ? "true" : undefined}>
-      <Label name={name} copy={copy} />
-      <input
-        id={id.input}
-        name={name}
-        type={type}
-        inputMode={inputMode}
-        maxLength={maxLength}
-        autoComplete={autoComplete}
-        defaultValue={defaultValue}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(name, Boolean(copy.hint), Boolean(error))}
-        className={styles.input}
-      />
-      <Messages name={name} copy={copy} error={error} />
-    </div>
+    <Frame name={name} copy={copy} span={span} error={useFieldError(name, error)}>
+      {(aria) => (
+        <input
+          {...aria}
+          name={name}
+          type={type}
+          inputMode={inputMode}
+          maxLength={maxLength}
+          autoComplete={autoComplete}
+          autoCapitalize={autoCapitalize}
+          spellCheck={false}
+          defaultValue={defaultValue}
+          required={required}
+          className={styles.input}
+        />
+      )}
+    </Frame>
   );
 }
 
@@ -148,7 +147,7 @@ export function SelectField({
   error,
   defaultValue,
   required,
-  span = "full",
+  span,
   autoComplete,
   options,
   placeholder,
@@ -156,35 +155,34 @@ export function SelectField({
   options: readonly { value: string; label: string }[];
   placeholder: string;
 }) {
-  const id = ids(name);
   return (
-    <div className={styles.field} data-span={span} data-invalid={error ? "true" : undefined}>
-      <Label name={name} copy={copy} />
-      <div className={styles.selectWrap}>
-        <select
-          id={id.input}
-          name={name}
-          autoComplete={autoComplete}
-          defaultValue={defaultValue ?? ""}
-          required={required}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(name, Boolean(copy.hint), Boolean(error))}
-          className={styles.select}
-        >
-          {/* An empty first option rather than a pre-selected state: guessing
-              someone's state is worse than asking, and a silently wrong
-              default is the kind of error nobody re-reads. */}
-          <option value="">{placeholder}</option>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <span className={styles.selectMark} aria-hidden="true" />
-      </div>
-      <Messages name={name} copy={copy} error={error} />
-    </div>
+    <Frame name={name} copy={copy} span={span} error={useFieldError(name, error)}>
+      {(aria) => (
+        <span className={styles.selectWrap}>
+          <select
+            {...aria}
+            name={name}
+            autoComplete={autoComplete}
+            defaultValue={defaultValue ?? ""}
+            required={required}
+            className={styles.select}
+          >
+            {/* An empty first option rather than a pre-selected state: guessing
+                someone's state is worse than asking, and a silently wrong
+                default is the kind of error nobody re-reads. */}
+            <option value="">{placeholder}</option>
+            {options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </span>
+      )}
+    </Frame>
   );
 }
 
@@ -193,25 +191,22 @@ export function TextareaField({
   copy,
   error,
   defaultValue,
-  span = "full",
+  span,
   maxLength,
 }: BaseFieldProps & { maxLength?: number }) {
-  const id = ids(name);
   return (
-    <div className={styles.field} data-span={span} data-invalid={error ? "true" : undefined}>
-      <Label name={name} copy={copy} />
-      <textarea
-        id={id.input}
-        name={name}
-        rows={3}
-        maxLength={maxLength}
-        defaultValue={defaultValue}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(name, Boolean(copy.hint), Boolean(error))}
-        className={styles.textarea}
-      />
-      <Messages name={name} copy={copy} error={error} />
-    </div>
+    <Frame name={name} copy={copy} span={span} error={useFieldError(name, error)}>
+      {(aria) => (
+        <textarea
+          {...aria}
+          name={name}
+          rows={2}
+          maxLength={maxLength}
+          defaultValue={defaultValue}
+          className={styles.textarea}
+        />
+      )}
+    </Frame>
   );
 }
 
@@ -234,42 +229,16 @@ export function ErrorSummary({
   return (
     <div className={styles.summary} role="alert" id="checkout-errors" tabIndex={-1}>
       <FocusOnMount targetId="checkout-errors" />
-      <Mono size="2xs" className={styles.summaryTitle}>
-        {title}
-      </Mono>
+      <p className={styles.summaryTitle}>{title}</p>
       <ul className={styles.summaryList}>
         {entries.map((entry) => (
           <li key={entry.field}>
-            <a href={`#${ids(entry.field).input}`} className={styles.summaryLink}>
-              {entry.label} — {entry.message}
+            <a href={`#${ids(entry.field).input}`}>
+              <strong>{entry.label}</strong>: {entry.message}
             </a>
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/** The primary action ending a step. Charcoal, full-width, 44px minimum. */
-export function StepActions({
-  submit,
-  back,
-  disabled,
-}: {
-  submit: string;
-  back?: { href: string; label: string };
-  disabled?: boolean;
-}) {
-  return (
-    <div className={styles.actions}>
-      <button type="submit" className={styles.submit} disabled={disabled}>
-        {submit}
-      </button>
-      {back ? (
-        <a href={back.href} className={styles.back}>
-          ← {back.label}
-        </a>
-      ) : null}
     </div>
   );
 }

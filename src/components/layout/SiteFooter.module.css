@@ -196,3 +196,13 @@
   color: var(--ink-secondary);
   max-inline-size: 78ch;
 }
+
+/* In a checkout only the legal line stays: what it says must always be there,
+   and everything else would lead away from the order. */
+:global(:root:has([data-checkout])) :is(.field, .brand, .rule, .columns) {
+  display: none;
+}
+
+:global(:root:has([data-checkout])) .footer {
+  padding-block: var(--space-md);
+}

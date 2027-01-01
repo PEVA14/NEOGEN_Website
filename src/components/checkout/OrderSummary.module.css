@@ -1,197 +1,209 @@
-/*
- * THE SUMMARY PANEL.
- *
- * Warm stone against the paper form, separated by a 1px rule rather than a
- * shadow or a radius: it is a different KIND of information — a statement of
- * account beside a set of questions — and the material change says that better
- * than a floating card would.
- *
- * Money is set in mono throughout and the grand total at display scale, so
- * the one number a customer is checking is the largest thing in the panel.
- */
-.panel {
-  align-self: start;
-  background: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-}
-
-@media (min-width: 64rem) {
-  /* Sticky on desktop only. A sticky panel on a phone would eat the viewport
-     the form needs. The offset clears the site header. */
-  .panel {
-    position: sticky;
-    inset-block-start: calc(var(--header-height) + var(--space-md));
-  }
-}
-
-.head {
-  align-items: baseline;
-  border-block-end: 1px solid var(--border-subtle);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
-  justify-content: space-between;
-  padding-block-end: var(--space-2xs);
-}
-
 .title {
-  color: var(--ink-primary);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  align-items: baseline;
+  display: flex;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  justify-content: space-between;
+  margin: 0 0 var(--space-xs);
 }
 
-.count {
+.title span {
   color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 
-/* --- lines --------------------------------------------------------------- */
+.ledge {
+  --v: 6.5rem;
 
-.linesWrap {
-  /* Capped and scrollable — see the component comment for why this is not a
-     disclosure. Its own scroll container, so the page never scrolls sideways
-     or grows unboundedly. */
-  max-block-size: 16rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  block-size: calc(var(--v) * 1.62);
 }
 
-.linesWrap:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset-width);
+.ledge > * {
+  justify-content: center;
+  padding-inline: var(--space-sm);
 }
+
+.ledge > * > * {
+  --step: calc(var(--v) * 0.22);
+}
+
+/* --- what is in it -------------------------------------------------------- */
 
 .lines {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
   list-style: none;
-  margin: 0;
+  margin: var(--space-sm) 0 0;
   padding: 0;
 }
 
-.line {
-  align-items: baseline;
+.lines li {
   display: flex;
+  font-size: 0.9375rem;
   gap: var(--space-sm);
   justify-content: space-between;
+  line-height: 1.4;
+  padding-block: 0.4rem;
 }
 
-.lineMain {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-inline-size: 0;
-}
-
-.lineName {
-  color: var(--ink-primary);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-stretch: var(--font-stretch-display);
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-snug);
-}
-
-.lineMeta {
-  color: var(--ink-muted);
-}
-
-.lineTotal {
-  color: var(--ink-primary);
-  flex-shrink: 0;
+.lines p {
   font-variant-numeric: tabular-nums;
+  margin: 0;
 }
 
-/* --- the free water ------------------------------------------------------ */
-
-.giftMeta,
-.giftPrice {
-  color: var(--status-verified-ink);
+.lines strong {
+  color: var(--ink-primary);
+  display: block;
+  font-weight: 600;
 }
 
-.giftPrice {
-  flex-shrink: 0;
+.lines span {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
 }
 
-/* --- totals -------------------------------------------------------------- */
+/* --- what it costs -------------------------------------------------------- */
 
 .totals {
   border-block-start: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  margin: 0;
-  padding-block-start: var(--space-sm);
+  font-size: 0.9375rem;
+  margin: var(--space-xs) 0 0;
+  padding-block-start: var(--space-xs);
 }
 
-.row {
+.totals > div {
+  align-items: baseline;
   display: flex;
   gap: var(--space-sm);
   justify-content: space-between;
+  padding-block: 0.25rem;
 }
 
-.key {
-  color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.value {
+.totals dt {
   color: var(--ink-secondary);
+}
+
+.totals dd {
   font-variant-numeric: tabular-nums;
+  margin: 0;
   text-align: end;
 }
 
-.pending {
-  color: var(--ink-muted);
-  text-align: end;
-}
-
-.grand {
-  align-items: baseline;
+.totals .grand {
   border-block-start: 1px solid var(--border-default);
-  margin-block-start: var(--space-2xs);
+  margin-block-start: var(--space-xs);
   padding-block-start: var(--space-sm);
 }
 
-.grandValue {
+.grand dt {
   color: var(--ink-primary);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.grand dd {
   font-family: var(--font-display);
-  /* The largest thing in the panel, on purpose. */
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
   font-stretch: var(--font-stretch-display);
-  letter-spacing: var(--tracking-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
   line-height: 1;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-/* --- footer -------------------------------------------------------------- */
-
-.editBag {
-  color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  /* 44px: it is a real link out of the flow. */
-  line-height: 2.75rem;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-transform: uppercase;
-  text-underline-offset: 0.25em;
-}
-
-.editBag:hover {
-  color: var(--ink-primary);
 }
 
 .note {
   color: var(--ink-muted);
-  line-height: var(--leading-normal);
+  font-size: var(--text-sm);
+  margin: var(--space-xs) 0 0;
+}
+
+.editBag {
+  color: var(--ink-primary);
+  display: inline-block;
+  margin-block: -0.75rem;
+  padding-block: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* --- a phone's bar: the total never leaves -------------------------------- */
+
+.bar {
+  background-color: var(--surface-raised);
+  border-block-end: 1px solid var(--border-default);
+  inset-block-start: 0;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  z-index: var(--z-sticky);
+}
+
+/* Opened, it is as tall as what it holds, so it stops following. */
+.bar:not([open]) {
+  position: sticky;
+}
+
+.bar summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-xs);
+  list-style: none;
+  min-block-size: 3.5rem;
+}
+
+.bar summary::-webkit-details-marker {
+  display: none;
+}
+
+.barTitle {
+  font-weight: 500;
+  line-height: 1.25;
+  margin-inline-end: auto;
+}
+
+.barTitle span {
+  color: var(--ink-muted);
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.bar summary strong {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.bar summary svg {
+  block-size: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: rotate var(--motion-duration-fast) var(--ease-standard);
+}
+
+.bar[open] summary svg {
+  rotate: 180deg;
+}
+
+.barBody .ledge {
+  --v: 5.5rem;
+}
+
+.barBody {
+  padding-block: var(--space-2xs) var(--space-sm);
+}
+
+.aside {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .bar {
+    display: none;
+  }
+
+  .aside {
+    display: block;
+    inset-block-start: var(--space-lg);
+    position: sticky;
+  }
 }

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 
-import { Mono } from "@/components/typography";
+import { ValueRoll } from "@/components/motion/ValueRoll";
 import { useBag } from "@/domain/bag";
 
 /**
- * `[ BAG: N ]` — live.
+ * "Bag" and how many are in it — live.
  *
  * A client island of one element, so adding a product moves the header
  * immediately without the rest of the header leaving the server.
@@ -15,7 +15,8 @@ import { useBag } from "@/domain/bag";
  * know this browser's bag, so the prerendered markup says zero. Showing a
  * placeholder instead would replace one brief inaccuracy with a permanent
  * visual wobble on every page load, and the count is a secondary readout, not
- * a page's content.
+ * a page's content. An empty bag shows no number at all, so for most visitors
+ * there is nothing to correct.
  */
 export function BagIndicator({
   href,
@@ -33,9 +34,11 @@ export function BagIndicator({
 
   return (
     <Link href={href} aria-label={`${ariaLabel}: ${bag.count}`} className={className}>
-      <Mono size="2xs" className="tracking-(--tracking-label)">
-        [ {label}: <span data-bag-count={hydrated ? "live" : "pending"}>{bag.count}</span> ]
-      </Mono>
+      {label}
+      {/* The count rolls when something is added; it is never rolled in. */}
+      <span data-bag-count={hydrated ? "live" : "pending"}>
+        {bag.count > 0 ? <ValueRoll value={String(bag.count)} /> : null}
+      </span>
     </Link>
   );
 }

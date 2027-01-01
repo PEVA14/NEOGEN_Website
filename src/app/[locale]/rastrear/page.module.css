@@ -1,51 +1,75 @@
 .layout {
   display: grid;
-  gap: var(--space-xl);
-  grid-template-columns: minmax(0, 1fr);
-  margin-block-start: var(--space-lg);
-}
-
-@media (min-width: 64rem) {
-  .layout {
-    align-items: start;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  }
-}
-
-.main {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-lg);
-  max-inline-size: 40rem;
+  padding-block: var(--space-md) clamp(4rem, 3rem + 4vw, 7rem);
+}
+
+.picture {
+  --v: 7rem;
+
+  block-size: 11.5rem;
+}
+
+.main h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+  margin: 0;
+  text-wrap: balance;
 }
 
 .intro {
   color: var(--ink-secondary);
-  font-size: var(--text-lg);
-  line-height: var(--leading-relaxed);
-  margin: 0;
-  max-inline-size: 52ch;
+  line-height: 1.5;
+  margin: var(--space-xs) 0 var(--space-lg);
+  text-wrap: pretty;
 }
 
 .notes {
   border-block-start: 1px solid var(--border-default);
-  color: var(--ink-secondary);
-  display: flex;
-  flex-direction: column;
+  color: var(--ink-muted);
+  display: grid;
   font-size: var(--text-sm);
-  gap: var(--space-sm);
-  line-height: var(--leading-relaxed);
+  gap: var(--space-xs);
+  line-height: 1.5;
+  margin-block-start: var(--space-lg);
   padding-block-start: var(--space-sm);
 }
 
 .notes p {
   margin: 0;
-  max-inline-size: 48ch;
+  text-wrap: pretty;
 }
 
-.phone {
+.notes a {
   color: var(--ink-primary);
+  display: inline-block;
+  margin-block: -0.8rem;
+  padding-block: 0.8rem;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.25em;
   white-space: nowrap;
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    align-items: start;
+    column-gap: clamp(3rem, 7vw, 7.5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+  }
+
+  .picture {
+    --v: 15rem;
+
+    block-size: min(44rem, 100svh - var(--header-height) - 2 * var(--space-md));
+    inset-block-start: calc(var(--header-height) + var(--space-md));
+    position: sticky;
+  }
+
+  .main {
+    padding-block-start: var(--space-md);
+  }
 }

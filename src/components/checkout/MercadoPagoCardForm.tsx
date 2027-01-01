@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { Mono } from "@/components/typography";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 import { payOrder } from "@/server/checkout/pay";
 
 import styles from "./MercadoPagoCardForm.module.css";
@@ -26,8 +26,9 @@ import type { DeclineReason } from "@/payments/types";
  *
  * WHAT IT DOES NOT DECIDE: the outcome. It shows what the server reports, and
  * the server reports what the provider answered. A decline remounts a fresh
- * Brick (a token is single-use) with the reason above it; the order and the
- * bag are untouched.
+ * Brick (a token is single-use) with the reason above it, brought into view:
+ * the button that was pressed is at the other end of the form. The order and
+ * the bag are untouched.
  *
  * THE SDK IS LOADED HERE AND NOWHERE ELSE — only when this island mounts, on
  * the payment step of an order that can be paid. `check:output` enforces that
@@ -89,6 +90,7 @@ function loadSdk(): Promise<MercadoPagoCtor> {
 
 export interface CardFormCopy {
   loading: string;
+  loadErrorTitle: string;
   loadError: string;
   reload: string;
   submitting: string;
@@ -119,6 +121,7 @@ export function MercadoPagoCardForm({
   amount,
   sdkLocale,
   copy,
+  retry,
   declines,
   initialDecline,
 }: {
@@ -131,6 +134,8 @@ export function MercadoPagoCardForm({
   /** The Brick's own locale: `es-MX` or `en-US`. */
   sdkLocale: "es-MX" | "en-US";
   copy: CardFormCopy;
+  /** Above a decline's reason, and what is still safe after it. */
+  retry: { title: string; note: string };
   declines: Record<DeclineReason, string>;
   /** The previous attempt's decline, when the page opens after one. */
   initialDecline: DeclineReason | null;
@@ -147,6 +152,19 @@ export function MercadoPagoCardForm({
   const brickReady = readyGeneration === generation;
   const controller = useRef<BrickController | null>(null);
   const submitLabel = copy.formSubmit;
+  const notice = useRef<HTMLDivElement>(null);
+  const answered = useRef(false);
+
+  /* An answer to a press is read where it is written, not below the fold. */
+  useEffect(() => {
+    if (status.kind === "submitting") answered.current = true;
+    if (!answered.current || (status.kind !== "declined" && status.kind !== "error")) return;
+    notice.current?.focus({ preventScroll: true });
+    notice.current?.scrollIntoView({
+      block: "center",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }, [status]);
 
   useEffect(() => {
     let cancelled = false;
@@ -174,15 +192,15 @@ export function MercadoPagoCardForm({
                 customVariables: {
                   textPrimaryColor: "#111111",
                   textSecondaryColor: "#2a2a2a",
-                  inputBackgroundColor: "#faf9f6",
-                  formBackgroundColor: "#f3f0ea",
+                  inputBackgroundColor: "#ffffff",
+                  formBackgroundColor: "#faf9f6",
                   baseColor: "#111111",
                   baseColorFirstVariant: "#2a2a2a",
                   baseColorSecondVariant: "#4a4a4a",
                   errorColor: "#b03a2e",
                   successColor: "#2f7d4f",
                   outlinePrimaryColor: "#2a2a2a",
-                  outlineSecondaryColor: "#c9c5bd",
+                  outlineSecondaryColor: "#82817e",
                   buttonTextColor: "#faf9f6",
                   borderRadiusSmall: "0px",
                   borderRadiusMedium: "0px",
@@ -282,31 +300,32 @@ export function MercadoPagoCardForm({
     /* `generation` remounts after a decline. The rest are fixed for the page. */
   }, [generation, publicKey, sdkLocale, amount, containerId, orderId, locale, submitLabel, router]);
 
-  const message =
+  const problem =
     status.kind === "declined"
-      ? declines[status.reason]
+      ? { title: retry.title, body: declines[status.reason], note: retry.note }
       : status.kind === "error"
-        ? copy.errors[status.code]
-        : status.kind === "submitting"
-          ? copy.submitting
-          : status.kind === "load_error"
-            ? copy.loadError
-            : null;
+        ? { title: null, body: copy.errors[status.code], note: null }
+        : status.kind === "load_error"
+          ? { title: copy.loadErrorTitle, body: copy.loadError, note: null }
+          : null;
 
   return (
     <div className={styles.island} data-payment-island="mercadopago" data-status={status.kind}>
-      <p
-        className={styles.message}
-        data-tone={
-          status.kind === "declined" || status.kind === "error" || status.kind === "load_error"
-            ? "error"
-            : "info"
-        }
+      <div
+        ref={notice}
+        tabIndex={-1}
+        className={styles.notice}
         role={status.kind === "declined" || status.kind === "error" ? "alert" : "status"}
         aria-live="polite"
       >
-        {message}
-      </p>
+        {problem ? (
+          <>
+            {problem.title ? <p className={styles.noticeTitle}>{problem.title}</p> : null}
+            <p>{problem.body}</p>
+            {problem.note ? <p className={styles.noticeNote}>{problem.note}</p> : null}
+          </>
+        ) : null}
+      </div>
 
       {status.kind === "load_error" ? (
         <button
@@ -319,21 +338,32 @@ export function MercadoPagoCardForm({
         >
           {copy.reload}
         </button>
-      ) : null}
+      ) : (
+        <div className={styles.stage} data-loading={brickReady ? undefined : ""}>
+          {brickReady ? null : (
+            /* The shape of the form to come, so nothing jumps when it does. */
+            <div className={styles.waiting}>
+              <p role="status">{copy.loading}</p>
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+            </div>
+          )}
+          <div
+            key={generation}
+            id={containerId}
+            className={styles.mount}
+            aria-busy={status.kind === "submitting"}
+          />
+        </div>
+      )}
 
-      {!brickReady && status.kind !== "load_error" ? (
-        <Mono size="2xs" className={styles.loading}>
-          {copy.loading}
-        </Mono>
-      ) : null}
-
-      <div
-        key={generation}
-        id={containerId}
-        className={styles.mount}
-        aria-busy={status.kind === "submitting"}
-        hidden={status.kind === "load_error"}
-      />
+      {/* Beside the button that was just pressed. */}
+      <p className={styles.submitting} role="status">
+        {status.kind === "submitting" ? copy.submitting : null}
+      </p>
     </div>
   );
 }

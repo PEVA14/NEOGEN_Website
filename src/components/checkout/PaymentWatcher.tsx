@@ -3,8 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Mono } from "@/components/typography";
-
 /**
  * KEEP AN IN-FLIGHT PAYMENT'S PAGE CURRENT.
  *
@@ -37,8 +35,8 @@ export function PaymentWatcher({ watching, stopped }: { watching: string; stoppe
   }, [router]);
 
   return (
-    <Mono as="p" size="2xs" role="status" aria-live="polite">
+    <p role="status" aria-live="polite">
       {done ? stopped : watching}
-    </Mono>
+    </p>
   );
 }

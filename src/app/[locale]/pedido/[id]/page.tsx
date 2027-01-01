@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 
 import { FlowNotice, OrderStatus } from "@/components/checkout";
-import { SectionHeader } from "@/components/layout";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -14,8 +13,6 @@ import { isOrderId } from "@/payments/instrument";
 import { canTrackOrder, ownsOrder } from "@/server/checkout/session";
 import { refreshPayment } from "@/server/payments";
 import { orderRepository } from "@/server/persistence";
-
-import styles from "../../checkout/page.module.css";
 
 import type { Metadata } from "next";
 
@@ -42,7 +39,7 @@ export async function generateMetadata({
 }
 
 /**
- * 07 ORDER STATUS — where a customer follows an order after paying.
+ * ORDER STATUS — where a customer follows an order after paying.
  *
  * ACCESS: the browser must own the order (the signed cookie checkout sets),
  * have arrived through a signed email link, which the `acceso` route
@@ -73,11 +70,9 @@ export default async function OrderStatusPage({
 
   if (!order) {
     return (
-      <Section mode="quiet">
+      <Section mode="quiet" padded={false}>
         <Container width="full">
           <FlowNotice
-            index={copy.notFound.index}
-            label={copy.notFound.label}
             title={copy.notFound.title}
             body={copy.notFound.body}
             actions={[
@@ -92,27 +87,19 @@ export default async function OrderStatusPage({
 
   const view = customerView(order);
   return (
-    <Section mode="quiet" rhythm="record" aria-labelledby="order-status-title">
+    <Section mode="quiet" padded={false} aria-labelledby="order-status-title">
       <Container width="full">
         {/* The h1 is the answer — "Tu pedido va en camino" — not the page's
             name. "Is my order okay?" is the question this page exists for. */}
-        <SectionHeader
-          index={copy.index}
-          label={`${copy.label} // ${copy.qualifier}`}
-          title={copy.headline[view.headline]}
-          id="order-status-title"
-          as="h1"
-          scale="record"
-        />
-        {owner && isPayable(order.state) && paymentAvailable() && view.headline === "unpaid" ? (
-          <a href={path(routes.orderPayment(order.id))} className={styles.payAction}>
-            {copy.pay} →
-          </a>
-        ) : null}
         <OrderStatus
           order={order}
           view={view}
-          giftTag={dict.offer.line.tag}
+          giftCopy={dict.offer.line}
+          payHref={
+            owner && isPayable(order.state) && paymentAvailable() && view.headline === "unpaid"
+              ? path(routes.orderPayment(order.id))
+              : null
+          }
           localeTag={localeTags[locale]}
           showPostalCode={owner}
           helpPhone={{
@@ -120,19 +107,9 @@ export default async function OrderStatusPage({
             display: siteConfig.contact.phoneDisplay,
           }}
           copy={{
-            referenceLabel: copy.referenceLabel,
-            placedLabel: copy.placedLabel,
-            headline: copy.headline,
-            body: copy.body,
-            steps: copy.steps,
-            refund: copy.refund,
-            tracking: copy.tracking,
-            exceptionDetail: copy.exceptionDetail,
-            destination: copy.destination,
-            items: copy.items,
-            total: copy.total,
-            payment: copy.payment,
-            help: copy.help,
+            ...copy,
+            referenceLabel: dict.checkout.confirmation.referenceLabel,
+            placedLabel: dict.checkout.confirmation.placedLabel,
             paymentState: dict.checkout.confirmation.states[order.state].badge,
           }}
         />

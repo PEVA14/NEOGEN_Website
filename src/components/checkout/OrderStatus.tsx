@@ -1,10 +1,12 @@
-import { Mono } from "@/components/typography";
+import { siteConfig } from "@/config/site";
 import { formatPrice } from "@/data/commerce/format";
 
-import styles from "./OrderStatus.module.css";
+import { OrderScene, SceneActions } from "./OrderScene";
+import { OrderLines } from "./OrderSummary";
+
+import styles from "./OrderRecord.module.css";
 
 import type { CustomerView, Order, StepId } from "@/domain/order";
-import { siteConfig } from "@/config/site";
 
 export interface OrderStatusCopy {
   referenceLabel: string;
@@ -13,7 +15,14 @@ export interface OrderStatusCopy {
   body: Record<CustomerView["headline"], string>;
   steps: Record<StepId | "label" | "done" | "current" | "upcoming", string>;
   refund: { open: string; confirmed: string };
-  tracking: { title: string; carrier: string; number: string; link: string; none: string };
+  tracking: {
+    title: string;
+    carrier: string;
+    number: string;
+    link: string;
+    newTab: string;
+    none: string;
+  };
   /** What a carrier exception means for the customer (D1), by reason. */
   exceptionDetail: Record<"delivery_attempt" | "at_branch" | "returning" | "carrier", string>;
   destination: string;
@@ -21,8 +30,18 @@ export interface OrderStatusCopy {
   total: string;
   payment: string;
   help: string;
+  pay: string;
   paymentState: string;
 }
+
+/** What stands on the ledge, by state: vials, their carton, or both. */
+const PACKED: readonly CustomerView["headline"][] = [
+  "ready",
+  "in_transit",
+  "exception",
+  "returned",
+];
+const WITH_CARTON: readonly CustomerView["headline"][] = [...PACKED, "preparing", "delivered"];
 
 /**
  * FOLLOWING AN ORDER — mobile first, and only ever what the order says.
@@ -40,18 +59,21 @@ export function OrderStatus({
   order,
   view,
   copy,
-  giftTag,
+  giftCopy,
   localeTag,
   helpPhone,
+  payHref,
   showPostalCode = true,
 }: {
   order: Order;
   view: CustomerView;
   copy: OrderStatusCopy;
-  /** "De regalo" (`dict.offer.line`). */
-  giftTag: string;
+  /** `dict.offer.line`. */
+  giftCopy: { tag: string; price: string };
   localeTag: string;
   helpPhone: { href: string; display: string };
+  /** The payment step, for an owner whose order can still be paid. */
+  payHref: string | null;
   /** False when the browser only looked the order up (`/rastrear`). */
   showPostalCode?: boolean;
 }) {
@@ -60,31 +82,26 @@ export function OrderStatus({
       dateStyle: "medium",
       timeZone: siteConfig.market.timeZone,
     }).format(new Date(iso));
-  const units = order.lines.reduce((n, l) => n + l.quantity, 0);
-  const tracking = view.shipment;
+  const { headline, shipment } = view;
+  const packed = PACKED.includes(headline);
+  /* The reason, when the carrier gave one, instead of the general sentence. */
+  const body =
+    headline === "exception" && shipment?.exception
+      ? copy.exceptionDetail[shipment.exception]
+      : copy.body[headline];
 
   return (
-    <div className={styles.status}>
-      <div className={styles.plate}>
-        <div>
-          <Mono size="2xs" className={styles.key}>
-            {copy.referenceLabel}
-          </Mono>
-          <p className={styles.reference}>{order.id}</p>
-        </div>
-        <Mono size="2xs" className={styles.key}>
-          {copy.placedLabel} — {date(order.createdAt)}
-        </Mono>
-      </div>
-
-      <section className={styles.now} data-headline={view.headline} aria-live="polite">
-        {/* The headline is the page's h1; this block says what it means. */}
-        <p className={styles.body}>{copy.body[view.headline]}</p>
-        {view.headline === "exception" && view.shipment?.exception ? (
-          <p className={styles.body}>{copy.exceptionDetail[view.shipment.exception]}</p>
-        ) : null}
+    <>
+      <OrderScene
+        title={copy.headline[headline]}
+        titleId="order-status-title"
+        lines={packed ? [] : order.lines}
+        gifts={packed ? [] : (order.gifts ?? [])}
+        carton={WITH_CARTON.includes(headline)}
+      >
+        <p>{body}</p>
         {view.refund ? (
-          <p className={styles.body}>
+          <p>
             {view.refund.status === "confirmed"
               ? copy.refund.confirmed.replace(
                   "{amount}",
@@ -93,7 +110,10 @@ export function OrderStatus({
               : copy.refund.open}
           </p>
         ) : null}
-      </section>
+        {payHref ? (
+          <SceneActions actions={[{ href: payHref, label: copy.pay, primary: true }]} />
+        ) : null}
+      </OrderScene>
 
       {view.steps ? (
         <ol className={styles.steps} aria-label={copy.steps.label}>
@@ -108,92 +128,83 @@ export function OrderStatus({
               <span className={styles.stepName}>{copy.steps[step.id]}</span>
               <span className={styles.stepMeta}>
                 <span className="sr-only">{copy.steps[step.status]}. </span>
-                {step.at ? date(step.at) : step.status === "current" ? copy.steps.current : ""}
+                {step.at ? (
+                  date(step.at)
+                ) : step.status === "current" ? (
+                  <span aria-hidden="true">{copy.steps.current}</span>
+                ) : null}
               </span>
             </li>
           ))}
         </ol>
       ) : null}
 
-      {view.steps || tracking ? (
-        <section className={styles.block} aria-labelledby="status-tracking">
-          <h3 id="status-tracking" className={styles.blockTitle}>
-            {copy.tracking.title}
-          </h3>
-          {tracking && (tracking.carrier || tracking.trackingNumber) ? (
-            <dl className={styles.facts}>
-              {tracking.carrier ? (
+      <div className={styles.record}>
+        <div className={styles.column}>
+          {view.steps || shipment ? (
+            <section className={styles.tracking} aria-labelledby="status-tracking">
+              <h2 id="status-tracking">{copy.tracking.title}</h2>
+              {shipment?.trackingNumber ? (
                 <>
-                  <dt>{copy.tracking.carrier}</dt>
-                  <dd>{tracking.carrier}</dd>
+                  <p className={styles.muted}>{copy.tracking.number}</p>
+                  <p className={styles.number}>{shipment.trackingNumber}</p>
                 </>
               ) : null}
-              {tracking.trackingNumber ? (
-                <>
-                  <dt>{copy.tracking.number}</dt>
-                  <dd className={styles.mono}>{tracking.trackingNumber}</dd>
-                </>
+              {shipment?.carrier ? (
+                <p>
+                  {copy.tracking.carrier}: {shipment.carrier}
+                </p>
               ) : null}
-            </dl>
-          ) : (
-            <p className={styles.muted}>{copy.tracking.none}</p>
-          )}
-          {tracking?.trackingUrl ? (
-            <a
-              href={tracking.trackingUrl}
-              className={styles.action}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {copy.tracking.link} ↗
-            </a>
+              {!shipment?.carrier && !shipment?.trackingNumber ? <p>{copy.tracking.none}</p> : null}
+              {shipment?.trackingUrl ? (
+                <a
+                  href={shipment.trackingUrl}
+                  className={styles.action}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {copy.tracking.link}
+                  <span className="sr-only"> {copy.tracking.newTab}</span>
+                </a>
+              ) : null}
+            </section>
           ) : null}
+
+          <section className={styles.reference} aria-labelledby="status-reference">
+            <h2 id="status-reference">{copy.referenceLabel}</h2>
+            <p className={styles.number}>{order.id}</p>
+            <p>{copy.placedLabel.replace("{date}", date(order.createdAt))}</p>
+          </section>
+
+          <p className={styles.help}>
+            {copy.help} <a href={helpPhone.href}>{helpPhone.display}</a>
+          </p>
+        </div>
+
+        <section className={styles.order} aria-labelledby="status-items">
+          <h2 id="status-items">{copy.items}</h2>
+          <OrderLines lines={order.lines} gifts={order.gifts ?? []} giftCopy={giftCopy} />
+          <dl className={styles.facts}>
+            <div>
+              <dt>{copy.total}</dt>
+              <dd>
+                <strong>{formatPrice(order.totals.total, localeTag)}</strong>
+              </dd>
+            </div>
+            <div>
+              <dt>{copy.payment}</dt>
+              <dd>{copy.paymentState}</dd>
+            </div>
+            <div>
+              <dt>{copy.destination}</dt>
+              <dd>
+                {order.shipping.city}, {order.shipping.state}
+                {showPostalCode ? `, ${order.shipping.postalCode}` : null}
+              </dd>
+            </div>
+          </dl>
         </section>
-      ) : null}
-
-      <section className={styles.block} aria-labelledby="status-items">
-        <h3 id="status-items" className={styles.blockTitle}>
-          {copy.items} · {units}
-        </h3>
-        <ul className={styles.lines}>
-          {order.lines.map((line, i) => (
-            <li key={i} className={styles.line}>
-              <span>
-                {line.name}
-                <span className={styles.muted}> · {line.presentation}</span>
-              </span>
-              <span className={styles.qty}>×{line.quantity}</span>
-            </li>
-          ))}
-          {(order.gifts ?? []).map((gift) => (
-            <li key={`gift-${gift.variantId}`} className={styles.line}>
-              <span>
-                {gift.name}
-                <span className={styles.muted}>
-                  {" "}
-                  · {gift.presentation} · {giftTag}
-                </span>
-              </span>
-              <span className={styles.qty}>×{gift.quantity}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className={styles.facts}>
-          <dt>{copy.total}</dt>
-          <dd className={styles.strong}>{formatPrice(order.totals.total, localeTag)}</dd>
-          <dt>{copy.payment}</dt>
-          <dd>{copy.paymentState}</dd>
-          <dt>{copy.destination}</dt>
-          <dd>
-            {order.shipping.city}, {order.shipping.state}
-            {showPostalCode ? ` · ${order.shipping.postalCode}` : null}
-          </dd>
-        </dl>
-      </section>
-
-      <p className={styles.help}>
-        {copy.help} <a href={helpPhone.href}>{helpPhone.display}</a>
-      </p>
-    </div>
+      </div>
+    </>
   );
 }

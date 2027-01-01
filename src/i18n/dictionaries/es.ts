@@ -1962,11 +1962,9 @@ const es = {
 
   cart: {
     /* SYSTEM STATUS V1: BAG, not Cart. The route stays /carrito. */
-    index: "01",
-    label: "Bag",
-    qualifier: "Pedido",
     title: "Bag",
-    countLabel: "Artículos",
+    heading: "Tu bag",
+    items: { one: "{n} artículo", many: "{n} artículos" },
     empty: "Tu bag está vacía.",
     /*
      * Says WHY it cannot be filled. Without this the empty state reads as a
@@ -1979,18 +1977,15 @@ const es = {
     emptyNoteEnabled: "Añade compuestos desde el catálogo para verlos aquí.",
     browse: "Ver catálogo",
     summary: {
-      title: "Resumen del pedido",
-      subtotal: "Subtotal",
+      title: "Resumen",
       shipping: "Envío",
-      taxes: "Impuestos",
       total: "Total",
-      note: "Envío e IVA incluidos.",
     },
     checkout: "Continuar al pago",
     /* Shown while the server reprices the bag and opens the checkout draft. */
     checkoutBusy: "Preparando el pedido…",
     /* Taken from the project's own regulatory position, not invented. */
-    checkoutPending: "Compra no habilitada — pendiente de revisión regulatoria",
+    checkoutPending: "La compra se activará al concluir la revisión regulatoria.",
   },
 
   /**
@@ -2179,86 +2174,73 @@ const es = {
   },
 
   checkout: {
-    index: "01",
-    label: "Compra",
-    qualifier: "Proceso",
     title: "Compra",
-    /*
-     * States the architecture, because it is the reassurance that matters
-     * here: the amounts are the server's, recomputed from the catálogo, and
-     * nothing in the browser decides what anyone pays.
-     */
-    lede: "Contacto, envío y entrega; revisas el pedido y pagas al final.",
+    help: "¿Necesitas ayuda? Llámanos:",
+    /* What the button says while the server answers. */
+    saving: "Guardando…",
+    /* Said beside the few fields that may be left empty. */
+    optional: "opcional",
 
+    /*
+     * THE FIVE STEPS. Confirmation is not one of them: it is what comes after,
+     * and counting it told people there was one more thing to do.
+     */
     progress: {
-      label: "Progreso de la compra",
-      /* Announced, never drawn — "03" alone no dice cuánto falta. */
-      stepOf: "paso {n} de {total}",
+      label: "Pasos de la compra",
+      stepOf: "Paso {n} de {total}",
       completed: "completado",
-      current: "paso actual",
+      edit: "Editar",
       steps: {
         contact: "Contacto",
-        shipping: "Envío",
+        shipping: "Dirección",
         delivery: "Entrega",
-        payment: "Pago",
         review: "Revisión",
+        payment: "Pago",
         confirmation: "Confirmación",
       },
+      /* Before an answer that needs a name: "Recibe: …". */
+      answers: { recipient: "Recibe", notes: "Indicaciones" },
     },
 
     steps: {
       contact: {
-        index: "01",
-        title: "Contacto",
-        note: "Lo mínimo para enviarte el comprobante y para que la entrega pueda localizarte.",
         /* No account, and it is worth saying so: an unexpected sign-up wall is
            the most common reason a checkout is abandoned. */
-        guestNote: "No necesitas crear una cuenta.",
+        note: "Para enviarte el comprobante y coordinar la entrega. No necesitas crear una cuenta.",
         email: "Correo electrónico",
-        emailHint: "Aquí llega el comprobante del pedido.",
+        emailHint: "Aquí llega el comprobante de tu pedido.",
         /* ONE name field. Mexican names commonly carry two surnames, and a
            fixed first/last pair gets them wrong. */
         name: "Nombre completo",
-        nameHint: "Como aparece en tu identificación.",
         phone: "Teléfono",
-        phoneHint: "10 dígitos. La entrega puede necesitar llamarte.",
-        submit: "Continuar a envío",
+        phoneHint: "10 dígitos. La paquetería puede necesitar llamarte.",
+        submit: "Continuar a dirección",
       },
 
       shipping: {
-        index: "02",
-        title: "Envío",
-        note: "Dirección de entrega dentro de México.",
+        note: "Entregamos en todo México.",
         recipient: "Quién recibe",
-        recipientHint: "Puede ser distinta de la persona que compra.",
+        recipientHint: "Puede ser otra persona.",
         street: "Calle",
         numeroExterior: "Núm. exterior",
         numeroInterior: "Núm. interior",
-        numeroInteriorHint: "Opcional.",
-        colonia: "Colonia",
         postalCode: "Código postal",
-        postalCodeHint: "Cinco dígitos.",
-        city: "Ciudad o municipio",
-        state: "Estado",
-        statePlaceholder: "Selecciona un estado",
         /*
          * No SEPOMEX lookup. Autocompleting colonia and municipio from the CP
          * is the right thing to do later; there is no verified source wired
          * up, so the fields are typed rather than guessed.
          */
-        postalNote:
-          "No completamos la colonia automáticamente: preferimos que la escribas tú antes de tener una fuente verificada.",
+        colonia: "Colonia",
+        city: "Ciudad o municipio",
+        state: "Estado",
+        statePlaceholder: "Selecciona un estado",
         country: "País",
-        countryLocked: "México — es el único destino disponible.",
         notes: "Indicaciones para la entrega",
-        notesHint: "Opcional. Referencias, horarios, portón.",
+        notesHint: "Referencias, horarios, portón.",
         submit: "Continuar a entrega",
-        back: "Volver a contacto",
       },
 
       delivery: {
-        index: "03",
-        title: "Entrega",
         note: "El envío está incluido en tu pedido.",
         options: {
           legend: "Servicio de entrega",
@@ -2269,55 +2251,46 @@ const es = {
               detail: "El servicio más rápido para tu dirección. Pagas solo la diferencia.",
             },
           },
-          estimate: "Estimado",
           /* Spanish agrees in number, and every priority delivery is one day. */
           estimateDays: { one: "{n} día hábil", many: "{n} días hábiles" },
           carrierDays: {
-            one: "{n} día (estimado de la paquetería)",
-            many: "{n} días (estimado de la paquetería)",
+            one: "{n} día, estimado de la paquetería",
+            many: "{n} días, estimado de la paquetería",
           },
-          cost: "Costo",
           free: "Incluido",
-          handlingPending:
-            "El manejo especial (cadena de frío) está pendiente de determinación y no se aplica todavía.",
+          handlingPending: "Por ahora los envíos no incluyen cadena de frío.",
           none: "No hay servicio disponible para esta dirección.",
           /* Tarifas reales de paquetería (D1, Skydropx). */
           quoted: {
-            note: "El envío está incluido. Si lo necesitas antes, elige el prioritario.",
+            errorTitle: "No pudimos calcular tu envío",
             errors: {
               invalid_address:
-                "No pudimos cotizar el envío para esta dirección. Revisa el código postal, la colonia y la ciudad.",
+                "No reconocimos esta dirección. Revisa el código postal, la colonia y la ciudad.",
               no_coverage: "Por ahora ninguna paquetería da servicio a esta dirección.",
-              timeout: "La cotización tardó demasiado. Intenta de nuevo en un momento.",
+              timeout: "La consulta tardó demasiado. Intenta de nuevo en un momento.",
               provider_error: "No pudimos consultar el envío en este momento. Intenta de nuevo.",
               rate_limited:
-                "Pediste muchas cotizaciones seguidas. Espera unos minutos e intenta de nuevo.",
+                "Hiciste muchas consultas seguidas. Espera unos minutos e intenta de nuevo.",
             },
-            retry: "Volver a cotizar",
-            editAddress: "Corregir dirección",
-            unavailable:
-              "El servicio de envío que habías elegido ya no está disponible. Elige otra opción.",
+            retry: "Consultar de nuevo",
+            editAddress: "Corregir la dirección",
+            unavailableTitle: "Elige de nuevo tu envío",
+            unavailable: "El servicio que habías elegido ya no está disponible.",
             loading: {
               title: "Preparando tu envío…",
               note: "Estamos consultando los tiempos de entrega para tu dirección.",
             },
-            shipTo: "Enviar a",
-            changeAddress: "Cambiar dirección",
           },
         },
         submit: "Continuar a revisión",
-        back: "Volver a envío",
       },
 
       review: {
-        index: "04",
-        title: "Revisión",
-        note: "Confirma que esto es exactamente lo que estás pidiendo. Al continuar, el pedido queda registrado con estos importes y pasas al pago.",
+        note: "Revisa tus datos y lo que estás pidiendo. Al continuar, tu pedido queda registrado con estos importes y pasas al pago.",
         submit: "Continuar al pago",
-        back: "Volver a entrega",
+        busy: "Registrando tu pedido…",
         acknowledgements: {
           title: "Declaraciones",
-          requiredNote: "Las declaraciones marcadas son obligatorias.",
           read: "Leer {title}",
           newTab: "(se abre en otra pestaña)",
           /*
@@ -2335,95 +2308,88 @@ const es = {
         },
         blocked: {
           title: "Falta un paso",
+          /* When nothing the customer did is missing. */
+          notNow: "Todavía no podemos registrar tu pedido",
           empty: "No hay artículos en el pedido.",
           contact_incomplete: "Los datos de contacto están incompletos.",
           shipping_incomplete: "La dirección de envío está incompleta.",
           delivery_missing: "Falta elegir el servicio de entrega.",
-          delivery_unquotable: "El pedido no puede totalizarse: falta el servicio de entrega.",
-          acknowledgements_missing: "Faltan declaraciones obligatorias.",
+          delivery_unquotable: "Falta el servicio de entrega para calcular el total.",
+          acknowledgements_missing: "Marca las declaraciones para continuar.",
           already_placed: "Este pedido ya fue registrado.",
           payment_unavailable:
-            "El pago no está disponible en este momento, así que el pedido no puede registrarse todavía.",
+            "El pago no está disponible en este momento. Tus datos siguen guardados.",
           rate_limited:
             "Se registraron demasiados pedidos desde esta conexión en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
           action: "Ir al paso",
         },
         /* La tarifa del envío prioritario venció y se volvió a cotizar. */
+        shippingRepricedTitle: "Cambió el costo de envío",
         shippingRepriced:
-          "El costo de envío cambió desde que lo elegiste (la tarifa se volvió a cotizar). Revisa el total antes de continuar.",
+          "La tarifa que elegiste venció y se consultó de nuevo. Revisa el total antes de continuar.",
       },
 
       payment: {
-        index: "05",
-        title: "Pago",
         /*
          * States the ENGINEERING position: card data is typed into Mercado
          * Pago's own secure fields, inside this page, and never passes through
          * a form NEOGEN authors.
          */
-        note: "Escribe los datos de tu tarjeta en los campos seguros de Mercado Pago, dentro de esta página. NEOGEN nunca recibe ni guarda el número de tarjeta.",
+        note: "Escribe los datos de tu tarjeta en los campos seguros de Mercado Pago. NEOGEN nunca recibe ni guarda el número.",
+        /* The order is registered: nothing in it can be edited from here. */
+        frozen:
+          "Este pedido ya está registrado y no se puede modificar. Para cambiar algo, haz uno nuevo desde tu bag.",
         slot: {
-          stateLabel: "Estado del pago",
-          badges: {
-            no_provider: "Sin procesador",
-            embedded: "Tarjeta",
-            redirect: "Redirección",
-            instructions: "Transferencia",
-            processing: "Procesando",
-            failed: "Rechazado",
-            approved: "Aprobado",
-          },
           states: {
             no_provider: {
               title: "El pago no está disponible en este momento",
-              body: "No hay un procesador de pagos activo, así que no se puede realizar ningún cargo. Tu pedido queda registrado sin pagar.",
-              contactLabel: "Canal disponible",
+              body: "No se puede hacer ningún cargo ahora. Tu pedido queda registrado, sin pagar.",
+              contactLabel: "Para cualquier pregunta, llámanos:",
             },
             embedded: {
               title: "Tarjeta de crédito o débito",
-              body: "Los campos siguientes pertenecen a Mercado Pago. El cargo es exactamente el total de tu pedido.",
+              body: "El cargo es exactamente el total de tu pedido.",
               mountLabel: "Campos seguros de Mercado Pago",
             },
             redirect: {
-              title: "Continúa con el procesador",
-              body: "Te llevaremos al sitio del procesador para completar el pago y volverás aquí al terminar.",
-              action: "Ir al procesador",
+              title: "Continúa en el sitio de pago",
+              body: "Te llevaremos al sitio de pago y volverás aquí al terminar.",
+              action: "Ir al sitio de pago",
             },
             instructions: {
               title: "Transferencia",
-              body: "Realiza la transferencia con la referencia siguiente. El pedido queda en espera hasta que el procesador confirme la recepción.",
+              body: "Haz la transferencia con esta referencia. Tu pedido espera hasta que se confirme la recepción.",
               referenceLabel: "Referencia",
               amountLabel: "Importe",
               expiresLabel: "Vigencia",
             },
             processing: {
               title: "Pago en proceso",
-              body: "El procesador está resolviendo la operación. No es necesario hacer nada más.",
+              body: "Estamos esperando la respuesta. No necesitas hacer nada más.",
             },
             failed: {
               title: "El pago no se completó",
               body: "No se realizó ningún cargo. Puedes intentar de nuevo.",
-              action: "Intentar de nuevo",
               reasons: {
-                unavailable: "No hay procesador de pagos configurado.",
-                invalid_state: "El pedido no está en un estado que admita pago.",
-                declined: "El procesador rechazó la operación.",
-                provider_error: "Falla temporal del procesador. Puedes reintentar.",
+                unavailable: "El pago no está disponible en este momento.",
+                invalid_state: "Este pedido ya no admite un pago.",
+                declined: "El pago fue rechazado.",
+                provider_error: "Hubo una falla temporal. Puedes intentar de nuevo.",
               },
             },
             approved: {
               title: "Pago aprobado",
-              body: "El procesador confirmó el pago.",
+              body: "Tu pago está confirmado.",
             },
           },
         },
         card: {
           amountLabel: "Total a pagar",
           orderLabel: "Pedido",
-          provider: "Pago procesado por Mercado Pago",
+          provider: "Pago procesado por Mercado Pago.",
           loading: "Cargando los campos seguros de Mercado Pago…",
-          loadError:
-            "Los campos de pago no pudieron cargarse. Revisa tu conexión y vuelve a cargarlos.",
+          loadErrorTitle: "No se cargaron los campos de pago",
+          loadError: "No se realizó ningún cargo. Revisa tu conexión y vuelve a cargarlos.",
           reload: "Volver a cargar",
           submitting: "Procesando el pago. No cierres esta página…",
           testMode:
@@ -2441,8 +2407,8 @@ const es = {
           },
         },
         retry: {
-          title: "El intento anterior no se completó",
-          note: "Tu pedido sigue registrado y tu bag no se modificó. Puedes intentar de nuevo con la misma tarjeta o con otra.",
+          title: "El pago no se completó",
+          note: "Tu pedido sigue registrado y tu bag no cambió.",
         },
         declines: {
           insufficient_funds: "La tarjeta no tiene fondos suficientes. Prueba con otra tarjeta.",
@@ -2453,7 +2419,7 @@ const es = {
           card_disabled:
             "La tarjeta está inhabilitada. Usa otra tarjeta o comunícate con tu banco.",
           high_risk:
-            "El pago fue rechazado por la revisión de seguridad del procesador. Prueba con otra tarjeta.",
+            "El pago fue rechazado por una revisión de seguridad. Prueba con otra tarjeta.",
           issuer_rejected:
             "El banco emisor rechazó el pago. Prueba con otra tarjeta o comunícate con tu banco.",
           amount_limit: "El importe supera el límite de la tarjeta. Prueba con otra tarjeta.",
@@ -2467,41 +2433,34 @@ const es = {
             "Una de las presentaciones de tu pedido ya no tiene existencias suficientes. No se realizó ningún cargo.",
           generic: "El pago fue rechazado. Prueba de nuevo o usa otra tarjeta.",
         },
-        back: "Modificar la bag",
+        back: "Ir a mi bag",
       },
     },
 
-    /* --- the summary panel, on every step ----------------------------- */
+    /* --- the order, on every step -------------------------------------- */
     summary: {
-      title: "Resumen del pedido",
-      itemsLabel: "Artículos",
-      linesLabel: "Artículos del pedido",
-      quantity: "×",
+      title: "Tu pedido",
+      items: { one: "{n} artículo", many: "{n} artículos" },
       subtotal: "Subtotal",
       shipping: "Envío",
       shippingFree: "Incluido",
       total: "Total",
-      totalPending: "Por confirmar",
       estimate: "Entrega estimada",
       estimateDays: { one: "{n} día hábil", many: "{n} días hábiles" },
-      carrierDays: {
-        one: "{n} día (estimado de la paquetería)",
-        many: "{n} días (estimado de la paquetería)",
-      },
+      carrierDays: { one: "{n} día", many: "{n} días" },
       note: "Precios en MXN con IVA incluido.",
-      editBag: "Modificar la bag",
+      editBag: "Editar la bag",
     },
 
     /* --- what the server changed -------------------------------------- */
     adjustments: {
       title: "Cambios en tu pedido",
-      note: "Estos cambios ya están reflejados en los importes de arriba.",
+      note: "El total ya incluye estos cambios.",
       removedUnknown: "Se retiró un artículo que ya no está en el catálogo ({id}).",
       removedUnpriced: "{name} se retiró: no tiene precio confirmado.",
       removedUnavailable: "{name} se retiró: no está disponible.",
-      repriced: "{name} cambió de precio: {was} → {now}.",
+      repriced: "{name} cambió de precio: antes {was}, ahora {now}.",
       quantityClamped: "{name}: la cantidad se ajustó de {from} a {to}.",
-      acknowledge: "Entendido",
     },
 
     errors: {
@@ -2517,16 +2476,12 @@ const es = {
 
     /* --- whole-page states -------------------------------------------- */
     unavailable: {
-      index: "—",
-      label: "Compra // No habilitada",
       title: "La compra aún no está habilitada",
       body: "El catálogo puede consultarse por completo. Los pedidos se activarán al concluir la revisión regulatoria.",
       catalogue: "Ver catálogo",
       bag: "Ver la bag",
     },
     expired: {
-      index: "—",
-      label: "Compra // Sin pedido",
       title: "No hay un pedido en curso",
       body: "Tu bag está vacía o la sesión de compra terminó. Puedes volver al catálogo y comenzar de nuevo.",
       catalogue: "Ver catálogo",
@@ -2534,38 +2489,34 @@ const es = {
     },
 
     confirmation: {
-      index: "06",
-      label: "Confirmación",
-      qualifier: "Pedido",
       title: "Pedido registrado",
-      referenceLabel: "Referencia",
-      placedLabel: "Registrado",
-      stateLabel: "Estado del pago",
-      statusLabel: "Estado del pedido",
+      referenceLabel: "Número de pedido",
+      referenceNote: "Guárdalo. Con este número y tu correo puedes rastrear tu pedido.",
+      placedLabel: "Registrado el {date}",
       states: {
         /*
          * Every heading is taken from `order.state`, which only the provider's
          * own answer can move. None of these says "paid" unless it is.
          */
         created: {
-          badge: "Pendiente de pago",
+          badge: "Pendiente",
           title: "Tu pedido está registrado. Falta el pago.",
           body: "Aún no se realizó ningún cargo. Completa el pago para confirmar el pedido.",
         },
         pending_payment: {
           badge: "En espera",
           title: "Falta completar el pago",
-          body: "El procesador espera una acción para completar el pago. El pedido queda registrado hasta que lo confirme.",
+          body: "Mercado Pago espera una acción para completar el pago. Tu pedido queda registrado mientras tanto.",
         },
         payment_processing: {
           badge: "Procesando",
           title: "Estamos confirmando tu pago",
-          body: "El procesador está resolviendo la operación. Esta página se actualiza sola; no vuelvas a pagar.",
+          body: "Mercado Pago está resolviendo la operación. Esta página se actualiza sola; no vuelvas a pagar.",
         },
         paid: {
           badge: "Pagado",
-          title: "Pago confirmado",
-          body: "El procesador confirmó el pago de este pedido.",
+          title: "Gracias. Tu pago está confirmado.",
+          body: "Tu pedido está en fila para prepararse.",
         },
         payment_failed: {
           badge: "Rechazado",
@@ -2588,47 +2539,27 @@ const es = {
           body: "El titular de la tarjeta disputó el cargo con su banco. El pedido queda en revisión hasta que la disputa se resuelva.",
         },
       },
-      statuses: {
-        unfulfilled: "Registrado",
-        queued: "Confirmado",
-        preparing: "En preparación",
-        ready_to_ship: "Listo para envío",
-        fulfilled: "Enviado",
-        on_hold: "En revisión",
-        cancelled: "Cancelado",
-      },
+      /* Only once it is paid. Nothing here is a date we do not have. */
       nextSteps: {
         title: "Qué sigue",
-        body: "Conserva la referencia: es la forma de identificar tu pedido. Para cualquier pregunta, el canal directo de NEOGEN es su teléfono.",
-        contactLabel: "Comprobante registrado a",
+        prepare: "Preparamos tu pedido.",
+        ship: "Cuando salga, verás la paquetería y el número de rastreo en la página de tu pedido.",
+        arrive: "Entrega estimada: {estimate}.",
       },
-      items: { title: "Artículos", quantity: "×" },
-      contact: { title: "Contacto", email: "Correo", phone: "Teléfono" },
-      shipping: { title: "Envío", estimate: "Estimado" },
-      totals: {
-        subtotal: "Subtotal",
-        shipping: "Envío",
-        free: "Incluido",
-        total: "Total",
-        shippingUpgrade: "Pagaste solo la diferencia por el envío prioritario.",
-      },
-      estimateDays: { one: "{n} día hábil", many: "{n} días hábiles" },
-      carrierDays: {
-        one: "{n} día (estimado de la paquetería)",
-        many: "{n} días (estimado de la paquetería)",
-      },
-      acknowledgedLabel: "Declaraciones aceptadas",
+      order: "Lo que pediste",
+      contact: "Contacto",
+      shipping: "Dirección de entrega",
+      shippingUpgrade: "Pagaste solo la diferencia por el envío prioritario.",
+      acknowledgedLabel: "Lo que declaraste",
+      acknowledgedOn: "Aceptado el {date}",
       actions: {
-        catalogue: "Seguir explorando",
-        research: "NEOGEN Research",
+        catalogue: "Ver más productos",
         pay: "Completar el pago",
         retry: "Intentar el pago de nuevo",
       },
       watching: "Actualizando el estado del pago…",
       watchStopped: "El pago sigue en proceso. Recarga la página más tarde para ver su estado.",
       notFound: {
-        index: "—",
-        label: "Confirmación // No encontrada",
         title: "No encontramos ese pedido",
         body: "La referencia no corresponde a un pedido de este navegador. Si la tienes por escrito, consérvala y comunícate por teléfono.",
         catalogue: "Ver catálogo",
@@ -2638,19 +2569,14 @@ const es = {
 
     /* --- order status: following an order after checkout ----------- */
     status: {
-      index: "07",
-      label: "Pedido",
-      qualifier: "Estado",
       title: "Estado del pedido",
-      referenceLabel: "Referencia",
-      placedLabel: "Registrado",
       headline: {
         unpaid: "Tu pedido espera el pago",
         confirmed: "Pedido confirmado",
         preparing: "Estamos preparando tu pedido",
         ready: "Tu pedido está listo para salir",
         in_transit: "Tu pedido va en camino",
-        exception: "La paquetería reportó una incidencia",
+        exception: "Hay un problema con la entrega",
         delivered: "Tu pedido fue entregado",
         returned: "El envío regresó a NEOGEN",
         review: "Tu pedido está en revisión",
@@ -2660,21 +2586,19 @@ const es = {
       },
       body: {
         unpaid: "Aún no se realizó ningún cargo. El pedido avanzará cuando el pago se confirme.",
-        confirmed: "El procesador confirmó tu pago. El pedido está en fila para prepararse.",
+        confirmed: "Tu pago está confirmado. El pedido está en fila para prepararse.",
         preparing: "Tu pedido se está preparando para el envío.",
         ready: "Tu pedido está empacado y espera a la paquetería.",
         in_transit: "La paquetería tiene tu pedido.",
-        exception:
-          "La paquetería reportó un problema con la entrega. Para cualquier pregunta, llama al teléfono de NEOGEN.",
+        /* `exceptionDetail` says which, when the carrier told us. */
+        exception: "La paquetería reportó un problema. Para cualquier pregunta, llámanos.",
         delivered: "La paquetería reporta tu pedido como entregado.",
-        returned:
-          "El paquete regresó a NEOGEN. Para cualquier pregunta, llama al teléfono de NEOGEN.",
-        review:
-          "Tu pedido está en revisión antes de continuar. Para cualquier pregunta, llama al teléfono de NEOGEN.",
+        returned: "El paquete regresó a NEOGEN. Para cualquier pregunta, llámanos.",
+        review: "Lo estamos revisando antes de continuar. Para cualquier pregunta, llámanos.",
         disputed:
           "El titular de la tarjeta disputó el cargo con su banco. El pedido queda detenido hasta que la disputa se resuelva.",
         cancelled: "Este pedido fue cancelado y no se enviará.",
-        refunded: "El procesador confirmó el reembolso de este pedido.",
+        refunded: "El reembolso de este pedido está confirmado.",
       },
       steps: {
         label: "Progreso del pedido",
@@ -2683,87 +2607,44 @@ const es = {
         shipped: "En camino",
         delivered: "Entregado",
         done: "Completado",
-        current: "Paso actual",
+        current: "Ahora",
         upcoming: "Pendiente",
       },
       refund: {
-        open: "El reembolso está registrado y aún no ha sido confirmado por el procesador.",
-        confirmed: "El procesador confirmó el reembolso de {amount}.",
+        open: "El reembolso está registrado y aún no se confirma.",
+        confirmed: "Se confirmó el reembolso de {amount}.",
       },
       tracking: {
-        title: "Envío",
+        title: "Rastreo",
         carrier: "Paquetería",
         number: "Número de rastreo",
-        link: "Rastrear en la página de la paquetería",
-        none: "Los datos de rastreo aparecerán aquí cuando existan.",
+        link: "Rastrear con la paquetería",
+        newTab: "(se abre en otra pestaña)",
+        none: "La paquetería y el número de rastreo aparecerán aquí cuando tu pedido salga.",
       },
       /* Qué significa una incidencia de la paquetería para el cliente (D1). */
       exceptionDetail: {
         delivery_attempt:
-          "La paquetería intentó entregar tu pedido y no pudo. Consulta el rastreo de la paquetería o llama al teléfono de NEOGEN para coordinar la entrega.",
+          "La paquetería intentó entregar tu pedido y no pudo. Consulta el rastreo o llámanos para coordinar la entrega.",
         at_branch:
-          "Tu pedido está en una sucursal de la paquetería, esperando a que lo recojas. Consulta el rastreo de la paquetería para los detalles.",
-        returning: "Tu pedido va de regreso a NEOGEN. Llama al teléfono de NEOGEN para resolverlo.",
+          "Tu pedido está en una sucursal de la paquetería, esperando a que lo recojas. Consulta el rastreo para ver los detalles.",
+        returning: "Tu pedido va de regreso a NEOGEN. Llámanos para resolverlo.",
         carrier:
-          "La paquetería reportó una incidencia con tu envío. Consulta el rastreo o llama al teléfono de NEOGEN.",
+          "La paquetería reportó una incidencia con tu envío. Consulta el rastreo o llámanos.",
       },
       destination: "Destino",
-      items: "Artículos",
+      items: "Lo que pediste",
       total: "Total",
       payment: "Pago",
-      help: "Para cualquier pregunta sobre tu pedido, el canal directo de NEOGEN es su teléfono:",
+      help: "¿Alguna pregunta sobre tu pedido? Llámanos:",
       pay: "Completar el pago",
       notFound: {
-        index: "—",
-        label: "Pedido // No encontrado",
         title: "No encontramos ese pedido",
         body: "La referencia no corresponde a un pedido de este navegador, o el enlace ya no es válido. Si tienes la referencia por escrito, consérvala y comunícate por teléfono.",
         catalogue: "Ver catálogo",
         track: "Rastrear un pedido",
       },
       follow: "Seguir mi pedido",
-    },
-
-    review: {
-      items: {
-        title: "Artículos",
-        product: "Compuesto",
-        presentation: "Presentación",
-        quantity: "Cant.",
-        unit: "Unitario",
-        total: "Importe",
-      },
-      contact: { title: "Contacto", email: "Correo", name: "Nombre", phone: "Teléfono" },
-      shipping: {
-        title: "Envío",
-        recipient: "Recibe",
-        address: "Dirección",
-        notes: "Indicaciones",
-      },
-      delivery: {
-        title: "Entrega",
-        method: "Servicio",
-        estimate: "Estimado",
-        cost: "Costo",
-        free: "Incluido",
-        pending: "Por confirmar",
-        upgrade: "pagas solo la diferencia",
-      },
-      tiers: { standard: "Envío estándar", priority: "Envío prioritario" },
-      totals: {
-        subtotal: "Subtotal",
-        shipping: "Envío",
-        total: "Total",
-        pending: "Por confirmar",
-        note: "Precios en MXN con IVA incluido.",
-      },
-      edit: "Editar",
-      estimateDays: { one: "{n} día hábil", many: "{n} días hábiles" },
-      carrierDays: {
-        one: "{n} día (estimado de la paquetería)",
-        many: "{n} días (estimado de la paquetería)",
-      },
-      snapshotLabel: "Precios consultados",
     },
   },
 
@@ -2774,21 +2655,23 @@ const es = {
    * 2026-12-30). Both are facts, not offers with a condition.
    */
   bagUi: {
-    presentation: "Presentación",
-    quantity: "Cantidad",
-    unitPrice: "Precio unitario",
-    lineTotal: "Importe",
+    each: "cada uno",
     remove: "Quitar",
+    removed: "Quitaste {name}.",
+    undo: "Deshacer",
+    giftRow: "Agua bacteriostática de regalo",
+    giftCount: "{n} de regalo",
     decrease: "Reducir cantidad",
     increase: "Aumentar cantidad",
     shippingFree: "Incluido",
-    totalsNote: "Precios en MXN con IVA incluido. El envío a todo México va por nuestra cuenta.",
+    totalsNote: "Precios en MXN con IVA incluido.",
   },
 
   /** Commerce controls on a product page. */
   commerceUi: {
     add: "Añadir a la bag",
     added: "Añadido",
+    confirmation: { title: "Añadido a tu bag", view: "Ver bag", close: "Cerrar" },
     soldOut: "Agotado",
     unavailable: "La compra se activará al concluir la revisión regulatoria.",
     decrease: "Reducir cantidad",
@@ -3290,8 +3173,6 @@ const es = {
   },
 
   track: {
-    index: "08",
-    label: "Pedido // Rastreo",
     title: "Rastrear mi pedido",
     intro:
       "Escribe el número de tu pedido y el correo con el que lo hiciste. Verás en qué paso va y, cuando salga, su paquetería y número de rastreo.",

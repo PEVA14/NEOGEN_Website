@@ -1,39 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 
-import { NeogenMark } from "@/components/brand/NeogenMark";
-import { Mono } from "@/components/typography";
-import { SpecimenPlate } from "@/components/ui/SpecimenPlate";
-import { ORDER_LIMITS } from "@/data/commerce/limits";
+import { ValueRoll } from "@/components/motion/ValueRoll";
 import { formatPrice } from "@/data/commerce/format";
-import { useBag } from "@/domain/bag";
+import { ORDER_LIMITS } from "@/data/commerce/limits";
+import { useBag, type BagLine } from "@/domain/bag";
 import { giftsFor } from "@/domain/gift";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 import { beginCheckout } from "@/server/checkout/actions";
 
+import { bayGrid, type Bay } from "./bayGrid";
+import { Ledge, Standing } from "./Ledge";
+
 import type { Locale } from "@/i18n/config";
+import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./BagLines.module.css";
 
 export interface BagCopy {
-  countLabel: string;
+  heading: string;
+  /** "{n} artículo" / "{n} artículos". */
+  items: { one: string; many: string };
   empty: string;
   emptyNote: string;
   browse: string;
-  presentation: string;
-  quantity: string;
-  unitPrice: string;
-  lineTotal: string;
+  /** "cada uno". */
+  each: string;
   remove: string;
+  /** "Quitaste {name}." */
+  removed: string;
+  undo: string;
   decrease: string;
   increase: string;
-  subtotal: string;
+  summary: string;
   shipping: string;
   shippingFree: string;
   total: string;
   /** The free water. */
-  gift: { tag: string; price: string };
+  gift: { name: string; price: string; count: string };
   checkout: string;
   checkoutBusy: string;
   checkoutPending: string;
@@ -43,23 +50,27 @@ export interface BagCopy {
 /**
  * THE BAG.
  *
- * One client island covering the whole page body, because every part of it —
- * lines, quantities, totals, the free water — reads the same live state, and
- * splitting it would mean several islands re-deriving one bag.
+ * What was chosen, standing on one ledge: each line is a bay with its own
+ * vials, the quantity adds or takes one away, and the free water stands at the
+ * end with everything else that will arrive (`domain/gift` counts it, so there
+ * is nothing to add and nothing to forget).
  *
- * THE FREE WATER IS A LINE. It has the vial's picture, its count and "Gratis"
- * where a price goes, and no controls: the count follows what is in the bag
- * (`domain/gift`), so there is nothing to add and nothing to forget.
+ * One client island covering the whole page body, because every part of it —
+ * lines, quantities, totals, the free water — reads the same live state.
  */
 export function BagLines({
   copy,
+  pictures,
   productBase,
   catalogHref,
   checkoutEnabled,
   localeTag,
   locale,
+  notes,
 }: {
   copy: BagCopy;
+  /** Each presentation's cut-out, by variant id (`frontFile`). */
+  pictures: Readonly<Record<string, string>>;
   /** URL prefix for a product page — the slug is appended. */
   productBase: string;
   catalogHref: string;
@@ -70,9 +81,29 @@ export function BagLines({
   localeTag: string;
   /** Locale code, so the server action knows where to redirect. */
   locale: Locale;
+  /** The conditions of the sale, under the summary. */
+  notes: ReactNode;
 }) {
-  const { bag, totals, hydrated, setQuantity, remove } = useBag();
+  const { bag, totals, hydrated, add, setQuantity, remove } = useBag();
   const [handingOff, startHandoff] = useTransition();
+  /** The last line whose count grew, and what it was: its new vials are set down. */
+  const [grown, setGrown] = useState<{ id: string; from: number; gift: number } | null>(null);
+  const [removed, setRemoved] = useState<BagLine | null>(null);
+
+  /*
+   * THE PHONE'S BAR: the total and the action stay at hand while the summary
+   * is off screen, and leave when it arrives, so there is only ever one.
+   */
+  const action = useRef<HTMLButtonElement>(null);
+  const [actionInView, setActionInView] = useState(true);
+  const filled = hydrated && bag.count > 0;
+  useEffect(() => {
+    const el = action.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setActionInView(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [filled]);
 
   /**
    * THE BAG → CHECKOUT HANDOFF.
@@ -100,221 +131,265 @@ export function BagLines({
     });
   };
 
+  const undo = removed ? (
+    <p className={styles.removed}>
+      {copy.removed.replace("{name}", removed.name)}{" "}
+      <button
+        type="button"
+        onClick={() => {
+          const { quantity, ...line } = removed;
+          crossfade(() => {
+            add(line, quantity);
+            setRemoved(null);
+          });
+        }}
+      >
+        {copy.undo}
+      </button>
+    </p>
+  ) : null;
+
   /*
    * Before hydration the bag is unknown, not empty. Announcing "your bag is
    * empty" during that window is simply false for anyone who has one, so the
-   * page holds the readout and says nothing else.
+   * page holds the ledge and says nothing else.
    */
   if (!hydrated) {
     return (
-      <div className={styles.loading} aria-busy="true">
-        <p className={styles.count}>
-          <span className={styles.countValue}>—</span>
-          <Mono size="2xs" className={styles.countLabel}>
-            {copy.countLabel}
-          </Mono>
-        </p>
+      <div aria-busy="true">
+        <h1 className={styles.heading} id="bag-title">
+          {copy.heading}
+        </h1>
+        <Ledge className={styles.waiting} />
       </div>
     );
   }
 
   if (bag.count === 0) {
     return (
-      <div className={styles.emptyState}>
-        <p className={styles.count}>
-          {/* Nothing connected yet: the mark's nodes, without their
-              connections, beside the zero. Decorative. */}
-          <span className={styles.emptyReading}>
-            <span className={styles.countValue}>00</span>
-            <NeogenMark form="points" className={styles.emptyMark} />
-          </span>
-          <Mono size="2xs" className={styles.countLabel}>
-            {copy.countLabel}
-          </Mono>
-        </p>
-        <p className={styles.emptyTitle}>{copy.empty}</p>
-        <p className={styles.emptyNote}>{copy.emptyNote}</p>
-        <Link href={catalogHref} className={styles.browseLink}>
-          {copy.browse} →
-        </Link>
-      </div>
+      <Ledge
+        className={styles.empty}
+        words={
+          <div className={styles.emptyWords}>
+            <div role="status">{undo}</div>
+            <h1 className={styles.emptyTitle} id="bag-title">
+              {copy.empty}
+            </h1>
+            <p className={styles.emptyNote}>{copy.emptyNote}</p>
+            <Link href={catalogHref} className={styles.browse}>
+              {copy.browse}
+            </Link>
+          </div>
+        }
+      />
     );
   }
 
   const gifts = giftsFor(bag.lines, locale);
+  const bays = bayGrid(bag.lines.length + gifts.length);
+  const money = (amount: number) => formatPrice({ amount, currency: "MXN" }, localeTag);
+
+  const change = (line: BagLine, quantity: number) => {
+    setGrown(
+      quantity > line.quantity
+        ? { id: line.variantId, from: line.quantity, gift: gifts[0]?.quantity ?? 0 }
+        : null,
+    );
+    setRemoved(null);
+    setQuantity(line.variantId, quantity);
+  };
 
   return (
-    <div className={styles.layout}>
-      <div className={styles.lines}>
-        <div className={styles.linesHead}>
-          <Mono size="2xs" className={styles.countLabel}>
-            {copy.countLabel} — {String(bag.count).padStart(2, "0")}
-          </Mono>
+    <div className={styles.bag}>
+      <div className={styles.head}>
+        <h1 className={styles.heading} id="bag-title">
+          {copy.heading}
+        </h1>
+        <p className={styles.count}>
+          {(bag.count === 1 ? copy.items.one : copy.items.many).replace("{n}", String(bag.count))}
+        </p>
+        <div role="status" className={styles.status}>
+          {undo}
         </div>
+      </div>
 
-        <ul className={styles.list}>
-          {bag.lines.map((line) => (
-            <li key={line.variantId} className={styles.line}>
-              {/* The same product object the cards show, at thumbnail scale:
-                  what is in the bag looks like what was on the shelf. */}
+      <div className={styles.layout}>
+        <ul className={styles.bays}>
+          {bag.lines.map((line, i) => (
+            <li key={line.variantId} className={styles.bay} style={place(bays[i])}>
               <Link
                 href={`${productBase}/${line.slug}`}
-                className={styles.thumb}
+                className={styles.stage}
                 tabIndex={-1}
                 aria-hidden="true"
               >
-                <SpecimenPlate
-                  areaId={null}
-                  world={null}
-                  name={line.name}
-                  annotation={line.presentation}
+                <Standing
+                  image={pictures[line.variantId] ?? null}
+                  slug={line.slug}
+                  count={line.quantity}
+                  arriveFrom={grown?.id === line.variantId ? grown.from : undefined}
+                  sizes="7rem"
                 />
               </Link>
 
-              <div className={styles.lineMain}>
-                <Link href={`${productBase}/${line.slug}`} className={styles.lineName}>
+              <div className={styles.record}>
+                <Link href={`${productBase}/${line.slug}`} className={styles.name}>
                   {line.name}
                 </Link>
-                <Mono size="2xs" className={styles.lineMeta}>
-                  {copy.presentation} · {line.presentation}
-                </Mono>
-                <Mono size="2xs" className={styles.lineMeta}>
-                  {copy.unitPrice} · {formatPrice(line.unitPrice, localeTag)}
-                </Mono>
-              </div>
+                <p className={styles.meta}>{line.presentation}</p>
+                <p className={styles.price}>
+                  <ValueRoll value={money(line.unitPrice.amount * line.quantity)} />
+                </p>
+                <p className={styles.meta}>
+                  {line.quantity > 1 ? `${money(line.unitPrice.amount)} ${copy.each}` : "\u00a0"}
+                </p>
 
-              <div className={styles.lineControls}>
-                <div className={styles.stepper}>
+                <div className={styles.controls}>
+                  <div className={styles.stepper}>
+                    <button
+                      type="button"
+                      onClick={() => change(line, line.quantity - 1)}
+                      disabled={line.quantity <= ORDER_LIMITS.min}
+                      aria-label={`${copy.decrease} — ${line.name}`}
+                    >
+                      −
+                    </button>
+                    <output aria-live="polite">{line.quantity}</output>
+                    <button
+                      type="button"
+                      onClick={() => change(line, line.quantity + 1)}
+                      disabled={line.quantity >= ORDER_LIMITS.max}
+                      aria-label={`${copy.increase} — ${line.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    className={styles.step}
-                    onClick={() => setQuantity(line.variantId, line.quantity - 1)}
-                    aria-label={`${copy.decrease} — ${line.name}`}
+                    className={styles.remove}
+                    onClick={() =>
+                      crossfade(() => {
+                        setGrown(null);
+                        setRemoved(line);
+                        remove(line.variantId);
+                      })
+                    }
+                    aria-label={`${copy.remove} — ${line.name}`}
                   >
-                    −
-                  </button>
-                  <output className={styles.stepCount} aria-live="polite">
-                    {line.quantity}
-                  </output>
-                  <button
-                    type="button"
-                    className={styles.step}
-                    onClick={() => setQuantity(line.variantId, line.quantity + 1)}
-                    disabled={line.quantity >= ORDER_LIMITS.max}
-                    aria-label={`${copy.increase} — ${line.name}`}
-                  >
-                    +
+                    {copy.remove}
                   </button>
                 </div>
-
-                <span className={styles.lineTotal}>
-                  {formatPrice(
-                    {
-                      amount: line.unitPrice.amount * line.quantity,
-                      currency: line.unitPrice.currency,
-                    },
-                    localeTag,
-                  )}
-                </span>
-
-                <button
-                  type="button"
-                  className={styles.remove}
-                  onClick={() => remove(line.variantId)}
-                  aria-label={`${copy.remove} — ${line.name}`}
-                >
-                  {copy.remove}
-                </button>
               </div>
             </li>
           ))}
-          {gifts.map((gift) => (
-            <li key={`gift-${gift.variantId}`} className={styles.line} data-gift="">
-              <Link
-                href={`${productBase}/${gift.slug}`}
-                className={styles.thumb}
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <SpecimenPlate
-                  areaId={null}
-                  world={null}
-                  name={gift.name}
-                  annotation={gift.presentation}
+
+          {gifts.map((gift, i) => (
+            <li
+              key={`gift-${gift.variantId}`}
+              className={styles.bay}
+              style={place(bays[bag.lines.length + i])}
+              data-gift=""
+            >
+              <div className={styles.stage}>
+                <Standing
+                  image={pictures[gift.variantId] ?? null}
+                  slug={gift.slug}
+                  count={gift.quantity}
+                  arriveFrom={grown && grown.gift > 0 ? grown.gift : undefined}
+                  sizes="7rem"
                 />
-              </Link>
-              <div className={styles.lineMain}>
-                <Link href={`${productBase}/${gift.slug}`} className={styles.lineName}>
-                  {gift.name}
-                </Link>
-                <Mono size="2xs" className={styles.lineMeta}>
-                  {copy.presentation} · {gift.presentation}
-                </Mono>
-                <Mono size="2xs" className={styles.giftTag}>
-                  {copy.gift.tag}
-                </Mono>
               </div>
-              <div className={styles.lineControls}>
-                <span className={styles.giftCount} aria-live="polite">
-                  × {gift.quantity}
-                </span>
-                <span className={styles.lineTotal}>{copy.gift.price}</span>
+              <div className={styles.record}>
+                <p className={styles.name}>{gift.name}</p>
+                <p className={styles.meta}>{gift.presentation}</p>
+                <p className={styles.price}>{copy.gift.price}</p>
+                <p className={styles.meta} aria-live="polite">
+                  {copy.gift.count.replace("{n}", String(gift.quantity))}
+                </p>
               </div>
             </li>
           ))}
         </ul>
+
+        <section className={styles.summary} aria-labelledby="bag-summary">
+          <h2 className={styles.summaryTitle} id="bag-summary">
+            {copy.summary}
+          </h2>
+
+          <dl className={styles.totals}>
+            {gifts.map((gift) => (
+              <div key={gift.variantId}>
+                <dt>{copy.gift.name}</dt>
+                <dd>{copy.gift.price}</dd>
+              </div>
+            ))}
+            <div>
+              <dt>{copy.shipping}</dt>
+              <dd>{copy.shippingFree}</dd>
+            </div>
+            <div className={styles.grand}>
+              <dt>{copy.total}</dt>
+              <dd>
+                <ValueRoll value={formatPrice(totals.total, localeTag)} />
+              </dd>
+            </div>
+          </dl>
+
+          <button
+            ref={action}
+            type="button"
+            className={styles.checkout}
+            onClick={handoff}
+            disabled={!checkoutEnabled || handingOff}
+            aria-busy={handingOff || undefined}
+          >
+            {handingOff ? copy.checkoutBusy : copy.checkout}
+          </button>
+
+          <p className={styles.note}>{checkoutEnabled ? copy.totalsNote : copy.checkoutPending}</p>
+          {notes}
+        </section>
       </div>
 
-      <aside className={styles.summary} aria-labelledby="bag-summary">
-        <Mono size="2xs" className={styles.summaryTitle} id="bag-summary">
-          {copy.total}
-        </Mono>
-
-        <dl className={styles.totals}>
-          <div className={styles.totalRow}>
-            <Mono as="dt" size="2xs" className={styles.totalKey}>
-              {copy.subtotal}
-            </Mono>
-            <Mono as="dd" size="2xs" className={styles.totalValue}>
-              {formatPrice(totals.subtotal, localeTag)}
-            </Mono>
-          </div>
-          <div className={styles.totalRow}>
-            <Mono as="dt" size="2xs" className={styles.totalKey}>
-              {copy.shipping}
-            </Mono>
-            <Mono as="dd" size="2xs" className={styles.totalValue}>
-              {copy.shippingFree}
-            </Mono>
-          </div>
-          <div className={`${styles.totalRow} ${styles.grand}`}>
-            <Mono as="dt" size="2xs" className={styles.totalKey}>
-              {copy.total}
-            </Mono>
-            <dd className={styles.grandValue}>{formatPrice(totals.total, localeTag)}</dd>
-          </div>
-        </dl>
-
-        <button
-          type="button"
-          className={styles.checkout}
-          onClick={handoff}
-          disabled={!checkoutEnabled || handingOff}
-          aria-busy={handingOff || undefined}
-        >
-          {handingOff ? copy.checkoutBusy : copy.checkout}
-        </button>
-
-        {!checkoutEnabled ? (
-          <Mono size="2xs" className={styles.pending}>
-            {copy.checkoutPending}
-          </Mono>
-        ) : null}
-
-        <Mono size="2xs" className={styles.pending}>
-          {copy.totalsNote}
-        </Mono>
-      </aside>
+      {checkoutEnabled ? (
+        <div className={styles.bar} data-shown={actionInView ? undefined : ""} inert={actionInView}>
+          <p className={styles.barTotal}>
+            {copy.total}
+            <strong>
+              <ValueRoll value={formatPrice(totals.total, localeTag)} />
+            </strong>
+          </p>
+          <button
+            type="button"
+            className={styles.checkout}
+            onClick={handoff}
+            disabled={handingOff}
+            aria-busy={handingOff || undefined}
+          >
+            {handingOff ? copy.checkoutBusy : copy.checkout}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
+}
+
+const place = (bay: Bay) =>
+  ({
+    "--cols": bay.wide.cols,
+    "--col": bay.wide.col,
+    "--span": bay.wide.span,
+    "--cols-m": bay.medium.cols,
+    "--col-m": bay.medium.col,
+    "--span-m": bay.medium.span,
+  }) as CSSProperties;
+
+/**
+ * A line leaving (or coming back) changes the whole ledge, so the ledge
+ * crossfades to its new arrangement where the browser can do it, and simply
+ * changes where it cannot. Never waits, and a second change interrupts it.
+ */
+function crossfade(update: () => void) {
+  if (!document.startViewTransition || prefersReducedMotion()) return update();
+  document.startViewTransition(() => flushSync(update));
 }

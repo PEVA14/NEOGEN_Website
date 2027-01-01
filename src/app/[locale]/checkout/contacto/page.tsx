@@ -1,9 +1,8 @@
-import { ErrorSummary, Field, StepActions, errorsFor } from "@/components/checkout";
-import { Mono } from "@/components/typography";
+import { ErrorSummary, Field, StepForm, SubmitButton, errorsFor } from "@/components/checkout";
 import { validateContact } from "@/domain/checkout";
 import { submitContact } from "@/server/checkout/actions";
 
-import { CheckoutShell, StepHead, loadStep, messagesFor, stepMetadata } from "../shared";
+import { CheckoutShell, entriesFor, loadStep, messagesFor, stepMetadata } from "../shared";
 import styles from "../page.module.css";
 
 import type { Metadata } from "next";
@@ -33,7 +32,7 @@ export async function generateMetadata({
 }
 
 /**
- * 01 CONTACT — three fields, and no account.
+ * CONTACT — three fields, and no account.
  *
  * GUEST CHECKOUT IS THE ONLY CHECKOUT, deliberately. There is no account
  * system, and adding a sign-up wall in front of a first purchase is the most
@@ -77,23 +76,18 @@ export default async function ContactStep({ params }: { params: Promise<{ locale
 
   return (
     <CheckoutShell ctx={ctx} step="contact">
-      <form action={submitContact} className={styles.step} noValidate>
+      <p className={styles.note}>{copy.note}</p>
+      <StepForm
+        action={submitContact}
+        step="contact"
+        messages={dict.checkout.errors}
+        className={styles.step}
+      >
         {/* The action has no route params, so the locale travels with the
             submission — see `localeOf` in the actions module. */}
         <input type="hidden" name="locale" value={ctx.locale} />
 
-        <StepHead index={copy.index} title={copy.title} note={copy.note} id="step-contact" />
-
-        <ErrorSummary
-          title={dict.checkout.errors.title}
-          entries={Object.entries(errors)
-            .filter(([, message]) => Boolean(message))
-            .map(([field, message]) => ({
-              field,
-              label: labels[field] ?? field,
-              message: message as string,
-            }))}
-        />
+        <ErrorSummary title={dict.checkout.errors.title} entries={entriesFor(errors, labels)} />
 
         <div className={styles.fields}>
           <Field
@@ -101,6 +95,7 @@ export default async function ContactStep({ params }: { params: Promise<{ locale
             type="email"
             inputMode="email"
             autoComplete="email"
+            autoCapitalize="none"
             maxLength={254}
             copy={{ label: copy.email, hint: copy.emailHint }}
             error={errors.email}
@@ -110,12 +105,12 @@ export default async function ContactStep({ params }: { params: Promise<{ locale
           <Field
             name="name"
             autoComplete="name"
+            autoCapitalize="words"
             maxLength={120}
-            copy={{ label: copy.name, hint: copy.nameHint }}
+            copy={{ label: copy.name }}
             error={errors.name}
             defaultValue={draft.contact.name}
             required
-            span="half"
           />
           <Field
             name="phone"
@@ -127,16 +122,11 @@ export default async function ContactStep({ params }: { params: Promise<{ locale
             error={errors.phone}
             defaultValue={draft.contact.phone}
             required
-            span="half"
           />
         </div>
 
-        <Mono size="2xs" className={styles.locked}>
-          {copy.guestNote}
-        </Mono>
-
-        <StepActions submit={copy.submit} />
-      </form>
+        <SubmitButton busy={dict.checkout.saving}>{copy.submit}</SubmitButton>
+      </StepForm>
     </CheckoutShell>
   );
 }

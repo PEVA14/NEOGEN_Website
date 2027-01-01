@@ -1,11 +1,41 @@
-/*
- * The conditions of the sale, under the bag. Two blocks at reading measure,
- * separated from the totals by the section's own rhythm rather than by a box.
- */
+.page {
+  padding-block: clamp(1.5rem, 1rem + 2.4vw, 3.25rem) clamp(4rem, 3rem + 4vw, 7rem);
+}
+
+/* --- beside the action ---------------------------------------------------- */
 
 .conditions {
+  border-block-start: 1px solid var(--border-subtle);
+  color: var(--ink-muted);
   display: grid;
-  gap: var(--space-md);
-  margin-block-start: var(--space-2xl);
-  max-inline-size: 42rem;
+  font-size: var(--text-sm);
+  gap: var(--space-sm);
+  line-height: var(--leading-normal);
+  margin-block-start: var(--space-md);
+  padding-block-start: var(--space-sm);
+}
+
+.conditions ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.conditions p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.conditions strong {
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.conditions a {
+  display: inline-block;
+  margin-block: -0.9rem;
+  padding-block: 0.9rem;
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }

@@ -12,6 +12,7 @@ import { formatPrice } from "@/data/commerce/format";
 import { useBag } from "@/domain/bag";
 import { giftUnits } from "@/domain/gift";
 
+import { AddedToBag, type AddedCopy, type AddedItem } from "./AddedToBag";
 import { PackageContents, type PackageContentsCopy, type PackageGift } from "./PackageContents";
 import {
   addressedPresentation,
@@ -56,6 +57,8 @@ export interface AddToBagCopy {
   increase: string;
   availability: Record<Availability, string>;
   soldOut: string;
+  /** The confirmation beside the bag. */
+  confirmation: AddedCopy;
 }
 
 /**
@@ -106,6 +109,7 @@ export function AddToBag({
   );
   const [quantity, setQuantity] = useState<number>(ORDER_LIMITS.min);
   const [justAdded, setJustAdded] = useState(false);
+  const [addedItem, setAddedItem] = useState<AddedItem | null>(null);
   const { add } = useBag();
   const blockRef = useRef<HTMLDivElement>(null);
   /*
@@ -198,8 +202,19 @@ export function AddToBag({
      * and then clicks again on another gets 3 of that too.
      */
     setQuantity(ORDER_LIMITS.min);
-    /* Confirmation on the button itself. No toast: the header count also
-       moves, and two simultaneous confirmations of one action is noise. */
+    /*
+     * The button answers where the finger is; `AddedToBag` shows what went in
+     * and where to find it (purchase redesign, 2026-12-31: a button that only
+     * changed its word left people looking for their bag).
+     */
+    setAddedItem((last) => ({
+      key: (last?.key ?? 0) + 1,
+      slug,
+      name,
+      presentation: selected.presentation,
+      image: selected.image ?? null,
+      quantity,
+    }));
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 2000);
   };
@@ -341,6 +356,12 @@ export function AddToBag({
        * painted over it on a phone and took its taps. After hydration only:
        * it is never docked before then.
        */}
+      {enabled && priced && browser
+        ? createPortal(
+            <AddedToBag item={addedItem} copy={copy.confirmation} raised={docked} />,
+            document.body,
+          )
+        : null}
       {enabled && priced && browser
         ? createPortal(
             <div className={styles.dock} data-docked={docked ? "true" : undefined} inert={!docked}>

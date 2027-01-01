@@ -268,3 +268,8 @@
   font-size: var(--text-sm);
   font-weight: 600;
 }
+
+/* In a checkout the order itself already says what is included. */
+:global(:root:has([data-checkout])) .strip {
+  display: none;
+}

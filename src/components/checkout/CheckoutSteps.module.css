@@ -1,0 +1,144 @@
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps > li + li {
+  border-block-start: 1px solid var(--border-default);
+}
+
+/* --- answered ------------------------------------------------------------- */
+
+.done {
+  align-items: start;
+  column-gap: var(--space-sm);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: var(--space-xs);
+}
+
+.done h2 {
+  color: var(--ink-primary);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.answer {
+  color: var(--ink-secondary);
+  font-size: 0.9375rem;
+  grid-column: 1;
+  line-height: 1.45;
+  min-inline-size: 0;
+}
+
+.answer p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Folded to one line while there is still something to answer. */
+.steps:not([data-full]) .done {
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+}
+
+.steps:not([data-full]) .answer {
+  grid-column: 2;
+}
+
+.steps:not([data-full]) .edit {
+  grid-column: 3;
+  grid-row: 1;
+  margin-block: -0.65rem;
+}
+
+.steps:not([data-full]) .answer p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steps:not([data-full]) .answer p + p {
+  display: none;
+}
+
+.edit {
+  align-items: center;
+  color: var(--ink-primary);
+  display: inline-flex;
+  font-size: 0.9375rem;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-content: flex-end;
+  margin-block: -0.2rem;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (min-width: 40rem) {
+  .steps .done {
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+    padding-block: var(--space-sm);
+  }
+
+  .answer {
+    grid-column: 2;
+  }
+
+  .edit {
+    grid-column: 3;
+    grid-row: 1;
+    margin-block: -0.65rem;
+  }
+}
+
+.steps > .done:first-child {
+  padding-block-start: var(--space-3xs);
+}
+
+/* --- here ----------------------------------------------------------------- */
+
+.current {
+  padding-block: var(--space-md) var(--space-lg);
+}
+
+.steps > .current:first-child {
+  padding-block-start: 0;
+}
+
+.head {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: space-between;
+  margin-block-end: var(--space-2xs);
+}
+
+.head h2 {
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.05;
+  margin: 0;
+}
+
+.head p {
+  color: var(--ink-muted);
+  flex: none;
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+/* --- to come -------------------------------------------------------------- */
+
+.upcoming {
+  color: var(--ink-muted);
+  padding-block: var(--space-sm);
+}

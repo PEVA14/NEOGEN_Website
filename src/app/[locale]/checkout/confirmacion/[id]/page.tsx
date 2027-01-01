@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { ClearBagOnOrder, FlowNotice, OrderReceipt, PaymentWatcher } from "@/components/checkout";
-import { SectionHeader } from "@/components/layout";
+import { OrderScene, SceneActions } from "@/components/checkout/OrderScene";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
 import { formatAddress } from "@/domain/checkout";
@@ -13,8 +13,6 @@ import { paymentAvailable } from "@/payments";
 import { ownsOrder } from "@/server/checkout/session";
 import { refreshPayment } from "@/server/payments";
 import { orderRepository } from "@/server/persistence";
-
-import styles from "../../page.module.css";
 
 import type { Metadata } from "next";
 
@@ -62,7 +60,7 @@ export async function generateMetadata({
 }
 
 /**
- * 06 CONFIRMATION — a record of what happened, and never a claim.
+ * CONFIRMATION — a record of what happened, and never a claim.
  *
  * ACCESS CONTROL FIRST, because this is the one page in the flow that can be
  * addressed by a guessable id. Order references are short and partly
@@ -110,11 +108,9 @@ export default async function ConfirmationPage({
 
   if (!order) {
     return (
-      <Section mode="quiet">
+      <Section mode="quiet" padded={false}>
         <Container width="full">
           <FlowNotice
-            index={copy.notFound.index}
-            label={copy.notFound.label}
             title={copy.notFound.title}
             body={copy.notFound.body}
             actions={[
@@ -127,39 +123,47 @@ export default async function ConfirmationPage({
     );
   }
 
+  const { state } = order;
+  const waiting = state === "payment_processing" || state === "pending_payment";
+  const actions = [
+    ...(isPayable(state) && paymentAvailable()
+      ? [
+          {
+            href: path(routes.orderPayment(order.id)),
+            label: state === "payment_failed" ? copy.actions.retry : copy.actions.pay,
+            primary: true,
+          },
+        ]
+      : []),
+    ...(state === "paid"
+      ? [
+          {
+            href: path(routes.orderStatus(order.id)),
+            label: dict.checkout.status.follow,
+            primary: true,
+          },
+          { href: path(routes.products), label: copy.actions.catalogue },
+        ]
+      : []),
+  ];
+
   return (
-    <Section mode="quiet" rhythm="record" aria-labelledby="confirmation-title">
+    <Section mode="quiet" padded={false} aria-labelledby="confirmation-title">
       <Container width="full">
-        <SectionHeader
-          index={copy.index}
-          label={`${copy.label} // ${copy.qualifier}`}
-          title={copy.states[order.state].title}
-          id="confirmation-title"
-          as="h1"
-          scale="record"
-        />
+        <OrderScene
+          title={copy.states[state].title}
+          titleId="confirmation-title"
+          lines={order.lines}
+          gifts={order.gifts ?? []}
+          /* The carton is what a paid order becomes; before that, no. */
+          carton={state === "paid"}
+        >
+          <p>{copy.states[state].body}</p>
+          {waiting ? <PaymentWatcher watching={copy.watching} stopped={copy.watchStopped} /> : null}
+          {actions.length > 0 ? <SceneActions actions={actions} /> : null}
+        </OrderScene>
 
-        {order.state === "paid" ||
-        order.state === "payment_processing" ||
-        order.state === "pending_payment" ? (
-          <ClearBagOnOrder orderId={order.id} />
-        ) : null}
-
-        {order.state === "payment_processing" || order.state === "pending_payment" ? (
-          <PaymentWatcher watching={copy.watching} stopped={copy.watchStopped} />
-        ) : null}
-
-        {isPayable(order.state) && paymentAvailable() ? (
-          <a href={path(routes.orderPayment(order.id))} className={styles.payAction}>
-            {order.state === "payment_failed" ? copy.actions.retry : copy.actions.pay} →
-          </a>
-        ) : null}
-
-        {order.state === "paid" ? (
-          <a href={path(routes.orderStatus(order.id))} className={styles.payAction}>
-            {dict.checkout.status.follow} →
-          </a>
-        ) : null}
+        {state === "paid" || waiting ? <ClearBagOnOrder orderId={order.id} /> : null}
 
         <OrderReceipt
           order={order}
@@ -170,13 +174,10 @@ export default async function ConfirmationPage({
             ...copy,
             declarations: dict.checkout.steps.review.acknowledgements.declarations,
           }}
+          summaryCopy={dict.checkout.summary}
           giftCopy={dict.offer.line}
           localeTag={localeTags[locale]}
           addressLine={formatAddress(order.shipping)}
-          links={{
-            catalogue: path(routes.products),
-            research: path(routes.research),
-          }}
         />
       </Container>
     </Section>

@@ -1,0 +1,144 @@
+/*
+ * THE LEDGE. See Ledge.tsx. The numbers are the photograph's own, printed by
+ * `scripts/photo/bag.mjs` in vial heights:
+ *   picture 7.7857 x 2.1796, the vial's foot 0.2293 above its lower edge,
+ *   the shadow 1.7193 wide, from 0.21 left of the vial.
+ */
+.ledge {
+  --v: 13rem;
+  --floor: calc(var(--v) * 0.2293);
+
+  background-color: #ede1ca;
+  border-radius: var(--radius-object);
+  isolation: isolate;
+  overflow: clip;
+  position: relative;
+}
+
+.ledge::before {
+  background: url("/images/bag/ledge-v1.webp") left bottom / calc(var(--v) * 7.7857) auto no-repeat;
+  block-size: calc(var(--v) * 2.1796);
+  content: "";
+  inset: auto 0 0;
+  /* The wall goes on above the photograph. */
+  mask-image: linear-gradient(to bottom, transparent, #000 24%);
+  position: absolute;
+  z-index: 0;
+}
+
+.ledge[data-carton]::before {
+  background-image: url("/images/bag/carton-v1.webp");
+  background-position: right bottom;
+}
+
+.words {
+  color: var(--neogen-charcoal);
+  padding: clamp(1.25rem, 3cqi, 3rem);
+  position: relative;
+  z-index: 3;
+}
+
+/*
+ * One row. A group that does not fit wraps below the picture's edge and is
+ * clipped there, so nothing is ever shown cut in half.
+ */
+.objects {
+  align-content: flex-start;
+  block-size: calc(var(--v) + var(--floor));
+  column-gap: calc(var(--v) * 0.26);
+  display: flex;
+  flex-wrap: wrap;
+  inset: auto 0 0;
+  overflow: clip;
+  padding-inline: clamp(1.25rem, 3cqi, 3rem);
+  position: absolute;
+  row-gap: calc(var(--floor) + 2rem);
+}
+
+/*
+ * The carton's place is kept free, and a shadow that reaches it goes behind.
+ * Ended by its own edge and never by `clip-path`, which would isolate the row:
+ * the shadows would have no stone to darken, and would show as white paper.
+ */
+.ledge[data-carton] .objects {
+  inset-inline-end: calc(var(--v) * 1.5);
+  padding-inline-end: calc(var(--v) * 0.12);
+}
+
+/* --- what stands on it --------------------------------------------------- */
+
+.standing {
+  --step: calc(var(--v) * 0.36);
+  /* Up to three stand a step apart; more stand closer, in the same width. */
+  --apart: calc(var(--step) * min(1, 2 / max(1, var(--n) - 1)));
+
+  block-size: var(--v);
+  display: block;
+  flex: none;
+  inline-size: calc(var(--v) * 0.4068 + var(--apart) * (var(--n) - 1));
+  position: relative;
+}
+
+/* Shadows that overlap stay one shadow (`darken` among themselves), and only
+   then darken the stone. */
+.shadows {
+  inset: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.shadows i {
+  --cast: url("/images/bag/cast-v1.webp");
+
+  aspect-ratio: 1.3546;
+  background: var(--cast) left bottom / 100% auto no-repeat;
+  inline-size: calc(var(--v) * 1.7193);
+  inset: auto auto calc(var(--floor) * -1) calc(var(--v) * -0.21);
+  mix-blend-mode: darken;
+  position: absolute;
+}
+
+.standing[data-tint="reta"] i {
+  --cast: url("/images/bag/cast-reta-v1.webp");
+}
+
+.standing[data-tint="glow"] i {
+  --cast: url("/images/bag/cast-glow-v1.webp");
+}
+
+.standing[data-tint="ghk-cu"] i {
+  --cast: url("/images/bag/cast-ghk-cu-v1.webp");
+}
+
+/* The cut-outs were lit in a white studio; the ledge is in late sun. */
+.vial {
+  block-size: 100%;
+  filter: brightness(0.965) sepia(0.16) saturate(1.06);
+  inline-size: calc(var(--v) * 0.4068);
+  inset: 0 auto auto 0;
+  max-inline-size: none;
+  object-fit: contain;
+  position: absolute;
+  z-index: 2;
+}
+
+.vial,
+.shadows i {
+  translate: calc(var(--apart) * var(--i)) 0;
+}
+
+/* A vial that was just added is set down. */
+@media (prefers-reduced-motion: no-preference) {
+  .vial[data-arrive] {
+    animation: set-down calc(var(--motion-duration-slow) * 1.5) var(--ease-settle) backwards;
+  }
+}
+
+@keyframes set-down {
+  from {
+    opacity: 0;
+    transform: translateY(-9%);
+  }
+}

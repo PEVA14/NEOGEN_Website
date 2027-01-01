@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import { Mono } from "@/components/typography";
-
 import styles from "./Acknowledgements.module.css";
 
 export interface AcknowledgementItem {
@@ -35,19 +33,17 @@ export function Acknowledgements({
   ticked = false,
 }: {
   items: readonly AcknowledgementItem[];
-  copy: { title: string; requiredNote: string; newTab: string };
+  copy: { title: string; newTab: string };
   ticked?: boolean;
 }) {
   if (items.length === 0) return null;
 
   return (
     <fieldset className={styles.set}>
-      <legend className={styles.legend}>
-        <Mono size="2xs">{copy.title}</Mono>
-      </legend>
+      <legend className="sr-only">{copy.title}</legend>
 
       {items.map((item) => (
-        <div key={item.id} className={styles.item}>
+        <div key={item.id}>
           <label className={styles.label}>
             <input
               type="checkbox"
@@ -79,10 +75,6 @@ export function Acknowledgements({
           </label>
         </div>
       ))}
-
-      <Mono size="2xs" className={styles.note}>
-        {copy.requiredNote}
-      </Mono>
     </fieldset>
   );
 }

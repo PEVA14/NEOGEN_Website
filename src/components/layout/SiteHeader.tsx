@@ -78,7 +78,7 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
             <LanguageSwitcher currentLocale={locale} label={dict.a11y.languageSwitcher} />
 
             {/*
-             * `[ BAG: N ]` — the reference system's bag affordance, now live.
+             * The bag and its count, live.
              *
              * A one-element client island (`BagIndicator`) reads the bag store
              * directly, so the count moves the moment something is added. The
@@ -86,8 +86,8 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
              */}
             <BagIndicator
               href={localizePath(routes.cart, locale)}
-              label={dict.nav.bag}
-              ariaLabel={dict.nav.bag}
+              label={dict.cart.title}
+              ariaLabel={dict.cart.title}
               className={styles.bag}
             />
           </div>

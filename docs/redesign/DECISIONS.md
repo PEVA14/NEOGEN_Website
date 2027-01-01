@@ -89,6 +89,14 @@ These detail D4. The pictures are in [Photography.md](Photography.md).
 
 They live on the local branch `noche/2026-12-31`. What they replace is kept as review pages.
 
+### Bag and checkout (31 December 2026)
+
+| #   | Decision                                                                                                                                                                         | Status                                             |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| C1  | Direction A, "La repisa": the bag, the order summary and the order pages show the vials bought standing on one photographed stone ledge. Direction B, "La noche", stays a mockup | **Approved** by the owner, 31 December             |
+| C2  | The picture shows the exact number of vials of a product up to five, then stays at five; the number beside it is always exact                                                    | Approved with C1                                   |
+| C3  | The rewritten checkout sentences, among them "Por ahora los envíos no incluyen cadena de frío"                                                                                   | In the build. **The owner should still read them** |
+
 ### The homepage's order (31 December 2026, at the owner's request)
 
 "Los primeros tres bloques están bien pero lo demás puede organizarse de una mejor manera … no me refiero a cambiar cada componente."

@@ -1,73 +1,106 @@
 /*
- * THE CARD FIELDS' FRAME.
- *
- * Mercado Pago draws the form; NEOGEN draws the room it sits in. The Brick is
- * themed from the same tokens (flat, square corners, charcoal on paper), and
- * this frame adds only the messages around it — so the provider's component
- * reads as part of the page rather than a pasted widget.
+ * THE CARD FIELDS' ROOM. Mercado Pago draws the form, themed from the same
+ * tokens; this adds only what is said around it.
  */
-.island {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  margin-block-start: var(--space-2xs);
+.notice {
+  border-inline-start: 3px solid var(--status-error-ink);
+  line-height: 1.45;
+  margin-block-end: var(--space-md);
+  padding: var(--space-3xs) 0 var(--space-3xs) var(--space-sm);
 }
 
-.message {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
-  color: var(--ink-secondary);
-  max-inline-size: 52ch;
-}
-
-.message:empty {
+.notice:empty {
   display: none;
 }
 
-.message[data-tone="error"] {
+.notice:focus {
+  outline: none;
+}
+
+.notice p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.notice .noticeTitle {
   color: var(--status-error-ink);
-  border-inline-start: 2px solid var(--status-error);
-  padding-inline-start: var(--space-xs);
+  font-weight: 600;
 }
 
-.loading {
+.notice .noticeNote {
   color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  margin-block-start: var(--space-3xs);
 }
 
-/* Reserve the Brick's height while it loads, so the page does not jump. */
+.stage {
+  position: relative;
+}
+
+/* Reserve the form's height while it loads, so the page does not jump. */
+.stage[data-loading] {
+  min-block-size: 25rem;
+}
+
+.waiting {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inset: 0 0 auto;
+  pointer-events: none;
+  position: absolute;
+}
+
+.waiting p {
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.waiting span {
+  background-color: var(--surface-raised);
+  block-size: 3.25rem;
+}
+
+.waiting span:is(:nth-of-type(1), :nth-of-type(4), :nth-of-type(5)) {
+  grid-column: 1 / -1;
+}
+
 .mount {
-  min-block-size: 22rem;
+  transition: opacity var(--motion-duration-base) var(--ease-standard);
 }
 
-.island[data-status="ready"] .mount,
-.island[data-status="declined"] .mount,
-.island[data-status="error"] .mount,
-.island[data-status="submitting"] .mount {
-  min-block-size: 0;
+.stage[data-loading] .mount {
+  opacity: 0;
+}
+
+.mount[aria-busy="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.submitting {
+  font-weight: 500;
+  margin: var(--space-sm) 0 0;
+}
+
+.submitting:empty {
+  display: none;
 }
 
 .reload {
-  align-self: flex-start;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-lg);
-  background: var(--surface-inverse);
-  color: var(--ink-inverse);
+  background-color: var(--surface-inverse);
   border: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  color: var(--ink-inverse);
   cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  transition: background-color var(--motion-duration-fast) var(--ease-standard);
 }
 
 .reload:hover {
-  background: var(--neogen-graphite);
-}
-
-.reload:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset-width);
+  background-color: var(--neogen-graphite);
 }

@@ -1788,9 +1788,10 @@ ok(
   );
   ok(
     [es, en].every(
-      (d) => waitCopy(d).loading.note && waitCopy(d).shipTo && waitCopy(d).changeAddress,
+      (d) =>
+        waitCopy(d).loading.note && d.checkout.progress.steps.shipping && d.checkout.progress.edit,
     ),
-    "…with its secondary line and the ship-to labels in both",
+    "…with its secondary line, and the address row above it with its way to edit, in both",
   );
   ok(
     [es, en].every(
