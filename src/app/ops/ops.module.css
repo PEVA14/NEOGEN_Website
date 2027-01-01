@@ -81,7 +81,7 @@
   display: grid;
   grid-column: 1 / -1;
   grid-row: 2;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .navLink {
@@ -197,7 +197,7 @@
   padding: var(--space-md) var(--space-sm) var(--space-3xl);
 }
 
-/* From a small laptop up, the five sections stand at the side. */
+/* From a small laptop up, the six sections stand at the side. */
 @media (min-width: 60rem) {
   .shell {
     grid-template-columns: 14rem minmax(0, 1fr);

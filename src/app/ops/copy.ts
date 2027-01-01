@@ -33,6 +33,7 @@ export const OPS = {
     orders: "Pedidos",
     inventory: "Inventario",
     messages: "Correos",
+    announcements: "Anuncios",
     content: "Textos",
   },
   signOut: "Cerrar sesión",
@@ -238,6 +239,9 @@ export const OPS = {
     below_reserved:
       "No se guardó: quedarían menos unidades que las ya apartadas. Abajo ves qué pedidos las tienen.",
     invalid: "Escribe una cantidad válida, en unidades enteras.",
+    announcement_gone: "Ese anuncio ya no existe. Puede que alguien lo haya eliminado.",
+    announcement_conflict:
+      "No se hizo nada: el anuncio cambió mientras tanto. Revisa cómo está ahora.",
   } satisfies Record<OpRefusal | string, string>,
 
   done: {
@@ -306,6 +310,13 @@ export const OPS = {
     tag_added: "Etiqueta añadida.",
     tag_updated: "Etiqueta actualizada.",
     tag_deleted: "Etiqueta eliminada.",
+    announcement_draft: "Guardado. Solo ustedes pueden verlo.",
+    announcement_published: "Publicado. Ya se ve en la tienda.",
+    announcement_scheduled: "Programado. Aparecerá solo en la fecha que elegiste.",
+    announcement_saved: "Cambios guardados. La tienda ya los muestra.",
+    announcement_disabled: "Desactivado. Ya no se ve en la tienda.",
+    announcement_copied: "Esta es la copia. Cambia lo que necesites y publícala cuando quieras.",
+    announcement_deleted: "Anuncio eliminado.",
   },
 
   /** A payment NEOGEN itself refused for lack of stock: the processor was never asked. */
@@ -392,6 +403,8 @@ export const OPS = {
     orders: "Abre un pedido y sigue el paso que te indica.",
     inventory: "Cuánto producto hay y cuánto puedes vender.",
     messages: "Los avisos que salen solos a los clientes y al equipo.",
+    announcements:
+      "Un mensaje que aparece al entrar a la tienda. Cada visitante lo ve hasta que lo cierra.",
   },
 
   /* What each view holds, said when it is empty — and whether that is normal. */
@@ -717,3 +730,48 @@ export const EFFECTS = {
     csv_no_slug: "El CSV necesita una columna «slug».",
   } as Record<string, string>,
 };
+
+/** "Anuncios": the words the list, the editor and its answers use. */
+export const ANNOUNCEMENTS = {
+  status: {
+    draft: "Borrador",
+    scheduled: "Programado",
+    active: "Activo",
+    finished: "Finalizado",
+    disabled: "Desactivado",
+  },
+  problems: {
+    invalid_input: "No se guardó. Recarga la página e inténtalo de nuevo.",
+    conflict:
+      "No se guardó: alguien cambió este anuncio mientras lo editabas. Copia lo que escribiste y vuelve a abrirlo.",
+    confirm_required: "No se publicó: faltó confirmarlo.",
+    calendar:
+      "No se guardó: alguien cambió las fechas de otro anuncio. Recarga la página para verlas.",
+    unavailable: "No se guardó: la base de datos no respondió. Inténtalo en un momento.",
+    session: "Tu sesión terminó. Vuelve a entrar; lo que no guardaste se pierde.",
+    title_missing: "Escribe un título.",
+    message_missing: "Escribe un mensaje o añade una fotografía.",
+    alt_missing: "Describe la fotografía en una frase.",
+    link_missing: "Di a dónde lleva el botón, o borra su texto.",
+    label_missing: "Escribe el texto del botón, o borra su destino.",
+    link_unsafe:
+      "Ese enlace no es seguro. Usa una página de la tienda o una que empiece con https://",
+    link_invalid: "Eso no parece un enlace. Ejemplo: /productos",
+    link_unknown_page: "No hay una página pública de la tienda con esa dirección.",
+    en_incomplete:
+      "Falta traducir una parte. Complétala, o borra todo el inglés para usar el español en ambos sitios.",
+    start_missing: "Elige el día y la hora en que empieza.",
+    start_past: "Esa fecha ya pasó. Elige otra, o publícalo ahora.",
+    end_missing: "Elige el día y la hora en que termina.",
+    end_past: "Esa fecha ya pasó.",
+    end_before_start: "Tiene que terminar después de empezar.",
+    image_gone: "La fotografía ya no está guardada. Vuelve a subirla.",
+    image_type: "Ese archivo no es una fotografía. Usa JPG, PNG o WebP.",
+    image_broken: "No se pudo leer esa fotografía. Guárdala como JPG e inténtalo de nuevo.",
+    image_small:
+      "Esa fotografía es muy pequeña y se vería borrosa. Usa una de 600 píxeles de ancho o más.",
+    image_large: "Esa fotografía pesa demasiado. Usa una de menos de 4 MB.",
+    image_many: "Subiste muchas fotografías seguidas. Espera unos minutos.",
+    image_failed: "La fotografía no se pudo subir. Inténtalo de nuevo.",
+  } as Record<string, string>,
+} as const;
