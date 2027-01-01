@@ -154,6 +154,15 @@ function Row({
           {a.name}
         </Link>
         <p className={styles.dates}>{sentence(dates(row, now))}</p>
+        {a.content.effects?.length ? (
+          <p className={styles.dates}>
+            Efectos:{" "}
+            {a.content.effects
+              .map((e) => `${ANNOUNCEMENTS.effects[e.id]} (${ANNOUNCEMENTS.places[e.place]})`)
+              .join(", ")}
+            .
+          </p>
+        ) : null}
       </div>
       <div className={styles.acts} style={{ gridColumn: "1 / -1" }}>
         <Link href={`/ops/anuncios/${a.id}`} aria-label={`Editar: ${a.name}`}>

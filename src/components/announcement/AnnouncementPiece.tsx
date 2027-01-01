@@ -6,6 +6,7 @@ import { paragraphs } from "@/domain/announcement/content";
 import { imageSource, isLight } from "@/domain/announcement/image";
 import { localizePath } from "@/i18n/routing";
 
+import { useEffects } from "./effects/useEffects";
 import styles from "./AnnouncementPiece.module.css";
 
 import type { CSSProperties, ReactNode } from "react";
@@ -16,6 +17,9 @@ export interface AnnouncementLabels {
   close: string;
   /** Said after a link that leaves the site. */
   newTab: string;
+  /** The homepage's switch, by what pressing it does. */
+  effectsOff: string;
+  effectsOn: string;
 }
 
 /** What can really be drawn: without its picture, a cover is its words. */
@@ -76,6 +80,7 @@ export function AnnouncementPiece({
   /* Selecting a date and letting go outside the paper is not a press outside. */
   const pressedOutside = useRef(false);
   const layout = layoutOf(a);
+  const { front, back, drawn } = useEffects(a.effects.window, { burst: true });
   const follow = { href: a.ctaHref, locale, newTab: labels.newTab, onClick: onFollow };
   const words = a.lang === locale ? undefined : a.lang;
   const body = paragraphs(a.message);
@@ -111,6 +116,7 @@ export function AnnouncementPiece({
         if (pressedOutside.current && event.target === event.currentTarget) onClose?.();
       }}
     >
+      {drawn ? <canvas ref={back} className={styles.air} aria-hidden="true" /> : null}
       <div
         className={styles.panel}
         data-layout={layout}
@@ -169,6 +175,9 @@ export function AnnouncementPiece({
           </div>
         )}
       </div>
+      {drawn ? (
+        <canvas ref={front} className={styles.air} data-front="" aria-hidden="true" />
+      ) : null}
     </div>
   );
 }

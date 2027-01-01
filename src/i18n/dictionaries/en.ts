@@ -378,6 +378,8 @@ const en: Dictionary = {
   announcement: {
     close: "Close the announcement",
     newTab: "opens in another tab",
+    effectsOff: "Turn the effects off",
+    effectsOn: "Show the effects",
   },
 
   nav: {

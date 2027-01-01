@@ -17,6 +17,7 @@ import {
   LAYOUTS,
   LIMITS,
   missing,
+  readEffects,
   settled,
   statusOf,
   windows,
@@ -114,6 +115,8 @@ export async function saveAnnouncementAction(
     if (!link.ok) errors.ctaHref = link.reason;
     const layout = LAYOUTS.find((l) => l === form.get("layout"));
     if (!layout) return refuse({ form: "invalid_input" });
+    const chosen = readEffects(form.getAll("effect").map(String));
+    if (!chosen) return refuse({ form: "invalid_input" });
     const imageId = layout === "text" ? "" : String(form.get("imageId") ?? "");
     const image = imageId && isImageId(imageId) ? await store.image(imageId) : null;
     if (imageId && !image) errors.image = "image_gone";
@@ -123,6 +126,7 @@ export async function saveAnnouncementAction(
       imageAlt: image ? es.imageAlt : "",
       ctaHref: link.ok ? link.href : "",
       image,
+      effects: chosen,
       en: Object.values(en).some(Boolean) ? { ...en, imageAlt: image ? en.imageAlt : "" } : null,
     };
 

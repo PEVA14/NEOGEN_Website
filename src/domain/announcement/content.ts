@@ -1,4 +1,6 @@
-import type { AnnouncementContent, AnnouncementLayout, AnnouncementText } from "./types";
+import { effectsIn } from "./effects";
+
+import type { AnnouncementContent, AnnouncementLayout, AnnouncementText, EffectId } from "./types";
 
 export const LAYOUTS: readonly AnnouncementLayout[] = ["cover", "photo", "text"];
 
@@ -128,13 +130,14 @@ export interface PublicAnnouncement extends AnnouncementText {
   lang: "es" | "en";
   ctaHref: string;
   image: AnnouncementContent["image"];
+  effects: { window: readonly EffectId[]; home: readonly EffectId[] };
 }
 
 export function publicView(
   a: { id: string; edition: number; content: AnnouncementContent },
   locale: "es" | "en",
 ): PublicAnnouncement {
-  const { en, ctaHref, layout, ...es } = a.content;
+  const { en, ctaHref, layout, effects, ...es } = a.content;
   const alone = layout === "photo";
   const image = layout === "text" ? null : es.image;
   /* A photograph alone is in English once its description is. */
@@ -151,5 +154,6 @@ export function publicView(
     imageAlt: text.imageAlt,
     ctaHref,
     image,
+    effects: { window: effectsIn(effects, "window"), home: effectsIn(effects, "home") },
   };
 }

@@ -7,10 +7,12 @@ import { whenStill } from "@/components/experience/scrollQuiet";
 import { mayShow, rememberClosed } from "@/domain/announcement/closed";
 import { mayAppearOn } from "@/domain/announcement/places";
 import { splitLocaleFromPath } from "@/i18n/routing";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 
 import type { PublicAnnouncement } from "@/domain/announcement/content";
 import type { AnnouncementDialog } from "./AnnouncementDialog";
 import type { AnnouncementLabels } from "./AnnouncementPiece";
+import type { HomeEffects } from "./effects/HomeEffects";
 
 type Locale = "es" | "en";
 
@@ -20,6 +22,8 @@ const BEAT_MS = 900;
 const STILL_MS = 600;
 /** Past this the visitor is reading: it waits for the next page they open. */
 const WINDOW_MS = 10_000;
+/** The homepage's effects let the window come first, if there is to be one. */
+const AFTER_WINDOW_MS = 2500;
 
 /*
  * ONE VISIT, one announcement at most. Both live as long as the document: a
@@ -83,6 +87,11 @@ function current(locale: Locale): Promise<PublicAnnouncement | null> {
  * It gives way to the visitor. It opens only where `mayAppearOn` says, when
  * the page is still, with no other window open, and never after they have
  * pressed or typed something on that page: then it waits for the next one.
+ *
+ * ITS EFFECTS ON THE HOMEPAGE do not depend on the window: they are there for
+ * everybody while the announcement is up, also for who has closed it. They are
+ * another file, asked for just as late, and never by a device that prefers
+ * less motion.
  */
 export function AnnouncementHost({
   locale,
@@ -96,6 +105,12 @@ export function AnnouncementHost({
     path: string;
     announcement: PublicAnnouncement;
     Dialog: typeof AnnouncementDialog;
+  } | null>(null);
+
+  const [home, setHome] = useState<{
+    locale: Locale;
+    announcement: PublicAnnouncement;
+    Effects: typeof HomeEffects;
   } | null>(null);
 
   useEffect(() => {
@@ -158,12 +173,37 @@ export function AnnouncementHost({
     };
   }, [path, locale]);
 
+  useEffect(() => {
+    if (path !== "/" || home?.locale === locale) return;
+    let here = true;
+    const arrive = async () => {
+      await pageLoaded();
+      await looked();
+      await idle();
+      const announcement = here ? await current(locale) : null;
+      if (!announcement?.effects.home.length || prefersReducedMotion()) return;
+      const [{ HomeEffects: Effects }] = await Promise.all([
+        import("./effects/HomeEffects"),
+        finished ? null : wait(AFTER_WINDOW_MS),
+      ]);
+      if (here) setHome({ locale, announcement, Effects });
+    };
+    arrive().catch(() => {});
+    return () => {
+      here = false;
+    };
+  }, [path, locale, home]);
+
   /* The back button, with it open: they saw it and left it. */
   useEffect(() => {
     if (shown && shown.path !== path) rememberClosed(shown.announcement.key);
   }, [shown, path]);
 
-  if (!shown || shown.path !== path) return null;
+  if (!shown || shown.path !== path) {
+    if (path !== "/" || home?.locale !== locale) return null;
+    const { announcement, Effects } = home;
+    return <Effects effects={announcement.effects.home} id={announcement.key} labels={labels} />;
+  }
   const { Dialog, announcement } = shown;
   return (
     <Dialog

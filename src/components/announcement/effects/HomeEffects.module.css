@@ -1,0 +1,56 @@
+/* Over the page and under the header. As tall as the window ever gets, so a
+   phone's bar hiding on the first scroll does not resize it. */
+.air {
+  animation: effects-arrive 900ms var(--ease-standard) both;
+  block-size: 100lvh;
+  inline-size: 100%;
+  inset: 0 0 auto;
+  pointer-events: none;
+  position: fixed;
+  transition: opacity var(--motion-duration-slow) var(--ease-standard);
+  z-index: var(--z-sticky);
+}
+
+.air[data-off] {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes effects-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.switch {
+  background: none;
+  block-size: 2.75rem;
+  border: 0;
+  color: var(--neogen-paper);
+  cursor: pointer;
+  display: grid;
+  inline-size: 2.75rem;
+  /* Above the line of small print the hero ends with. */
+  inset-block-end: calc(4.25rem + env(safe-area-inset-bottom));
+  /* Its square is smaller than where it can be pressed. */
+  inset-inline-end: calc(var(--gutter) - 0.375rem);
+  padding: 0;
+  place-items: center;
+  position: fixed;
+  z-index: var(--z-sticky);
+}
+
+.switch:hover svg {
+  background: rgb(20 18 14 / 0.9);
+}
+
+.switch svg {
+  background: rgb(20 18 14 / 0.62);
+  block-size: 2rem;
+  fill: none;
+  inline-size: 2rem;
+  padding: 0.5rem;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  transition: background-color var(--motion-duration-fast) var(--ease-standard);
+}

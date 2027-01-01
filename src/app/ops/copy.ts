@@ -740,6 +740,17 @@ export const ANNOUNCEMENTS = {
     finished: "Finalizado",
     disabled: "Desactivado",
   },
+  effects: {
+    confetti: "Confeti",
+    streamers: "Serpentinas",
+    fireworks: "Fuegos artificiales",
+    balloons: "Globos",
+    snow: "Nieve",
+    sparkles: "Destellos",
+    hearts: "Corazones",
+    petals: "Pétalos de cempasúchil",
+  },
+  places: { window: "Anuncio", home: "Portada", both: "Los dos" },
   problems: {
     invalid_input: "No se guardó. Recarga la página e inténtalo de nuevo.",
     conflict:
