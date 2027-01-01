@@ -93,9 +93,9 @@ export function createPostgresAnnouncementStore(sql: SqlClient): AnnouncementSto
     async saveImage(image) {
       await sql.transaction(async (tx) => {
         await tx.query(
-          `insert into neogen_announcement_images (id, width, height, created_at)
-           values ($1, $2, $3, $4)`,
-          [image.id, image.width, image.height, image.createdAt],
+          `insert into neogen_announcement_images (id, width, height, tone, created_at)
+           values ($1, $2, $3, $4, $5)`,
+          [image.id, image.width, image.height, image.tone, image.createdAt],
         );
         for (const f of image.files) {
           await tx.query(
@@ -107,12 +107,19 @@ export function createPostgresAnnouncementStore(sql: SqlClient): AnnouncementSto
       });
     },
     async image(id) {
-      const { rows } = await sql.query<{ id: string; width: number; height: number }>(
-        `select id, width, height from neogen_announcement_images where id = $1`,
-        [id],
-      );
+      const { rows } = await sql.query<{
+        id: string;
+        width: number;
+        height: number;
+        tone: string;
+      }>(`select id, width, height, tone from neogen_announcement_images where id = $1`, [id]);
       return rows[0]
-        ? { id: rows[0].id, width: Number(rows[0].width), height: Number(rows[0].height) }
+        ? {
+            id: rows[0].id,
+            width: Number(rows[0].width),
+            height: Number(rows[0].height),
+            tone: rows[0].tone,
+          }
         : null;
     },
     async imageFile(id, width) {

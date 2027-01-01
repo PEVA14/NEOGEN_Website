@@ -14,6 +14,7 @@ import {
   fromLocal,
   isAnnouncementId,
   isImageId,
+  LAYOUTS,
   LIMITS,
   missing,
   settled,
@@ -111,10 +112,13 @@ export async function saveAnnouncementAction(
     const en = words(form, "En");
     const link = cleanLink(text(form, "ctaHref", LIMITS.ctaHref), announcementSite());
     if (!link.ok) errors.ctaHref = link.reason;
-    const imageId = String(form.get("imageId") ?? "");
+    const layout = LAYOUTS.find((l) => l === form.get("layout"));
+    if (!layout) return refuse({ form: "invalid_input" });
+    const imageId = layout === "text" ? "" : String(form.get("imageId") ?? "");
     const image = imageId && isImageId(imageId) ? await store.image(imageId) : null;
     if (imageId && !image) errors.image = "image_gone";
     const content = {
+      layout,
       ...es,
       imageAlt: image ? es.imageAlt : "",
       ctaHref: link.ok ? link.href : "",
@@ -152,7 +156,10 @@ export async function saveAnnouncementAction(
     const again = form.get("again") === "yes" && Boolean(before?.publishedAt);
     const next: Announcement = {
       id,
-      name: text(form, "name", LIMITS.name) || es.title || "Sin nombre",
+      name:
+        text(form, "name", LIMITS.name) ||
+        (layout === "photo" ? content.imageAlt.slice(0, LIMITS.name) : es.title) ||
+        "Sin nombre",
       state: publishing ? "published" : (before?.state ?? "draft"),
       content,
       /* A finished one keeps the dates it had until it is published again. */

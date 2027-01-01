@@ -16,7 +16,18 @@ export interface AnnouncementImage {
   /** Of the largest stored size: what the page reserves before it loads. */
   width: number;
   height: number;
+  /**
+   * "#rrggbb", taken from the picture's own lower edge when it is uploaded: the
+   * colour it melts into under the words. Always far enough from the letters.
+   */
+  tone: string;
 }
+
+/**
+ * What the piece is made of. "cover": the photograph with the words over it;
+ * "photo": the photograph alone, whole; "text": words on paper.
+ */
+export type AnnouncementLayout = "cover" | "photo" | "text";
 
 /** The words a visitor reads, in one language. */
 export interface AnnouncementText {
@@ -28,7 +39,11 @@ export interface AnnouncementText {
 }
 
 export interface AnnouncementContent extends AnnouncementText {
-  /** A storefront path without its language ("/productos"), or an https address. */
+  layout: AnnouncementLayout;
+  /**
+   * Where the button leads, or the photograph itself when it is alone: a
+   * storefront path without its language ("/productos"), or an https address.
+   */
   ctaHref: string;
   image: AnnouncementImage | null;
   /** The English site's words. Without them it shows the Spanish ones. */

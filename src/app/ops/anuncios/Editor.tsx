@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 
 import {
+  LAYOUTS,
   LIMITS,
   cleanLink,
   conflictKey,
@@ -26,6 +27,7 @@ import { clashes, moment, sentence } from "./words";
 import type {
   Announcement,
   AnnouncementContent,
+  AnnouncementLayout,
   AnnouncementStatus,
   AnnouncementText,
 } from "@/domain/announcement";
@@ -34,7 +36,18 @@ type Other = Pick<Announcement, "id" | "name" | "state" | "startsAt" | "endsAt" 
 type Intent = "draft" | "publish" | "save";
 
 const NO_WORDS: AnnouncementText = { title: "", message: "", ctaLabel: "", imageAlt: "" };
-const EMPTY: AnnouncementContent = { ...NO_WORDS, ctaHref: "", image: null, en: null };
+const EMPTY: AnnouncementContent = {
+  ...NO_WORDS,
+  layout: "cover",
+  ctaHref: "",
+  image: null,
+  en: null,
+};
+const LAYOUT_NAMES: Record<AnnouncementLayout, string> = {
+  cover: "Foto con texto",
+  photo: "Solo foto",
+  text: "Solo texto",
+};
 const has = (t: AnnouncementText) => Object.values(t).some(Boolean);
 
 /**
@@ -133,6 +146,11 @@ export function Editor({
   const effects = dated ? consequences({ id, ...dated }, others, now) : null;
   const clash = effects ? clashes(effects, now) : [];
   const whole: AnnouncementContent = { ...content, en: has(en) ? en : null };
+  const alone = content.layout === "photo";
+  /* What this layout does not use is kept, in case it is changed back. */
+  const kept = (name: string, value: string) => (
+    <input key={name} type="hidden" name={name} value={value} />
+  );
 
   const summary = dated
     ? sentence(
@@ -212,6 +230,7 @@ export function Editor({
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="version" value={saved?.version ?? 0} />
+      <input type="hidden" name="layout" value={content.layout} />
       <input type="hidden" name="imageId" value={content.image?.id ?? ""} />
       {inForce ? null : <input type="hidden" name="startMode" value={startMode} />}
       <input type="hidden" name="endMode" value={endMode} />
@@ -228,74 +247,102 @@ export function Editor({
           </p>
         ) : null}
 
-        <section className={panel.panel} aria-labelledby={`${ids}what`}>
-          <h2 id={`${ids}what`} className={`${panel.panelTitle} ${styles.sectionTitle}`}>
-            Qué dice
-          </h2>
-          <div className={`${panel.panelBody} ${styles.stack}`}>
-            <div className={panel.label}>
-              <label className={panel.labelText} htmlFor={`${ids}title`}>
-                Título
-              </label>
+        <fieldset className={`${panel.choices} ${styles.layouts}`}>
+          <legend className={panel.labelText}>Cómo es</legend>
+          {LAYOUTS.map((l) => (
+            <label key={l} className={panel.choice}>
               <input
-                {...field("title")}
-                value={content.title}
-                maxLength={LIMITS.title}
-                autoComplete="off"
-                onChange={(e) => change({ title: e.target.value })}
+                type="radio"
+                name={`${ids}layout`}
+                checked={content.layout === l}
+                onChange={() => change({ layout: l })}
               />
-              {wrong("title")}
-            </div>
-            <div className={panel.label}>
-              <label className={panel.labelText} htmlFor={`${ids}message`}>
-                Mensaje
-              </label>
-              <textarea
-                {...field("message", "hint")}
-                className={panel.textarea}
-                rows={6}
-                value={content.message}
-                maxLength={LIMITS.message}
-                onChange={(e) => change({ message: e.target.value })}
-              />
-              <p id={`${ids}message-hint`} className={panel.hint}>
-                Deja un renglón vacío para empezar otro párrafo.
-              </p>
-              {wrong("message")}
-            </div>
-          </div>
-        </section>
+              <span className={panel.choiceTitle}>{LAYOUT_NAMES[l]}</span>
+            </label>
+          ))}
+        </fieldset>
 
-        <ImageField
-          image={content.image}
-          alt={content.imageAlt}
-          altField={field("imageAlt", "hint")}
-          altWrong={wrong("imageAlt")}
-          altHintId={`${ids}imageAlt-hint`}
-          wrong={say("image")}
-          onImage={(image) => change({ image })}
-          onAlt={(imageAlt) => change({ imageAlt })}
-        />
+        {content.layout === "text" ? null : (
+          <ImageField
+            image={content.image}
+            alone={alone}
+            alt={content.imageAlt}
+            altField={field("imageAlt", "hint")}
+            altWrong={wrong("imageAlt")}
+            altHintId={`${ids}imageAlt-hint`}
+            wrong={say("image")}
+            onImage={(image) => change({ image })}
+            onAlt={(imageAlt) => change({ imageAlt })}
+          />
+        )}
+
+        {alone ? (
+          [
+            kept("title", content.title),
+            kept("message", content.message),
+            kept("ctaLabel", content.ctaLabel),
+          ]
+        ) : (
+          <section className={panel.panel} aria-labelledby={`${ids}what`}>
+            <h2 id={`${ids}what`} className={`${panel.panelTitle} ${styles.sectionTitle}`}>
+              Qué dice
+            </h2>
+            <div className={`${panel.panelBody} ${styles.stack}`}>
+              <div className={panel.label}>
+                <label className={panel.labelText} htmlFor={`${ids}title`}>
+                  Título
+                </label>
+                <input
+                  {...field("title")}
+                  value={content.title}
+                  maxLength={LIMITS.title}
+                  autoComplete="off"
+                  onChange={(e) => change({ title: e.target.value })}
+                />
+                {wrong("title")}
+              </div>
+              <div className={panel.label}>
+                <label className={panel.labelText} htmlFor={`${ids}message`}>
+                  Mensaje
+                </label>
+                <textarea
+                  {...field("message", "hint")}
+                  className={panel.textarea}
+                  rows={6}
+                  value={content.message}
+                  maxLength={LIMITS.message}
+                  onChange={(e) => change({ message: e.target.value })}
+                />
+                <p id={`${ids}message-hint`} className={panel.hint}>
+                  Deja un renglón vacío para empezar otro párrafo.
+                </p>
+                {wrong("message")}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className={panel.panel} aria-labelledby={`${ids}cta`}>
           <h2 id={`${ids}cta`} className={`${panel.panelTitle} ${styles.sectionTitle}`}>
-            Botón <span className={styles.optional}>opcional</span>
+            {alone ? "Al tocar la foto" : "Botón"} <span className={styles.optional}>opcional</span>
           </h2>
           <div className={`${panel.panelBody} ${styles.pair}`}>
-            <div className={panel.label}>
-              <label className={panel.labelText} htmlFor={`${ids}ctaLabel`}>
-                Texto del botón
-              </label>
-              <input
-                {...field("ctaLabel")}
-                value={content.ctaLabel}
-                maxLength={LIMITS.ctaLabel}
-                placeholder="Ver productos"
-                autoComplete="off"
-                onChange={(e) => change({ ctaLabel: e.target.value })}
-              />
-              {wrong("ctaLabel")}
-            </div>
+            {alone ? null : (
+              <div className={panel.label}>
+                <label className={panel.labelText} htmlFor={`${ids}ctaLabel`}>
+                  Texto del botón
+                </label>
+                <input
+                  {...field("ctaLabel")}
+                  value={content.ctaLabel}
+                  maxLength={LIMITS.ctaLabel}
+                  placeholder="Ver productos"
+                  autoComplete="off"
+                  onChange={(e) => change({ ctaLabel: e.target.value })}
+                />
+                {wrong("ctaLabel")}
+              </div>
+            )}
             <div className={panel.label}>
               <label className={panel.labelText} htmlFor={`${ids}ctaHref`}>
                 A dónde lleva
@@ -452,12 +499,21 @@ export function Editor({
               <span className={panel.foldText}>
                 <span className={panel.foldTitle}>Versión en inglés</span>
                 <span className={panel.foldHint}>
-                  Sin ella, el sitio en inglés muestra el texto en español.
+                  {alone
+                    ? "Solo la descripción. La foto es la misma en los dos sitios."
+                    : "Sin ella, el sitio en inglés muestra el texto en español."}
                 </span>
               </span>
             </summary>
             <div className={`${panel.foldBody} ${styles.stack}`}>
               {wrong("en")}
+              {alone
+                ? [
+                    kept("titleEn", en.title),
+                    kept("messageEn", en.message),
+                    kept("ctaLabelEn", en.ctaLabel),
+                  ]
+                : null}
               {(
                 [
                   ["title", "Título en inglés", LIMITS.title],
@@ -465,29 +521,31 @@ export function Editor({
                   ["ctaLabel", "Texto del botón en inglés", LIMITS.ctaLabel],
                   ["imageAlt", "Descripción de la fotografía en inglés", LIMITS.imageAlt],
                 ] as const
-              ).map(([key, label, max]) => {
-                const shared = {
-                  ...field(`${key}En`),
-                  lang: "en",
-                  value: en[key],
-                  maxLength: max,
-                  "aria-invalid": errors.en && !en[key] ? (true as const) : undefined,
-                  onChange: (e: { target: { value: string } }) => {
-                    setLocal({});
-                    setEn((t) => ({ ...t, [key]: e.target.value }));
-                  },
-                };
-                return (
-                  <label key={key} className={panel.label}>
-                    <span className={panel.labelText}>{label}</span>
-                    {key === "message" ? (
-                      <textarea {...shared} className={panel.textarea} rows={5} />
-                    ) : (
-                      <input {...shared} autoComplete="off" />
-                    )}
-                  </label>
-                );
-              })}
+              )
+                .filter(([key]) => (key === "imageAlt" ? content.layout !== "text" : !alone))
+                .map(([key, label, max]) => {
+                  const shared = {
+                    ...field(`${key}En`),
+                    lang: "en",
+                    value: en[key],
+                    maxLength: max,
+                    "aria-invalid": errors.en && !en[key] ? (true as const) : undefined,
+                    onChange: (e: { target: { value: string } }) => {
+                      setLocal({});
+                      setEn((t) => ({ ...t, [key]: e.target.value }));
+                    },
+                  };
+                  return (
+                    <label key={key} className={panel.label}>
+                      <span className={panel.labelText}>{label}</span>
+                      {key === "message" ? (
+                        <textarea {...shared} className={panel.textarea} rows={5} />
+                      ) : (
+                        <input {...shared} autoComplete="off" />
+                      )}
+                    </label>
+                  );
+                })}
             </div>
           </details>
           <details className={panel.fold}>
@@ -495,7 +553,8 @@ export function Editor({
               <span className={panel.foldText}>
                 <span className={panel.foldTitle}>Nombre en el panel</span>
                 <span className={panel.foldHint}>
-                  {name || "Si no escribes uno, se usa el título."} Los visitantes no lo ven.
+                  {name || `Si no escribes uno, se usa ${alone ? "la descripción" : "el título"}.`}{" "}
+                  Los visitantes no lo ven.
                 </span>
               </span>
             </summary>
@@ -619,6 +678,7 @@ export function Editor({
 /** Choose, replace or remove the picture, and say what it shows. */
 function ImageField({
   image,
+  alone,
   alt,
   altField,
   altWrong,
@@ -628,6 +688,7 @@ function ImageField({
   onAlt,
 }: {
   image: AnnouncementContent["image"];
+  alone: boolean;
   alt: string;
   altField: React.ComponentProps<"input">;
   altWrong: React.ReactNode;
@@ -657,7 +718,7 @@ function ImageField({
   return (
     <section className={panel.panel} aria-labelledby={`${ids}photo`}>
       <h2 id={`${ids}photo`} className={`${panel.panelTitle} ${styles.sectionTitle}`}>
-        Fotografía <span className={styles.optional}>opcional</span>
+        Fotografía
       </h2>
       <div className={`${panel.panelBody} ${styles.stack}`}>
         <div className={styles.photo}>
@@ -697,7 +758,10 @@ function ImageField({
           </p>
         ) : null}
         <p id={`${ids}hint`} className={panel.hint}>
-          Horizontal: va arriba del texto. Vertical: a un lado. Mejor si mide 1760 píxeles de ancho.
+          {alone
+            ? "Se ve completa, sin recortes. Si lleva letras, que se lean en un teléfono."
+            : "Va de fondo y el texto queda encima, abajo al centro. En un teléfono se recortan los lados."}{" "}
+          Mejor si mide 1760 píxeles de ancho.
         </p>
         {image ? (
           <div className={panel.label}>
@@ -712,8 +776,9 @@ function ImageField({
               onChange={(e) => onAlt(e.target.value)}
             />
             <p id={altHintId} className={panel.hint}>
-              Se lee en voz alta a quien no puede verla. Por ejemplo: «Un vial de NEOGEN sobre
-              piedra clara».
+              {alone
+                ? "Se lee en voz alta a quien no puede verla. Si la foto lleva letras, escríbelas aquí."
+                : "Se lee en voz alta a quien no puede verla. Por ejemplo: «Un vial de NEOGEN sobre piedra clara»."}
             </p>
             {altWrong}
           </div>

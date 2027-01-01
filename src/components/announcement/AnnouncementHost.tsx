@@ -128,6 +128,10 @@ export function AnnouncementHost({
       }
       const { AnnouncementDialog: Dialog, withPicture } = await import("./AnnouncementDialog");
       const announcement = await withPicture(found);
+      if (!announcement) {
+        finished = true;
+        return;
+      }
       await beat;
       while (here && !acted && performance.now() - since < WINDOW_MS) {
         await still();

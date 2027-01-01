@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { imageSource, PUBLIC_IMAGES } from "@/domain/announcement/image";
 
-import { AnnouncementPiece, PICTURE_SIZES, shapeOf } from "./AnnouncementPiece";
+import { AnnouncementPiece, layoutOf, pictureSizes } from "./AnnouncementPiece";
 import styles from "./AnnouncementDialog.module.css";
 
 import type { PublicAnnouncement } from "@/domain/announcement/content";
@@ -17,14 +17,15 @@ const LEAVE_MS = 500;
 
 /**
  * The announcement with its photograph already in the browser, so it opens
- * whole. A picture that cannot be read is left out: the words stand alone.
+ * whole. A picture that cannot be read is left out: the words stand alone, and
+ * where there are no words there is nothing to show.
  */
-export async function withPicture(a: PublicAnnouncement): Promise<PublicAnnouncement> {
-  const shape = shapeOf(a.image);
-  if (!a.image || shape === "text") return a;
+export async function withPicture(a: PublicAnnouncement): Promise<PublicAnnouncement | null> {
+  if (!a.image || layoutOf(a) === "text") return a.title ? a : null;
+  const alone = a.layout === "photo";
   const { src, srcSet } = imageSource(a.image, PUBLIC_IMAGES);
   const picture = new Image();
-  picture.sizes = PICTURE_SIZES[shape];
+  picture.sizes = pictureSizes(a);
   picture.srcset = srcSet;
   picture.src = src;
   const readable = await Promise.race([
@@ -32,9 +33,10 @@ export async function withPicture(a: PublicAnnouncement): Promise<PublicAnnounce
       () => true,
       () => false,
     ),
-    new Promise<true>((done) => window.setTimeout(() => done(true), PICTURE_MS)),
+    new Promise<boolean>((done) => window.setTimeout(() => done(!alone), PICTURE_MS)),
   ]);
-  return readable ? a : { ...a, image: null };
+  if (readable) return a;
+  return alone ? null : { ...a, image: null };
 }
 
 /**
@@ -117,7 +119,7 @@ export function AnnouncementDialog({
         phase={leaving ? "leave" : "enter"}
         onClose={leave}
         onFollow={leave}
-        onPictureLost={() => setLost(true)}
+        onPictureLost={() => (announcement.layout === "photo" ? leave() : setLost(true))}
       />
     </dialog>
   );

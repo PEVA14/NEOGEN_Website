@@ -65,8 +65,12 @@ export function Preview({
           role="group"
           aria-label={`Así se ve en ${label === "Teléfono" ? "un teléfono" : "una computadora"}`}
         >
+          {announcement.layout === "photo" && !announcement.image ? (
+            <p className={styles.blank}>Elige una fotografía para ver cómo queda.</p>
+          ) : null}
           <div
             inert
+            hidden={announcement.layout === "photo" && !announcement.image}
             className={styles.canvas}
             style={{ inlineSize: width, blockSize: height, transform: `scale(${scale})` }}
           >

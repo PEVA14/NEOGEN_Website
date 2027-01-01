@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import sharp from "sharp";
 
-import { MIN_IMAGE_WIDTH, widthsFor } from "@/domain/announcement";
+import { MIN_IMAGE_WIDTH, toneFrom, widthsFor } from "@/domain/announcement";
 
 import type { StoredImage } from "@/domain/announcement";
 
@@ -51,8 +51,16 @@ export async function prepareImage(bytes: Uint8Array, now = new Date()): Promise
           .toBuffer(),
       })),
     );
+    /* The lower edge, averaged to one pixel: what the picture melts into. */
+    const edge = Math.max(1, Math.round(height * 0.14));
+    const { data } = await sharp(upright.data, { raw: { width, height, channels } })
+      .extract({ left: 0, top: height - edge, width, height: edge })
+      .resize(1, 1, { fit: "fill" })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const tone = toneFrom([data[0]!, data[1] ?? data[0]!, data[2] ?? data[0]!]);
     const id = `im_${randomBytes(12).toString("base64url")}`;
-    return { ok: true, image: { id, width, height, createdAt: now.toISOString(), files } };
+    return { ok: true, image: { id, width, height, tone, createdAt: now.toISOString(), files } };
   } catch {
     return { ok: false, reason: "image_broken" };
   }

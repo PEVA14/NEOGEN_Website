@@ -164,6 +164,16 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.layouts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 35.99rem) {
+  .layouts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .wrong {
   color: var(--status-error-ink);
   font-size: var(--text-sm);
@@ -321,4 +331,15 @@
   inset-inline-start: 0;
   position: absolute;
   transform-origin: 0 0;
+}
+
+.blank {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  inset: 0;
+  margin: auto;
+  block-size: max-content;
+  padding-inline: var(--space-sm);
+  position: absolute;
+  text-align: center;
 }

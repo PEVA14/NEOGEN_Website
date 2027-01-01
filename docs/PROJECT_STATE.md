@@ -5573,7 +5573,7 @@ waits for Skydropx's live rates (up to 20 s).
 
 ## 8cp. Announcements, and a panel that needs no training (2027-01-01)
 
-Branch `panel/anuncios`, five commits, not merged or pushed. (§8co is reserved
+Branch `panel/anuncios`, not merged or pushed. (§8co is reserved
 for the phone-lag fix and §8cq for Research.)
 
 - **Payments:** "Consultar a Mercado Pago" only asks. Cancelling an overdue
@@ -5593,4 +5593,8 @@ for the phone-lag fix and §8cq for Research.)
 - **Not checked:** a real phone, Vercel, or a real Postgres (PGlite was used).
 - **Known limits:** one announcement for everybody, no audiences and no count of
   who saw it. Without an English version, English pages show the Spanish text.
+- **Redrawn the same day** at the owner's request: the photograph is now the
+  background and melts into its own colour under a large centred title, and an
+  announcement can be a photograph alone. Migration 004 gained a column (`tone`)
+  before it ran on any real database.
 - **Left for the owner:** migration 004 (`LAUNCH_PLAN.md`, C12).

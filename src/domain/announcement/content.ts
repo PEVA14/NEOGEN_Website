@@ -1,9 +1,11 @@
-import type { AnnouncementContent, AnnouncementText } from "./types";
+import type { AnnouncementContent, AnnouncementLayout, AnnouncementText } from "./types";
+
+export const LAYOUTS: readonly AnnouncementLayout[] = ["cover", "photo", "text"];
 
 /**
  * WHAT MAY BE WRITTEN, and when it is complete enough to publish.
  *
- * The limits are the design's: the piece is a few lines beside a photograph.
+ * The limits are the design's: the piece is a few lines over a photograph.
  */
 export const LIMITS = {
   name: 80,
@@ -90,14 +92,20 @@ export function cleanLink(
   return { ok: true, href: url.href };
 }
 
-export type ContentField = "title" | "message" | "ctaLabel" | "ctaHref" | "imageAlt" | "en";
+export type ContentField =
+  "image" | "title" | "message" | "ctaLabel" | "ctaHref" | "imageAlt" | "en";
 
 /** What is still missing before visitors can see it. */
 export function missing(c: AnnouncementContent): Partial<Record<ContentField, string>> {
   const out: Partial<Record<ContentField, string>> = {};
+  if (c.layout !== "text") {
+    if (!c.image) out.image = "image_missing";
+    else if (!c.imageAlt) out.imageAlt = "alt_missing";
+  }
+  /* Alone, the photograph says it all: no words are asked for, in any language. */
+  if (c.layout === "photo") return out;
   if (!c.title) out.title = "title_missing";
-  if (!c.message && !c.image) out.message = "message_missing";
-  if (c.image && !c.imageAlt) out.imageAlt = "alt_missing";
+  if (!c.message && c.layout === "text") out.message = "message_missing";
   if (c.ctaLabel && !c.ctaHref) out.ctaHref = "link_missing";
   if (c.ctaHref && !c.ctaLabel) out.ctaLabel = "label_missing";
   if (c.en) {
@@ -105,7 +113,7 @@ export function missing(c: AnnouncementContent): Partial<Record<ContentField, st
       !c.en.title ||
       (Boolean(c.message) && !c.en.message) ||
       (Boolean(c.ctaLabel) && !c.en.ctaLabel) ||
-      (Boolean(c.image) && !c.en.imageAlt);
+      (c.layout === "cover" && !c.en.imageAlt);
     if (gaps) out.en = "en_incomplete";
   }
   return out;
@@ -113,6 +121,7 @@ export function missing(c: AnnouncementContent): Partial<Record<ContentField, st
 
 /** What one visitor receives: the words in their language, and nothing internal. */
 export interface PublicAnnouncement extends AnnouncementText {
+  layout: AnnouncementContent["layout"];
   /** Changes only when an operator asks to show it again. */
   key: string;
   /** The language the words are really in. */
@@ -125,14 +134,20 @@ export function publicView(
   a: { id: string; edition: number; content: AnnouncementContent },
   locale: "es" | "en",
 ): PublicAnnouncement {
-  const { en, ctaHref, image, ...es } = a.content;
-  const text: AnnouncementText = locale === "en" && en ? en : es;
+  const { en, ctaHref, layout, ...es } = a.content;
+  const alone = layout === "photo";
+  const image = layout === "text" ? null : es.image;
+  /* A photograph alone is in English once its description is. */
+  const english = locale === "en" && en !== null && (!alone || Boolean(en.imageAlt));
+  const text: AnnouncementText = english ? en : es;
   return {
     key: `${a.id}.${a.edition}`,
-    lang: locale === "en" && en ? "en" : "es",
-    title: text.title,
-    message: text.message,
-    ctaLabel: text.ctaLabel,
+    lang: english ? "en" : "es",
+    layout,
+    /* Words kept from before it was a photograph alone stay in the panel. */
+    title: alone ? "" : text.title,
+    message: alone ? "" : text.message,
+    ctaLabel: alone ? "" : text.ctaLabel,
     imageAlt: text.imageAlt,
     ctaHref,
     image,

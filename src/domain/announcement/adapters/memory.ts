@@ -42,7 +42,7 @@ export const memoryAnnouncementStore: AnnouncementStore = {
   },
   async image(id) {
     const i = store().images.get(id);
-    return i ? { id: i.id, width: i.width, height: i.height } : null;
+    return i ? { id: i.id, width: i.width, height: i.height, tone: i.tone } : null;
   },
   async imageFile(id, width) {
     return (

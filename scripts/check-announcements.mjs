@@ -14,6 +14,7 @@
  *   it never appears where somebody buys, pays or follows an order
  *   closed once in a browser, it stays closed there
  *   an upload is redrawn: wrong types, broken files and hidden data do not survive
+ *   the colour a photograph melts into always lets its words be read
  *   both stores behave alike, and a save over somebody else's is refused
  *
  *   npm run check:announcements
@@ -222,12 +223,13 @@ eq(
 eq(d.paragraphs("Uno\n\nDos\nTres"), [["Uno"], ["Dos", "Tres"]], "paragraphs and lines");
 
 const content = {
+  layout: "cover",
   title: "Feliz año",
   message: "Gracias.",
   ctaLabel: "Ver catálogo",
   ctaHref: "/productos",
   imageAlt: "Un vial",
-  image: { id: "im_1234567890abcdef", width: 1760, height: 1100 },
+  image: { id: "im_1234567890abcdef", width: 1760, height: 1100, tone: "#132e6e" },
   en: null,
 };
 eq(d.missing(content), {}, "complete");
@@ -244,10 +246,21 @@ eq(
   "a place needs a button",
 );
 eq(
-  d.missing({ ...content, image: null, imageAlt: "", message: "" }),
+  d.missing({ ...content, layout: "text", image: null, imageAlt: "", message: "" }),
   { message: "message_missing" },
   "a title alone is not an announcement",
 );
+eq(d.missing({ ...content, message: "" }), {}, "over a photograph, it is");
+eq(
+  d.missing({ ...content, image: null, imageAlt: "" }),
+  { image: "image_missing" },
+  "a cover needs its photograph",
+);
+const alone = { ...content, layout: "photo", title: "", message: "", ctaLabel: "" };
+eq(d.missing(alone), {}, "a photograph alone needs no words, nor a button to lead somewhere");
+eq(d.missing({ ...alone, ctaHref: "" }), {}, "nor to lead anywhere");
+eq(d.missing({ ...alone, image: null }), { image: "image_missing" }, "only the photograph");
+eq(d.missing({ ...alone, imageAlt: "" }), { imageAlt: "alt_missing" }, "and what it shows");
 const en = {
   title: "Happy New Year",
   message: "Thank you.",
@@ -270,6 +283,18 @@ eq(
   view("es").key,
   "fixing a typo does not show it again",
 );
+{
+  const photo = { ...content, layout: "photo", en: { ...en, imageAlt: "" } };
+  const shown = view("es", { content: photo });
+  eq(
+    [shown.title, shown.message, shown.ctaLabel, shown.ctaHref, shown.imageAlt],
+    ["", "", "", "/productos", "Un vial"],
+    "a photograph alone sends no words, only where it leads and what it shows",
+  );
+  eq(view("en", { content: photo }).imageAlt, "Un vial", "its description falls back to Spanish");
+  eq(view("en", { content: { ...photo, en } }).imageAlt, "A vial", "or is in English");
+  eq(view("es", { content: { ...content, layout: "text" } }).image, null, "words alone, no photo");
+}
 ok(view("es", { edition: 2 }).key !== view("es").key, "asking to show it again does");
 
 /* ------------------------------------------------------------------- where */
@@ -363,6 +388,20 @@ for (const f of made.image.files) {
     `${f.width}: a clean WebP`,
   );
   ok(!Buffer.from(f.webp).includes("<script>"), `${f.width}: nothing rides along`);
+}
+/* The colour under the words: whatever is uploaded, they can be read on it. */
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+for (const c of ["#ffffff", "#000000", "#2459d3", "#c66a10", "#808080", "#b0b0b0", "#e8d5b5"]) {
+  const { image } = await prepareImage(
+    await sharp({ create: { width: 800, height: 600, channels: 3, background: c } })
+      .png()
+      .toBuffer(),
+  );
+  const words = d.isLight(image.tone) ? [20, 20, 20] : [250, 249, 246];
+  ok(
+    /^#[0-9a-f]{6}$/.test(image.tone) && d.contrast(rgb(image.tone), words) >= 11,
+    `${c} gives ${image.tone}, which its words stand out on`,
+  );
 }
 const turned = await prepareImage(
   await flat(1600, 1000).withMetadata({ orientation: 6 }).jpeg().toBuffer(),

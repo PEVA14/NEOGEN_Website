@@ -222,9 +222,17 @@ never renders.
 A message that opens over the shop, written and published by an operator. Rules
 in `src/domain/announcement`, data in migration 004 (§11).
 
-**For the operator.** "Crear anuncio": title and message are required; a
-photograph, a button, a start, an end and an English version are optional. The
-preview beside it is the storefront's own component. "Publicar ahora" first says
+**For the operator.** "Crear anuncio", then how it looks:
+
+- **Foto con texto:** the photograph fills the background and the words sit
+  centred over its foot. Title, photograph and its description are required.
+- **Solo foto:** the photograph whole, never cropped, for a finished design.
+  Only its description is required; a link makes the whole photograph lead there.
+- **Solo texto:** title and message on paper.
+
+A button, a start, an end and an English version are optional. Changing the
+layout keeps what was written. The preview beside it is the storefront's own
+component. "Publicar ahora" first says
 when it will be seen and which other announcements it ends. Times are Mexico
 City's. To take it down: "Desactivar", immediate.
 
@@ -242,7 +250,11 @@ City's. To take it down: "Desactivar", immediate.
   anything is never shown one.
 - **Photographs:** JPG, PNG or WebP, 4 MB at most, 600 px wide at least. Each is
   redrawn as WebP (640, 1080, 1760) and kept in Postgres, not on the server's
-  disk and not in a paid service. If it fails to load, the words are shown alone.
+  disk and not in a paid service. If it fails to load, the words are shown alone;
+  a photograph alone is then not shown, and does not count as seen.
+- **The colour under the words** is the photograph's own: its lower edge,
+  averaged on upload and moved until the words stand out (`toneFrom`, at least
+  11:1). Nobody chooses it. On a phone a wide photograph loses its sides.
 - **Links:** a page of the shop, or `https://`. Plain text only, no HTML.
 - **Privacy of drafts.** `GET /api/anuncios/actual` and the public picture route
   answer only for the announcement visible at that moment.
@@ -932,7 +944,7 @@ the route is public and never cached.
   - analytics privacy
   - rate limits (memory, PGlite and concurrent hits, failing open), CSP report
     parsing and the header sets
-- **`npm run check:announcements`** (153 assertions) covers dates and conflicts,
-  links, uploads, both stores, where one may appear and what a browser remembers.
+- **`npm run check:announcements`** (170 assertions) covers dates and conflicts,
+  links, layouts, uploads, both stores, where one may appear and what a browser remembers.
 - **`npm run check:payments`** adds stock holds around real submissions,
   signal redaction and the refund mapping.

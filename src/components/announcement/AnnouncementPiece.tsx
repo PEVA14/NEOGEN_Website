@@ -3,11 +3,12 @@ import { useRef } from "react";
 
 import { Wordmark } from "@/components/brand/Wordmark";
 import { paragraphs } from "@/domain/announcement/content";
-import { imageSource } from "@/domain/announcement/image";
+import { imageSource, isLight } from "@/domain/announcement/image";
 import { localizePath } from "@/i18n/routing";
 
 import styles from "./AnnouncementPiece.module.css";
 
+import type { CSSProperties, ReactNode } from "react";
 import type { PublicAnnouncement } from "@/domain/announcement/content";
 
 /** The words around the announcement's own, in the page's language. */
@@ -17,17 +18,25 @@ export interface AnnouncementLabels {
   newTab: string;
 }
 
-/** Where a picture sits depends on its shape, so none is cropped hard. */
-export function shapeOf(image: PublicAnnouncement["image"]): "text" | "wide" | "tall" {
-  if (!image) return "text";
-  return image.width / image.height >= 1.15 ? "wide" : "tall";
+/** What can really be drawn: without its picture, a cover is its words. */
+export function layoutOf(a: PublicAnnouncement): PublicAnnouncement["layout"] {
+  return a.image ? a.layout : "text";
 }
 
+/** An upright picture is a poster; the rest are a page. */
+const isUpright = (image: NonNullable<PublicAnnouncement["image"]>) =>
+  image.width / image.height < 1.15;
+
 /** How large the picture is drawn, for the browser to choose a file. */
-export const PICTURE_SIZES = {
-  wide: "(min-width: 48rem) min(60rem, 100vw), 100vw",
-  tall: "(min-width: 48rem) 29rem, 100vw",
-} as const;
+export function pictureSizes(a: PublicAnnouncement): string {
+  const { image } = a;
+  if (!image) return "100vw";
+  /* On a phone a wide cover is cropped to nearly a square, so it is drawn larger. */
+  const phone =
+    a.layout === "photo" ? 100 : Math.ceil(95 * Math.max(1, image.width / image.height));
+  const desktop = isUpright(image) ? "34rem" : "60rem";
+  return `(min-width: 48rem) ${desktop}, ${phone}vw`;
+}
 
 /**
  * THE ANNOUNCEMENT, AS A VISITOR SEES IT — the one drawing of it.
@@ -37,9 +46,9 @@ export const PICTURE_SIZES = {
  * itself out by the size of the box it is given (container queries), never by
  * the window's, which is what lets a phone be previewed on a computer.
  *
- * A photograph, a title, a few lines and at most one button. Wide pictures go
- * above the words, upright ones beside them, and without a picture the title
- * carries the page.
+ * Three layouts. A cover: the photograph behind, melting at its foot into its
+ * own colour, and the words centred over it. A photograph alone: whole, never
+ * cropped, and a link if it was given one. Words alone: the title on paper.
  */
 export function AnnouncementPiece({
   announcement: a,
@@ -66,10 +75,30 @@ export function AnnouncementPiece({
 }) {
   /* Selecting a date and letting go outside the paper is not a press outside. */
   const pressedOutside = useRef(false);
-  const shape = shapeOf(a.image);
-  const external = a.ctaHref.startsWith("https://");
+  const layout = layoutOf(a);
+  const follow = { href: a.ctaHref, locale, newTab: labels.newTab, onClick: onFollow };
   const words = a.lang === locale ? undefined : a.lang;
   const body = paragraphs(a.message);
+  const picture =
+    a.image && layout !== "text" ? (
+      /* Already sized and compressed when it was uploaded. */
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        {...imageSource(a.image, imageBase)}
+        /* Alone, its description is the announcement's name. */
+        id={layout === "photo" ? ids?.title : undefined}
+        sizes={pictureSizes(a)}
+        width={a.image.width}
+        height={a.image.height}
+        alt={a.imageAlt}
+        lang={words}
+        onError={onPictureLost}
+      />
+    ) : null;
+  const look =
+    a.image && layout !== "text"
+      ? ({ "--ratio": a.image.width / a.image.height, "--tone": a.image.tone } as CSSProperties)
+      : undefined;
 
   return (
     <div
@@ -82,45 +111,43 @@ export function AnnouncementPiece({
         if (pressedOutside.current && event.target === event.currentTarget) onClose?.();
       }}
     >
-      <div className={styles.panel} data-shape={shape}>
-        <button
-          type="button"
-          className={styles.close}
-          data-over={shape === "text" ? undefined : ""}
-          onClick={onClose}
-        >
+      <div
+        className={styles.panel}
+        data-layout={layout}
+        data-upright={a.image && layout !== "text" && isUpright(a.image) ? "" : undefined}
+        data-ink={a.image && layout !== "text" && !isLight(a.image.tone) ? "paper" : undefined}
+        style={look}
+      >
+        <button type="button" className={styles.close} onClick={onClose}>
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" />
           </svg>
           <span className="sr-only">{labels.close}</span>
         </button>
-        <div className={styles.scroll}>
-          {a.image && shape !== "text" ? (
-            <div className={styles.picture}>
-              {/* Already sized and compressed when it was uploaded. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                {...imageSource(a.image, imageBase)}
-                sizes={PICTURE_SIZES[shape]}
-                width={a.image.width}
-                height={a.image.height}
-                alt={a.imageAlt}
-                lang={words}
-                onError={onPictureLost}
-              />
-            </div>
-          ) : null}
-          <div className={styles.words} lang={words}>
-            {shape === "wide" ? null : (
-              <span className={styles.signature}>
-                <Wordmark />
-              </span>
-            )}
-            {/* Takes focus when it opens: a screen reader starts at the title. */}
-            <h2 id={ids?.title} className={styles.title} tabIndex={-1} data-announcement-title="">
-              {a.title}
-            </h2>
-            <div className={styles.rest}>
+        {layout === "photo" ? (
+          /* Takes focus when it opens: a screen reader starts at its description. */
+          <div className={styles.alone} tabIndex={-1} data-announcement-title="">
+            {a.ctaHref ? <Follow {...follow}>{picture}</Follow> : picture}
+          </div>
+        ) : (
+          <div className={styles.scroll}>
+            {picture ? <div className={styles.picture}>{picture}</div> : null}
+            <div className={styles.copy} lang={words}>
+              {layout === "text" ? (
+                <span className={styles.signature}>
+                  <Wordmark />
+                </span>
+              ) : null}
+              {/* Takes focus when it opens: a screen reader starts at the title. */}
+              <h2
+                id={ids?.title}
+                className={styles.title}
+                data-long={a.title.length > 34 ? "" : undefined}
+                tabIndex={-1}
+                data-announcement-title=""
+              >
+                {a.title}
+              </h2>
               <div id={ids?.message} className={styles.message}>
                 {body.map((lines, i) => (
                   <p key={i}>
@@ -134,32 +161,56 @@ export function AnnouncementPiece({
                 ))}
               </div>
               {a.ctaLabel && a.ctaHref ? (
-                external ? (
-                  <a
-                    href={a.ctaHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.cta}
-                    onClick={onFollow}
-                  >
-                    {a.ctaLabel}
-                    <span className="sr-only"> ({labels.newTab})</span>
-                  </a>
-                ) : (
-                  <Link
-                    href={localizePath(a.ctaHref, locale)}
-                    prefetch={false}
-                    className={styles.cta}
-                    onClick={onFollow}
-                  >
-                    {a.ctaLabel}
-                  </Link>
-                )
+                <Follow {...follow} className={styles.cta}>
+                  {a.ctaLabel}
+                </Follow>
               ) : null}
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
+  );
+}
+
+/** A page of the shop, in the page's language, or another site in its own tab. */
+function Follow({
+  href,
+  locale,
+  newTab,
+  className,
+  onClick,
+  children,
+}: {
+  href: string;
+  locale: "es" | "en";
+  newTab: string;
+  className?: string;
+  onClick?: () => void;
+  children: ReactNode;
+}) {
+  if (!href.startsWith("https://")) {
+    return (
+      <Link
+        href={localizePath(href, locale)}
+        prefetch={false}
+        className={className}
+        onClick={onClick}
+      >
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      onClick={onClick}
+    >
+      {children}
+      <span className="sr-only"> ({newTab})</span>
+    </a>
   );
 }

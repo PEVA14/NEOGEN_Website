@@ -15,6 +15,8 @@ create table if not exists neogen_announcement_images (
   id          text        primary key,
   width       integer     not null check (width > 0),
   height      integer     not null check (height > 0),
+  -- The colour the picture melts into under the words; never typed by anybody.
+  tone        text        not null check (tone ~ '^#[0-9a-f]{6}$'),
   created_at  timestamptz not null
 );
 

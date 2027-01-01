@@ -48,12 +48,12 @@ export async function POST(request: Request): Promise<Response> {
     signal("announcement.image_refused", "info", { reason: made.reason, operator });
     return refuse(made.reason, 422);
   }
-  const { id, width, height } = made.image;
+  const { id, width, height, tone } = made.image;
   try {
     await announcementStore().saveImage(made.image);
   } catch {
     signal("announcement.unavailable", "error", { operator });
     return refuse("image_failed", 503);
   }
-  return Response.json({ image: { id, width, height } });
+  return Response.json({ image: { id, width, height, tone } });
 }
