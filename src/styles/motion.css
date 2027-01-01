@@ -153,20 +153,28 @@
 
 /*
  * THE BRAND MARK LANDS. On a page that opens on the poster-scale NEOGEN
- * (`[data-hero-condense]`, the homepage hero), the header's wordmark starts
+ * (`experience/Hero`), the header's wordmark starts
  * absent and lands as the poster mark condenses on scroll. The two are one
  * gesture: the brand introduction becomes the interface. The word lands; the
  * mark beside it FORMS over the same range (`brand/NeogenMark.module.css`).
  * Everywhere else the header is untouched; reduced motion and browsers
  * without scroll timelines keep the header wordmark as it always was. From 48rem only: on a phone the
  * poster mark is small and the header's corner would simply read as empty.
+ *
+ * The hero says so with `--hero-lands` on the root, and the whole rule answers
+ * to it. Not the timeline alone: an animation whose timeline arrives later
+ * (going back to the homepage) stays frozen on its first frame, invisible. Not
+ * `body:has([data-hero-condense])`: see CONVENTIONS §4, "No `:has()` on the
+ * page's root".
  */
 @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
   @supports (animation-timeline: scroll()) {
-    body:has([data-hero-condense]) [data-brand-mark] [data-brand-word] {
-      animation: brand-mark-land linear both;
-      animation-timeline: scroll(root);
-      animation-range: 14vh 40vh;
+    @container style(--hero-lands: yes) {
+      [data-brand-mark] [data-brand-word] {
+        animation: brand-mark-land linear both;
+        animation-timeline: scroll(root);
+        animation-range: 14vh 40vh;
+      }
     }
   }
 }

@@ -58,6 +58,9 @@ export function Hero({
       aria-labelledby="hero-title"
       className={styles.section}
     >
+      {/* The header's own mark lands while this poster leaves: it runs on the
+          page's scroll only where there is a hero (`styles/motion.css`). */}
+      <style>{":root { --hero-lands: yes; }"}</style>
       <div className={styles.viewport}>
         {/* The room's light: one source high behind the vial, and what of it
             reaches the floor. The live vial's own rig answers it. */}

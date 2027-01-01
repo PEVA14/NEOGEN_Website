@@ -183,9 +183,20 @@ function answers(
  * amount is never below a form. Both are the same component with the same
  * server figures; CSS shows one or the other.
  *
- * `data-checkout` quiets the site around it: the header gives up its
- * navigation and the footer keeps only its legal line (see their CSS).
+ * `QUIET_SITE` quiets the site around it, for as long as the sheet is on the
+ * page: the header gives up its navigation and scrolls away with the page, so it
+ * never stands over a field; the footer keeps only its legal line, which must
+ * always be there; the strip of benefits goes, because the order itself says
+ * what is included. It is a stylesheet of the checkout's own, not a
+ * `:root:has([data-checkout])` in theirs: that made every other page restyle
+ * itself whole on any change (CONVENTIONS §4).
  */
+const QUIET_SITE = `
+:root [data-outside-checkout], #site-footer > [data-mark-field] { display: none; }
+#site-header { position: static; }
+#site-footer { padding-block: var(--space-md); }
+`;
+
 function Sheet({
   dict,
   rows,
@@ -204,6 +215,7 @@ function Sheet({
   return (
     <Section mode="quiet" padded={false} aria-labelledby="checkout-title">
       <Container width="full">
+        <style>{QUIET_SITE}</style>
         <div data-checkout="" className={styles.sheet}>
           <h1 className="sr-only" id="checkout-title">
             {checkout.title}

@@ -293,7 +293,7 @@
 }
 
 /* The page stays in sight, so it must not move when its scrollbar goes. */
-:global(html):has(.dialog[open]) {
+:global(html[data-gallery-open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
 }

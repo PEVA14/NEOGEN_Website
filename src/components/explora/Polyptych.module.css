@@ -1,42 +1,101 @@
 /*
  * EXPLORA A, "Políptico" — see Polyptych.tsx.
  *
- * `--c1` … `--c4` are where the picture is cut, in per cent along the vial.
+ * `--cut-1` … `--cut-4` are where the picture is cut, in per cent along the vial.
  * Everything else (which light shows, where each panel's words stand) is read
  * from them. Two things move a cut, each with a property of its own: pointing
  * at a panel moves `--p1` … `--p4`, a transition; scrolling the section in moves
  * `--open`, an animation. On one property the animation, while it runs,
  * overrides the transition and the panels jump.
+ *
+ * NONE OF THEM IS INHERITED. An inherited one restyles everything inside the
+ * stage at every frame a cut moves (161 elements, audit 2026-12-31); these reach
+ * only what asks for them by name: each light, each panel, and the two lists
+ * that keep to their panel's far edge.
  */
 
 @property --open {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 1;
 }
 
 @property --p1 {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 20;
 }
 
 @property --p2 {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 39.4;
 }
 
 @property --p3 {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 62;
 }
 
 @property --p4 {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 81;
+}
+
+@property --cut-1 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --cut-2 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --cut-3 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --cut-4 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --cut-away {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --cut-from {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --cut-to {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --cut-room {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --cut-wide {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
 
 .section {
@@ -322,11 +381,11 @@
      * piece, each at its own width: squeezed, their words wrapped again at every
      * step of the scroll.
      */
-    --away: calc((100 - var(--p1)) * (1 - var(--open)));
-    --c1: calc(var(--p1) + var(--away));
-    --c2: calc(var(--p2) + var(--away));
-    --c3: calc(var(--p3) + var(--away));
-    --c4: calc(var(--p4) + var(--away));
+    --cut-away: calc((100 - var(--p1)) * (1 - var(--open)));
+    --cut-1: calc(var(--p1) + var(--cut-away));
+    --cut-2: calc(var(--p2) + var(--cut-away));
+    --cut-3: calc(var(--p3) + var(--cut-away));
+    --cut-4: calc(var(--p4) + var(--cut-away));
     transition:
       --p1 850ms var(--ease-out),
       --p2 850ms var(--ease-out),
@@ -346,6 +405,15 @@
     object-position: 50% calc(50% + max(0px, 3.125rem - 50cqh + 19.1cqi));
   }
 
+  .light,
+  .pane {
+    --cut-1: inherit;
+    --cut-2: inherit;
+    --cut-3: inherit;
+    --cut-4: inherit;
+    --cut-away: inherit;
+  }
+
   /*
    * A panel is moved, never re-laid: everything that follows a cut does so by
    * `translate`, so opening one shifts no layout (it counted against the page's
@@ -357,13 +425,13 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    inline-size: calc((var(--to) - var(--from)) * 1cqi);
+    inline-size: calc((var(--cut-to) - var(--cut-from)) * 1cqi);
     padding: clamp(1rem, 3cqh, 1.75rem) var(--pad);
-    translate: calc(var(--from) * 1cqi) 0;
+    translate: calc(var(--cut-from) * 1cqi) 0;
   }
 
   .light[data-light="products"] {
-    clip-path: inset(0 calc(100% - var(--c1) * 1%) 0 0);
+    clip-path: inset(0 calc(100% - var(--cut-1) * 1%) 0 0);
   }
 
   /* On the page itself: its shadow is gone before the picture ends. */
@@ -372,54 +440,54 @@
   }
 
   .light[data-light="research"] {
-    clip-path: inset(0 calc(100% - var(--c2) * 1%) 0 calc(var(--c1) * 1%));
+    clip-path: inset(0 calc(100% - var(--cut-2) * 1%) 0 calc(var(--cut-1) * 1%));
   }
 
   .light[data-light="search"] {
-    clip-path: inset(0 calc(100% - var(--c3) * 1%) 0 calc(var(--c2) * 1%));
+    clip-path: inset(0 calc(100% - var(--cut-3) * 1%) 0 calc(var(--cut-2) * 1%));
   }
 
   .light[data-light="areas"] {
-    clip-path: inset(0 calc(100% - var(--c4) * 1%) 0 calc(var(--c3) * 1%));
+    clip-path: inset(0 calc(100% - var(--cut-4) * 1%) 0 calc(var(--cut-3) * 1%));
   }
 
   .light[data-light="world-0"] {
-    clip-path: inset(0 0 66.6% calc(var(--c4) * 1%));
+    clip-path: inset(0 0 66.6% calc(var(--cut-4) * 1%));
   }
 
   .light[data-light="world-1"] {
-    clip-path: inset(33.4% 0 33.3% calc(var(--c4) * 1%));
+    clip-path: inset(33.4% 0 33.3% calc(var(--cut-4) * 1%));
   }
 
   .light[data-light="world-2"] {
-    clip-path: inset(66.7% 0 0 calc(var(--c4) * 1%));
+    clip-path: inset(66.7% 0 0 calc(var(--cut-4) * 1%));
   }
 
   .pane[data-pane="products"] {
-    --from: 0;
-    --to: var(--c1);
+    --cut-from: 0;
+    --cut-to: var(--cut-1);
 
     padding-inline-start: var(--gutter);
   }
 
   .pane[data-pane="research"] {
-    --from: var(--c1);
-    --to: var(--c2);
+    --cut-from: var(--cut-1);
+    --cut-to: var(--cut-2);
   }
 
   .pane[data-pane="search"] {
-    --from: var(--c2);
-    --to: var(--c3);
+    --cut-from: var(--cut-2);
+    --cut-to: var(--cut-3);
   }
 
   .pane[data-pane="areas"] {
-    --from: var(--c3);
-    --to: var(--c4);
+    --cut-from: var(--cut-3);
+    --cut-to: var(--cut-4);
   }
 
   .pane[data-pane="worlds"] {
-    --from: var(--c4);
-    --to: calc(100 + var(--away));
+    --cut-from: var(--cut-4);
+    --cut-to: calc(100 + var(--cut-away));
 
     padding: 0;
   }
@@ -500,12 +568,14 @@
   /* Both keep to the panel's far edge, where they were before it opened. */
   .label,
   .pane .areas {
-    --room: calc((var(--to) - var(--from)) * 1cqi - 2 * var(--pad));
-    --wide: min(var(--room), var(--most));
+    --cut-from: inherit;
+    --cut-to: inherit;
+    --cut-room: calc((var(--cut-to) - var(--cut-from)) * 1cqi - 2 * var(--pad));
+    --cut-wide: min(var(--cut-room), var(--most));
 
     margin-block: auto;
-    inline-size: var(--wide);
-    translate: calc(var(--room) - var(--wide)) 0;
+    inline-size: var(--cut-wide);
+    translate: calc(var(--cut-room) - var(--cut-wide)) 0;
   }
 
   .label {
