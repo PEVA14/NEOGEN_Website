@@ -260,7 +260,9 @@ export function ProductCard({
     faces?.[0];
   const scene =
     format === "flagship" && face?.scene ? sceneFor(slug, narrow ? "tall" : "wide") : null;
-  const base = transition && image && !productMedia(slug).primary ? specimenFor(slug) : null;
+  /* The cut-out on its set: what travels, and what shows the chosen strength. */
+  const base =
+    (transition || faces) && image && !productMedia(slug).primary ? specimenFor(slug) : null;
   const specimen =
     scene && face?.scene
       ? { ...scene, specimen: face.scene, frame: scene.frame }
@@ -390,7 +392,7 @@ export function ProductCard({
               variant={scene ? "scene" : "card"}
               sizes={scene && !narrow ? SCENE_SIZES : CARD_SIZES}
               world={format === "flagship" && world !== null}
-              named={armed}
+              named={transition && armed}
             />
           ) : image ? (
             <Image

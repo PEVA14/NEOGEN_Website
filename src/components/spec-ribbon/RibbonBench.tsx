@@ -1,70 +1,84 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 
+import { useSelectedPresentation } from "@/components/commerce/usePresentation";
 import { CanvasErrorBoundary } from "@/components/experience/CanvasErrorBoundary";
 import { REDUCED_MOTION_QUERY } from "@/lib/reducedMotion";
 
 import type { Bench } from "./benches";
-import { setOpacity } from "./ribbon";
 
 import styles from "./RibbonBench.module.css";
 
 const RibbonOverlay = dynamic(() => import("./RibbonOverlay"), { ssr: false });
 
 export interface RibbonStep {
-  index: string;
+  id: string;
+  /** "10 mg" — as the label prints it. */
+  strength: string;
+  /** The same, split for the ladder's figure: "10" and "mg". */
   value: string;
   unit: string;
-  pack: string | null;
+  /** Formatted, or null where the catalogue gives none. */
+  price: string | null;
+  /** What one purchase of it holds. */
+  contents: string;
+  /** A stated availability; null when stock is not being reported. */
+  availability: string | null;
+}
+
+export interface RibbonCopy {
+  /** "Presentaciones y precios de {name}" — the ladder's accessible name. */
+  caption: string;
+  contents: string;
+  priceNote: string;
+  noPrice: string;
 }
 
 /**
- * THE SPECIFICATIONS, UNROLLED (owner's sketches, 2026-09-30; permanent
- * 2026-10-01).
+ * THE SPECIFICATIONS, UNROLLED (owner's sketches, 2026-09-30; back on the
+ * product page on 2026-12-31: "antes teníamos un vial de donde salía la
+ * etiqueta con la info").
  *
- * A full-width bench, nearly a screen tall, on the page's own paper. A vial
- * stands against its left edge, half off the page — a still, not a scene.
- * Wound round its body is a band in the label's language, its free end rolled
- * up just past the vial's edge. The first time the band comes into view it
- * unwinds from the vial and the roll travels right, laying it down — once, in
- * under two seconds, and never wound back — until it is the panel that holds
- * section 02: every fact the ladder and the table hold, in real DOM.
+ * A vial stands against the bench's edge. Its label comes off it and is the
+ * panel that holds the section: the product's name and the strength chosen,
+ * every presentation with its price, and what each purchase contains. The
+ * strengths are chosen here too — it is the buy box's own choice
+ * (`useSelectedPresentation`), so the label, the picture above and the price
+ * always state the same one.
  *
- * Without motion or WebGL 2: section 02 as it always was
- * (`children`). If the band cannot be drawn after all, the panel shows at once.
+ * The page arrives with the label already laid out, in the HTML. Where motion
+ * and WebGL 2 are available a canvas takes over before the bench is in view,
+ * winds the band back round the vial and, the first time it is seen, unrolls
+ * it: once, in under two seconds, never wound back.
  */
 export function RibbonBench({
   bench: config,
-  heading,
+  title,
+  titleId,
   name,
-  range,
+  alias,
   steps,
-  stepsLabel,
   rows,
   notice,
-  children,
+  containerNote,
+  copy,
 }: {
   bench: Bench;
-  heading: ReactNode;
+  /** The section's heading, standing beside the vial's shoulder. */
+  title: string;
+  titleId: string;
   name: string;
-  range: string;
+  /** The product's other designation, under its name. */
+  alias: string | null;
   steps: readonly RibbonStep[];
-  /** "Escala de presentaciones" — the ladder's own label. */
-  stepsLabel: string;
-  /** The specification table's rows the panel does not already show. */
+  /** What is true of every presentation: classification, composition, container. */
   rows: readonly { key: string; value: string }[];
   notice: string;
-  /** Section 02's ladder and table, as they are: the fallback. */
-  children: ReactNode;
+  /** Said where the vial drawn is not the one some presentation comes in. */
+  containerNote: string | null;
+  copy: RibbonCopy;
 }) {
   const { run, upright } = useRibbonAllowed();
   const bench = useRef<HTMLDivElement>(null);
@@ -73,20 +87,16 @@ export function RibbonBench({
   const stripe = useRef<HTMLParagraphElement>(null);
   const lockup = useRef<HTMLSpanElement>(null);
   const nameText = useRef<HTMLParagraphElement>(null);
-  const rangeText = useRef<HTMLParagraphElement>(null);
+  const strengthText = useRef<HTMLParagraphElement>(null);
   const vial = useRef<HTMLImageElement>(null);
+  /** It has unrolled: never again, not even when the window turns. */
+  const played = useRef(false);
   const near = useNear(bench, run);
-  /* One pack for every presentation (RETA: ten vials) is said once. */
-  const sharedPack = steps.every((step) => step.pack === steps[0]?.pack) ? steps[0]?.pack : null;
 
-  if (!run) {
-    return (
-      <>
-        {heading}
-        {children}
-      </>
-    );
-  }
+  const [selected, choose] = useSelectedPresentation(steps.map((step) => step.id));
+  const chosen = steps.find((step) => step.id === selected) ?? steps[0];
+  const priced = steps.some((step) => step.price !== null);
+  const choice = steps.length > 1;
 
   const { vial: still } = config;
   const look = {
@@ -99,122 +109,162 @@ export function RibbonBench({
   } as CSSProperties;
 
   return (
-    <div className={styles.layout}>
-      {/* Upright, the vial lies along the bench's top: the heading stands above it. */}
-      {upright ? heading : null}
-      <div className={styles.stage}>
-        <div
-          ref={bench}
-          className={styles.bench}
-          style={look}
-          data-orientation={upright ? "upright" : "across"}
-        >
-          {/* Across, the section's heading stands in the bench beside the
-            vial's shoulder — first in the reading order, as it always was. */}
-          {upright ? null : <div className={styles.heading}>{heading}</div>}
-          {/* eslint-disable-next-line @next/next/no-img-element -- sized by the bench, decorative */}
-          <img
-            ref={vial}
-            className={styles.vial}
-            src={still.src}
-            width={still.width}
-            height={still.height}
-            alt=""
-            decoding="async"
-          />
+    <div className={styles.stage} style={look}>
+      <h2 id={titleId} className={styles.heading}>
+        {title}
+      </h2>
+      <div ref={bench} className={styles.bench}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- sized by the bench, decorative */}
+        <img
+          ref={vial}
+          className={styles.vial}
+          src={still.src}
+          width={still.width}
+          height={still.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        {/* The label still on the vial, until the canvas draws it (or for good). */}
+        <span className={styles.wrap} aria-hidden="true" />
 
-          {near ? (
-            <CanvasErrorBoundary fallback={<Reveal panel={panel} />}>
-              <RibbonOverlay
-                marks={{
-                  bench,
-                  panel,
-                  hairline,
-                  stripe,
-                  lockup,
-                  vial,
-                  name: nameText,
-                  range: rangeText,
-                }}
-                stripe={config.stripe}
-                upright={upright}
-              />
-            </CanvasErrorBoundary>
-          ) : null}
+        {near ? (
+          <CanvasErrorBoundary fallback={null}>
+            <RibbonOverlay
+              marks={{
+                bench,
+                panel,
+                hairline,
+                stripe,
+                lockup,
+                vial,
+                name: nameText,
+                range: strengthText,
+              }}
+              stripe={config.stripe}
+              upright={upright}
+              playedRef={played}
+              strength={chosen.strength}
+            />
+          </CanvasErrorBoundary>
+        ) : null}
 
-          {/* The band, laid down: hidden until it lands (the canvas writes its
-            opacity), in the reading order all along. */}
-          <div ref={panel} className={styles.panel}>
-            <span ref={hairline} className={styles.hairline} aria-hidden="true" />
-            <span ref={lockup} className={styles.lockup} aria-hidden="true" />
-            <div className={styles.content}>
-              <div className={styles.identity}>
-                <p
-                  ref={nameText}
-                  className={styles.name}
-                  style={
-                    {
-                      "--word-chars": Math.max(...name.split(" ").map((word) => word.length)),
-                    } as CSSProperties
-                  }
-                >
-                  {name.split(" ").map((word, i) => (
-                    <span key={i}>
-                      {i > 0 ? " " : null}
-                      <span className={styles.word}>{word}</span>
-                    </span>
-                  ))}
-                </p>
-                <p ref={rangeText} className={styles.range}>
-                  {rangeEnds(range).map((end, i) => (
-                    <span key={i}>
-                      {i > 0 ? " " : null}
-                      <span className={styles.end}>{end}</span>
-                    </span>
-                  ))}
-                </p>
-              </div>
-              <div className={styles.ladder}>
-                <p className={styles.key}>{stepsLabel}</p>
-                <ol
-                  style={
-                    {
-                      "--steps": steps.length,
-                      "--chars": Math.max(...steps.map((step) => step.value.length)),
-                    } as CSSProperties
-                  }
-                >
-                  {steps.map((step) => (
-                    <li key={step.index}>
-                      <span className={styles.stepIndex}>{step.index}</span>
+        <div ref={panel} className={styles.panel}>
+          <span ref={hairline} className={styles.hairline} aria-hidden="true" />
+          <span ref={lockup} className={styles.lockup} aria-hidden="true" />
+          <div
+            className={styles.content}
+            style={
+              {
+                "--steps": steps.length,
+                "--chars": Math.max(...steps.map((step) => step.value.length)),
+              } as CSSProperties
+            }
+          >
+            <div className={styles.identity}>
+              <p
+                ref={nameText}
+                className={styles.name}
+                style={
+                  {
+                    "--word-chars": Math.max(...name.split(" ").map((word) => word.length)),
+                  } as CSSProperties
+                }
+              >
+                {name.split(" ").map((word, i) => (
+                  <span key={i}>
+                    {i > 0 ? " " : null}
+                    <span className={styles.word}>{word}</span>
+                  </span>
+                ))}
+              </p>
+              {alias ? <p className={styles.alias}>{alias}</p> : null}
+              <p ref={strengthText} className={styles.range}>
+                {strengthEnds(chosen.strength).map((end, i) => (
+                  <span key={i}>
+                    {i > 0 ? " " : null}
+                    <span className={styles.end}>{end}</span>
+                  </span>
+                ))}
+              </p>
+            </div>
+
+            <div className={styles.ladder}>
+              <ol
+                aria-label={copy.caption}
+                /* "15+50+50+5+1", "5000 mg / 10 ml": the price goes under it, upright. */
+                data-long={
+                  steps.some((step) => step.value.length > 6 || step.unit.includes(" "))
+                    ? ""
+                    : undefined
+                }
+              >
+                {steps.map((step) => {
+                  const face = (
+                    <>
                       <span
                         className={styles.stepValue}
                         data-stacked={step.unit.includes(" ") || undefined}
                       >
-                        {step.value}
+                        <span>{step.value}</span>{" "}
                         <span className={styles.stepUnit}>{step.unit}</span>
                       </span>
-                      {step.pack && !sharedPack ? (
-                        <span className={styles.stepPack}>{step.pack}</span>
+                      <span className={styles.leader} aria-hidden="true" />
+                      <span
+                        className={styles.stepPrice}
+                        data-none={step.price === null ? "" : undefined}
+                      >
+                        {step.price ?? copy.noPrice}
+                      </span>
+                      {step.availability ? (
+                        <span className={styles.stepStock}>{step.availability}</span>
                       ) : null}
+                    </>
+                  );
+                  return (
+                    <li key={step.id}>
+                      {choice ? (
+                        <button
+                          type="button"
+                          className={styles.step}
+                          aria-pressed={step.id === chosen.id}
+                          onClick={() => choose(step.id)}
+                        >
+                          {face}
+                        </button>
+                      ) : (
+                        <div className={styles.step} data-only="">
+                          {face}
+                        </div>
+                      )}
                     </li>
-                  ))}
-                </ol>
-                {sharedPack ? <p className={styles.stepPack}>{sharedPack}</p> : null}
-              </div>
-              <dl className={styles.facts}>
-                {rows.map((row) => (
-                  <div key={row.key}>
-                    <dt className={styles.key}>{row.key}</dt>
-                    <dd>{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
+                  );
+                })}
+              </ol>
+              {/* Tax is said of a price: with none published there is nothing to say. */}
+              {priced || containerNote ? (
+                <p className={styles.note}>
+                  {[priced ? copy.priceNote : null, containerNote].filter(Boolean).join(" ")}
+                </p>
+              ) : null}
             </div>
-            <p ref={stripe} className={styles.stripe}>
-              {notice}
-            </p>
+
+            <dl className={styles.facts}>
+              <div>
+                <dt className={styles.key}>{copy.contents}</dt>
+                <dd>{chosen.contents}</dd>
+              </div>
+              {rows.map((row) => (
+                <div key={row.key}>
+                  <dt className={styles.key}>{row.key}</dt>
+                  <dd>{row.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+          <p ref={stripe} className={styles.stripe}>
+            {notice}
+          </p>
         </div>
       </div>
     </div>
@@ -222,23 +272,22 @@ export function RibbonBench({
 }
 
 /**
- * Motion allowed and WebGL 2 — decided on the client, after hydration. A wide
- * screen runs the band across the page; anything narrower, down it
- * (`upright`; owner, 2026-10-01: "make this section work for phones as well
- * … the exact same thing but vertically").
+ * A strength in its parts — "5 mg +", "5 mg" — each set as one box (`.end`),
+ * so a line breaks between them first, and inside one only after a sign when
+ * it is longer than the line (Lipo-C's five components): never between a
+ * number and its unit, nor before a sign.
  */
-/**
- * A range in its ends — "5 mg + 5 mg –", "10 mg + 10 mg" — each set as one box
- * (`.end`), so a line breaks between them first, and inside one only after a
- * sign when it is longer than the line (Lipo-C's five components): never
- * between a number and its unit, nor before a sign.
- */
-function rangeEnds(range: string): string[] {
-  return range
+function strengthEnds(strength: string): string[] {
+  return strength
     .split(/(?<=[–·]) /)
     .map((end) => end.replace(/ (?=[^\d\s])/g, "\u00a0").replace(/(\d) /g, "$1\u00a0"));
 }
 
+/**
+ * Motion allowed and WebGL 2 — decided on the client, after hydration. A wide
+ * screen runs the band across the page; anything narrower, down it (`upright`,
+ * where the stylesheet turns the bench).
+ */
 function useRibbonAllowed(): { run: boolean; upright: boolean } {
   const [state, setState] = useState({ run: false, upright: false });
   useEffect(() => {
@@ -284,13 +333,5 @@ function useNear(bench: RefObject<HTMLElement | null>, run: boolean): boolean {
     watch.observe(node);
     return () => watch.disconnect();
   }, [bench, run]);
-  return near;
-}
-
-/** The band failed (its code, or WebGL itself): the panel shows as it is. */
-function Reveal({ panel }: { panel: RefObject<HTMLElement | null> }) {
-  useEffect(() => {
-    if (panel.current) setOpacity(panel.current, 1);
-  }, [panel]);
-  return null;
+  return near && run;
 }

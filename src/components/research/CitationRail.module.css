@@ -19,6 +19,34 @@
   padding-block: var(--space-md);
 }
 
+/* A few sources on a plate, beside what cites them. */
+.rail[data-dense] .entry {
+  gap: var(--space-xs);
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  padding-block: var(--space-sm) var(--space-2xs);
+}
+
+.rail[data-dense] .entry:first-child {
+  border-block-start: 0;
+}
+
+.rail[data-dense] .index {
+  align-self: start;
+}
+
+.rail[data-dense] .title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.rail[data-dense] .authors {
+  font-size: var(--text-xs);
+}
+
+.rail[data-dense] .ids {
+  column-gap: var(--space-sm);
+}
+
 .index {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;

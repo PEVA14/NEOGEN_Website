@@ -34,6 +34,12 @@ export function setOpacity(element: HTMLElement, value: number | ""): void {
   element.style.opacity = String(value);
 }
 
+/** Whether the canvas has the band: the still label behind it shows while it has not. */
+export function setDrawn(bench: HTMLElement, drawn: boolean): void {
+  if (drawn) bench.dataset.drawn = "";
+  else delete bench.dataset.drawn;
+}
+
 /** The roll at rest, as a share of the band's height. */
 export const ROLL = 0.2;
 /** How much of the laid-down length the vial gives up; the roll gives the rest. */
@@ -265,7 +271,7 @@ export interface RibbonPrint {
    * The two lockups would share the vial's visible face for part of the run
    * (the band unwinds too little to carry the first out of view before the
    * second comes round): hand over from one to the other instead of showing
-   * both. Across only; upright they are always apart.
+   * both.
    */
   handover: boolean;
   /**
@@ -321,7 +327,8 @@ export function ribbonPrint(
 
   /* Upright, the logo reads upright, left-aligned with the name, above it at
      rest; a second one stands at the vial's front once the band is laid
-     down. They are always apart: the band has unwound between them. */
+     down. A short panel (two columns, on a tablet) leaves the first still on
+     the vial's upper half: then it hands over, as across. */
   type Logos = Pick<RibbonPrint, "lockup" | "lockupBack" | "upright" | "handover">;
   let logos: Logos = {
     lockup: [Y(marks.lockup.top), marks.lockup.width, marks.lockup.height],
@@ -337,7 +344,7 @@ export function ribbonPrint(
       lockup: [0.78 * panel.height - width, length, width],
       lockupBack: [from(plan.woundAtRest, 0.8), from(plan.woundAtEnd, 1)],
       upright: true,
-      handover: false,
+      handover: unwound < 0.7 * Math.PI * radius + length / 2 + 2 * LAYER,
     };
   }
   return {

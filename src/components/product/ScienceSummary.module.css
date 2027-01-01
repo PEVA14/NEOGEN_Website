@@ -1,0 +1,271 @@
+/*
+ * THE SCIENCE, ON ITS AREA'S GROUND — the homepage's "Explora por área", for
+ * one product: the area's wash with its hue pooled from one corner, the mark
+ * behind it, and the content on paper plates with the store card's edge.
+ */
+.science {
+  isolation: isolate;
+  background-color: var(--area-wash, var(--surface-raised));
+  overflow-x: clip;
+}
+
+.science::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(
+    55% 70% at 92% 0%,
+    color-mix(in oklab, var(--area-hue, transparent) 22%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.field {
+  --hub-x: calc(100% - 14rem);
+  --hub-y: 12rem;
+  --mark-h: 44rem;
+  --mark-tone: color-mix(
+    in oklab,
+    var(--area-mark, var(--neogen-graphite)) 20%,
+    var(--area-wash, var(--surface-raised))
+  );
+}
+
+@media (max-width: 63.999rem) {
+  .field {
+    --hub-x: calc(100% - 1rem);
+    --hub-y: 7rem;
+    --mark-h: 26rem;
+  }
+}
+
+/* --- Head: the area, the section, how much more there is, and the way to it -- */
+
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-lg);
+}
+
+.signet {
+  --signet: 4.5rem;
+  background: var(--neogen-paper);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  font-size: var(--text-3xl);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.depth {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.lede {
+  grid-column: 1 / -1;
+  margin: 0;
+  max-inline-size: 46ch;
+  color: var(--ink-secondary);
+  line-height: var(--leading-snug);
+  text-wrap: pretty;
+}
+
+.lede:empty {
+  display: none;
+}
+
+.read {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: 2.75rem;
+  padding: 0.6rem var(--space-md);
+  background: var(--neogen-charcoal);
+  color: var(--neogen-paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.read:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 64rem) {
+  .head {
+    grid-template-columns: auto minmax(0, 4fr) minmax(0, 4fr) auto;
+    column-gap: var(--space-lg);
+    align-items: end;
+  }
+
+  .signet {
+    --signet: 5.5rem;
+  }
+
+  .lede {
+    grid-column: 3;
+  }
+
+  .read {
+    grid-column: 4;
+  }
+}
+
+/* --- Two plates: what is said, and where it was published ---------------------- */
+
+.plates {
+  display: grid;
+  gap: var(--space-xs);
+  align-items: stretch;
+}
+
+@media (min-width: 64rem) {
+  .plates {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-md);
+  border: 1px solid color-mix(in oklab, var(--area-hue, var(--neogen-graphite)) 45%, transparent);
+  border-block-start: 2px solid var(--area-hue, var(--neogen-graphite));
+  border-radius: var(--radius-object);
+  background: var(--neogen-paper);
+  min-inline-size: 0;
+}
+
+.plate + .plate {
+  gap: var(--space-2xs);
+}
+
+@media (min-width: 64rem) {
+  .plate {
+    padding: var(--space-lg);
+  }
+}
+
+.group {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* On a phone the fold's own line names the sources. */
+@media (max-width: 47.999rem) {
+  .wide {
+    display: none;
+  }
+
+  .sources {
+    padding-block: 0.25rem;
+  }
+
+  .sources summary {
+    padding-inline: 0;
+    border: 0;
+  }
+
+  .statement {
+    font-size: 0.9375rem;
+  }
+
+  .read {
+    justify-self: stretch;
+    justify-content: space-between;
+    padding-inline: var(--space-sm);
+    letter-spacing: 0.02em;
+  }
+}
+
+.label {
+  margin: 0;
+  color: var(--area-text, var(--ink-secondary));
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.statement {
+  margin: 0;
+  max-inline-size: 68ch;
+  line-height: var(--leading-relaxed);
+  text-wrap: pretty;
+}
+
+/* --- The research lines it belongs to, at the plate's foot ---------------------- */
+
+.lines {
+  display: grid;
+  gap: var(--space-xs);
+  margin-block-start: auto;
+}
+
+.linesLabel {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.lines ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-object);
+  background: var(--area-wash, var(--surface-raised));
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  transition: background-color var(--motion-duration-base) var(--ease-standard);
+}
+
+.line:hover {
+  background: color-mix(
+    in oklab,
+    var(--area-hue, var(--neogen-graphite)) 24%,
+    var(--area-wash, var(--surface-raised))
+  );
+}
+
+.line:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}

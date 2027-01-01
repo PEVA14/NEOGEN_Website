@@ -102,17 +102,21 @@ They live on the local branch `noche/2026-12-31`. What they replace is kept as r
 
 Taken while building, at the owner's request to redesign the product pages. All can be reversed: the replaced components, models and stills are still in the repository.
 
-| #   | Decision                                                                                                           | Reason                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| PP1 | The draft lines came off the four labels that carried them                                                         | On 22 December the owner chose to keep them for now. This request asked for label errors to be corrected |
-| PP2 | One picture per strength, and `check:media` fails if a label and the catalogue differ                              | A range on one vial is something no real vial prints. Matches D4 and P2                                  |
-| PP3 | The 3D vial stays on the three flagships, as one view of the gallery                                               | It shows the back and sides, and its label follows the strength. D5 is still open                        |
-| PP4 | **Approved by the owner, 30 December 2026:** RETA, GLOW and GHK-Cu keep their dark openings on their product pages | Asked directly. It settles that part of D2 and of any direction that would make those openings light     |
-| PP5 | No numbered sections, codes, slogans or readouts on a product page                                                 | The brief asks for less decoration. RETA's graduated frame stays because it moves with the vial          |
-| PP6 | A product without a price shows no quantity, button or package list                                                | Dermorphin cannot be bought, so nothing should offer it                                                  |
-| PP7 | The 10 ml presentations say the picture uses the 3 ml vial and that theirs is different                            | The real container has not been photographed (Q5). Their closure is not described either                 |
-| PP8 | Pictures are captioned as 3D renders                                                                               | They are not photographs                                                                                 |
-| PP9 | "Rastrear mi pedido" appears in Shipping only when purchasing is on                                                | Same rule as the footer                                                                                  |
+| #    | Decision                                                                                                                | Reason                                                                                                   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| PP1  | The draft lines came off the four labels that carried them                                                              | On 22 December the owner chose to keep them for now. This request asked for label errors to be corrected |
+| PP2  | One picture per strength, and `check:media` fails if a label and the catalogue differ                                   | A range on one vial is something no real vial prints. Matches D4 and P2                                  |
+| PP3  | The 3D vial stays on the three flagships, as one view of the gallery                                                    | It shows the back and sides, and its label follows the strength. D5 is still open                        |
+| PP4  | **Approved by the owner, 30 December 2026:** RETA, GLOW and GHK-Cu keep their dark openings on their product pages      | Asked directly. It settles that part of D2 and of any direction that would make those openings light     |
+| PP5  | No numbered sections, codes, slogans or readouts on a product page                                                      | The brief asks for less decoration. RETA's graduated frame stays because it moves with the vial          |
+| PP6  | A product without a price shows no quantity, button or package list                                                     | Dermorphin cannot be bought, so nothing should offer it                                                  |
+| PP7  | The 10 ml presentations say the picture uses the 3 ml vial and that theirs is different                                 | The real container has not been photographed (Q5). Their closure is not described either                 |
+| PP8  | Pictures are captioned as 3D renders                                                                                    | They are not photographs                                                                                 |
+| PP9  | "Rastrear mi pedido" appears in Shipping only when purchasing is on                                                     | Same rule as the footer                                                                                  |
+| PP10 | The specifications come out of the vial as its label: every strength with its price, and a strength is chosen there too | Asked for by the owner, 31 December 2026. **Waits for approval**, with PP11 to PP13                      |
+| PP11 | The scientific summary stands on its area's colour, statements and sources on two plates                                | As "Explora por área" on the homepage                                                                    |
+| PP12 | Quality and shipping are two photographs side by side                                                                   | As the homepage's offer                                                                                  |
+| PP13 | The page closes with four catalogue cards of the same area and the area's door, not a text directory                    | As the catalogue. The next four A to Z: an order, not a recommendation                                   |
 
 **For the owner, besides the questions above:**
 

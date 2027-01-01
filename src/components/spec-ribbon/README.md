@@ -10,8 +10,14 @@ records why it is the second exception to the static product page.
 
 ## What it does
 
-> Not on the product page since 2026-12-30: `PresentationTable` answers the same
-> question with every price side by side. Kept, unused, until the redesign settles.
+> Off the product page on 2026-12-30 and **back since 2026-12-31** (owner:
+> "Antes teníamos un vial de donde salía la etiqueta con la info"), with what
+> `PresentationTable` had added: every strength with its price, and a strength
+> can be chosen on the label, which is the same choice as the buy box's. The
+> server sends the finished label — a flat wrap on the glass and the panel open —
+> so it is whole without script, without WebGL 2, under reduced motion, and when
+> it is already on screen as the canvas arrives. Upright it starts at 86 % of
+> the window, not 70 %: the vial above it fills most of a low one.
 
 A full-width bench on the page's own paper, nearly a screen tall
 (`RibbonBench`). A vial stands against its left edge, half off the page — a

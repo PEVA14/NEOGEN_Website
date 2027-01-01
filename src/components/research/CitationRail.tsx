@@ -38,6 +38,7 @@ export function CitationRail({
   startAt = 1,
   anchorPrefix,
   citedBy,
+  dense = false,
 }: {
   references: readonly Reference[];
   copy: CitationRailCopy;
@@ -58,11 +59,18 @@ export function CitationRail({
       Record<string, readonly { name: string; href: string; areas: readonly DiscoveryAreaId[] }[]>
     >;
   };
+  /** Closer set, for a plate that holds a few sources beside what cites them. */
+  dense?: boolean;
 }) {
   if (references.length === 0) return null;
 
   return (
-    <ol className={styles.rail} aria-label={copy.label} start={startAt}>
+    <ol
+      className={styles.rail}
+      aria-label={copy.label}
+      start={startAt}
+      data-dense={dense ? "" : undefined}
+    >
       {references.map((ref, i) => {
         const href = referenceHref(ref);
         const authors =

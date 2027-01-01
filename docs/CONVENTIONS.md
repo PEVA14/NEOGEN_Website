@@ -606,8 +606,8 @@ held to these rules:
   `check:media` fails when any product's model is another container than
   the still's;
 - it is the same for every product: nothing per product but what the
-  catalogue says (name, range, presentations, classification), laid out by
-  rule to fit any of them — the panel as long as what it holds, never
+  catalogue says (name, chosen strength, every strength with its price,
+  contents, classification), laid out by rule to fit any of them — the panel as long as what it holds, never
   per-product sizes.
 
 **Every other product opens on the bench (owner decision, 2026-10-02).** "Every

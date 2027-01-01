@@ -908,6 +908,7 @@ const en: Dictionary = {
       label: "Quality",
       qualifier: "Evidence per presentation",
       title: "Quality and documentation",
+      alt: "NEOGEN vial on a stack of sheets of paper.",
     },
     overview: {
       label: "Scientific summary",
@@ -962,13 +963,11 @@ const en: Dictionary = {
       action: "View materials",
     },
     related: {
-      index: "05",
-      label: "Products",
-      qualifier: "Same catalogue area",
-      title: "In the catalogue",
-      lede: "Its area, A to Z, and the laboratory materials. Sharing an area does not imply similar effects, combination or substitution.",
-      current: "This compound",
-      count: "{n} products",
+      title: "More in {area}",
+      /* Two of 85 have no approved area. */
+      noArea: "In the catalogue",
+      lede: "Sharing an area does not imply similar effects, combination or substitution.",
+      all: "All {n} compounds in the area",
       action: "Full catalogue",
     },
   },

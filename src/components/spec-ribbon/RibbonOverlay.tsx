@@ -18,6 +18,7 @@ import {
   RIBBON,
   ribbonGeometry,
   ribbonPrint,
+  setDrawn,
   setOpacity,
   type Box,
   type RibbonPlan,
@@ -34,8 +35,11 @@ const DISTANCE = 3000;
 
 /** The whole unroll and resolve, in seconds. */
 const DURATION = 1.7;
-/** It starts once the band's top edge is this far up the window. */
-const TRIGGER = 0.7;
+/**
+ * It starts once the band's top edge is this far up the window: across, and
+ * upright, where the vial above it already fills most of a low window.
+ */
+const TRIGGER = { across: 0.7, upright: 0.86 };
 
 /*
  * The vial's shadow on the band where it comes out from behind the glass:
@@ -78,12 +82,18 @@ export default function RibbonOverlay({
   marks,
   stripe,
   upright,
+  playedRef,
+  strength,
 }: {
   marks: RibbonMarks;
   /** The label's stripe, three stops (`Bench.stripe`). */
   stripe: readonly [string, string, string];
   /** The band runs down the page, not across it. */
   upright: boolean;
+  /** Set once it has unrolled: a canvas made again (a turned window) starts at the end. */
+  playedRef: RefObject<boolean>;
+  /** The strength the label states: what is printed on the vial is redrawn with it. */
+  strength: string;
 }) {
   return (
     <Canvas
@@ -126,7 +136,13 @@ export default function RibbonOverlay({
       }}
       aria-hidden="true"
     >
-      <Band marks={marks} colours={stripe} upright={upright} />
+      <Band
+        marks={marks}
+        colours={stripe}
+        upright={upright}
+        playedRef={playedRef}
+        strength={strength}
+      />
     </Canvas>
   );
 }
@@ -152,10 +168,14 @@ function Band({
   marks,
   colours,
   upright,
+  playedRef,
+  strength,
 }: {
   marks: RibbonMarks;
   colours: readonly [string, string, string];
   upright: boolean;
+  playedRef: RefObject<boolean>;
+  strength: string;
 }) {
   const mesh = useRef<Mesh>(null);
   const occluder = useRef<Mesh>(null);
@@ -179,22 +199,44 @@ function Band({
    */
   const invalidate = useThree((state) => state.invalidate);
 
-  // The start: the first time the band's top passes TRIGGER up the window.
+  // The start: the first time the band's top passes TRIGGER up the window. One
+  // that is already being read when the canvas arrives is left as it is.
   useEffect(() => {
     const panel = marks.panel.current;
     if (!panel) return;
+    const trigger = upright ? TRIGGER.upright : TRIGGER.across;
+    const { top, bottom } = panel.getBoundingClientRect();
+    if (bottom > 0 && top < window.innerHeight * trigger) playedRef.current = true;
+    if (playedRef.current) {
+      invalidate();
+      return;
+    }
     const watch = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         watch.disconnect();
         due.current = true;
+        playedRef.current = true;
         invalidate();
       },
-      { rootMargin: `0px 0px ${-(1 - TRIGGER) * 100}% 0px` },
+      { rootMargin: `0px 0px ${-(1 - trigger) * 100}% 0px` },
     );
     watch.observe(panel);
     return () => watch.disconnect();
-  }, [marks.panel, invalidate]);
+  }, [marks.panel, playedRef, upright, invalidate]);
+
+  // The label on the vial states the chosen strength.
+  useEffect(() => invalidate(), [strength, invalidate]);
+
+  // Gone (an error, another orientation): the panel and the still label are back.
+  useEffect(() => {
+    const panel = marks.panel.current;
+    const bench = marks.bench.current;
+    return () => {
+      if (panel) setOpacity(panel, "");
+      if (bench) setDrawn(bench, false);
+    };
+  }, [marks.panel, marks.bench]);
 
   useEffect(() => {
     const bench = marks.bench.current;
@@ -242,7 +284,9 @@ function Band({
     if (due.current && started.current === null) started.current = state.clock.elapsedTime;
     const p =
       started.current === null
-        ? 0
+        ? playedRef.current && !due.current
+          ? 1
+          : 0
         : Math.min(1, (state.clock.elapsedTime - started.current) / DURATION);
     // Frames only while it moves.
     if (started.current !== null && p < 1) state.invalidate();
@@ -295,11 +339,12 @@ function Band({
     paper.current.ink(logo.current);
     const nameEl = marks.name.current;
     const rangeEl = marks.range.current;
-    if (label.current && nameEl && rangeEl && words.current?.key !== paper.current.key) {
+    const wordsKey = `${paper.current.key}:${strength}`;
+    if (label.current && nameEl && rangeEl && words.current?.key !== wordsKey) {
       const [x0, x1, y0, y1] = label.current;
       words.current?.texture.dispose();
       words.current = {
-        key: paper.current.key,
+        key: wordsKey,
         texture: drawWords(nameEl, rangeEl, y1 - y0, x1 - x0),
       };
     }
@@ -338,6 +383,8 @@ function Band({
     hide.scale.set(radius, (top - bottom) * 1.2, radius);
     node.visible = true;
     hide.visible = true;
+    // The canvas has the band now: the still label behind it goes.
+    if (marks.bench.current) setDrawn(marks.bench.current, true);
   });
 
   return (

@@ -947,6 +947,7 @@ const es = {
       label: "Calidad",
       qualifier: "Evidencia por presentación",
       title: "Calidad y documentación",
+      alt: "Vial NEOGEN sobre una pila de hojas de papel.",
     },
     overview: {
       label: "Resumen científico",
@@ -1011,13 +1012,11 @@ const es = {
        laboratory materials. An area is a filing context, so the lede says
        what it does not mean: no similar effect, combination or substitute. */
     related: {
-      index: "05",
-      label: "Productos",
-      qualifier: "Misma área de catálogo",
-      title: "En el catálogo",
-      lede: "Su área, de la A a la Z, y los materiales de laboratorio. Compartir área no implica efectos similares, combinación ni sustitución.",
-      current: "Este compuesto",
-      count: "{n} productos",
+      title: "Más en {area}",
+      /* Two of 85 have no approved area. */
+      noArea: "En el catálogo",
+      lede: "Compartir área no implica efectos similares, combinación ni sustitución.",
+      all: "Los {n} compuestos del área",
       action: "Catálogo completo",
     },
   },

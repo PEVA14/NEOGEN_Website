@@ -1,0 +1,181 @@
+/*
+ * Two photographs of equal height, the words on their bare half. The plates
+ * are the homepage offer's (`commerce/Offer.module.css`): a picture is as wide
+ * as its plate and stands on its foot, and the plate's ground is the wall's own
+ * colour, so the wall goes on above it.
+ */
+.plates {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.plate {
+  /* The lime wall, sampled from the photograph. */
+  --wall: #f0e3ca;
+
+  display: grid;
+  overflow: clip;
+  border-radius: var(--radius-object);
+  background-color: var(--wall);
+  container-type: inline-size;
+}
+
+.night {
+  --wall: #140f0b;
+  --ink-primary: var(--neogen-paper);
+  --ink-secondary: color-mix(in oklab, var(--neogen-paper) 78%, transparent);
+
+  color: var(--neogen-paper);
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  padding: var(--space-md) var(--space-md) 0;
+}
+
+.picture {
+  align-self: end;
+  inline-size: 100%;
+  block-size: auto;
+  mask-image: linear-gradient(to bottom, transparent, #000 22%);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.statement,
+.figure {
+  margin: var(--space-sm) 0 0;
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  letter-spacing: var(--tracking-tight);
+}
+
+.statement {
+  font-size: var(--text-2xl);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.figure {
+  font-size: var(--text-5xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+
+.body,
+.lead {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.body {
+  color: var(--ink-secondary);
+}
+
+.lead {
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+.guides {
+  display: grid;
+  justify-items: start;
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: 2.75rem;
+  color: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  text-underline-offset: 0.3em;
+}
+
+.guide:hover {
+  text-decoration-color: currentColor;
+}
+
+.guide:focus-visible {
+  outline: var(--focus-ring-width) solid currentColor;
+  outline-offset: 2px;
+}
+
+/* A phone reads the words over the whole width, then sees the picture. */
+@media (max-width: 39.999rem) {
+  .picture {
+    aspect-ratio: 3 / 2;
+    margin-block-start: calc(-1 * var(--space-lg));
+    object-fit: cover;
+    object-position: 92% 50%;
+  }
+
+  .night .picture {
+    aspect-ratio: 16 / 9;
+    margin-block-start: calc(-1 * var(--space-md));
+    object-position: 100% 62%;
+  }
+}
+
+@media (min-width: 40rem) {
+  .plate {
+    min-block-size: 28rem;
+  }
+
+  .plate > * {
+    grid-area: 1 / 1;
+  }
+
+  .words {
+    inline-size: 52cqi;
+    padding: var(--space-lg) 0 var(--space-lg) var(--space-lg);
+  }
+}
+
+@media (min-width: 64rem) {
+  .plates {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .plates[data-single] {
+    grid-template-columns: 1fr;
+  }
+
+  .plate {
+    min-block-size: clamp(29rem, 34vw, 33rem);
+  }
+}

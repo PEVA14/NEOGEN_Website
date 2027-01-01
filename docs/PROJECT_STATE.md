@@ -5417,7 +5417,7 @@ was decided and what was checked: `docs/redesign/DECISIONS.md` and
 - **Order:** opening, presentations and specifications, (GLOW's composition),
   science, documentation (`#calidad`), shipping (`#envio`), other flagships,
   catalogue.
-- **Unused, kept:** `RibbonBench`, `FlagshipInterlude`, `checkout/Notices` and
+- **Unused, kept:** `FlagshipInterlude`, `checkout/Notices` and
   `storefront/CatalogTicker`. (`PresentationLadder` and `OfferNote` are used, by
   `EntryCompounds` and the catalogue.)
 - **Decided by the owner (2026-12-30):** the three flagships keep their dark
@@ -5462,3 +5462,14 @@ The owner: "ya quedó esto por ahora, hay que integrarlo como la versión actual
 - **Review pages** (`/exploracion/...`) are a real 404 on the public site. They still open locally and on Vercel Preview.
 - **Purchasing stays off:** `NEXT_PUBLIC_COMMERCE_ENABLED` is unset in Production. Against `origin/main`, checkout's server code does change, for shipping included and the free water (§8cb). The payment adapter and the database schema do not.
 - **Still open, as before:** the printed labels to compare (B5), the wording of volume labels and the 10 ml vial's references.
+
+## 8cf. The product page below the product view, redesigned (2026-12-31)
+
+The owner: "rediseñar toda la parte de debajo de la vista de cada producto… para que quede más con el estilo que tenemos en la home page y el catálogo", and bring back the vial the label comes out of. Built on `noche/2026-12-31`; **waits for the owner's approval**. The dark openings, the buy box and GLOW's composition are unchanged.
+
+- **The label** (`spec-ribbon/RibbonBench`) replaces the table and the specifications list. See its README.
+- **The science** (`product/ScienceSummary`) stands on its area's wash with the mark behind it, as "Explora por área" does: statements on one plate, sources on the other. Same sentences, same citations. The list of glossary terms went; each term is still marked and defined in the text. On a phone the sources fold, and a citation unfolds them (`PhoneCollapse`).
+- **Quality and shipping** (`product/AssurancePlates`) are two photographs side by side, as the homepage's offer. `#calidad` and `#envio` stay. A product with public documents would show its full `QualityRecord` instead of the first plate; none has any today.
+- **Keep looking** (`product/MoreInArea`) is the catalogue's own cards: the next four of the area A to Z, and the area's door with its count. A flagship shows its two siblings. The A to Z text directory and the list of laboratory materials are no longer on the page.
+- **`ProductCard`** shows the picture of the chosen strength wherever it is given `faces`, not only where the vial travels.
+- **Unused, kept:** `PresentationTable`, `SpecTable`, `ShippingFacts`, `CatalogueDirectory`, `FlagshipShop` and `server/storefront`'s `shopProducts`.

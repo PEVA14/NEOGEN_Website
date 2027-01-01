@@ -24,8 +24,20 @@ export function PhoneCollapse({ summary, children }: { summary: string; children
     const onChange = () => {
       if (!query.matches) node.open = true;
     };
+    /* A link to something inside it unfolds it first. */
+    const onHash = () => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (!target || node.open || !node.contains(target)) return;
+      node.open = true;
+      target.scrollIntoView();
+    };
+    onHash();
     query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      query.removeEventListener("change", onChange);
+      window.removeEventListener("hashchange", onHash);
+    };
   }, []);
   return (
     <details ref={ref} className={styles.collapse} open>

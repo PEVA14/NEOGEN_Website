@@ -1,0 +1,164 @@
+/* The catalogue's shelf on a product page: its cards, its gaps, its five across. */
+
+.head {
+  display: grid;
+  gap: var(--space-2xs) var(--space-lg);
+  margin-block-end: var(--space-md);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  font-size: var(--text-3xl);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  text-wrap: pretty;
+}
+
+@media (min-width: 64rem) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .action {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+
+/* Swiped, a card at a time, as the homepage's area shelf is. */
+.shelf {
+  display: flex;
+  gap: var(--space-xs);
+  margin-block: 0;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0.25rem var(--gutter) 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.cell {
+  display: flex;
+  flex: 0 0 min(62vw, 16rem);
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+
+.cell[data-feature] {
+  flex-basis: min(86vw, 32rem);
+}
+
+@media (min-width: 80rem) {
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .cell[data-feature] {
+    grid-column: span 2;
+  }
+
+  /* An area with few products: its door takes the places they leave. */
+  .door {
+    grid-column-end: -1;
+  }
+
+  .door:nth-child(2) {
+    grid-column-start: 2;
+  }
+
+  .cell:not([data-feature]) + .door:nth-child(3) {
+    grid-column-start: 3;
+  }
+
+  .door:nth-child(4) {
+    grid-column-start: 4;
+  }
+}
+
+/* The door to the rest of the area, as on the homepage: its count, on its own
+   deep ground. */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  inline-size: 100%;
+  min-block-size: 14rem;
+  padding: var(--space-md);
+  border-radius: var(--radius-object);
+  background: var(--area-deep);
+  color: var(--neogen-paper);
+  text-decoration: none;
+}
+
+.tile:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.signet {
+  margin-block-end: auto;
+  color: color-mix(in oklab, var(--area-hue) 72%, var(--neogen-paper));
+}
+
+.figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-5xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.go {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  background: var(--neogen-paper);
+  color: var(--neogen-charcoal);
+  font-size: var(--text-lg);
+  transition: transform var(--motion-duration-base) var(--ease-standard);
+}
+
+.tile:hover .go {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go {
+    transition: none;
+  }
+}
