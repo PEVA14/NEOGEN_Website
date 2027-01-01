@@ -1378,6 +1378,27 @@ record.
 where the header is two rows). Anything sticky or anchored under the header
 must read it.
 
+### The peptide article (2027-01-01)
+
+`notas/que-es-un-peptido` renders `research/article/PeptideArticle` instead of
+the generic note; its address, metadata, dates and text stay those of the
+record in `content/editorial`. Figures stand after a block **by id**, so a block
+added to the guide appears in the article, and `check:content` fails when a
+block a figure needs is gone.
+
+- **The molecule** is `experience/molecule`: plain `three`, two instanced
+  meshes moved by one number (0 to 5), loaded by dynamic import. It draws only
+  when that number or a hand moves it; at rest it asks for no frames.
+- **The stills** (`/images/research/peptide-1…6-v1.webp`) are that same scene at
+  each step. They paint first and are all there is without script, without
+  WebGL or with reduced motion. `mount.ts` and `.still` frame the scene with
+  the same numbers: change them together, and take the stills again.
+- **What the figures may name** is `content/chains.ts`: only compounds whose
+  published record states the length, each beside the words that state it. Any
+  other order of pieces is "another molecule that none of our pages names";
+  never say whether it exists.
+- A page that opens on a dark picture is listed in `ResearchNav`'s `opensDark`.
+
 ### Research architecture: simple on the surface, deep on demand (2026-10-05)
 
 **Research is compound-centred, not architecture-centred.** A reader never

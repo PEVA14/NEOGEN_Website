@@ -20,7 +20,17 @@ export function PhoneCollapse({ summary, children }: { summary: string; children
     const node = ref.current;
     if (!node) return;
     const query = window.matchMedia(NARROW);
-    node.open = !query.matches;
+    if (query.matches) {
+      /* Folding above what is being read must not move it: a link to a section
+         further down has already landed by now. */
+      const end = node.getBoundingClientRect().bottom;
+      node.open = false;
+      if (end < window.innerHeight / 2)
+        window.scrollBy({
+          top: node.getBoundingClientRect().bottom - end,
+          behavior: "instant",
+        });
+    }
     const onChange = () => {
       if (!query.matches) node.open = true;
     };

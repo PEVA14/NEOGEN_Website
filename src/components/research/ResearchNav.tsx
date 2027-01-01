@@ -59,6 +59,7 @@ export function ResearchNav({
   deepPaths,
   returnPaths,
   searchAction,
+  opensDark,
 }: {
   copy: ResearchNavCopy;
   home: string;
@@ -72,6 +73,8 @@ export function ResearchNav({
   returnPaths: readonly string[];
   /** Where the search goes: the compounds index, filtered. */
   searchAction: string;
+  /** The other pages that open on a dark picture. */
+  opensDark: readonly string[];
 }) {
   const pathname = usePathname() ?? "";
   const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
@@ -174,7 +177,7 @@ export function ResearchNav({
   );
 
   /* A compound opens on a dark picture, and this row stands on it. */
-  const onPicture = pathname.startsWith(`${compounds}/`);
+  const onPicture = pathname.startsWith(`${compounds}/`) || opensDark.includes(pathname);
 
   return (
     <nav

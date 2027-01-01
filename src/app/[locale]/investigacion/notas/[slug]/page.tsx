@@ -5,12 +5,18 @@ import { ResearchUseNotice } from "@/components/commerce";
 import { ArticleBody, NoteIndex } from "@/components/editorial";
 import { Container, Section } from "@/components/primitives";
 import { Breadcrumbs } from "@/components/research";
+import { PeptideArticle } from "@/components/research/article/PeptideArticle";
 import { Body, Mono } from "@/components/typography";
 import { TextLink } from "@/components/ui";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { hasRecord } from "@/content/compendium";
-import { publicArticle, publicArticles, relatedArticles } from "@/content/editorial";
+import {
+  PEPTIDE_ARTICLE,
+  publicArticle,
+  publicArticles,
+  relatedArticles,
+} from "@/content/editorial";
 import { getProduct } from "@/data/catalog";
 import { getArea } from "@/data/discovery";
 import { isLocale, localeTags, locales } from "@/i18n/config";
@@ -125,6 +131,22 @@ export default async function NotePage({
     mainEntityOfPage: `${siteConfig.url}${path(routes.article(slug))}`,
   };
 
+  const data = (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+
+  /* The beginner's guide is built by the reader before it is read. */
+  if (slug === PEPTIDE_ARTICLE)
+    return (
+      <>
+        <PeptideArticle article={article} locale={locale} dict={dict} />
+        {data}
+      </>
+    );
+
   return (
     <>
       <Section mode="quiet" aria-labelledby="note-title">
@@ -142,16 +164,6 @@ export default async function NotePage({
               current={article.title[locale]}
               label={dict.knowledge.crumbs.trail}
             />
-            {/* The beginner's one door: this guide is the short form of
-                «Empezar aquí»'s first step, so it says so and leads there. */}
-            {article.slug === "que-es-un-peptido" ? (
-              <p className={styles.journey}>
-                <Link href={path(routes.start)}>
-                  {dict.peptides.journey.label} · {dict.peptides.journey.back}{" "}
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </p>
-            ) : null}
             <header className={styles.head}>
               <div className={styles.meta}>
                 <Mono size="2xs" className={styles.topic}>
@@ -280,10 +292,7 @@ export default async function NotePage({
         </Container>
       </Section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
+      {data}
     </>
   );
 }

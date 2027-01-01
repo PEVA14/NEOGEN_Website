@@ -34,6 +34,9 @@ export type {
  * of shipping.
  */
 
+/** The guide that is read as an article of its own (`research/article`). */
+export const PEPTIDE_ARTICLE = "que-es-un-peptido";
+
 /** Slugs under `/investigacion` that belong to something other than a note. */
 export const RESERVED_ARTICLE_SLUGS: readonly string[] = ["calidad", "referencias", "notas"];
 

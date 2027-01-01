@@ -61,10 +61,12 @@ import {
 import {
   ARTICLES,
   isPublishableBlock,
+  PEPTIDE_ARTICLE,
   publicArticle,
   publicArticles,
   RESERVED_ARTICLE_SLUGS,
 } from "../src/content/editorial/index.ts";
+import { CHAINS, isStated, PIECES } from "../src/content/chains.ts";
 import { FAQ_ENTRIES, isPublishableEntry, publicFaq, tokensIn } from "../src/content/faq/index.ts";
 import {
   hasCertifications,
@@ -1354,6 +1356,25 @@ ok(
   "an approved note resolves for the route to generate",
 );
 ok(publicArticle("calidad") === undefined, "a reserved slug never resolves to a note");
+
+/* The peptide article's figures name a compound and a length only while its
+   own published record says both, in the words written beside it. */
+for (const chain of CHAINS) {
+  ok(isStated(chain), `\`${chain.slug}\`: its record still says how long its chain is`);
+  ok(
+    !chain.sequence || chain.sequence.length === chain.length,
+    `\`${chain.slug}\`: its pieces are as many as its length`,
+  );
+  for (const piece of chain.sequence ?? [])
+    ok(PIECES.includes(piece), `\`${chain.slug}\`: the reader can pick "${piece}"`);
+}
+/* …and the article places every block of the approved guide it was built on. */
+ok(
+  ["definition", "sequence", "why-body"].every((id) =>
+    publicArticle(PEPTIDE_ARTICLE)?.body.some((block) => block.id === id),
+  ),
+  "the blocks the peptide article's figures stand after are in the guide",
+);
 
 /* ---- FAQ ---------------------------------------------------------------- */
 
