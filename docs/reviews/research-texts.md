@@ -256,3 +256,7 @@ New on 1 January 2027. The guide itself (definition, order, why they are studied
 | P54   | ¿Qué significan las demás palabras?                                                                                                                                             | What do the other words mean?                                                                                                                                             |
 | P55   | **¿Primera vez aquí? Construye un péptido.** Empieza con una sola pieza y termina dentro de un receptor. Sin saber nada antes. (Replaces H25, on Research's homepage.)          | **First time here? Build a peptide.** Start with a single piece and end inside a receptor. No background needed.                                                          |
 | P56   | Cómo está organizado este archivo, y cómo se lee                                                                                                                                | How this archive is organised, and how it is read                                                                                                                         |
+
+## H. Where part A shows (1 January 2027)
+
+This replaces what part A says about it. Approving S1–S62 now shows them in Research only: each compound's page, Research's homepage and search, and the quick view. They do not go on the product cards or the product pages. That is a separate decision, after a legal review.

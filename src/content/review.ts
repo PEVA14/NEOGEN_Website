@@ -166,6 +166,15 @@ export const BATCH_6_RECORDLESS_AUDIT: ContentStatus = "owner-review";
 export const BATCH_7_PLAIN_SUMMARIES: ContentStatus = "owner-review";
 
 /**
+ * Whether approved Batch 7 summaries also show in the shop: catalogue cards
+ * and product pages (`shopStudiedFor`). Off (owner, 2027-01-01): approving the
+ * batch shows them in Research only. Beside a price, "body weight in adults
+ * with obesity" can read as an offer of treatment, so turning this on waits
+ * for a legal review and for the owner's own yes, apart from the batch's.
+ */
+export const PLAIN_SUMMARIES_IN_SHOP: boolean = false;
+
+/**
  * Batch 8 — the evidence reading (`content/evidence`), written 2026-12-31 for
  * the Research redesign: who each approved statement was seen in (laboratory,
  * animals, people), how far each compound's cited literature goes, and what it

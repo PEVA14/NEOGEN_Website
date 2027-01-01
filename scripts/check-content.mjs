@@ -41,6 +41,7 @@ import {
   publicFunctions,
   publicOverview,
   publicStudiedFor,
+  shopStudiedFor,
   STUDIED_FOR,
   STUDIED_FOR_MAX_WORDS,
   studiedForIssues,
@@ -1055,6 +1056,14 @@ eq(auditOverviews().length, 0, "the declared overviews audit clean");
     studiedFor: { alpha: appetite },
   }).map((i) => i.code);
   ok(sfAudit.includes("studied_for_rule"), "the overview audit reports a broken summary");
+
+  /* Approving a summary shows it in Research; the shop has its own switch. */
+  {
+    const deps = { overviews: { alpha: base }, references: pool, studiedFor: { alpha: entry() } };
+    ok(publicStudiedFor("alpha", "es", deps) !== null, "an approved summary renders in Research");
+    ok(shopStudiedFor("alpha", "es", deps, false) === null, "and not in the shop while it is off");
+    ok(shopStudiedFor("alpha", "es", deps, true) !== null, "and there too once it is on");
+  }
 
   /* The real registry. */
   const published = new Set(publishedProducts.map((p) => p.slug));

@@ -5,7 +5,7 @@ import { stillMedia } from "@/content/media";
 import { frontFile, isPhotographed } from "@/content/media/presentationStills";
 import { sceneFile } from "@/content/media/scenes";
 import { standInFile } from "@/content/media/standIns";
-import { OVERVIEWS, publicCopy, publicStudiedFor, type ProductOverview } from "@/content/overview";
+import { OVERVIEWS, publicCopy, shopStudiedFor, type ProductOverview } from "@/content/overview";
 import { formatStrength, presentationRange, productType, type Product } from "@/data/catalog";
 import { formatPrice, getPrices, type Money } from "@/data/commerce";
 import { publicAreasFor } from "@/data/discovery";
@@ -73,7 +73,7 @@ export async function catalogEntries(
       name: product.name,
       subtitle: product.subtitle,
       /* Not for injected (preview) overviews: their statements are fixtures. */
-      studiedFor: overviews ? null : (publicStudiedFor(product.slug, locale)?.text ?? null),
+      studiedFor: overviews ? null : (shopStudiedFor(product.slug, locale)?.text ?? null),
       simpleEffects: overviews ? null : publicSimpleEffects(product.slug, locale),
       category: product.category,
       categoryLabel: dict.products.catalog.categoryLabels[product.category] ?? product.category,

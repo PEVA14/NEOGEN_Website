@@ -1,6 +1,7 @@
 import { RESEARCH_FUNCTION_IDS, type ResearchFunctionId } from "@/content/functions";
 import { forbiddenTermIn, isPublishable } from "@/content/lifecycle";
 import { publicReferencesById, REFERENCES } from "@/content/references";
+import { PLAIN_SUMMARIES_IN_SHOP } from "@/content/review";
 
 import { studiedForIssues, type StudiedForIssue } from "./plainLanguage";
 import { OVERVIEWS } from "./registry";
@@ -244,8 +245,8 @@ function resolveStudiedFor(slug: string, locale: Locale, deps: Deps): PublicStud
 }
 
 /**
- * The plain-language summary alone — for the surfaces that need nothing else
- * (a catalogue card). Same rules, same cache, as the overview it belongs to.
+ * The plain-language summary alone, for Research. Same rules, same cache, as
+ * the overview it belongs to. The shop reads `shopStudiedFor`.
  */
 export function publicStudiedFor(
   slug: string,
@@ -253,6 +254,19 @@ export function publicStudiedFor(
   deps: Deps = DEFAULT_DEPS,
 ): PublicStudiedFor | null {
   return publicOverview(slug, locale, deps)?.studiedFor ?? null;
+}
+
+/**
+ * The same summary for a page that sells: null until the owner turns the shop
+ * on (`PLAIN_SUMMARIES_IN_SHOP`), whatever the summary's own status.
+ */
+export function shopStudiedFor(
+  slug: string,
+  locale: Locale,
+  deps: Deps = DEFAULT_DEPS,
+  inShop = PLAIN_SUMMARIES_IN_SHOP,
+): PublicStudiedFor | null {
+  return inShop ? publicStudiedFor(slug, locale, deps) : null;
 }
 
 /**

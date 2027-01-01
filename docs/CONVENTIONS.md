@@ -1719,23 +1719,23 @@ The interface adapts to what a product actually has. Each capability has one
 source of truth; its absence renders nothing — never a placeholder claim, an
 empty spectacle or invented science.
 
-| capability                   | source of truth                                        | when absent                                                    |
-| ---------------------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
-| studio specimen (layered)    | `specimenFor(slug)` (`vial-transition/specimens.json`) | the drawn vial (`SpecimenPlate`) — STANDARD                    |
-| photographs / isolated image | `productMedia(slug)` (`content/media`)                 | the drawn product object                                       |
-| 3D model                     | `productMedia(slug).model`                             | the poster or the drawn object (`VialFallback`)                |
-| flagship world               | `product.world` → `config/worlds.ts`                   | the bench                                                      |
-| presentations / strengths    | `product.variants`                                     | — (every published product has ≥1)                             |
-| prices / availability        | the commerce layer                                     | "Sin precio"; the bag stays honest                             |
-| sourced scientific profile   | `publicOverview(slug, locale)`                         | no Resumen científico; Research routes only                    |
-| plain-language summary       | `publicStudiedFor(slug, locale)` (`StudiedFor`)        | no orientation line on the card, PDP, Vista rápida or record   |
-| scientific record            | `hasRecord` / `compoundRecord` (`content/compendium`)  | the PDP shows its whole profile; Research links the quick view |
-| references                   | `referencesForProduct` / the record                    | no rail                                                        |
-| glossary terms               | `termsInText` over the published text                  | no terms                                                       |
-| research lines               | the record's sourced function tags (`linkableLines`)   | no lines                                                       |
-| public documents / quality   | `resolveEvidence(product)` (`domain/quality`)          | the honest empty state; no status without a document           |
-| area membership              | `publicAreasFor(slug)`                                 | no area colour, no badge (2 products)                          |
-| related navigation           | `productsInArea`, `relatedByLines`                     | the section does not render                                    |
+| capability                   | source of truth                                        | when absent                                                                        |
+| ---------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| studio specimen (layered)    | `specimenFor(slug)` (`vial-transition/specimens.json`) | the drawn vial (`SpecimenPlate`) — STANDARD                                        |
+| photographs / isolated image | `productMedia(slug)` (`content/media`)                 | the drawn product object                                                           |
+| 3D model                     | `productMedia(slug).model`                             | the poster or the drawn object (`VialFallback`)                                    |
+| flagship world               | `product.world` → `config/worlds.ts`                   | the bench                                                                          |
+| presentations / strengths    | `product.variants`                                     | — (every published product has ≥1)                                                 |
+| prices / availability        | the commerce layer                                     | "Sin precio"; the bag stays honest                                                 |
+| sourced scientific profile   | `publicOverview(slug, locale)`                         | no Resumen científico; Research routes only                                        |
+| plain-language summary       | `publicStudiedFor(slug, locale)` (`StudiedFor`)        | no orientation line on the record or Vista rápida; the shop reads `shopStudiedFor` |
+| scientific record            | `hasRecord` / `compoundRecord` (`content/compendium`)  | the PDP shows its whole profile; Research links the quick view                     |
+| references                   | `referencesForProduct` / the record                    | no rail                                                                            |
+| glossary terms               | `termsInText` over the published text                  | no terms                                                                           |
+| research lines               | the record's sourced function tags (`linkableLines`)   | no lines                                                                           |
+| public documents / quality   | `resolveEvidence(product)` (`domain/quality`)          | the honest empty state; no status without a document                               |
+| area membership              | `publicAreasFor(slug)`                                 | no area colour, no badge (2 products)                                              |
+| related navigation           | `productsInArea`, `relatedByLines`                     | the section does not render                                                        |
 
 ### 20.5 Colour semantics
 
@@ -1821,9 +1821,12 @@ material identity is never inferred from literature.
 **Plain-language summaries (`StudiedFor`, 2026-10-06).** One sentence per
 compound saying what it is studied for, for a reader with no biology —
 `content/overview/studiedFor.ts`, one canonical entry per slug, consumed
-unchanged by the catalogue card (clamped: three lines, four on a phone's
-two-up card), the PDP (under the name), Vista rápida (first line of the
-overview) and the record (the head's lede). Never authored per surface.
+unchanged by the record (the head's lede), Research's homepage and search,
+Vista rápida (first line of the overview) and, only while
+`PLAIN_SUMMARIES_IN_SHOP` is on, the catalogue card (clamped: three lines,
+four on a phone's two-up card) and the PDP (under the name). Never authored
+per surface. **Research reads `publicStudiedFor`, a page that sells reads
+`shopStudiedFor`** (2027-01-01); `check:output` refuses a summary elsewhere.
 
 - It is a restatement, not a statement. Every idea is a **concept** pinned to
   an approved statement of the same product and to the exact words of that

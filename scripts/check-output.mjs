@@ -16,6 +16,8 @@ import path from "node:path";
 
 import { publicAreaOverview } from "../src/content/areas/index.ts";
 import { lineIds, recordSlugs } from "../src/content/compendium.ts";
+import { STUDIED_FOR } from "../src/content/overview/index.ts";
+import { BATCH_7_PLAIN_SUMMARIES, PLAIN_SUMMARIES_IN_SHOP } from "../src/content/review.ts";
 import { areaResearch, researchReferenceIndex } from "../src/content/research.ts";
 import { publishedProducts } from "../src/data/catalog/index.ts";
 import { productsInArea, publicAreas } from "../src/data/discovery/index.ts";
@@ -87,6 +89,29 @@ for (const file of clientAssets) {
   }
   const code = text.match(SUPPLIER_CODES);
   if (code) fail("supplier catalogue code in public output", `"${code[0]}" in ${file}`);
+}
+
+/* ------------------------------------------- 1b. the plain summaries' place
+ *
+ * While they are held, nowhere; once approved, in Research and the JSON that
+ * its quick view and its search read, and outside it only if the shop is
+ * switched on.
+ */
+if (!PLAIN_SUMMARIES_IN_SHOP || BATCH_7_PLAIN_SUMMARIES !== "approved") {
+  const sentences = Object.values(STUDIED_FOR).flatMap((e) => [e.text.es, e.text.en]);
+  const inResearch =
+    /[\\/](investigacion(\.(html|rsc|segments)|[\\/])|api[\\/](compendio|preguntas)[\\/])/;
+  /* The prototypes are for review, and may show them everywhere but on the public site. */
+  const review = process.env.VERCEL_ENV !== "production" && /[\\/]investigacion\.lab/;
+  for (const file of clientAssets) {
+    if (BATCH_7_PLAIN_SUMMARIES === "approved" && inResearch.test(file)) continue;
+    if (review && review.test(file)) continue;
+    const text = readFileSync(file, "utf8")
+      .replace(/&#x27;/g, "'")
+      .replace(/&amp;/g, "&");
+    const found = sentences.find((sentence) => text.includes(sentence));
+    if (found) fail("a plain summary outside its place", `"${found.slice(0, 60)}…" in ${file}`);
+  }
 }
 
 /* ------------------------------------------------- 2. prototype language
