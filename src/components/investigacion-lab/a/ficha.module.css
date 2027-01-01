@@ -1,0 +1,82 @@
+/* A, one compound: its sculpture first, its label beside it, then three shelves. */
+.obra { position: relative; block-size: 100svh; min-block-size: 36rem; overflow: hidden; background: #e8cfa8; }
+.lamina { position: absolute; inset-block-end: 0; inset-inline-start: 50%; inline-size: max(100vw, 100svh); aspect-ratio: 1; transform: translateX(calc(-50% + var(--pan, 0px))); transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.2, 1); }
+.lamina img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 0.9s ease; }
+.lamina img[data-ve] { opacity: 1; }
+.lamina[data-muro] { inline-size: max(66vw, 64svh); aspect-ratio: 16 / 25; inset-inline: auto 0; transform: none; }
+.lamina .antes { inset-inline: auto calc(100% - 1px); }
+.nombre { position: absolute; z-index: 3; inset-block-start: clamp(5.5rem, 13svh, 8rem); inset-inline-start: clamp(1.25rem, 3vw, 2.5rem); inline-size: min(34rem, calc(100vw - 2.5rem)); display: grid; gap: 0.9rem; transition: color 0.6s; }
+.nombre h1 { margin: 0; font-size: clamp(2.5rem, 1.6rem + 4.2vw, 5.5rem); line-height: 0.96; letter-spacing: -0.05em; font-weight: 500; overflow-wrap: anywhere; }
+.nombre p { margin: 0; font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3rem); line-height: 1.42; text-wrap: pretty; max-inline-size: 31rem; }
+.obra[data-noche] .nombre { color: #fff; }
+.placa { position: absolute; z-index: 4; inset-block-start: clamp(5.5rem, 13svh, 8rem); inset-inline-end: clamp(1.25rem, 3vw, 2.5rem); inline-size: min(25rem, 32vw); background: #f7f7f5; color: #17191c; padding: 1.5rem; box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 34px -18px rgb(60 38 10 / 0.5); }
+.placa h2 { margin: 0 0 0.6rem; font-size: 1.375rem; letter-spacing: -0.02em; font-weight: 600; }
+.placa p { margin: 0 0 0.75rem; font-size: 1rem; line-height: 1.5; }
+.placa p:last-child { margin: 0; color: #55504a; font-size: 0.9375rem; }
+.luces { position: absolute; z-index: 5; inset: auto 0 1.5rem; display: flex; justify-content: center; }
+.luces div { display: flex; gap: 0.25rem; background: #f7f7f5; padding: 0.3rem; border-radius: 99px; box-shadow: 0 12px 30px -14px rgb(40 24 4 / 0.55); }
+.luces button { min-block-size: 2.75rem; padding-inline: 1.1rem; border-radius: 99px; cursor: pointer; font-size: 1rem; transition: background-color 0.2s, color 0.2s; }
+.luces button:hover { background: #e9e4da; }
+.luces button[aria-pressed="true"] { background: #17191c; color: #fff; }
+
+.cuerpo { padding-inline: clamp(1.25rem, 3vw, 2.5rem); }
+.cuerpo h2 { margin: 0; font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.5rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 500; text-wrap: balance; max-inline-size: 20ch; }
+.intro { padding-block: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 3vw, 2.5rem); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: end; }
+.intro p { margin: 0; font-size: 1.125rem; line-height: 1.5; max-inline-size: 32rem; }
+
+/* three shelves of the same stone the sculptures stand on */
+.repisa { position: relative; padding-block: clamp(1.75rem, 4vw, 3.25rem) 0; display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1rem clamp(1.5rem, 4vw, 4rem); align-items: end; }
+.repisa::after { content: ""; grid-column: 1 / -1; block-size: 1.4rem; background: url("/investigacion-lab/canto.webp") 0 0 / 90rem 100%; box-shadow: 0 16px 20px -14px rgb(60 38 10 / 0.45); margin-block-start: -1rem; }
+.rotulo { padding-block-end: 1.5rem; align-self: end; }
+.rotulo h3 { margin: 0 0 0.35rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; }
+.rotulo p { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: #55504a; }
+.fila { display: flex; gap: 1rem; align-items: end; overflow-x: auto; scrollbar-width: thin; padding-block: 0.5rem 0; scroll-snap-type: x proximity; }
+.tarjeta { flex: 0 1 27rem; min-inline-size: min(20rem, 80vw); background: #fff; padding: 1.35rem 1.35rem 1.5rem; display: grid; gap: 0.9rem; scroll-snap-align: start; box-shadow: 0 10px 18px -14px rgb(60 38 10 / 0.55), 0 0 0 1px rgb(23 25 28 / 0.06); }
+.tarjeta p { margin: 0; font-size: 1rem; line-height: 1.55; }
+.tarjeta footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; font-size: 0.9375rem; color: #55504a; }
+.tarjeta footer a { color: var(--cobalto); text-decoration: underline; text-underline-offset: 0.2em; }
+.tarjeta strong { font-weight: 600; color: #17191c; }
+.vacia { padding-block: 2.5rem 1.75rem; font-size: 1.0625rem; color: #55504a; margin: 0; max-inline-size: 36rem; line-height: 1.5; }
+
+.sin { margin-block-start: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1rem; max-inline-size: 46rem; }
+.sin a { white-space: nowrap; font-size: 0.875rem; color: #1d3fbf; text-underline-offset: 0.2em; }
+.aviso { max-inline-size: 46rem; }
+.nada { margin-block: clamp(2rem, 4vw, 3rem) 0; }
+@media (min-width: 48rem) { .intro .aviso { grid-column: 2; } }
+.sin h3 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; }
+.sin p { margin: 0; line-height: 1.55; font-size: 1.0625rem; }
+
+/* threads hung from a rail: one bead, one percentage point */
+.hilos { padding-block: clamp(4rem, 9vw, 8rem); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.hilos h2 { margin-block-end: 1.25rem; }
+.hilos > div > p { margin-block: 0 1rem; font-size: 1.0625rem; line-height: 1.55; max-inline-size: 30rem; }
+.riel { display: grid; grid-template-columns: repeat(3, 1fr); border-block-start: 7px solid #17191c; margin: 0; }
+.riel figure { margin: 0; display: grid; justify-items: center; align-content: start; }
+.riel svg { inline-size: 1.5rem; display: block; overflow: visible; }
+.riel figcaption { text-align: center; font-size: 0.9375rem; line-height: 1.4; color: #55504a; padding-block-start: 0.9rem; max-inline-size: 11rem; }
+.riel figcaption b { display: block; font-size: clamp(1.4rem, 1rem + 1.4vw, 2.1rem); letter-spacing: -0.03em; font-weight: 500; color: #17191c; font-variant-numeric: tabular-nums; }
+
+.final { padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem clamp(1.5rem, 4vw, 4rem); border-block-start: 1px solid rgb(23 25 28 / 0.16); }
+.final h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); }
+.final ol, .final ul { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.final li { border-block-start: 1px solid rgb(23 25 28 / 0.14); padding-block: 1rem; font-size: 1rem; line-height: 1.5; }
+.final li a { font-weight: 500; text-decoration: underline; text-decoration-color: rgb(23 25 28 / 0.3); text-underline-offset: 0.22em; }
+.final li a:hover { color: var(--cobalto); }
+.final li span { display: block; color: #55504a; font-size: 0.9375rem; }
+
+@media (max-width: 60rem) {
+  .placa { inset-inline: 1.25rem; inline-size: auto; inset-block: auto 5.25rem; padding: 1.15rem; }
+  .placa p { margin-block-end: 0.5rem; font-size: 0.9688rem; }
+  .lamina { inset-block-end: 30%; inline-size: max(100vw, 116svh); }
+  .lamina[data-muro] { inset-block-end: 0; inset-inline: 50% auto; transform: translateX(-50%); inline-size: max(100vw, 64svh); }
+  .obra::after { content: ""; position: absolute; inset: auto 0 0; block-size: 31%; background: #d3b183; z-index: 1; transition: background-color 0.9s; }
+  .obra[data-noche]::after { background: #1b1a1c; }
+  .obra[data-muro]::after { display: none; }
+  .luces { inset-block-end: 1rem; }
+  .luces button { padding-inline: 0.85rem; font-size: 0.9688rem; }
+  .intro, .hilos, .final { grid-template-columns: minmax(0, 1fr); }
+  .repisa { grid-template-columns: minmax(0, 1fr); }
+  .rotulo { padding-block-end: 0.25rem; }
+  .fila { margin-inline: -1.25rem; padding-inline: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .lamina, .lamina img, .nombre { transition: none; } }

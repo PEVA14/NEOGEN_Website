@@ -55,8 +55,14 @@ RETA, GLOW and GHK-Cu use the same card, size and light ground as every other
 product in the homepage, catalogue, related products and bag.
 
 **Exception (owner, 2026-12-30):** each keeps its dark opening on its own
-product page. Below the opening the page is light. The palettes for those
-openings:
+product page. Below the opening the page is light.
+
+**Exception (owner, 2026-12-31):** Research shows its pictures on a dark
+ground, as an instrument would. Its homepage begins in sunlight and ends on
+white, and text longer than a few lines is always on white (`DECISIONS.md`, I1
+and I2).
+
+The palettes for the flagship openings:
 
   Product   Palette
   --------- ---------------------------------

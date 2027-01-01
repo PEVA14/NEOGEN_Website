@@ -1,0 +1,88 @@
+/* DIRECTION C, "La escala": one instrument. The page does not scroll; it gets closer. */
+.raiz { --luz: #f2f4f7; --gris: #a9b0ba; --azul: #6f8dff; background: #050608; color: var(--luz); font-family: var(--font-sans); min-block-size: 100svh; }
+.raiz :focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
+body:has(.fijo) { overflow: hidden; }
+.cabeza { position: absolute; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: 1.1rem clamp(1.25rem, 3vw, 2.5rem); font-size: 1rem; }
+.marca { font-weight: 600; letter-spacing: -0.02em; font-size: 1.125rem; }
+.marca span { font-weight: 400; }
+.cabeza nav { margin-inline-start: auto; display: flex; gap: 0.25rem; }
+.tecla { min-block-size: 2.75rem; padding-inline: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: background-color 0.2s; }
+.tecla:hover { background: rgb(255 255 255 / 0.12); }
+.regreso { background: #fff; color: #050608; }
+.regreso:hover { background: #d9def0; }
+
+/* ---- the instrument ---- */
+.instrumento { position: relative; block-size: 100svh; overflow: hidden; touch-action: none; cursor: ns-resize; user-select: none; }
+.capa { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 118vmax; block-size: 118vmax; margin: -59vmax 0 0 -59vmax; opacity: 0; will-change: transform, opacity; mask-image: radial-gradient(circle closest-side, #000 52%, transparent 98%); pointer-events: none; }
+.capa img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.capa[data-vial] { mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); inline-size: 104svh; block-size: 104svh; margin: -50svh 0 0 -46svh; }
+.velo { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(90deg, rgb(5 6 8 / 0.93), rgb(5 6 8 / 0.74) 28%, transparent 55%), linear-gradient(270deg, rgb(5 6 8 / 0.72), transparent 20%), linear-gradient(0deg, rgb(5 6 8 / 0.5), transparent 24%); }
+.texto { position: absolute; z-index: 8; inset-block-end: clamp(1.5rem, 5svh, 3rem); inset-inline-start: clamp(1.25rem, 3vw, 2.5rem); inline-size: min(35rem, 42vw); cursor: auto; user-select: text; }
+.nivel { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; transition: opacity 0.35s 0.16s; }
+.nivel:not([data-ve]) { opacity: 0; visibility: hidden; transition: opacity 0.12s, visibility 0s 0.12s; }
+.nivel h1, .nivel h2 { margin: 0; font-size: clamp(2.5rem, 1.4rem + 4vw, 5.5rem); line-height: 0.96; letter-spacing: -0.05em; font-weight: 400; }
+.medida { margin: 0; font-size: 1.125rem; color: var(--luz); }
+.nivel > p:not(.medida) { margin: 0; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.5; text-wrap: pretty; max-inline-size: 33rem; }
+.cosas { margin-block-start: 0.75rem; }
+.cosas .rotulo { margin: 0 0 0.35rem; font-size: 1rem; font-weight: 400; color: var(--gris); }
+.cosas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.35rem; }
+.cosas li > * { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-size: 1.0625rem; text-align: start; cursor: pointer; color: var(--luz); text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.34); text-underline-offset: 0.25em; transition: color 0.15s; }
+.cosas li > *:hover, .cosas li > [aria-expanded="true"] { color: var(--azul); }
+.detalle { min-block-size: 4.6rem; margin: 0.35rem 0 0; font-size: 1rem; line-height: 1.5; color: #d6dae1; }
+.detalle a { text-decoration: underline; text-underline-offset: 0.2em; }
+.detalle a:hover { color: var(--azul); }
+
+/* ---- the scale itself ---- */
+.escala { position: absolute; z-index: 9; inset-block: 6.5rem 2.5rem; inset-inline-end: clamp(1.25rem, 3vw, 2.5rem); inline-size: 12.5rem; cursor: auto; }
+.escala ol { list-style: none; margin: 0; padding: 0; block-size: 100%; position: relative; border-inline-end: 1px solid rgb(255 255 255 / 0.28); }
+.escala li { position: absolute; inset-inline: 0; transform: translateY(-50%); }
+.escala button { inline-size: 100%; text-align: end; padding-inline-end: 1.1rem; min-block-size: 2.75rem; font-size: 1rem; cursor: pointer; color: var(--gris); transition: color 0.2s; }
+.escala button:hover, .escala button[aria-current] { color: #fff; }
+.escala button[aria-current] { font-weight: 600; }
+.aguja { position: absolute; inset-block-start: 0; inset-inline-end: -5px; inline-size: 9px; block-size: 9px; border-radius: 99px; background: var(--azul); margin-block-start: -4.5px; }
+.escala li.limite { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; font-size: 0.875rem; color: var(--gris); padding-inline-end: 1.1rem; line-height: 1.3; text-align: end; }
+.escala li.limite::after { content: ""; position: absolute; inset-inline-end: -0.75rem; inline-size: 1.5rem; block-size: 1px; background: rgb(255 255 255 / 0.6); }
+.lectura { position: absolute; z-index: 9; inset-block-start: 4.5rem; inset-inline-start: clamp(1.25rem, 3vw, 2.5rem); font-size: 1rem; color: var(--gris); font-variant-numeric: tabular-nums; cursor: auto; margin: 0; }
+.lectura b { font-weight: 500; color: #fff; }
+.pista { position: absolute; z-index: 9; inset-block-end: clamp(1.5rem, 5svh, 3rem); inset-inline-end: 16.5rem; font-size: 1rem; color: #fff; background: rgb(5 6 8 / 0.6); padding: 0.6rem 1rem; margin: 0; transition: opacity 0.5s; pointer-events: none; }
+.pista[data-fuera] { opacity: 0; }
+
+/* ---- everything, as a list ---- */
+.indice { position: fixed; inset: 0 0 0 auto; margin: 0; block-size: 100dvh; max-block-size: none; inline-size: min(44rem, 100vw); max-inline-size: none; background: #0e1116; color: var(--luz); padding: 0; overflow-y: auto; overscroll-behavior: contain; transform: translateX(100%); transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1), overlay 0.45s allow-discrete, display 0.45s allow-discrete; }
+.indice[open] { transform: none; }
+@starting-style { .indice[open] { transform: translateX(100%); } }
+.indice::backdrop { background: rgb(0 0 0 / 0.55); }
+.indiceCabeza { position: sticky; inset-block-start: 0; background: #0e1116; padding: 1.1rem clamp(1.25rem, 3vw, 2.5rem); display: flex; gap: 1rem; align-items: center; z-index: 2; }
+.indiceCabeza input { flex: 1; min-inline-size: 0; min-block-size: 3rem; background: transparent; border: 0; border-block-end: 1px solid rgb(255 255 255 / 0.5); color: #fff; font: 400 1.125rem var(--font-sans); border-radius: 0; }
+.indiceCabeza input::placeholder { color: var(--gris); }
+.indiceCabeza input:focus { outline: none; border-color: var(--azul); }
+.indiceCuerpo { padding: 0 clamp(1.25rem, 3vw, 2.5rem) 3rem; }
+.indiceCuerpo section { padding-block-start: 1.75rem; }
+.indiceCuerpo h3 { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+.indiceCuerpo p { margin: 0 0 0.35rem; color: var(--gris); font-size: 1rem; line-height: 1.5; }
+.indiceCuerpo ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.indiceCuerpo a { min-block-size: 2.75rem; display: inline-flex; align-items: center; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.34); text-underline-offset: 0.25em; }
+.indiceCuerpo a:hover { color: var(--azul); }
+.pie { padding: 2rem clamp(1.25rem, 3vw, 2.5rem) 3rem; font-size: 0.9375rem; line-height: 1.55; color: var(--gris); border-block-start: 1px solid rgb(255 255 255 / 0.16); }
+.pie p { margin: 0 0 0.35rem; max-inline-size: 48rem; }
+
+@media (max-width: 60rem) {
+  .tecla { white-space: nowrap; }
+  .cabeza:has(.regreso) .marca span { display: none; }
+  .velo { background: linear-gradient(0deg, rgb(5 6 8 / 0.97) 30%, rgb(5 6 8 / 0.72) 50%, transparent 68%), linear-gradient(180deg, rgb(5 6 8 / 0.9), rgb(5 6 8 / 0.55) 10%, transparent 20%); }
+  .texto { inline-size: auto; inset-inline: 1.25rem; inset-block-end: 1rem; }
+  .capa { margin-block-start: calc(-59vmax - 17svh); inline-size: 100vmax; block-size: 100vmax; margin: calc(-50vmax - 19svh) 0 0 -50vmax; }
+  .capa[data-vial] { inline-size: 54svh; block-size: 54svh; margin: -46svh 0 0 -27svh; }
+  .escala { inset-block: 7rem 54svh; inline-size: auto; }
+  .escala button { font-size: 0; min-block-size: 1.9rem; inline-size: 2.75rem; padding: 0; position: relative; margin-inline-end: -1.3rem; }
+  .escala button::after { content: ""; position: absolute; inset: 50% 50% auto auto; inline-size: 7px; block-size: 7px; border-radius: 9px; background: #8d95a1; transform: translate(50%, -50%); }
+  .escala li { inset-inline: auto 0; }
+  .escala li.limite { font-size: 0; }
+  .lectura { inset-block-start: 4.25rem; }
+  .pista { inset: auto auto 47svh 1.25rem; }
+  .detalle { min-block-size: 0; }
+  .cosas ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding-inline: 1.25rem; touch-action: pan-x; }
+  .cosas li { flex: none; }
+  .nivel { gap: 0.55rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nivel, .indice { transition: none; } }

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<title>NEOGEN Research, the mix</title>
+<link rel="stylesheet" href="estilo.css"><script type="module" src="pagina.js"></script>
+</head>
+<body>
+<header class="m">
+  <h1>Research, the mix</h1>
+  <p>A new prototype, D, made from what you liked in the other three, which are still here unchanged. Each has a homepage, a page for all 62 compounds with a published record, and the article “¿Qué es un péptido?”. The content is yours and real. It is in Spanish for now.</p>
+</header>
+<nav class="i m" aria-label="On this page">
+  <a href="#visor">Try them</a><a href="#d">D. The mix</a><a href="#a">A. The gallery</a><a href="#b">B. The question</a><a href="#c">C. The scale</a><a href="#antes">Before and after</a><a href="#recomendacion">What came from where</a><a href="#plan">Plan</a><a href="#aprobar">For you to approve</a><a href="#notas">Notes</a>
+</nav>
+<main>
+<div id="visor" class="m">
+  <div class="mandos">
+    <div class="grupo" role="group" aria-label="Experience" data-k="v"></div>
+    <div class="grupo" role="group" aria-label="Page" data-k="p"></div>
+    <div class="grupo" role="group" aria-label="View" data-k="t"></div>
+  </div>
+  <div class="escena"></div>
+  <div class="bajo"><p aria-live="polite"></p><a class="abrir" target="_blank" rel="noreferrer">Open full screen ↗</a></div>
+</div>
+<div id="direcciones"></div>
+
+<section id="antes" class="m dir">
+  <h2>Before and after</h2>
+  <div id="pares"></div>
+  <h3>The whole page, at the same scale</h3>
+  <p class="t">On a computer 1,440 pixels wide. The current homepage is 10,080 pixels tall. In C the homepage never scrolls: it zooms.</p>
+  <div class="tiras" id="tiras" tabindex="0" role="region" aria-label="Full pages at the same scale"></div>
+</section>
+
+<section id="hallazgos" class="m dir">
+  <h2>What I found in the current section</h2>
+  <div class="cols">
+    <div><h3>It is organised like our files, not like a question</h3><p>Records, lines, areas, glossary, references. To choose well, a visitor must already know what each word means.</p></div>
+    <div><h3>The homepage asks for too many decisions</h3><p>Seven numbered sections and four different ways to choose a compound, over 11 screens. On a phone it is 16.</p></div>
+    <div><h3>It opens by selling</h3><p>The record for Retatrutide starts with “Se investiga para bajar el apetito, perder peso…”, under a strip offering free bacteriostatic water. That works against the independence you asked for.</p></div>
+    <div><h3>Evidence has no shape</h3><p>A result in cells and a trial with 338 people look exactly the same. You cannot see at a glance which compounds have no result in people.</p></div>
+    <div><h3>Small type and half-empty pages</h3><p>Labels of about 11 pixels, condensed capitals, and articles with a column of text and no picture to explain it.</p></div>
+    <div><h3>Going back loses your place</h3><p>From a product you enter Research and nothing offers the way back to your strength. In the prototypes it is one click, and I tested that it returns to the same strength and the same height on the page.</p></div>
+  </div>
+</section>
+
+<section id="recomendacion" class="reco m">
+  <div class="dos">
+    <h2>What came from each one</h2>
+    <div>
+      <p><b>From A:</b> the sun at the start, few words, and showing things instead of describing them: who each result was seen in at a glance, and weight change as beads on a thread. Its five rooms are all here.</p>
+      <p><b>From B:</b> words that explain themselves inside the sentence, the search with 164 questions, and “en una frase, con detalle, con las fuentes” on every compound.</p>
+      <p><b>From C:</b> the zoom, its pictures, and the molecule you build in the article. C took over the scroll wheel; here the page scrolls normally, so nobody gets stuck.</p>
+      <p><b>What I left out:</b> A’s sideways wall, B’s serif, and C’s last step, the bond between two atoms. Six steps are enough to understand the idea.</p>
+    </div>
+  </div>
+</section>
+
+<section id="plan" class="m">
+  <h2>The plan for the whole section</h2>
+  <p>Every address stays as it is today, so nothing is lost in search engines and no old link breaks.</p>
+  <div class="rol" tabindex="0" role="region" aria-label="Where each page goes"><table class="tabla"><thead><tr><th>Today</th><th>What it becomes</th><th>What it is for</th></tr></thead><tbody id="mapa"></tbody></table></div>
+  <h3 style="margin-block: 3rem 1.5rem">Order of work, one phase at a time</h3>
+  <ol class="fases">
+    <li><h3>Foundations</h3><p>Your approvals. The “cells, animals, people” marks become part of each record, with an automatic check that the exact words exist in the text. Research gets its own header, without the offers strip.</p></li>
+    <li><h3>Compound page</h3><p>All 62 records, in Spanish and English, with who each result was seen in, reading depth, sources beside each result and words that open.</p></li>
+    <li><h3>Homepage and rooms</h3><p>The zoom, the five rooms, the list of all compounds and the question search.</p></li>
+    <li><h3>First visit and articles</h3><p>The molecule article, and the other three articles with one figure each.</p></li>
+    <li><h3>Words, sources, quality, handling</h3><p>Glossary, references, how to read a certificate and storage, without instructions for preparation or use.</p></li>
+    <li><h3>Connections and final checks</h3><p>The door on each product page and the way back, links from the homepage, search engines, accessibility, speed, Safari and a real phone.</p></li>
+  </ol>
+</section>
+
+<section id="aprobar" class="m dir">
+  <h2>For you to approve</h2>
+  <div class="cols">
+    <div><h3>The one-sentence summaries</h3><p>Each compound opens with a plain sentence that has been waiting for your yes since October. Nothing published uses them yet.</p></div>
+    <div><h3>Who it was seen in</h3><p>I marked 164 published statements as cells, animals or people, using only their own words. Our texts say something about people for 28 compounds. They stop at animals for 15 and at cells for 4, and for 15 they do not say. For 13 of them the mark alone would mislead, so I wrote an exact phrase, such as “Casi todo en animales; un solo estudio clínico en la revisión citada” for BPC157. Please read those 13.</p></div>
+    <div><h3>Dark pages in Research</h3><p>Your approved direction is a light shop, and only the three flagships open dark. D would add a second exception, for the pictures in Research. If you approve it, I will write it into the Design Bible. The serif from B is not needed any more.</p></div>
+    <div><h3>No selling inside Research</h3><p>I left prices, offers and the cart out of every prototype. The only link to the shop is the way back, and only for people who came from a product.</p></div>
+    <div><h3>New general facts</h3><p>The sizes of cells, membranes and amino acids, the limit of a light microscope, and how receptors, collagen and nerve signals work. They are not in your approved content. Sources are listed below.</p></div>
+    <div><h3>Real molecular structures</h3><p>All the pictures are schematic and say so. Using real structures means downloading public files from the Protein Data Bank, and I did not do that without asking.</p></div>
+  </div>
+</section>
+
+<section id="notas" class="m dir">
+  <h2>Notes</h2>
+  <div id="detalles"></div>
+</section>
+</main>
+</body>
+</html>

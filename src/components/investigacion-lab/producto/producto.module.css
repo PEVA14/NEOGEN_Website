@@ -1,0 +1,52 @@
+/* A stand-in for the product page: real photographs and strengths, no price and no cart. It exists to walk in and out of Research. */
+.raiz { background: #f7f7f5; color: #17191c; font-family: var(--font-sans); min-block-size: 100svh; }
+.raiz :focus-visible { outline: 2px solid #1d3fbf; outline-offset: 3px; }
+.cabeza { display: flex; gap: 1.5rem; align-items: center; padding: 1rem clamp(1.25rem, 3vw, 2.5rem); font-size: 1rem; }
+.cabeza b { font-weight: 600; font-size: 1.125rem; letter-spacing: -0.02em; }
+.cabeza span { color: #5b5f66; }
+.arriba { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); padding: 1rem clamp(1.25rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem); align-items: center; }
+.foto { inline-size: 100%; aspect-ratio: 1; object-fit: cover; background: #efece6; max-block-size: 78svh; }
+.arriba h1 { margin: 0; font-size: clamp(2.5rem, 1.5rem + 3.6vw, 5rem); line-height: 1; letter-spacing: -0.05em; font-weight: 500; }
+.arriba p { font-size: 1.0625rem; line-height: 1.5; max-inline-size: 32rem; }
+.fuerzas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.5rem; }
+.fuerzas button { min-block-size: 3rem; min-inline-size: 4.75rem; padding-inline: 1rem; border: 1px solid #b9bcc2; background: #fff; font-size: 1rem; cursor: pointer; transition: border-color 0.2s; }
+.fuerzas button:hover { border-color: #17191c; }
+.fuerzas button[aria-pressed="true"] { background: #17191c; border-color: #17191c; color: #fff; }
+.aviso { color: #5b5f66; }
+
+/* A: a doorway */
+.puertaA { position: relative; display: block; block-size: clamp(24rem, 62vh, 40rem); overflow: hidden; color: #17191c; }
+.puertaA img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 78%; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.puertaA:hover img { transform: scale(1.035); }
+.puertaA div { position: absolute; inset-block-start: clamp(1.5rem, 4vw, 3rem); inset-inline-start: clamp(1.25rem, 3vw, 2.5rem); max-inline-size: 30rem; }
+.puertaA h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 2vw, 3.25rem); letter-spacing: -0.045em; line-height: 1.02; font-weight: 500; text-wrap: balance; }
+.puertaA p { margin: 0.75rem 0 1.25rem; font-size: 1.0625rem; line-height: 1.5; }
+.entrar { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 3rem; padding-inline: 1.35rem; border-radius: 99px; background: #17191c; color: #fff; font-size: 1rem; font-weight: 500; }
+
+/* B: a question, answered before you leave */
+.puertaB { background: #fff; padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 5vw, 5rem); font-family: var(--font-stix); }
+.puertaB summary { list-style: none; cursor: pointer; font-size: clamp(2.25rem, 1rem + 5vw, 5.75rem); line-height: 1.02; letter-spacing: -0.035em; max-inline-size: 15ch; text-wrap: balance; transition: color 0.2s; }
+.puertaB summary::-webkit-details-marker { display: none; }
+.puertaB summary:hover { color: #1d3fbf; }
+.puertaB p { font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.7rem); line-height: 1.45; max-inline-size: 42rem; margin: 1.75rem 0 0.75rem; }
+.puertaB a { font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 500; color: #1d3fbf; text-decoration: underline; text-underline-offset: 0.25em; display: inline-block; padding-block: 0.65rem; }
+
+/* C: get closer to the same vial */
+.puertaC { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); background: #050608; color: #f2f4f7; align-items: center; min-block-size: clamp(26rem, 70vh, 44rem); overflow: hidden; }
+.puertaC > div { padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 3vw, 2.5rem); }
+.puertaC h2 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.6vw, 4.25rem); letter-spacing: -0.05em; line-height: 0.98; font-weight: 400; text-wrap: balance; }
+.puertaC p { margin: 1rem 0 1.5rem; font-size: 1.125rem; line-height: 1.5; max-inline-size: 30rem; }
+.puertaC .entrar { background: #f2f4f7; color: #050608; }
+.lente { position: relative; align-self: stretch; overflow: hidden; }
+.lente img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); mask-image: linear-gradient(90deg, transparent, #000 35%); }
+.puertaC:hover .lente img { transform: scale(1.12); }
+
+.abajo { padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 3vw, 2.5rem) 8rem; max-inline-size: 48rem; font-size: 1.0625rem; line-height: 1.55; color: #5b5f66; }
+@media (max-width: 60rem) {
+  .arriba, .puertaC { grid-template-columns: minmax(0, 1fr); }
+  .foto { max-block-size: none; }
+  .puertaA { block-size: 38rem; }
+  .lente { block-size: 20rem; order: -1; }
+  .lente img { mask-image: linear-gradient(0deg, transparent, #000 35%); }
+}
+@media (prefers-reduced-motion: reduce) { .puertaA img, .lente img { transition: none; } }

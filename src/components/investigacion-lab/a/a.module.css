@@ -1,0 +1,151 @@
+/* DIRECTION A, "La sala": a room you walk. The photograph is the page; type is set on its wall. */
+.raiz { --muro: #ecd5b0; --papel: #f7f7f5; --tinta: #17191c; --tenue: #55504a; background: var(--papel); color: var(--tinta); font-family: var(--font-sans); font-weight: 400; min-block-size: 100svh; }
+.raiz :focus-visible { outline: 2px solid var(--cobalto); outline-offset: 3px; }
+
+/* ---- header: three words on the wall ---- */
+.cabeza { position: absolute; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem); font-size: 1rem; }
+.cabeza[data-fija] { position: relative; }
+.marca { font-weight: 600; letter-spacing: -0.02em; font-size: 1.125rem; }
+.marca span { font-weight: 400; }
+.cabeza nav { margin-inline-start: auto; display: flex; gap: 0.25rem; align-items: center; }
+.tecla { min-block-size: 2.75rem; padding-inline: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; background: transparent; border-radius: 99px; cursor: pointer; transition: background-color 0.2s; }
+.tecla:hover { background: rgb(255 255 255 / 0.45); }
+.regreso { background: var(--tinta); color: #fff; }
+.regreso:hover { background: #33363b; }
+
+.raiz:has([data-noche]) .cabeza { color: #fff; }
+.raiz:has([data-noche]) .tecla:hover { background: rgb(255 255 255 / 0.16); }
+
+/* ---- the wall ---- */
+.sala { position: relative; block-size: 100svh; min-block-size: 34rem; overflow: hidden; background: var(--muro); }
+.muro { block-size: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; cursor: grab; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+.muro::-webkit-scrollbar { display: none; }
+.muro[data-arrastra] { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.tira { --w: max(min(114.3svh, 140vw), 33rem); display: flex; inline-size: max-content; block-size: 100%; transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.2, 1); }
+.vano { position: relative; flex: none; inline-size: var(--w); block-size: 100%; scroll-snap-align: center; }
+.vano:first-child { scroll-snap-align: start; }
+.vano:last-child { scroll-snap-align: end; }
+.vano img { position: absolute; inset: 0 auto 0 0; inline-size: calc(var(--w) + 1px); max-inline-size: none; block-size: 100%; object-fit: cover; object-position: 50% 100%; pointer-events: none; }
+.letras { position: absolute; inset-block-start: clamp(5.5rem, 14svh, 9rem); inset-inline-start: 7%; inline-size: min(60%, 34rem); display: grid; gap: 1rem; justify-items: start; }
+.vano:first-child .letras { inset-inline-start: clamp(1.25rem, 3vw, 2.5rem); inline-size: min(78%, 46rem); }
+.titulo { font-size: clamp(2.1rem, 1.1rem + 4.1svh, 4.5rem); line-height: 1; letter-spacing: -0.045em; font-weight: 500; text-wrap: balance; margin: 0; }
+.rotulo { font-size: clamp(1.9rem, 1rem + 3.2svh, 3.5rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 500; margin: 0; text-wrap: balance; }
+.frase { font-size: clamp(1.0625rem, 0.9rem + 0.6svh, 1.3rem); line-height: 1.42; margin: 0; max-inline-size: 30rem; text-wrap: pretty; }
+.vano:not(:first-child) .frase { max-inline-size: 23.5rem; }
+.entrar { min-block-size: 3rem; padding-inline: 1.35rem; background: var(--tinta); color: #fff; border-radius: 99px; display: inline-flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 1rem; transition: background-color 0.2s; }
+.entrar:hover { background: var(--cobalto); }
+.entrar i { font-style: normal; opacity: 0.72; }
+
+/* ---- where you are in the room ---- */
+.indice { position: absolute; inset: auto 0 0; z-index: 10; display: flex; align-items: end; gap: 1rem; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 1.25rem; }
+.indice ol { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); list-style: none; margin: 0; padding: 0; position: relative; border-block-start: 1px solid rgb(23 25 28 / 0.32); }
+.indice li button { inline-size: 100%; text-align: start; min-block-size: 2.9rem; padding-block: 0.7rem 0.3rem; cursor: pointer; font-size: 0.9375rem; color: var(--tinta); opacity: 0.74; transition: opacity 0.2s; }
+.indice li button[aria-current] { opacity: 1; font-weight: 600; }
+.indice li button:hover { opacity: 1; }
+.marcador { position: absolute; inset-block-start: -2px; inset-inline-start: 0; inline-size: calc(100% / 6); block-size: 3px; background: var(--cobalto); transform: translateX(calc(var(--p, 0) * 500%)); }
+.pasos { display: flex; gap: 0.5rem; }
+.paso { inline-size: 3rem; block-size: 3rem; border-radius: 99px; background: #fff; display: grid; place-items: center; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.paso:hover:not(:disabled) { background: var(--tinta); color: #fff; }
+.paso:disabled { opacity: 0.45; cursor: default; }
+
+/* ---- inside a room: the sheet beside the sculpture ---- */
+.hoja { position: fixed; inset: 0 0 0 auto; margin: 0; inline-size: min(46rem, 58vw); max-inline-size: none; block-size: 100dvh; max-block-size: none; background: var(--papel); color: var(--tinta); overflow-y: auto; overscroll-behavior: contain; padding: 0; transform: translateX(100%); transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.2, 1), overlay 0.6s allow-discrete, display 0.6s allow-discrete; }
+.hoja[open] { transform: none; }
+@starting-style { .hoja[open] { transform: translateX(100%); } }
+.hoja::backdrop { background: transparent; }
+.hojaCabeza { position: sticky; inset-block-start: 0; z-index: 2; background: var(--papel); display: flex; justify-content: space-between; align-items: start; gap: 1rem; padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem) 1rem; }
+.hojaCabeza h2 { margin: 0; font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.75rem); letter-spacing: -0.035em; line-height: 1.02; font-weight: 500; }
+.hojaCuerpo { padding: 0 clamp(1.25rem, 3vw, 2.5rem) 4rem; }
+.linea { padding-block: 1.75rem 0.5rem; }
+.linea > h3 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
+.linea > p { margin: 0.35rem 0 0.75rem; color: var(--tenue); font-size: 1rem; line-height: 1.5; max-inline-size: 34rem; }
+.cedula { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 0.25rem 1.5rem; padding-block: 1rem; border-block-start: 1px solid rgb(23 25 28 / 0.14); transition: background-color 0.2s; }
+.cedula:hover b { color: var(--cobalto); }
+.cedula b { font-weight: 600; font-size: 1.0625rem; transition: color 0.2s; }
+.cedula span { font-size: 1rem; line-height: 1.5; }
+.cedula em { grid-column: 2; font-style: normal; font-size: 0.9375rem; color: var(--tenue); }
+
+/* ---- the plan ---- */
+.plano { position: fixed; inset: 0; margin: auto; inline-size: min(64rem, calc(100vw - 2rem)); max-block-size: calc(100dvh - 2rem); background: var(--papel); color: var(--tinta); padding: clamp(1.25rem, 3vw, 2.5rem); overflow: auto; opacity: 0; transition: opacity 0.25s, overlay 0.25s allow-discrete, display 0.25s allow-discrete; }
+.plano[open] { opacity: 1; }
+@starting-style { .plano[open] { opacity: 0; } }
+.plano::backdrop { background: rgb(40 30 18 / 0.5); }
+.planoCabeza { display: flex; justify-content: space-between; align-items: center; margin-block-end: 1.25rem; }
+.planoCabeza h2 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem); letter-spacing: -0.03em; font-weight: 500; }
+.planta { display: grid; grid-template-columns: repeat(10, 1fr); grid-auto-rows: minmax(8.5rem, auto); border: 5px solid var(--tinta); }
+.cuarto { position: relative; grid-column: span 2; padding: 1rem; display: grid; align-content: space-between; gap: 0.75rem; text-align: start; cursor: pointer; border-inline-end: 5px solid var(--tinta); border-block-end: 5px solid var(--tinta); transition: background-color 0.25s, color 0.25s; }
+.cuarto::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-end: -5px; inline-size: 2.5rem; block-size: 5px; margin-inline-start: -1.25rem; background: var(--papel); }
+.cuarto:hover, .cuarto[aria-current] { background: var(--muro); }
+.cuarto b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.cuarto span { font-size: 0.9375rem; color: var(--tenue); }
+.cuarto:hover span { color: var(--tinta); }
+.cuarto:nth-child(5) { border-inline-end: 0; }
+.cuarto[data-ancho] { border-block-end: 0; }
+.cuarto[data-ancho]::after { display: none; }
+.cuarto[data-ancho="3"] { grid-column: span 3; }
+.cuarto[data-ancho="4"] { grid-column: span 4; }
+.cuarto[data-ancho]:last-child { border-inline-end: 0; }
+
+/* ---- the reading table, after the wall ---- */
+.mesa { padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 3vw, 2.5rem); display: grid; gap: clamp(4rem, 8vw, 7rem); }
+.invita { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: end; }
+.invita figure { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--muro); }
+.invita img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 96%; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.invita a:hover img { transform: scale(1.03); }
+.invita h2, .palabras h2 { margin: 0; font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.5rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 500; text-wrap: balance; }
+.invita p { margin: 1.1rem 0 1.5rem; font-size: 1.125rem; line-height: 1.5; max-inline-size: 30rem; }
+.notas { list-style: none; margin: 1.75rem 0 0; padding: 0; }
+.notas li { border-block-start: 1px solid rgb(23 25 28 / 0.16); }
+.notas details { padding-block: 0.25rem; }
+.notas summary { cursor: pointer; list-style: none; padding-block: 0.85rem; font-size: 1.0625rem; font-weight: 500; }
+.notas summary::-webkit-details-marker { display: none; }
+.notas summary:hover { color: var(--cobalto); }
+.notas details p { margin: 0 0 1rem; font-size: 1rem; color: var(--tenue); }
+.palabras { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.definicion { position: sticky; inset-block-start: 2rem; display: grid; gap: 1rem; min-block-size: 17rem; align-content: start; }
+.definicion h3 { margin: 1.25rem 0 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: var(--cobalto); }
+.definicion p { margin: 0; font-size: 1.1875rem; line-height: 1.5; max-inline-size: 30rem; }
+.nube { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; margin: 0; padding: 0; list-style: none; }
+.nube button { font-size: clamp(1.25rem, 1rem + 0.9vw, 1.85rem); letter-spacing: -0.025em; line-height: 1.5; cursor: pointer; color: #6c665f; transition: color 0.2s; min-block-size: 2.75rem; }
+.nube button:hover, .nube button[aria-pressed="true"] { color: var(--cobalto); }
+.pie { padding: 2rem clamp(1.25rem, 3vw, 2.5rem) 3rem; border-block-start: 1px solid rgb(23 25 28 / 0.16); font-size: 0.9375rem; line-height: 1.55; color: var(--tenue); display: flex; flex-wrap: wrap; gap: 1rem 3rem; justify-content: space-between; }
+.pie p { margin: 0; max-inline-size: 46rem; }
+.pie a { text-decoration: underline; text-underline-offset: 0.2em; }
+
+@media (max-width: 60rem) {
+  .hoja { inline-size: 100vw; inset-block-start: auto; inset-block-end: 0; block-size: 68dvh; transform: translateY(100%); }
+  @starting-style { .hoja[open] { transform: translateY(100%); } }
+  .invita, .palabras { grid-template-columns: minmax(0, 1fr); }
+  .definicion { inset-block-start: 0; background: var(--papel); z-index: 2; min-block-size: 13rem; padding-block: 0.75rem; }
+  .definicion h3 { margin-block-start: 0.25rem; }
+  .planta { grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(6.5rem, auto); }
+  .cuarto, .cuarto[data-ancho] { grid-column: span 1; border-block-end: 5px solid var(--tinta); }
+  .cuarto:nth-child(2n) { border-inline-end: 0; }
+  .cuarto:nth-child(5) { border-inline-end: 5px solid var(--tinta); }
+  .cuarto:nth-last-child(-n + 2) { border-block-end: 0; }
+  .cuarto::after { display: none; }
+}
+@media (max-width: 47rem) {
+  .vano .letras, .vano:first-child .letras, .vano:last-child .letras { inset-inline-start: calc((100% - 100vw) / 2 + 1.25rem); inline-size: calc(100vw - 2.5rem); gap: 0.75rem; inset-block-start: 5.25rem; }
+  /* The first and last bays give up the part of wall nobody can reach, so their sculptures also sit in the middle. */
+  .vano:first-child, .vano:last-child { inline-size: calc((var(--w) + 100vw) / 2); overflow: hidden; }
+  .vano:first-child img { inset-inline: auto 0; }
+  .vano:first-child .letras { inset-inline-start: 1.25rem; }
+  .vano:first-child { scroll-snap-align: start; }
+  .vano:last-child { scroll-snap-align: end; }
+  .vano:last-child .letras { inset-inline-start: calc(100% - 100vw + 1.25rem); }
+  .tecla { white-space: nowrap; }
+  .cabeza:has(.regreso) .marca span { display: none; }
+  .marcador { display: none; }
+  .muro { scroll-snap-type: x mandatory; }
+  .indice { align-items: center; }
+  .indice ol { border: 0; display: block; }
+  .indice li { display: none; }
+  .indice li:has([aria-current]) { display: block; }
+  .cabeza { gap: 0.5rem; padding-block: 0.75rem; }
+  .cabeza nav { gap: 0; }
+  .tecla { padding-inline: 0.75rem; }
+  .cedula { grid-template-columns: minmax(0, 1fr); }
+  .cedula em { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .tira, .hoja, .plano, .invita img { transition: none; } }

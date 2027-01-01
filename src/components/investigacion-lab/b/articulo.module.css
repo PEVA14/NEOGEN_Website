@@ -1,0 +1,39 @@
+/* B, the article: a column of text, and three things you can move. */
+.titulo { padding-block: clamp(2.5rem, 9svh, 6.5rem) clamp(1.5rem, 4svh, 3rem); }
+.titulo h1 { margin: 0; font-size: clamp(3rem, 1.2rem + 7.6vw, 9rem); line-height: 0.96; letter-spacing: -0.042em; font-weight: 400; max-inline-size: 10ch; }
+.cuerpo { padding-block-end: clamp(3rem, 7vw, 6rem); }
+.cuerpo > p, .cuerpo > h2 { max-inline-size: 42rem; }
+.cuerpo > p { margin: 0 0 1.35rem; font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem); line-height: 1.58; text-wrap: pretty; }
+@media (min-width: 75rem) { .cuerpo > p, .cuerpo > h2 { margin-inline-start: calc(9rem + 4vw) !important; } }
+.cuerpo > p:first-child { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.36; letter-spacing: -0.015em; max-inline-size: 48rem; margin-block-end: 2rem; }
+.cuerpo > h2 { margin: clamp(3rem, 6vw, 5rem) 0 1.1rem; font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.6rem); line-height: 1.1; letter-spacing: -0.022em; font-weight: 400; text-wrap: balance; }
+.figura { margin: clamp(2rem, 4vw, 3rem) 0 clamp(2.5rem, 5vw, 3.5rem); border-block: 1px solid var(--tinta); padding-block: 1.5rem; }
+.figura canvas { display: block; inline-size: 100%; block-size: clamp(16rem, 40vw, 27rem); }
+.estado { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 1.5rem; align-items: baseline; min-block-size: 5.25rem; }
+.estado output { font-size: clamp(3rem, 2rem + 3vw, 5rem); line-height: 1; letter-spacing: -0.04em; color: var(--cobalto); font-variant-numeric: tabular-nums; min-inline-size: 2.2ch; transition: color 0.3s; }
+.estado output[data-proteina] { color: var(--tinta); }
+.estado p { margin: 0; font-size: 1.1875rem; line-height: 1.4; max-inline-size: 36rem; }
+.figura input[type="range"] { inline-size: 100%; block-size: 2.75rem; accent-color: var(--cobalto); cursor: grab; margin: 0; }
+.marcas { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-family: var(--font-sans); font-size: 1rem; }
+.marcas button { min-block-size: 2.75rem; cursor: pointer; color: var(--cobalto); text-decoration: underline; text-decoration-color: rgb(29 63 191 / 0.35); text-underline-offset: 0.25em; }
+.marcas button:hover { text-decoration-color: currentColor; }
+.pista { font-family: var(--font-sans); font-size: 1rem; color: var(--tenue); margin: 0 0 1rem; }
+
+.piezas { display: flex; align-items: center; justify-content: center; padding-block: 1rem 1.5rem; }
+.pieza { inline-size: clamp(5.75rem, 20vw, 11rem); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--cobalto); color: #fff; font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem); line-height: 1; letter-spacing: -0.03em; }
+.pieza small { display: block; font-family: var(--font-sans); font-size: clamp(0.8125rem, 0.7rem + 0.35vw, 1rem); letter-spacing: 0; margin-block-start: 0.35rem; }
+.union { inline-size: clamp(0.75rem, 3vw, 2.5rem); block-size: 0.5rem; background: var(--cobalto); margin-inline: -2px; }
+button.pieza { cursor: pointer; transition: background-color 0.35s, transform 0.25s; }
+button.pieza:hover { transform: scale(1.04); }
+button.pieza[data-otra] { background: #b2461c; }
+.nombre { text-align: center; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.3; letter-spacing: -0.015em; margin: 0 auto; max-inline-size: 32rem; }
+.nombre b { font-weight: 400; color: var(--cobalto); }
+.nombre b[data-otra] { color: #b2461c; }
+
+.llave { display: block; inline-size: min(100%, 46rem); margin-inline: auto; block-size: auto; touch-action: manipulation; }
+.llave [role="button"] { cursor: pointer; outline: none; }
+.llave [role="button"]:focus-visible .aro { stroke: #17191c; stroke-width: 3; }
+.ficha { transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1); }
+.resultado { text-align: center; font-size: 1.25rem; margin: 0; min-block-size: 3.6rem; line-height: 1.4; }
+.limite { border-block-start: 1px solid var(--tinta); padding-block-start: 1.25rem; margin-block-start: clamp(3rem, 6vw, 5rem) !important; }
+@media (prefers-reduced-motion: reduce) { .ficha, button.pieza { transition: none; } }

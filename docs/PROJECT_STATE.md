@@ -5499,3 +5499,12 @@ Built on `explora/compra`; **design approved by the owner the same day**. Decisi
 - **A declined card** brings its reason into view and says what is still safe to do.
 - **Reviewing it:** `bash revision-compra/abrir.sh`, then http://localhost:3160. Mercado Pago and Skydropx are simulated there and nothing leaves the computer; its values are invented and the site never loads it. Before and after of 26 states: `node revision-compra/comparar.mjs`.
 - **Not tested:** Mercado Pago's real card fields (Preview with test credentials), Safari, a real phone. With JavaScript off altogether, `checkout/loading.tsx` leaves the page on its waiting screen, as before.
+
+## 8cj. Research, four prototypes and the chosen design (2026-12-31)
+
+On `explora/investigacion`. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I4 in `docs/redesign/DECISIONS.md`.
+
+- **The prototypes** are at `/investigacion.lab/{a,b,c,d}`, in folders of their own (`app/investigacion.lab`, `components/investigacion-lab`, `public/investigacion-lab`, `scripts/investigacion-lab`). They read the real registries. On the public site they answer 404.
+- **Reviewing them:** `bash revision-investigacion/abrir.sh`, then http://localhost:3142. `HUB=` and `SITIO=` choose other ports. Its captures are git-ignored: `node revision-investigacion/capturas.mjs`.
+- **Pictures** are illustrations rendered in Blender, not micrographs, and the pages say so. D's are made by `scripts/investigacion-lab/mezcla.py`; the originals are in `3d assets/photo/investigacion-2026-12` (git-ignored).
+- **Pending from the owner:** I3 and I4. Not tested: Safari, a real phone.

@@ -1,0 +1,69 @@
+/* C, one compound: four lanes, always the same four. An empty one stays there, dark, and says so. */
+.portada { position: relative; block-size: max(100svh, 46rem); overflow: hidden; }
+.nombre { position: absolute; z-index: 6; inset-block-start: clamp(4.75rem, 11svh, 7rem); inset-inline: clamp(1.25rem, 3vw, 2.5rem) auto; max-inline-size: min(46rem, 90vw); pointer-events: none; }
+.nombre h1 { margin: 0; font-size: clamp(2.75rem, 1.2rem + 6vw, 7.5rem); line-height: 0.95; letter-spacing: -0.055em; font-weight: 400; overflow-wrap: anywhere; }
+.nombre p { margin: 1rem 0 0; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); line-height: 1.45; max-inline-size: 31rem; text-wrap: pretty; }
+.sombra { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(60rem 30rem at 12% 12%, rgb(5 6 8 / 0.95) 35%, transparent), linear-gradient(180deg, rgb(5 6 8 / 0.75), transparent 14%); }
+
+.carriles { list-style: none; margin: 0; padding: 0; display: flex; block-size: 100%; }
+.carril { position: relative; flex: 1 1 0; min-inline-size: 0; overflow: hidden; border-inline-start: 1px solid rgb(255 255 255 / 0.2); transition: flex-grow 0.7s cubic-bezier(0.2, 0.75, 0.2, 1); background: #050608; }
+.carril:first-child { border: 0; }
+.carril[data-abierto] { flex-grow: 4.6; }
+.fondo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; opacity: 0.62; transition: opacity 0.6s, filter 0.6s; filter: brightness(0.75); }
+.carril[data-abierto] .fondo { opacity: 1; filter: none; }
+.carril[data-vacio] .fondo { display: none; }
+.boton { position: absolute; inset: 0; z-index: 3; cursor: pointer; inline-size: 100%; }
+.boton span { position: absolute; inset: auto 1.25rem 2rem; text-align: start; font-size: 1.25rem; letter-spacing: -0.02em; line-height: 1.2; }
+.boton small { display: block; font-size: 1rem; letter-spacing: 0; line-height: 1.35; color: #d6dae1; margin-block-start: 0.3rem; }
+.carril:not([data-abierto]) .boton::before { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(0deg, rgb(5 6 8 / 0.92), transparent); }
+.carril:not([data-abierto]) .boton:hover { background: rgb(255 255 255 / 0.06); }
+.carril[data-abierto] .boton { display: none; }
+.contenido { position: absolute; z-index: 5; inset: auto 0 0; padding: 7rem clamp(1.25rem, 3vw, 2.5rem) 2rem; background: linear-gradient(0deg, rgb(5 6 8 / 0.97) 45%, rgb(5 6 8 / 0.8) 72%, transparent); max-block-size: 62%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5a626e transparent; animation: aparece 0.5s 0.3s both; }
+.contenido > * { inline-size: min(46rem, 100%); }
+@keyframes aparece { from { opacity: 0; } }
+.contenido h2 { margin: 0 0 0.3rem; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); font-weight: 400; letter-spacing: -0.035em; line-height: 1.1; }
+.contenido p { margin: 0 0 1rem; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+.contenido .que { color: #b7bdc7; }
+p .cita + .cita { margin-inline-start: 0.6rem; }
+.cita { color: var(--azul); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: rgb(111 141 255 / 0.45); white-space: nowrap; }
+.cita:hover { text-decoration-color: currentColor; }
+.gente { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0.55; transition: opacity 0.6s; }
+.carril[data-abierto] .gente { opacity: 1; }
+
+.cuerpo { padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 3vw, 2.5rem); display: grid; gap: clamp(3rem, 7vw, 6rem); }
+.cuerpo section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1rem clamp(2rem, 5vw, 5rem); }
+.cuerpo h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 1.9vw, 3.25rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 400; text-wrap: balance; }
+.cuerpo p { margin: 0 0 1rem; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.5; max-inline-size: 42rem; text-wrap: pretty; }
+.barras { display: grid; gap: 1.1rem; margin: 0 0 1rem; }
+.barras div { display: grid; gap: 0.35rem; font-size: 1.0625rem; }
+.barras i { display: block; block-size: 1.15rem; position: relative; background: rgb(255 255 255 / 0.1); }
+.barras i::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: var(--de); inline-size: var(--largo); background: var(--azul); }
+.barras [data-placebo] i::before { background: #e6e9ee; }
+.nota { color: #b7bdc7; font-size: 1rem !important; }
+.fuentes { list-style: none; margin: 0; padding: 0; }
+.fuentes li { padding-block: 0.9rem; border-block-start: 1px solid rgb(255 255 255 / 0.2); font-size: 1.0625rem; line-height: 1.45; scroll-margin-block: 2rem; }
+.fuentes li:target { background: rgb(111 141 255 / 0.16); }
+.fuentes a { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.4); text-underline-offset: 0.2em; }
+.fuentes a:hover { color: var(--azul); }
+.fuentes span { display: block; color: #b7bdc7; font-size: 1rem; }
+.seguir { list-style: none; margin: 0; padding: 0; display: grid; justify-items: start; }
+.seguir a { padding-block: 0.4rem; font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem); letter-spacing: -0.025em; line-height: 1.3; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.3); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.seguir a:hover { color: var(--azul); }
+.seguir small { display: block; font-size: 1rem; letter-spacing: 0; color: #b7bdc7; }
+
+@media (max-width: 60rem) {
+  .portada { block-size: auto; min-block-size: 0; overflow: visible; }
+  .nombre { position: static; padding: 5.5rem 1.25rem 1.75rem; max-inline-size: none; }
+  .sombra { display: none; }
+  .carriles { flex-direction: column; block-size: auto; }
+  .carril { flex: none; block-size: 6.25rem; border: 0; border-block-start: 1px solid rgb(255 255 255 / 0.2); transition: none; }
+  .carril[data-abierto] { block-size: auto; min-block-size: 26rem; display: grid; align-items: end; }
+  .contenido { position: relative; max-block-size: none; padding: 15rem 1.25rem 1.5rem; }
+  .carril[data-sola] .contenido { padding-block-start: 1.75rem; }
+  .carril[data-abierto][data-sola] { min-block-size: 0; }
+  .boton span { inset: auto 1.25rem 1rem; }
+  .cuerpo section { grid-template-columns: minmax(0, 1fr); }
+  .fondo { object-position: 50% 30%; }
+  .carril[data-abierto] .fondo, .carril[data-abierto] .gente { block-size: 20rem; inset-block-end: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .carril, .fondo, .gente { transition: none; } .contenido { animation: none; } }
