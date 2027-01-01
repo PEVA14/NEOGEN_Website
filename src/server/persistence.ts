@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createPostgresAnnouncementStore } from "@/domain/announcement/adapters/postgres";
+import { memoryAnnouncementStore } from "@/domain/announcement/adapters/memory";
 import { createPostgresDraftStore } from "@/domain/checkout/adapters/postgres";
 import { memoryDraftStore } from "@/domain/checkout/adapters/memory";
 import { createPostgresInventoryStore } from "@/domain/inventory/adapters/postgres";
@@ -15,6 +17,7 @@ import {
   type RateLimitStore,
 } from "@/server/security/rateLimitStore";
 
+import type { AnnouncementStore } from "@/domain/announcement";
 import type { DraftStore } from "@/domain/checkout/store";
 import type { InventoryStore } from "@/domain/inventory";
 import type { NotificationOutbox } from "@/domain/notifications";
@@ -66,6 +69,12 @@ export function inventoryStore(): InventoryStore {
 export function notificationOutbox(): NotificationOutbox {
   const url = databaseUrl();
   return url ? createPostgresOutbox(postgresClient(url)) : memoryOutbox();
+}
+
+/** What the storefront announces, and its pictures (migration 004). */
+export function announcementStore(): AnnouncementStore {
+  const url = databaseUrl();
+  return url ? createPostgresAnnouncementStore(postgresClient(url)) : memoryAnnouncementStore;
 }
 
 /**

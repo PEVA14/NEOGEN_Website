@@ -39,7 +39,10 @@ export type Signal =
   | "ops.login_locked"
   | "security.rate_limited"
   | "security.rate_limit_unavailable"
-  | "security.csp_violation";
+  | "security.csp_violation"
+  | "announcement.unavailable"
+  | "announcement.changed"
+  | "announcement.image_refused";
 
 export type Severity = "info" | "warn" | "error";
 
