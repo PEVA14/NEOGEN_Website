@@ -47,6 +47,14 @@
   background: var(--night);
 }
 
+.scene[data-paper] {
+  background: #fff;
+}
+
+.scene[data-paper] .veil {
+  visibility: hidden;
+}
+
 .layer {
   --l: 118vmax;
   position: absolute;
@@ -278,6 +286,7 @@
 .scene:not([data-night]) .scale {
   opacity: 0;
   visibility: hidden;
+  transition-duration: 0.12s;
 }
 
 .scale ol {

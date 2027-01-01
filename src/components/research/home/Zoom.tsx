@@ -58,6 +58,8 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const STILL = 0.2;
 /** Where in the last step the white has filled the screen: before the first line of the page that rises into it. */
 const WHITE = 0.62;
+/** How far behind the scroll the pictures may be, in steps. On a fast way up they would otherwise still be passing once the page is at the top. */
+const BEHIND = 0.3;
 
 const modified = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
 
@@ -163,7 +165,7 @@ export function Zoom({
         const layer = layers.current[i];
         if (!layer) return;
         const t = Math.min(z, last + 0.999) - i;
-        if (t <= -1 || t >= 1) {
+        if (t <= -1 || t >= 1 || z >= last + 1) {
           layer.style.visibility = "hidden";
           return;
         }
@@ -177,7 +179,9 @@ export function Zoom({
       if (dusk.current) dusk.current.style.opacity = (smooth(0.02, 0.62, z) * 0.97).toFixed(3);
       const white = Math.max(0, z - last);
       if (paper.current) {
-        paper.current.style.visibility = white > 0 ? "visible" : "hidden";
+        /* All white is the scene's own colour (`data-paper`): a circle this large
+           is not drawn in time when a fast scroll brings it back. */
+        paper.current.style.visibility = white > 0 && white < 1 ? "visible" : "hidden";
         paper.current.style.transform = `scale(${(white * white * 1.02).toFixed(4)})`;
       }
       s.style.setProperty("--veil", smooth(0.35, 0.85, z).toFixed(3));
@@ -187,16 +191,19 @@ export function Zoom({
       );
       const near = Math.min(last, Math.round(z));
       setLevel(near);
-      setSettled(Math.abs(z - near) < 0.3);
+      /* No words while the pictures are racing past them. */
+      setSettled(Math.abs(z - near) < 0.3 && Math.abs(target - now) < 0.2);
       setLoaded((n) => Math.max(n, Math.min(last, near + (z > 0 ? 2 : 1))));
       s.toggleAttribute("data-night", z > 0.3);
       s.toggleAttribute("data-white", white > 0.62);
+      s.toggleAttribute("data-paper", white >= 1);
       /* What the site header has under it (`HeaderSurfaceSync`). */
       const surface = z > 0.3 && white <= 0.62 ? "dark" : "light";
       if (s.dataset.surface !== surface) s.dataset.surface = surface;
     };
 
     const tick = () => {
+      now = Math.min(target + BEHIND, Math.max(target - BEHIND, now));
       const d = target - now;
       now += reduced || Math.abs(d) < 0.0008 ? d : d * 0.17;
       paint();
