@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 
+import { AnnouncementHost } from "@/components/announcement/AnnouncementHost";
 import { BenefitsStrip } from "@/components/commerce/Offer";
 import { FragmentLanding, SiteFooter, SiteHeader } from "@/components/layout";
 import { SkipLink } from "@/components/primitives";
@@ -137,6 +138,8 @@ export default async function LocaleLayout({
           {children}
         </main>
         <SiteFooter locale={typedLocale} dict={dict} />
+        {/* Nothing until the page has loaded, and then only if there is one. */}
+        <AnnouncementHost locale={typedLocale} labels={dict.announcement} />
       </body>
     </html>
   );

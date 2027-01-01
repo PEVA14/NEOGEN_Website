@@ -7,7 +7,7 @@ import {
   shipmentSummary,
 } from "@/domain/order";
 
-import { money, OPS } from "./copy";
+import { dateOnly, money, OPS } from "./copy";
 
 import type { AttentionReason, Order } from "@/domain/order";
 
@@ -23,13 +23,45 @@ import type { AttentionReason, Order } from "@/domain/order";
 
 export type Tone = "good" | "warn" | "bad" | "quiet" | "active";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Days past the estimate before a parcel is called late. Estimates are not promises. */
+export const LATE_GRACE_DAYS = 2;
+
+/**
+ * When a parcel on its way was due, if it is late: its estimate has passed by
+ * more than `LATE_GRACE_DAYS`. Null while it is on time, without an estimate,
+ * or already flagged by the carrier.
+ */
+export function lateSince(order: Order, now: string): string | null {
+  const shipment = activeShipment(order);
+  const days = order.delivery.estimateDays;
+  if (shipment?.state !== "in_transit" || !shipment.shippedAt || days === null) return null;
+  const due = Date.parse(shipment.shippedAt) + days * DAY_MS;
+  return Date.parse(now) > due + LATE_GRACE_DAYS * DAY_MS ? new Date(due).toISOString() : null;
+}
+
 /* ------------------------------------------------------------- next step */
+
+/** What is asked, in a window, before something that cannot be taken back. */
+export interface Question {
+  title: string;
+  button: string;
+  effects: readonly string[];
+}
 
 /** An action the next-step block may offer — each one an EXISTING server action. */
 export type NextAction =
   | { type: "advance"; to: "preparing" | "ready_to_ship"; label: string }
   | { type: "resume"; label: string }
-  | { type: "shipment"; shipmentId: string; to: "in_transit" | "delivered"; label: string }
+  | {
+      type: "shipment";
+      shipmentId: string;
+      to: "in_transit" | "delivered";
+      label: string;
+      /** Asked before it happens: both tell the customer. */
+      confirm: Question;
+    }
   | { type: "reconcile"; label: string }
   | { type: "jump"; href: string; label: string };
 
@@ -49,6 +81,25 @@ export interface NextStep {
    */
   covers?: readonly AttentionReason[];
 }
+
+export const DISPATCH_CONFIRM = {
+  title: "¿La paquetería ya tiene el paquete?",
+  button: "Sí, ya lo tiene",
+  effects: [
+    "El cliente recibe un correo: su pedido va en camino.",
+    "Los productos se descuentan del inventario.",
+    "No se puede deshacer.",
+  ],
+} as const;
+
+export const DELIVERED_CONFIRM = {
+  title: "¿El cliente ya recibió el paquete?",
+  button: "Sí, ya se entregó",
+  effects: [
+    "El cliente recibe un correo: su pedido se entregó.",
+    "El envío se cierra. No se puede deshacer.",
+  ],
+} as const;
 
 /**
  * The one thing this order most likely needs. The branches and their order
@@ -123,7 +174,7 @@ export function nextStep(order: Order, now: string): NextStep {
           ? "El pago lleva demasiado tiempo sin resolverse"
           : "Espera: el pago se está procesando",
         detail:
-          "No prepares nada todavía. Puedes preguntarle a Mercado Pago cómo va; solo se aplica lo que responda.",
+          "No prepares nada todavía. Puedes preguntarle a Mercado Pago cómo va. Preguntar no cancela ni cobra nada.",
         action: { type: "reconcile", label: "Consultar a Mercado Pago" },
         covers: ["payment_stalled"],
       };
@@ -214,14 +265,14 @@ export function nextStep(order: Order, now: string): NextStep {
     return {
       kind: "act",
       short: "Entregar a la paquetería",
-      title: "Entrega el paquete a la paquetería",
-      detail:
-        "Confírmalo solo cuando ya lo tenga: se avisa al cliente, se descuenta del inventario y no se puede deshacer.",
+      title: "Pega la guía y entrega el paquete",
+      detail: "Cuando la paquetería ya lo tenga, confírmalo aquí.",
       action: {
         type: "shipment",
         shipmentId: active.id,
         to: "in_transit",
         label: "La paquetería ya lo tiene",
+        confirm: DISPATCH_CONFIRM,
       },
     };
   }
@@ -236,16 +287,20 @@ export function nextStep(order: Order, now: string): NextStep {
     };
   }
   if (active?.state === "in_transit") {
+    const late = lateSince(order, now);
     return {
       kind: "act",
-      short: "Confirmar la entrega",
-      title: "Va en camino. Confirma cuando llegue",
-      detail: "Revisa el rastreo. Al marcarlo como entregado se avisa al cliente.",
+      short: late ? "Revisar el retraso" : "Confirmar la entrega",
+      title: late ? "El paquete va con retraso" : "Va en camino. Confirma cuando llegue",
+      detail: late
+        ? `Se esperaba alrededor del ${dateOnly.format(new Date(late))}. Revisa el rastreo; si no avanza, llama a la paquetería. Si ya llegó, confírmalo.`
+        : "El rastreo suele confirmarlo solo. Si sabes que ya llegó, confírmalo aquí.",
       action: {
         type: "shipment",
         shipmentId: active.id,
         to: "delivered",
         label: "Ya se entregó",
+        confirm: DELIVERED_CONFIRM,
       },
     };
   }
@@ -387,8 +442,13 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
     delivery = {
       key: "delivery",
       label: "Entrega",
-      status: ship === "exception" ? "problem" : "current",
-      caption: ship === "exception" ? "Con un problema" : "En camino",
+      status: ship === "exception" || lateSince(order, now) ? "problem" : "current",
+      caption:
+        ship === "exception"
+          ? "Con un problema"
+          : lateSince(order, now)
+            ? "Va con retraso"
+            : "En camino",
       at: null,
     };
   } else if (ship === "returned") {
@@ -407,11 +467,20 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
       at: null,
     };
   } else if (ship === "pending") {
+    /* A label bought early does not make the order further along than its
+       packing: until it is packed, shipping is still the step to come. */
     shipping = {
       key: "shipping",
       label: "Envío",
-      status: parcel.tone === "bad" ? "problem" : "current",
-      caption: parcel.label,
+      status: cancelled
+        ? "stopped"
+        : parcel.tone === "bad"
+          ? "problem"
+          : f === "ready_to_ship"
+            ? "current"
+            : "upcoming",
+      caption:
+        cancelled && !reasons.includes("carrier_cancel_pending") ? "No se envió" : parcel.label,
       at: null,
     };
     delivery = { key: "delivery", label: "Entrega", status: "upcoming", caption: "—", at: null };
@@ -446,6 +515,10 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
 export function shippingState(order: Order): { label: string; tone: Tone } {
   const summary = shipmentSummary(order);
   const booking = activeShipment(order)?.booking;
+  if (order.cancellation && summary === "pending") return { label: "Guía activa", tone: "bad" };
+  if (summary === "pending" && order.fulfilment.state !== "ready_to_ship") {
+    if (booking?.status === "created") return { label: "Guía lista", tone: "quiet" };
+  }
   if (summary === "pending" && booking && booking.status !== "created") {
     /* The same test as the attention list: a refused try is a problem even
        while the next one is already requested. */

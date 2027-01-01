@@ -15,6 +15,7 @@ import {
   attentionReasons,
   cancelOrder,
   holdFulfilment,
+  paymentExpired,
   recordShipment,
   requestRefund,
   resumeFulfilment,
@@ -28,7 +29,7 @@ import { MANUAL_SHIPPING } from "@/shipping";
 import { retryNotifications } from "@/server/notifications";
 import { bookShipment, cancelLabel } from "@/server/shipping/booking";
 import { refreshOrderShipment } from "@/server/shipping/tracking";
-import { reconcileOrder, submitRefund } from "@/server/payments";
+import { inquirePayment, reconcileOrder, submitRefund } from "@/server/payments";
 import { afterOrderChange, correctOrder, operate } from "@/server/orders";
 import { inventoryStore, orderRepository } from "@/server/persistence";
 
@@ -117,7 +118,12 @@ export async function advanceAction(form: FormData): Promise<void> {
   const { actor, orderId } = await begin(form);
   const to = oneOf(field(form, "to"), ["queued", "preparing", "ready_to_ship"] as const);
   if (!to) failed(orderId, "invalid_input");
-  await run(orderId, (o, at) => advanceFulfilment(o, to, actor, at), "advance", "#preparacion");
+  await run(
+    orderId,
+    (o, at) => advanceFulfilment(o, to, actor, at),
+    `advance_${to}`,
+    "#preparacion",
+  );
 }
 
 export async function holdAction(form: FormData): Promise<void> {
@@ -171,17 +177,35 @@ export async function requestRefundAction(form: FormData): Promise<void> {
 }
 
 /**
- * ASK THE PROCESSOR WHERE THIS PAYMENT STANDS. Read-only toward the customer:
- * it applies only an answer the processor itself gives, through the same path
- * a webhook takes, and changes nothing when the processor still says what we
- * already knew. Offered on any in-flight payment; the domain decides the rest.
+ * ASK THE PROCESSOR WHERE THIS PAYMENT STANDS. It applies only an answer the
+ * processor itself gives, through the same path a webhook takes, and changes
+ * nothing when the processor still says what we already knew. It never asks
+ * for a cancellation, however long the payment has waited (`inquirePayment`).
  */
 export async function reconcileAction(form: FormData): Promise<void> {
   const { orderId } = await begin(form);
   const order = await orderRepository().get(orderId);
   if (!order) failed(orderId, "not_found");
-  const { outcome } = await reconcileOrder(order);
+  const { outcome } = await inquirePayment(order);
   done(orderId, `reconcile_${outcome}`, "#pago");
+}
+
+/**
+ * CANCEL A PAYMENT THAT NEVER RESOLVED — the act the scheduled job performs,
+ * on request and confirmed. Refused before PAYMENT_EXPIRY_MS: a younger
+ * payment may still be approved. The processor is asked how it stands first,
+ * so one that has just been paid is recorded as paid, not cancelled.
+ */
+export async function expirePaymentAction(form: FormData): Promise<void> {
+  const { orderId } = await begin(form);
+  if (form.get("confirm") !== "yes") failed(orderId, "confirm_required", "#pago");
+  const order = await orderRepository().get(orderId);
+  if (!order) failed(orderId, "not_found");
+  if (!paymentExpired(order, new Date().toISOString())) {
+    failed(orderId, "payment_too_recent", "#pago");
+  }
+  const { outcome } = await reconcileOrder(order);
+  done(orderId, `payment_cancel_${outcome}`, "#pago");
 }
 
 export async function submitRefundAction(form: FormData): Promise<void> {
@@ -248,10 +272,19 @@ export async function shipmentStateAction(form: FormData): Promise<void> {
     "cancelled",
   ]);
   if (!to) failed(orderId, "invalid_input", "#envio");
+  /* Each of these tells the customer, moves stock or cannot be undone. A
+     problem being marked, or solved, is neither. */
+  if (to !== "exception" && form.get("confirm") !== "yes") {
+    const order = await orderRepository().get(orderId);
+    const from = order?.shipments.find((s) => s.id === shipmentId)?.state;
+    if (!(to === "in_transit" && from === "exception")) {
+      failed(orderId, "confirm_required", "#envio");
+    }
+  }
   await run(
     orderId,
     (o, at) => updateShipment(o, shipmentId, to, actor, at),
-    "shipment_state",
+    to === "in_transit" || to === "delivered" ? `shipment_state_${to}` : "shipment_state",
     "#envio",
   );
 }
@@ -355,7 +388,13 @@ export async function ackAction(form: FormData): Promise<void> {
 
 export async function externalRefAction(form: FormData): Promise<void> {
   const { actor, orderId } = await begin(form);
-  const input = { system: field(form, "system").toLowerCase(), ref: field(form, "ref") };
+  /* Typed as a person writes it ("Facturación"); stored as the domain wants it. */
+  const system = field(form, "system")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+  const input = { system, ref: field(form, "ref") };
   await run(orderId, (o, at) => addExternalReference(o, input, actor, at), "external", "#notas");
 }
 
@@ -396,7 +435,10 @@ export async function stockAction(form: FormData): Promise<void> {
         .slice(0, 300) || null,
     at: new Date().toISOString(),
   });
-  if (!result.ok) back(`error=${result.reason}`);
+  /* A refusal reopens the form on the same product: nothing was saved. */
+  if (!result.ok) {
+    back(`producto=${encodeURIComponent(variantId)}&error=${result.reason}#registrar`);
+  }
   back("ok=stock");
 }
 

@@ -6,9 +6,9 @@ import { LOTS } from "@/data/quality";
 import { ADJUSTMENT_REASONS, available } from "@/domain/inventory";
 import { stockAction } from "@/server/ops/actions";
 import { requireOperator } from "@/server/ops/auth";
-import { skuLabel, skuOptions } from "@/server/ops/data";
+import { isLow, LOW_STOCK, skuLabel, skuOptions } from "@/server/ops/data";
 import { lotsFor } from "@/server/orders";
-import { inventoryStore } from "@/server/persistence";
+import { inventoryStore, orderRepository } from "@/server/persistence";
 
 import { Submit } from "../client";
 import { dateTime, OPS } from "../copy";
@@ -31,11 +31,12 @@ const LOT_STATUS: Record<LotStatus, string> = {
   retired: "Retirado",
 };
 
-const FILTERS = ["todos", "agotados", "contados", "sin-contar"] as const;
+const FILTERS = ["todos", "agotados", "pocos", "contados", "sin-contar"] as const;
 type Filter = (typeof FILTERS)[number];
 const FILTER_LABEL: Record<Filter, string> = {
   todos: "Todos",
   agotados: "Agotados",
+  pocos: "Quedan pocos",
   contados: "Contados",
   "sin-contar": "Sin contar",
 };
@@ -97,6 +98,7 @@ export default async function InventoryPage({
   const groups: Record<Filter, typeof products> = {
     todos: products,
     agotados: products.filter((p) => p.level && available(p.level) <= 0),
+    pocos: products.filter((p) => p.level && isLow(p.level)),
     contados: products.filter((p) => p.level),
     "sin-contar": products.filter((p) => !p.level),
   };
@@ -109,6 +111,15 @@ export default async function InventoryPage({
   const shown = groups[filter].filter((p) => plain(`${p.label} ${p.id}`).includes(plain(search)));
 
   const selected = known.has(producto ?? "") ? products.find((p) => p.id === producto) : undefined;
+  /* Who has this product set aside: what explains a count that is refused. */
+  const holders = selected?.level?.reserved
+    ? await Promise.all(
+        (await store.heldBy(selected.id)).slice(0, 10).map(async (h) => ({
+          ...h,
+          name: (await orderRepository().get(h.orderId))?.contact.name ?? h.orderId,
+        })),
+      )
+    : [];
   const rowHref = (id: string) => {
     const params = new URLSearchParams({ ver: filter });
     if (search) params.set("q", search);
@@ -143,6 +154,21 @@ export default async function InventoryPage({
               lots={lotsFor(selected.id).map((l) => l.id)}
               formKey={newKey()}
             />
+            {holders.length > 0 ? (
+              <div className={styles.subsection}>
+                <h3 className={styles.formTitle}>Pedidos que tienen unidades apartadas</h3>
+                <ul className={styles.plainList}>
+                  {holders.map((h) => (
+                    <li key={h.orderId} className={styles.spreadRow}>
+                      <Link href={`/ops/pedidos/${h.orderId}`}>{h.name}</Link>
+                      <span>
+                        {h.quantity} {h.quantity === 1 ? "unidad" : "unidades"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </Section>
         ) : (
           <p className={styles.sentence}>
@@ -179,9 +205,11 @@ export default async function InventoryPage({
                   ? "La tienda los vende sin límite hasta que los cuentes."
                   : filter === "agotados"
                     ? "La tienda no los vende hasta que sumes unidades."
-                    : levels.length === 0
-                      ? "Todavía no cuentas ningún producto, así que la tienda los vende sin límite. Es normal antes de recibir mercancía."
-                      : "«Para vender» es lo que hay menos lo que ya pertenece a un pedido."}
+                    : filter === "pocos"
+                      ? `Les quedan ${LOW_STOCK} unidades para vender, o menos.`
+                      : levels.length === 0
+                        ? "Todavía no cuentas ningún producto, así que la tienda los vende sin límite. Es normal antes de recibir mercancía."
+                        : "«Para vender» es lo que hay menos lo que ya pertenece a un pedido."}
             </p>
             <form className={styles.search} role="search" action="/ops/inventario">
               <label className="sr-only" htmlFor="q">
@@ -216,9 +244,11 @@ export default async function InventoryPage({
                   ? `Ningún producto coincide con «${search}».`
                   : filter === "agotados"
                     ? "Ningún producto está agotado."
-                    : filter === "contados"
-                      ? "Todavía no cuentas ningún producto."
-                      : "Ya contaste todos los productos."
+                    : filter === "pocos"
+                      ? "Ningún producto está por acabarse."
+                      : filter === "contados"
+                        ? "Todavía no cuentas ningún producto."
+                        : "Ya contaste todos los productos."
               }
             />
           ) : (
@@ -254,7 +284,6 @@ export default async function InventoryPage({
                       <tr key={id} aria-current={id === selected?.id ? "true" : undefined}>
                         <td data-cell="name">
                           <span className={styles.rowName}>{label}</span>
-                          <span className={`${styles.mono} ${styles.muted}`}>{id}</span>
                         </td>
                         {level && free !== null ? (
                           <>
@@ -268,6 +297,10 @@ export default async function InventoryPage({
                               {free <= 0 ? (
                                 <State tone="bad" strong>
                                   {free} · agotado
+                                </State>
+                              ) : isLow(level) ? (
+                                <State tone="warn" strong>
+                                  {free} · quedan pocos
                                 </State>
                               ) : (
                                 <strong>{free}</strong>
@@ -342,7 +375,6 @@ export default async function InventoryPage({
                         <td className={styles.nowrap}>{dateTime.format(new Date(m.at))}</td>
                         <td>
                           <span className={styles.rowName}>{skuLabel(m.variantId)}</span>
-                          <span className={`${styles.mono} ${styles.muted}`}>{m.variantId}</span>
                         </td>
                         <td>
                           {m.reason
@@ -383,9 +415,8 @@ export default async function InventoryPage({
               <EmptyState compact>
                 <p>Es lo esperado hasta recibir mercancía con su documentación.</p>
                 <p>
-                  Un lote se registra en <span className={styles.mono}>data/quality/lots.ts</span>,
-                  con las fechas copiadas de sus documentos. Aquí no se genera ningún lote, fecha de
-                  caducidad ni certificado.
+                  Los registra quien administra el sitio, con las fechas copiadas de los documentos.
+                  Aquí no se genera ningún lote, fecha de caducidad ni certificado.
                 </p>
               </EmptyState>
             ) : (
@@ -410,7 +441,7 @@ export default async function InventoryPage({
                     {LOTS.map((l) => (
                       <tr key={l.id}>
                         <td className={styles.mono}>{l.id}</td>
-                        <td className={styles.mono}>{l.variantId}</td>
+                        <td>{skuLabel(l.variantId)}</td>
                         <td>{LOT_STATUS[l.status]}</td>
                         <td>{l.receivedOn ?? "—"}</td>
                         <td>{l.expiresOn ?? "—"}</td>
@@ -435,7 +466,7 @@ export default async function InventoryPage({
                 <select name="variantId" className={styles.select} required>
                   {options.map((o) => (
                     <option key={o.id} value={o.id}>
-                      {o.label} ({o.id})
+                      {o.label}
                     </option>
                   ))}
                 </select>
@@ -481,7 +512,7 @@ export default async function InventoryPage({
                       <option value="">—</option>
                       {LOTS.map((l) => (
                         <option key={l.id} value={l.id}>
-                          {l.id} · {l.variantId}
+                          {l.id} · {skuLabel(l.variantId)}
                         </option>
                       ))}
                     </select>

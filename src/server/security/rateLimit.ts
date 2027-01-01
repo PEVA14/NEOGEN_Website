@@ -46,6 +46,8 @@ export const RULES = {
   shippingQuoteEarly: { name: "shipping-quote-early", limit: 10, windowMs: 15 * MINUTE },
   /** Atlas generations — each one costs a model call. */
   atlas: { name: "atlas", limit: 8, windowMs: 10 * MINUTE },
+  /** Pictures one operator uploads for announcements: each is decoded and redrawn. */
+  announcementImage: { name: "announcement-image", limit: 40, windowMs: 15 * MINUTE },
   /** CSP violation reports a browser may send. */
   cspReport: { name: "csp-report", limit: 30, windowMs: 10 * MINUTE },
 } as const satisfies Record<string, RateRule>;

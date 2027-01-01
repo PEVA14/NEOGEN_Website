@@ -1,5 +1,6 @@
-import { matchesView, ORDER_VIEWS, orderColumns } from "../attention";
+import { matchesView, oldestFirst, ORDER_VIEWS, orderColumns } from "../attention";
 import { indexedRefs } from "../repository";
+import { matchesSearch } from "../search";
 import { upgradeOrder } from "../upgrade";
 
 import type { OrderView } from "../attention";
@@ -67,13 +68,6 @@ function clone(order: Order): Order {
   return upgradeOrder(structuredClone(order));
 }
 
-/** Order-id prefix or exact email, case-insensitive. */
-export function matchesSearch(order: Order, search: string | null | undefined): boolean {
-  const q = search?.trim().toLowerCase();
-  if (!q) return true;
-  return order.id.toLowerCase().startsWith(q) || order.contact.email.toLowerCase() === q;
-}
-
 export const memoryOrderRepository: OrderRepository = {
   async create(order) {
     const s = store();
@@ -128,6 +122,7 @@ export const memoryOrderRepository: OrderRepository = {
           (!updatedBefore || o.updatedAt < updatedBefore),
       )
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+    if (oldestFirst(view)) all.reverse();
     return { orders: all.slice(0, limit), truncated: all.length > limit };
   },
 

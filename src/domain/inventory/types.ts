@@ -137,6 +137,8 @@ export interface InventoryStore {
   /** The parcel left. Held lines leave the shelf; tracked lines never held do too. */
   consume(orderId: string, lines: readonly HoldRequest[], at: string): Promise<void>;
   holds(orderId: string): Promise<readonly HoldLine[]>;
+  /** Who has this product set aside: its `held` lines, oldest first. */
+  heldBy(variantId: string): Promise<readonly HoldLine[]>;
   movements(filter: {
     variantId?: string;
     orderId?: string;

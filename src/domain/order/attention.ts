@@ -193,13 +193,32 @@ export const VIEW_PREDICATES: Readonly<Record<OrderView, ViewPredicate>> = {
   to_fulfil: { payment: ["paid"], fulfilment: ["queued"] },
   preparing: { fulfilment: ["preparing"] },
   ready_to_ship: { fulfilment: ["ready_to_ship"] },
-  in_transit: { shipment: ["pending", "in_transit", "exception"] },
+  /* Left the building. A label bought for an order still being packed is not
+     in transit: that order is in the queue, and would be counted twice. */
+  in_transit: { shipment: ["in_transit", "exception"] },
   delivered: { shipment: ["delivered"] },
   cancelled: { fulfilment: ["cancelled"] },
   refunded: { payment: ["refunded"] },
   disputed: { payment: ["disputed"] },
   all: {},
 };
+
+/**
+ * The views that are WORK: the order that has waited longest comes first, and
+ * a list cut at its limit drops the newest, never the oldest. The rest are
+ * looked up, so they run newest first.
+ */
+const OLDEST_FIRST: ReadonlySet<OrderView> = new Set([
+  "attention",
+  "to_fulfil",
+  "preparing",
+  "ready_to_ship",
+  "in_transit",
+]);
+
+export function oldestFirst(view: OrderView): boolean {
+  return OLDEST_FIRST.has(view);
+}
 
 /** The values the repositories index, derived in one place. */
 export interface OrderColumns {

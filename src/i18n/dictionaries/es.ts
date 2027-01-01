@@ -383,6 +383,12 @@ const es = {
     breadcrumb: "Ruta de navegación",
   },
 
+  /** Lo que rodea a un anuncio. Sus palabras las escribe el panel. */
+  announcement: {
+    close: "Cerrar el anuncio",
+    newTab: "se abre en otra pestaña",
+  },
+
   nav: {
     home: "Inicio",
     products: "Productos",

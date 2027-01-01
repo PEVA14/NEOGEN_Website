@@ -830,6 +830,15 @@ async function inventorySuite(store, label) {
     0,
     `${label}: nothing was reserved for the other line`,
   );
+  eq(await store.heldBy("reta-10mg"), [], `${label}: so nobody holds it`);
+  await store.hold("O-HOLDER", [{ variantId: "reta-10mg", quantity: 2 }], T0);
+  eq(
+    (await store.heldBy("reta-10mg")).map((h) => [h.orderId, h.quantity]),
+    [["O-HOLDER", 2]],
+    `${label}: a held product names the order that holds it`,
+  );
+  await store.release("O-HOLDER", T0);
+  eq(await store.heldBy("reta-10mg"), [], `${label}: and forgets it once released`);
 
   /* THE RACE: 12 orders for 1 unit each, 5 units on the shelf. */
   const results = await Promise.all(
@@ -1022,23 +1031,89 @@ const client = {
     (await repo.list({ view: "all", search: legacy.id.slice(0, 7).toLowerCase(), now })).orders
       .length,
     1,
-    "search by order-id prefix, case-insensitive",
+    "search by part of the order number, case-insensitive",
   );
   eq(
     (await repo.list({ view: "all", search: "CLIENTE@example.mx", now })).orders.length,
     1,
-    "search by exact email, case-insensitive",
+    "search by email, case-insensitive",
   );
   eq(
     (await repo.list({ view: "all", search: "cliente@", now })).orders.length,
-    0,
-    "an email is matched exactly, never partially",
+    1,
+    "and by part of an email",
   );
   eq(
     (await repo.list({ view: "all", search: "%", now })).orders.length,
     0,
     "LIKE wildcards in a search are literal",
   );
+
+  /* ONE SEARCH RULE, TWO STORES: the SQL and `matchesSearch` must agree. */
+  {
+    const { matchesSearch } = await import("../src/domain/order/index.ts");
+    const found = upgradeOrder(
+      structuredClone({
+        ...legacyOrder("paid"),
+        id: "NG-BUSCA01-NU1",
+        contact: {
+          name: "Mariana Ríos Núñez",
+          email: "mariana.rios@example.test",
+          phone: "525511110001",
+        },
+      }),
+    );
+    found.shipping = { ...found.shipping, recipient: "Óscar Peña" };
+    const shipped = {
+      ...found,
+      shipments: [
+        {
+          ...must(
+            recordShipment(
+              must(
+                advanceFulfilment(
+                  must(advanceFulfilment(found, "preparing", OP, at(2)), "p"),
+                  "ready_to_ship",
+                  OP,
+                  at(3),
+                ),
+                "r",
+              ),
+              { provider: "manual", trackingNumber: "EJ7700123" },
+              OP,
+              at(4),
+            ),
+            "s",
+          ).shipments[0],
+        },
+      ],
+    };
+    ok((await repo.create(shipped)).ok, "a searchable order is stored");
+    for (const [query, expected, why] of [
+      ["mariana", true, "first name"],
+      ["RIOS", true, "surname, without accent or case"],
+      ["nunez mariana", true, "both words, in any order"],
+      ["oscar pena", true, "who receives it"],
+      ["mariana lopez", false, "every word must match"],
+      ["55 1111 0001", true, "phone, with spaces"],
+      ["+52 55 1111 0001", true, "phone, with country code"],
+      ["0001", true, "the phone's last digits"],
+      ["999", false, "three digits are not a phone"],
+      ["ej7700123", true, "tracking number"],
+      ["busca01", true, "part of the order number"],
+      ["rios@example", true, "part of the email"],
+      ["%", false, "a wildcard is a literal"],
+      ["_____", false, "so is an underscore"],
+      ["'; drop table neogen_orders; --", false, "and a quote is only a quote"],
+    ]) {
+      const inSql = (await repo.list({ view: "all", search: query, now })).orders.some(
+        (o) => o.id === shipped.id,
+      );
+      eq([inSql, matchesSearch(shipped, query)], [expected, expected], `search: ${why}`);
+    }
+    await db.query(`delete from neogen_orders where id = $1`, [shipped.id]);
+  }
+
   const counts = await repo.counts(now);
   eq(
     [counts.all, counts.preparing, counts.to_fulfil],

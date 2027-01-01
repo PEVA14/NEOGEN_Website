@@ -5595,6 +5595,33 @@ The owner: "En el cel se laggeo un poco". Nothing changes in how it looks.
 - **On the owner's phone** (2027-01-01): accepted. "Se ven raras tbh pero prefiero eso a que se traben."
 - **A computer is unchanged** (the owner asked for it). Compared with the build before this work, in Chrome with a mouse wheel, at 600, 768, 1280, 1440 and 1920 px wide: the letters' place, size and ink, the page's height and the pixels (the live 3D put aside) are the same.
 
+## 8cp. Announcements, and a panel that needs no training (2027-01-01)
+
+Built on `panel/anuncios` and merged into local `main` with the owner's yes.
+
+- **Payments:** "Consultar a Mercado Pago" only asks. Cancelling an overdue
+  payment is its own step and is confirmed.
+- **Panel:** search by name, phone, email, order or tracking number; oldest work
+  first; what cannot be undone asks first, and the server refuses it without
+  that answer; late parcels and low stock are flagged.
+- **Anuncios:** how it works is in `OPERATIONS.md` §3.2.
+- **The shop's window** (`src/components/announcement`) downloads its code and its
+  photograph only when there is an announcement this browser has not closed.
+- **Checked** on production builds with fictitious orders and simulated
+  providers, in Chromium at 1440 and 390 px and in Safari on a simulated iPhone:
+  publishing, scheduling, expiry on its minute, conflicts, closing in every way,
+  missing and invalid photographs, drafts and pages without a session, the
+  homepage's 3D with and without it (layout shift 0 in both), and a purchase up
+  to the contact step. With the database away the shop works without one.
+- **Not checked:** a real phone, Vercel, or a real Postgres (PGlite was used).
+- **Known limits:** one announcement for everybody, no audiences and no count of
+  who saw it. Without an English version, English pages show the Spanish text.
+- **Redrawn the same day** at the owner's request: the photograph is now the
+  background and melts into its own colour under a large centred title, and an
+  announcement can be a photograph alone. Migration 004 gained a column (`tone`)
+  before it ran on any real database.
+- **Left for the owner:** migration 004 (`LAUNCH_PLAN.md`, C12).
+
 ## 8cq. Research, the remaining pages in design D (2027-01-01)
 
 Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in `docs/redesign/DECISIONS.md`) and merged into local `main` with their yes. §8cp belongs to `panel/anuncios`.
@@ -5620,3 +5647,4 @@ Built on `explora/investigacion`. **Approved by the owner the same day** (I8 in 
 - On the guide the header marks "Péptidos" only, although the guide lives inside Research.
 - **What is gone with the page:** the table comparing amino acid, peptide and protein, and the chain diagram. The rest is said elsewhere: the condition of sale in its own guide and in the questions, the documents on request in the questions and the terms, handling in its page.
 - Removed with it, because nothing else used them: `PeptideDiagram`, `RouteList`, `NoteIndex` and the page's texts.
+- Removing a page changed the order in which the stylesheets load, and with it the spacing of three labels in `ContinueExploring` on the area pages. They no longer depend on it (the rule in `CONVENTIONS` §17d).

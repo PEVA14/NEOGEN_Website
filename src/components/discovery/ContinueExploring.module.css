@@ -62,16 +62,16 @@
   outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
+/* The number, kind and meta are `Mono`, which sets its own letter-spacing. Set
+   here as well, the stylesheet that loads last would decide. */
 .number {
   grid-area: number;
   color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
 }
 
 .kind,
 .meta {
   color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 

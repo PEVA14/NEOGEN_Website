@@ -1,4 +1,5 @@
 import {
+  oldestFirst,
   ORDER_VIEWS,
   orderColumns,
   STALLED_BOOKING_MS,
@@ -6,6 +7,7 @@ import {
   VIEW_PREDICATES,
 } from "../attention";
 import { indexedRefs } from "../repository";
+import { SEARCH_ACCENTS, searchTerms } from "../search";
 import { upgradeOrder } from "../upgrade";
 
 import type { SqlClient } from "@/lib/sql";
@@ -84,6 +86,34 @@ function viewClause(view: OrderView, params: unknown[], now: string): string {
   }
   if (p.shipment) parts.push(`shipment_state = any(${bind([...p.shipment])}::text[])`);
   return parts.length ? parts.join(" and ") : "true";
+}
+
+/** What `matchesSearch` reads, as one lowercase, unaccented line of text. */
+const SEARCH_TEXT = `translate(lower(concat_ws(' ',
+  id,
+  data -> 'contact' ->> 'email',
+  data -> 'contact' ->> 'name',
+  data -> 'shipping' ->> 'recipient',
+  (select string_agg(s ->> 'trackingNumber', ' ')
+     from jsonb_array_elements(
+       case when jsonb_typeof(data -> 'shipments') = 'array' then data -> 'shipments' else '[]'::jsonb end
+     ) s)
+)), '${SEARCH_ACCENTS.from}', '${SEARCH_ACCENTS.to}')`;
+
+const SEARCH_PHONE = `regexp_replace(coalesce(data -> 'contact' ->> 'phone', ''), '[^0-9]', '', 'g')`;
+
+/** `matchesSearch` in SQL: every word as a literal substring, or the phone's digits. */
+function searchClause(search: string | null | undefined, params: unknown[]): string | null {
+  const terms = searchTerms(search);
+  if (!terms) return null;
+  const bind = (value: string) => {
+    params.push(value);
+    return `$${params.length}::text`;
+  };
+  const words = terms.words.map((w) => `strpos(${SEARCH_TEXT}, ${bind(w)}) > 0`).join(" and ");
+  return terms.phone === null
+    ? `(${words})`
+    : `((${words}) or strpos(${SEARCH_PHONE}, ${bind(terms.phone)}) > 0)`;
 }
 
 function columnValues(order: Order): [string, string, boolean] {
@@ -217,15 +247,12 @@ export function createPostgresOrderRepository(sql: SqlClient): OrderRepository {
         params.push(updatedBefore);
         where += ` and updated_at < $${params.length}`;
       }
-      const q = search?.trim().toLowerCase();
-      if (q) {
-        params.push(`${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`, q);
-        where += ` and (lower(id) like $${params.length - 1} or lower(data -> 'contact' ->> 'email') = $${params.length})`;
-      }
+      const matches = searchClause(search, params);
+      if (matches) where += ` and ${matches}`;
       params.push(limit + 1);
       const found = await sql.query<OrderRow>(
         `select version, data from neogen_orders where ${where}
-          order by created_at desc limit $${params.length}`,
+          order by created_at ${oldestFirst(view) ? "asc" : "desc"} limit $${params.length}`,
         params,
       );
       const orders = found.rows.map(toOrder);

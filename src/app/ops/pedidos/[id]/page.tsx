@@ -12,6 +12,7 @@ import {
   lastDecline,
   liveLabel,
   openRefund,
+  paymentExpired,
   needsBooking,
   SHIPMENT_TRANSITIONS,
 } from "@/domain/order";
@@ -25,6 +26,7 @@ import {
   cancelAction,
   cancelLabelAction,
   correctDeliveryAction,
+  expirePaymentAction,
   externalRefAction,
   holdAction,
   noteAction,
@@ -39,6 +41,7 @@ import {
   unassignLotAction,
 } from "@/server/ops/actions";
 import { requireOperator } from "@/server/ops/auth";
+import { skuLabel } from "@/server/ops/data";
 import { lotsFor } from "@/server/orders";
 import { refundsSwitchedOn } from "@/server/payments";
 import { inventoryStore, notificationOutbox, orderRepository } from "@/server/persistence";
@@ -46,6 +49,8 @@ import { shippingProviderById } from "@/shipping";
 
 import { age, dateTime, money, OPS } from "../../copy";
 import {
+  DELIVERED_CONFIRM,
+  DISPATCH_CONFIRM,
   exceptionLabel,
   lifecycle,
   nextStep,
@@ -56,10 +61,10 @@ import {
 } from "../../lifecycle";
 import styles from "../../ops.module.css";
 import { Flash, Shell } from "../../Shell";
-import { Submit } from "../../client";
+import { ConfirmSubmit, Submit } from "../../client";
 import { Effects, Fold, PageHeader, Progress, Section, State } from "../../ui";
 
-import type { NextAction } from "../../lifecycle";
+import type { NextAction, Question } from "../../lifecycle";
 import type {
   AttentionReason,
   EventState,
@@ -92,11 +97,12 @@ const E = OPS.effects;
 function shipmentMove(
   from: ShipmentState,
   to: ShipmentState,
-): { label: string; effects: Parameters<typeof Effects>[0]["items"] } {
+): { label: string; effects: Parameters<typeof Effects>[0]["items"]; confirm?: Question } {
   if (to === "in_transit" && from === "pending") {
     return {
       label: "La paquetería ya lo tiene",
       effects: [{ text: E.irreversible, strong: true }, E.notifies, E.stockOut],
+      confirm: DISPATCH_CONFIRM,
     };
   }
   if (to === "in_transit") {
@@ -112,7 +118,11 @@ function shipmentMove(
     };
   }
   if (to === "delivered") {
-    return { label: "Ya se entregó", effects: [E.notifies, "Termina el envío"] };
+    return {
+      label: "Ya se entregó",
+      effects: [E.notifies, "Termina el envío"],
+      confirm: DELIVERED_CONFIRM,
+    };
   }
   if (to === "returned") {
     return {
@@ -122,11 +132,29 @@ function shipmentMove(
         "No suma el producto al inventario: hazlo en Inventario",
         E.noNotice,
       ],
+      confirm: {
+        title: "¿El paquete ya está de vuelta en NEOGEN?",
+        button: "Sí, ya regresó",
+        effects: [
+          "El envío se cierra como devuelto. No se puede deshacer.",
+          "El producto no se suma solo: si se puede vender otra vez, súmalo en Inventario.",
+          "El cliente no recibe ningún aviso.",
+        ],
+      },
     };
   }
   return {
     label: "Anular este envío",
     effects: ["El pedido no se cancela: podrás registrar otro envío", E.noNotice],
+    confirm: {
+      title: "¿Anular este envío?",
+      button: "Sí, anularlo",
+      effects: [
+        "El pedido sigue en pie: podrás registrar otro envío.",
+        "Si ya contrataste una guía por tu cuenta, cancélala también con la paquetería.",
+        "El cliente no recibe ningún aviso.",
+      ],
+    },
   };
 }
 
@@ -203,6 +231,7 @@ function ActionRow({
   fields = {},
   label,
   effects,
+  confirm,
   variant = "quiet",
 }: {
   action: (form: FormData) => Promise<void>;
@@ -210,6 +239,8 @@ function ActionRow({
   fields?: Record<string, string>;
   label: string;
   effects: Parameters<typeof Effects>[0]["items"];
+  /** Asked in a window before it happens; the server checks the answer. */
+  confirm?: Question;
   variant?: "primary" | "quiet" | "danger";
 }) {
   return (
@@ -218,11 +249,49 @@ function ActionRow({
       {Object.entries(fields).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <Submit className={styles.button} variant={variant === "primary" ? undefined : variant}>
-        {label}
-      </Submit>
+      {confirm ? (
+        <Ask
+          label={label}
+          question={confirm}
+          className={styles.button}
+          variant={variant === "primary" ? undefined : variant}
+        />
+      ) : (
+        <Submit className={styles.button} variant={variant === "primary" ? undefined : variant}>
+          {label}
+        </Submit>
+      )}
       <Effects items={effects} />
     </form>
+  );
+}
+
+/** A `Question` as its button and its window. */
+function Ask({
+  label,
+  question,
+  className,
+  variant,
+}: {
+  label: string;
+  question: Question;
+  className: string;
+  variant?: "quiet" | "danger";
+}) {
+  return (
+    <ConfirmSubmit
+      label={label}
+      title={question.title}
+      confirm={question.button}
+      className={className}
+      variant={variant}
+    >
+      <ul>
+        {question.effects.map((effect) => (
+          <li key={effect}>{effect}</li>
+        ))}
+      </ul>
+    </ConfirmSubmit>
   );
 }
 
@@ -387,7 +456,11 @@ function NextButton({ order, action }: { order: Order; action: NextAction }) {
       {Object.entries(fields).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <Submit className={styles.mainButton}>{action.label}</Submit>
+      {action.type === "shipment" ? (
+        <Ask label={action.label} question={action.confirm} className={styles.mainButton} />
+      ) : (
+        <Submit className={styles.mainButton}>{action.label}</Submit>
+      )}
     </form>
   );
 }
@@ -467,7 +540,14 @@ export default async function OrderPage({
    * already offers: each action appears once on the page.
    */
   const nextTo = step.action?.type === "advance" ? step.action.to : null;
-  const moves: { to: string; title: string; label: string; effects: string[] }[] = [];
+  const moves: {
+    to: string;
+    title: string;
+    label: string;
+    effects: string[];
+    /** Undoes the step just taken. */
+    back?: boolean;
+  }[] = [];
   if (paid && f !== "on_hold" && FULFILMENT_TRANSITIONS[f].includes("preparing")) {
     if (nextTo !== "preparing") {
       moves.push(
@@ -477,6 +557,7 @@ export default async function OrderPage({
               title: "Todavía no está empacado",
               label: "Regresar a «En preparación»",
               effects: [E.reversible, E.noNotice],
+              back: true,
             }
           : {
               to: "preparing",
@@ -501,8 +582,31 @@ export default async function OrderPage({
       title: "Todavía no lo voy a preparar",
       label: "Regresar a «Por preparar»",
       effects: [E.reversible, E.noNotice],
+      back: true,
     });
   }
+
+  /* A step pressed by mistake is undone right under the next one, not in a fold. */
+  const undo = moves.find((m) => m.back);
+  const otherMoves = moves.filter((m) => !m.back);
+
+  /* The paper this step needs, beside its button. */
+  const paper =
+    step.action?.type === "advance"
+      ? { href: `/ops/pedidos/${order.id}/empaque`, label: "Hoja de empaque", tab: false }
+      : step.action?.type === "shipment" &&
+          step.action.to === "in_transit" &&
+          active?.booking &&
+          active.providerRef &&
+          active.labelRef
+        ? {
+            href: `/ops/pedidos/${encodeURIComponent(order.id)}/guia?envio=${encodeURIComponent(active.id)}`,
+            label: "Descargar la guía (PDF)",
+            tab: true,
+          }
+        : step.action?.type === "shipment" && active?.trackingUrl
+          ? { href: active.trackingUrl, label: "Ver el rastreo", tab: true }
+          : null;
 
   /* History, newest first, grouped by day in Mexico City. */
   const days: { day: string; events: OrderEvent[] }[] = [];
@@ -528,13 +632,15 @@ export default async function OrderPage({
           </>
         }
         actions={
-          <Link
-            href={`/ops/pedidos/${order.id}/empaque`}
-            className={styles.button}
-            data-variant="quiet"
-          >
-            Hoja de empaque
-          </Link>
+          step.action?.type === "advance" ? null : (
+            <Link
+              href={`/ops/pedidos/${order.id}/empaque`}
+              className={styles.button}
+              data-variant="quiet"
+            >
+              Hoja de empaque
+            </Link>
+          )
         }
       />
 
@@ -571,8 +677,31 @@ export default async function OrderPage({
             </h2>
             {step.detail ? <p className={styles.nextDetail}>{step.detail}</p> : null}
           </div>
-          {step.action ? <NextButton order={order} action={step.action} /> : null}
+          {step.action || paper ? (
+            <div className={styles.nextActions}>
+              {paper ? (
+                <a
+                  href={paper.href}
+                  className={styles.mainButton}
+                  data-variant="quiet"
+                  target={paper.tab ? "_blank" : undefined}
+                  rel={paper.tab ? "noopener noreferrer" : undefined}
+                >
+                  {paper.label}
+                </a>
+              ) : null}
+              {step.action ? <NextButton order={order} action={step.action} /> : null}
+            </div>
+          ) : null}
         </div>
+        {undo ? (
+          <form action={advanceAction} className={`${styles.undo} ${styles.noPrint}`}>
+            <Hidden order={order} />
+            <input type="hidden" name="to" value={undo.to} />
+            <span>¿Te equivocaste?</span>
+            <Submit className={styles.linkButton}>{undo.label}</Submit>
+          </form>
+        ) : null}
         {reasons.length > 0 ? (
           <ul className={`${styles.attentionList} ${styles.noPrint}`} aria-label="Avisos">
             {reasons.map((r) => {
@@ -621,7 +750,6 @@ export default async function OrderPage({
                         <span className={styles.itemName}>
                           {line.name} · {line.presentation}
                         </span>
-                        <span className={styles.itemSku}>{line.variantId}</span>
                       </span>
                       <span className={styles.itemPrice}>
                         {money(line.lineTotal.amount)}
@@ -707,7 +835,6 @@ export default async function OrderPage({
                       <span className={styles.itemName}>
                         {gift.name} · {gift.presentation}
                       </span>
-                      <span className={styles.itemSku}>{gift.variantId}</span>
                     </span>
                     <span className={styles.itemPrice}>De regalo</span>
                   </div>
@@ -809,6 +936,7 @@ export default async function OrderPage({
                     fields={{ shipmentId: s.id, to }}
                     label={move.label}
                     effects={move.effects}
+                    confirm={move.confirm}
                   />
                 );
               });
@@ -820,14 +948,21 @@ export default async function OrderPage({
                     No cancela el pedido ni mueve dinero, y no se compra otra guía sola. La
                     paquetería puede negarse si ya recogió el paquete.
                   </p>
-                  <label className={styles.check}>
-                    <input type="checkbox" name="confirm" value="yes" required />
-                    Sí, quiero cancelar esta guía
-                  </label>
                   <div>
-                    <Submit className={styles.button} variant="danger">
-                      Cancelar la guía
-                    </Submit>
+                    <Ask
+                      label="Cancelar la guía"
+                      question={{
+                        title: "¿Cancelar esta guía?",
+                        button: "Sí, cancelar la guía",
+                        effects: [
+                          "La etiqueta deja de servir: no la pegues en ningún paquete.",
+                          "El pedido sigue en pie y no se mueve dinero del cliente.",
+                          "No se puede deshacer. Para enviarlo habrá que comprar otra guía.",
+                        ],
+                      }}
+                      className={styles.button}
+                      variant="danger"
+                    />
                   </div>
                 </form>
               );
@@ -867,8 +1002,9 @@ export default async function OrderPage({
                             <span className={styles.muted}>
                               {" "}
                               Motivo:{" "}
-                              {OPS.bookingErrors[s.booking.lastError] ?? s.booking.lastError} (
-                              {s.booking.attempts}{" "}
+                              {OPS.bookingErrors[s.booking.lastError] ??
+                                "la paquetería no explicó por qué"}{" "}
+                              ({s.booking.attempts}{" "}
                               {s.booking.attempts === 1 ? "intento" : "intentos"})
                             </span>
                           ) : null}
@@ -943,7 +1079,7 @@ export default async function OrderPage({
                       <div>
                         <a
                           className={styles.button}
-                          data-variant={s.state === "pending" ? undefined : "quiet"}
+                          data-variant="quiet"
                           href={`/ops/pedidos/${encodeURIComponent(order.id)}/guia?envio=${encodeURIComponent(s.id)}`}
                           target="_blank"
                           rel="noopener"
@@ -1172,8 +1308,45 @@ export default async function OrderPage({
                 action={reconcileAction}
                 order={order}
                 label="Consultar a Mercado Pago"
-                effects={["Solo aplica lo que responda Mercado Pago"]}
+                effects={["Solo pregunta: no cancela ni cobra nada"]}
               />
+            ) : null}
+
+            {paymentExpired(order, now) ? (
+              <div className={`${styles.folds} ${styles.noPrint}`}>
+                <Fold
+                  title="Cancelar el pago pendiente"
+                  hint="Lleva más de una hora sin resolverse. Si no haces nada, se cancela solo en la revisión diaria."
+                >
+                  <form action={expirePaymentAction} className={styles.form}>
+                    <Hidden order={order} />
+                    <Effects
+                      items={[
+                        { text: E.irreversible, strong: true },
+                        "No se cobra nada",
+                        E.stockReleased,
+                        "El cliente puede volver a pagar",
+                      ]}
+                    />
+                    <div>
+                      <Ask
+                        label="Cancelar el pago"
+                        question={{
+                          title: "¿Cancelar este pago?",
+                          button: "Sí, cancelar el pago",
+                          effects: [
+                            "Mercado Pago cierra el intento. No se cobra nada.",
+                            "El producto apartado vuelve a estar a la venta.",
+                            "El cliente puede volver a pagar. No se puede deshacer.",
+                          ],
+                        }}
+                        className={styles.button}
+                        variant="danger"
+                      />
+                    </div>
+                  </form>
+                </Fold>
+              </div>
             ) : null}
 
             {order.refunds.length > 0 ? (
@@ -1193,7 +1366,9 @@ export default async function OrderPage({
                     <span className={styles.muted}>
                       {OPS.refundReasons[r.reason]} · {dateTime.format(new Date(r.requestedAt))}
                       {r.requestedBy ? ` · ${r.requestedBy}` : ""}
-                      {r.error ? ` · error ${r.error}` : ""}
+                      {r.error
+                        ? ` · ${OPS.refundErrors[r.error] ?? "Mercado Pago no explicó por qué"}`
+                        : ""}
                     </span>
                   </li>
                 ))}
@@ -1226,14 +1401,21 @@ export default async function OrderPage({
                     "Avisa al cliente cuando Mercado Pago lo confirme",
                   ]}
                 />
-                <label className={styles.check}>
-                  <input type="checkbox" name="confirm" value="yes" required />
-                  Sí, quiero devolver el total al cliente
-                </label>
                 <div>
-                  <Submit className={styles.button} variant="danger">
-                    Enviar el reembolso
-                  </Submit>
+                  <Ask
+                    label="Enviar el reembolso"
+                    question={{
+                      title: `¿Devolver ${money(refund.amount.amount)} al cliente?`,
+                      button: `Sí, devolver ${money(refund.amount.amount)}`,
+                      effects: [
+                        "El dinero sale de la cuenta de Mercado Pago de NEOGEN.",
+                        "Es el total del pedido.",
+                        "No se puede deshacer.",
+                      ],
+                    }}
+                    className={styles.button}
+                    variant="danger"
+                  />
                 </div>
               </form>
             ) : null}
@@ -1245,7 +1427,7 @@ export default async function OrderPage({
               ¿Necesitas hacer otra cosa?
             </h2>
             <div className={styles.folds}>
-              {moves.map((m) => (
+              {otherMoves.map((m) => (
                 <Fold key={m.to} title={m.title}>
                   <ActionRow
                     action={advanceAction}
@@ -1340,7 +1522,13 @@ export default async function OrderPage({
                 <Fold
                   id="cancelar"
                   title="Cancelar el pedido"
-                  hint={paid ? "Se detiene y se registra el reembolso." : "Se cierra sin cobrar."}
+                  hint={
+                    paid
+                      ? "Se detiene y se registra el reembolso."
+                      : order.state === "disputed"
+                        ? "Se detiene. El dinero lo resuelve la disputa."
+                        : "Se cierra sin cobrar."
+                  }
                 >
                   <form action={cancelAction} className={styles.form}>
                     <Hidden order={order} />
@@ -1384,14 +1572,27 @@ export default async function OrderPage({
                         ))}
                       </select>
                     </label>
-                    <label className={styles.check}>
-                      <input type="checkbox" name="confirm" value="yes" required />
-                      Sí, quiero cancelar este pedido
-                    </label>
                     <div>
-                      <Submit className={styles.button} variant="danger">
-                        Cancelar el pedido
-                      </Submit>
+                      <Ask
+                        label="Cancelar el pedido"
+                        question={{
+                          title: `¿Cancelar el pedido de ${order.contact.name}?`,
+                          button: "Sí, cancelar el pedido",
+                          effects: [
+                            paid
+                              ? `Se registra un reembolso de ${money(order.totals.total.amount)}. El dinero se devuelve en el paso 2, desde Pago.`
+                              : order.state === "disputed"
+                                ? "El dinero no cambia: lo resuelve la disputa."
+                                : "No hay dinero que devolver: el cliente no pagó.",
+                            paid || order.state === "disputed"
+                              ? "El cliente recibe un correo con la cancelación."
+                              : "El cliente no recibe ningún aviso.",
+                            "No se puede deshacer.",
+                          ],
+                        }}
+                        className={styles.button}
+                        variant="danger"
+                      />
                     </div>
                   </form>
                 </Fold>
@@ -1412,15 +1613,12 @@ export default async function OrderPage({
                   <Hidden order={order} />
                   <div className={styles.formRow}>
                     <label className={styles.label}>
-                      <span className={styles.labelText}>
-                        Sistema (en minúsculas, sin espacios)
-                      </span>
+                      <span className={styles.labelText}>¿De qué sistema es?</span>
                       <input
                         name="system"
                         className={styles.input}
-                        pattern="[a-z][a-z0-9_\-]*"
                         maxLength={40}
-                        placeholder="p. ej. facturacion"
+                        placeholder="p. ej. Facturación"
                         required
                       />
                     </label>
@@ -1448,6 +1646,10 @@ export default async function OrderPage({
                 title="Historial"
                 hint={`Todo lo que pasó y quién lo hizo (${order.events.length}).`}
               >
+                <label className={`${styles.check} ${styles.noPrint}`}>
+                  <input type="checkbox" className={styles.techToggle} />
+                  Mostrar los datos técnicos
+                </label>
                 {days.map((d) => (
                   <div key={d.day} className={styles.historyDay}>
                     <h3 className={styles.historyDate}>{d.day}</h3>
@@ -1565,7 +1767,7 @@ export default async function OrderPage({
                     {holds.map((h) => (
                       <li key={h.variantId} className={styles.spreadRow}>
                         <span>
-                          {h.quantity} × <span className={styles.mono}>{h.variantId}</span>
+                          {h.quantity} × {skuLabel(h.variantId)}
                         </span>
                         <span className={styles.muted}>
                           {dateTime.format(new Date(h.updatedAt))}
@@ -1624,12 +1826,7 @@ export default async function OrderPage({
                             <tr key={a.seq}>
                               <td className={styles.mono}>{a.seq}</td>
                               <td>{dateTime.format(new Date(a.at))}</td>
-                              <td>
-                                {OPS.attemptOutcomes[a.outcome] ?? a.outcome}{" "}
-                                <span className={`${styles.mono} ${styles.muted}`}>
-                                  ({a.outcome})
-                                </span>
-                              </td>
+                              <td>{OPS.attemptOutcomes[a.outcome] ?? a.outcome}</td>
                               <td className={styles.mono}>{a.providerRef ?? "—"}</td>
                               <td className={styles.mono}>{a.errorCode ?? "—"}</td>
                             </tr>
