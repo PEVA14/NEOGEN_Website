@@ -1,0 +1,82 @@
+/* D, one compound: the dark picture it is seen in, then a white page as deep as the reader asks for. */
+.obra { position: sticky; inset-block-start: 0; block-size: 100svh; min-block-size: 38rem; overflow: hidden; background: #050608; color: var(--luz); }
+.obra :focus-visible { outline-color: #fff; }
+.dicho p button[aria-expanded] { text-decoration-color: rgb(255 255 255 / 0.45); }
+.dicho p button[aria-expanded]:hover, .dicho p [aria-expanded="true"], .dicho p [aria-live] > span { color: #9db2ff; }
+.lente { --l: 118vmax; position: absolute; inset-block-start: 50%; inset-inline-start: 64%; inline-size: var(--l); block-size: var(--l); margin: calc(var(--l) / -2) 0 0 calc(var(--l) / -2); mask-image: radial-gradient(circle closest-side, #000 50%, transparent 97%); animation: llega 1.5s cubic-bezier(0.16, 0.8, 0.24, 1) both; }
+.lente[data-trio] { --l: 100vmax; inset-inline-start: 66%; }
+.lente img { inline-size: 100%; block-size: 100%; display: block; transition: transform 1s cubic-bezier(0.3, 0.7, 0.15, 1); }
+@keyframes llega { from { transform: scale(0.72); opacity: 0; } }
+.velo { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(5 6 8 / 0.94), rgb(5 6 8 / 0.74) 27%, transparent 50%), linear-gradient(180deg, rgb(5 6 8 / 0.75), transparent 14%); }
+.nombre { position: absolute; inset: 4rem auto 0 clamp(1.25rem, 3vw, 2.5rem); inline-size: min(33rem, 40vw); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1rem; }
+.nombre h1 { margin: 0; font-size: clamp(2.5rem, 1.4rem + 3.7vw, 5.25rem); line-height: 0.98; letter-spacing: -0.048em; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
+.sala { justify-self: start; min-block-size: 2.75rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1rem; color: #d6dae1; }
+.sala:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.25em; }
+.dicho { display: grid; align-content: start; gap: 0.75rem; }
+.nombre:has(.luces) .dicho { min-block-size: 15rem; }
+.dicho h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; font-weight: 600; }
+.dicho p { margin: 0; font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem); line-height: 1.48; text-wrap: pretty; max-inline-size: 31rem; }
+.dicho .pie { font-size: 1rem; color: var(--gris); }
+.luces { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.luces button { min-block-size: 3rem; padding-inline: 1.25rem; border-radius: 99px; background: rgb(255 255 255 / 0.14); cursor: pointer; font-size: 1rem; transition: background-color 0.2s, color 0.2s; }
+.luces button:hover { background: rgb(255 255 255 / 0.28); }
+.luces button[aria-pressed="true"] { background: #fff; color: var(--tinta); }
+.pieImagen { position: absolute; inset: auto clamp(1.25rem, 3vw, 2.5rem) 1.5rem auto; margin: 0; font-size: 0.9375rem; color: #d6dae1; background: rgb(5 6 8 / 0.6); padding: 0.35rem 0.75rem; }
+
+.lectura { position: relative; z-index: 2; background: #fff; color: var(--tinta); }
+.lectura h2 { font-weight: 500 !important; letter-spacing: -0.035em !important; }
+.dial { inset-block-start: 4rem; border-block-start-color: transparent; }
+.cuerpo { padding-block-start: clamp(2.5rem, 5vw, 4.5rem); }
+.frase { display: grid; gap: 1.1rem; }
+.frase p { margin: 0; font-size: clamp(1.45rem, 1.1rem + 1.45vw, 2.5rem); line-height: 1.28; letter-spacing: -0.025em; text-wrap: pretty; max-inline-size: 34ch; }
+.frase p + p { color: var(--tenue); }
+.frase .aviso { font-size: 1.125rem; line-height: 1.5; letter-spacing: 0; max-inline-size: 42rem; }
+
+.quien { margin-block-start: clamp(3rem, 6vw, 5rem); }
+.quien h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.6rem); line-height: 1.1; }
+.quien ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 3rem); }
+.quien li { border-block-start: 4px solid var(--cobalto); padding-block-start: 1.1rem; }
+.quien li[data-vacia] { border-color: var(--raya); }
+.quien h3 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+.cuantos { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
+.cuantos b { font-size: 2.5rem; line-height: 1; font-weight: 500; letter-spacing: -0.04em; color: var(--cobalto); margin-inline-end: 0.2em; }
+.menor { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--tenue); }
+.mas { margin: clamp(2.5rem, 5vw, 4rem) 0 0; }
+.boton { min-block-size: 3rem; padding-inline: 1.35rem; border-radius: 99px; background: var(--tinta); color: #fff; font-size: 1rem; cursor: pointer; transition: background-color 0.2s; justify-self: start; }
+.boton:hover { background: var(--cobalto); }
+.nada { margin: clamp(3rem, 6vw, 5rem) 0 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--raya); }
+
+.apuesta { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); margin-block: 2.5rem; padding: clamp(1.5rem, 3vw, 2.75rem); background: #f3f4f6; }
+.pregunta { display: grid; align-content: start; gap: 1.25rem; }
+.pregunta > p { margin: 0; font-size: 1.375rem; line-height: 1.38; letter-spacing: -0.01em; }
+.pregunta > .menor { font-size: 1rem; letter-spacing: 0; line-height: 1.5; }
+.pregunta input { inline-size: 100%; block-size: 2.75rem; margin: 0; accent-color: var(--cobalto); cursor: grab; }
+.riel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-block-size: 33rem; border-block-start: 6px solid var(--tinta); align-content: start; }
+.riel figure { margin: 0; display: grid; justify-items: center; align-content: start; transform-origin: 50% 0; }
+.riel figure:not([data-mia]) { animation: cuelga 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+.riel figure:nth-child(3) { animation-delay: 0.25s !important; }
+.riel figure:nth-child(4) { animation-delay: 0.5s !important; }
+@keyframes cuelga { from { opacity: 0; transform: translateY(-1.5rem); } }
+.riel[data-hecha] [data-mia] svg { opacity: 0.45; }
+.riel svg { inline-size: 1.5rem; display: block; overflow: visible; }
+.riel figcaption { text-align: center; font-size: 0.9375rem; line-height: 1.35; color: var(--tenue); padding-block-start: 0.75rem; max-inline-size: 9.5rem; }
+.riel b { display: block; font-size: clamp(1.15rem, 0.9rem + 1.1vw, 1.75rem); letter-spacing: -0.03em; font-weight: 500; color: var(--tinta); white-space: nowrap; }
+
+@media (max-width: 60rem) {
+  .apuesta { grid-template-columns: minmax(0, 1fr); }
+  .riel figcaption { font-size: 0.875rem; padding-inline: 0.25rem; }
+}
+@media (max-width: 47rem) { .quien ul { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }
+@media (max-width: 60rem) and (max-aspect-ratio: 105/100) {
+  .lente, .lente[data-trio] { inset-inline-start: 50%; inset-block-start: 31%; }
+  .lente[data-trio] { --l: 165vw; }
+  .velo { background: linear-gradient(0deg, rgb(5 6 8 / 0.97) 34%, rgb(5 6 8 / 0.78) 50%, transparent 66%), linear-gradient(180deg, rgb(5 6 8 / 0.75), transparent 14%); }
+  .nombre { inset-inline: clamp(1.25rem, 3vw, 2.5rem); inline-size: auto; align-content: end; padding-block-end: 1.75rem; gap: 0.7rem; }
+  .nombre:has(.luces) .dicho { min-block-size: 13.5rem; }
+  .sala { min-block-size: 2.75rem; }
+  .dicho p { line-height: 1.42; }
+  .luces { flex-wrap: nowrap; gap: 0.35rem; }
+  .luces button { padding-inline: 0.9rem; white-space: nowrap; }
+  .pieImagen { inset: 4.25rem auto auto clamp(1.25rem, 3vw, 2.5rem); padding-inline: 0; background: none; font-size: 0.875rem; }
+}
+@media (prefers-reduced-motion: reduce) { .lente, .riel figure:not([data-mia]) { animation: none; } .lente img { transition: none; } }

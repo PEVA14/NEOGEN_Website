@@ -12,6 +12,7 @@ import {
   addNote,
   advanceFulfilment,
   assignLot,
+  attentionReasons,
   cancelOrder,
   holdFulfilment,
   recordShipment,
@@ -28,7 +29,7 @@ import { retryNotifications } from "@/server/notifications";
 import { bookShipment, cancelLabel } from "@/server/shipping/booking";
 import { refreshOrderShipment } from "@/server/shipping/tracking";
 import { reconcileOrder, submitRefund } from "@/server/payments";
-import { afterOrderChange, operate } from "@/server/orders";
+import { afterOrderChange, correctOrder, operate } from "@/server/orders";
 import { inventoryStore, orderRepository } from "@/server/persistence";
 
 import { login, logout, OPS_PATH, requireOperator } from "./auth";
@@ -190,7 +191,13 @@ export async function submitRefundAction(form: FormData): Promise<void> {
   if (!refundId.startsWith(`${orderId}:refund:`)) failed(orderId, "refund_not_found", "#pago");
   const result = await submitRefund(orderId, refundId, actor);
   if (!result.ok) failed(orderId, result.reason, "#pago");
-  done(orderId, result.state === "refunded" ? "refund_confirmed" : "refund_submitted", "#pago");
+  if (result.state !== "refunded") done(orderId, "refund_submitted", "#pago");
+  /* The refund stopped the order; its label is the next thing to settle. */
+  const order = await orderRepository().get(orderId);
+  if (order && attentionReasons(order).includes("carrier_cancel_pending")) {
+    done(orderId, "refund_confirmed_label", "#envio");
+  }
+  done(orderId, "refund_confirmed", "#pago");
 }
 
 /* ---------------------------------------------------------------- lots */
@@ -301,6 +308,34 @@ export async function cancelLabelAction(form: FormData): Promise<void> {
     if (order) await afterOrderChange(order);
   }
   done(orderId, `label_cancel_${outcome}`, "#envio");
+}
+
+/* ------------------------------------------------ correcting the delivery */
+
+/** Fix the address or contact of a paid order that has not left (`correctOrder`). */
+export async function correctDeliveryAction(form: FormData): Promise<void> {
+  const { actor, orderId } = await begin(form);
+  const input = {
+    contact: {
+      name: field(form, "name"),
+      email: field(form, "email"),
+      phone: field(form, "phone"),
+    },
+    shipping: {
+      recipient: field(form, "recipient"),
+      street: field(form, "street"),
+      numeroExterior: field(form, "numeroExterior"),
+      numeroInterior: field(form, "numeroInterior"),
+      colonia: field(form, "colonia"),
+      postalCode: field(form, "postalCode"),
+      city: field(form, "city"),
+      state: field(form, "state"),
+      notes: field(form, "notes"),
+    },
+  };
+  const result = await correctOrder(orderId, input, form.get("replaceLabel") === "yes", actor);
+  if (!result.ok) failed(orderId, result.reason, "#envio");
+  done(orderId, result.labelCancelled ? "corrected_label" : "corrected", "#envio");
 }
 
 /* ------------------------------------------------------ notes and refs */

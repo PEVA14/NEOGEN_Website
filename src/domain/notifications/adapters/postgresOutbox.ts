@@ -82,6 +82,15 @@ export function createPostgresOutbox(sql: SqlClient): NotificationOutbox {
       );
     },
 
+    async replaceUnsent(message) {
+      await sql.query(
+        `update neogen_notification_outbox
+            set message = $2::jsonb, status = 'pending', last_error = null
+          where id = $1 and status <> 'sent'`,
+        [message.id, JSON.stringify(message)],
+      );
+    },
+
     async pending() {
       const r = await sql.query<Row>(
         `select ${COLUMNS} from neogen_notification_outbox

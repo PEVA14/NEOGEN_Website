@@ -1,0 +1,93 @@
+/* DIRECTION B, "La pregunta": no pictures. Type, white space, and a text that opens where you touch it. */
+.raiz { --tinta: #17191c; --tenue: #5b5f66; --raya: #d9dbe0; background: #fff; color: var(--tinta); font-family: var(--font-stix), "STIX Two Text", Georgia, serif; min-block-size: 100svh; display: flex; flex-direction: column; font-size: 1.25rem; line-height: 1.5; font-optical-sizing: auto; }
+.raiz :focus-visible { outline: 2px solid var(--cobalto); outline-offset: 3px; }
+.ui { font-family: var(--font-sans); }
+.margen { padding-inline: clamp(1.25rem, 5vw, 5rem); }
+
+.cabeza { display: flex; align-items: center; gap: 0.5rem 1.5rem; padding-block: 1.1rem; font-family: var(--font-sans); font-size: 1rem; }
+.marca { font-weight: 600; letter-spacing: -0.02em; font-size: 1.125rem; min-block-size: 2.75rem; display: inline-flex; align-items: center; gap: 0.3em; }
+.marca span { font-weight: 400; }
+.cabeza nav { margin-inline-start: auto; display: flex; gap: 0.25rem 1.5rem; }
+.cabeza nav a { min-block-size: 2.75rem; display: inline-flex; align-items: center; text-underline-offset: 0.25em; }
+.cabeza nav a:hover { text-decoration: underline; }
+.corto { display: none; }
+.cabeza .regreso { white-space: nowrap; color: var(--cobalto); font-weight: 500; }
+
+/* ---- the sentence you finish ---- */
+.portada { padding-block: clamp(2.5rem, 9svh, 7rem) clamp(3rem, 8svh, 6rem); min-block-size: calc(100svh - 5rem); display: grid; align-content: start; }
+.oracion { margin: 0; font-size: clamp(2.5rem, 0.9rem + 6.6vw, 8.25rem); line-height: 1.02; letter-spacing: -0.036em; font-weight: 400; max-inline-size: 22ch; text-wrap: balance; }
+.oracion > span { display: block; }
+.hueco { font: inherit; letter-spacing: inherit; color: var(--cobalto); text-align: start; cursor: pointer; display: inline; text-decoration: underline; text-decoration-thickness: 0.045em; text-underline-offset: 0.13em; text-decoration-color: rgb(29 63 191 / 0.35); transition: text-decoration-color 0.2s; }
+.hueco:hover, .hueco[aria-expanded="true"] { text-decoration-color: var(--cobalto); }
+.opciones { list-style: none; margin: 1.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.1rem 2rem; max-inline-size: 64rem; }
+.opciones button { font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem); letter-spacing: -0.015em; line-height: 1.3; cursor: pointer; min-block-size: 2.9rem; color: var(--tenue); transition: color 0.15s; text-align: start; }
+.opciones button:hover { color: var(--cobalto); }
+.opciones button[aria-pressed="true"] { color: var(--tinta); }
+.respuesta { margin-block-start: clamp(2rem, 6svh, 4rem); display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 44rem); gap: 2rem clamp(2rem, 6vw, 6rem); }
+.respuesta > :first-child { grid-column: 2; grid-row: 1; }
+.respuesta > .consejo { grid-column: 1; grid-row: 1; }
+.respuesta p { margin: 0 0 1rem; font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.7rem); line-height: 1.45; text-wrap: pretty; }
+.seguir { display: inline-block; padding-block: 0.65rem; cursor: pointer; text-align: start; font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 500; color: var(--cobalto); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: rgb(29 63 191 / 0.35); }
+.seguir:hover { text-decoration-color: currentColor; }
+.consejo { font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; color: var(--tenue); align-self: start; }
+.consejo p { font-size: inherit; line-height: inherit; }
+
+/* ---- text that opens ---- */
+.palabra { font: inherit; letter-spacing: inherit; cursor: pointer; display: inline; color: inherit; text-decoration: underline; text-decoration-color: rgb(29 63 191 / 0.45); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color 0.15s; }
+.palabra:hover, .palabra[aria-expanded="true"] { color: var(--cobalto); }
+.abierto { color: var(--cobalto); font-style: italic; }
+.abierto span { opacity: 0; animation: entra 0.35s ease forwards; }
+@keyframes entra { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- every question ---- */
+.todas { border-block-start: 1px solid var(--tinta); padding-block: clamp(2.5rem, 6vw, 5rem); display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: start; }
+.buscar { position: sticky; inset-block-start: 1.5rem; display: grid; gap: 1rem; font-family: var(--font-sans); font-size: 1rem; }
+.buscar h2 { font-family: var(--font-stix); font-weight: 400; font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.6rem); letter-spacing: -0.025em; line-height: 1.05; margin: 0; }
+.campo { inline-size: 100%; min-block-size: 3rem; border: 0; border-block-end: 2px solid var(--tinta); background: transparent; font: 400 1.0625rem var(--font-sans); padding: 0; border-radius: 0; color: inherit; }
+.campo::placeholder { color: #6c7077; }
+.campo:focus { outline: none; border-color: var(--cobalto); box-shadow: 0 2px 0 var(--cobalto); }
+.filtros { display: grid; justify-items: start; }
+.filtros button { min-block-size: 2.5rem; cursor: pointer; color: var(--tenue); transition: color 0.15s; }
+.filtros button:hover { color: var(--cobalto); }
+.filtros button[aria-pressed="true"] { color: var(--tinta); font-weight: 600; }
+.cuenta { color: var(--tenue); margin: 0; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista > li { border-block-end: 1px solid var(--raya); }
+.lista > li:first-child { border-block-start: 1px solid var(--raya); }
+.pregunta { inline-size: 100%; text-align: start; cursor: pointer; padding-block: 0.9rem; font-size: clamp(1.3rem, 1.15rem + 0.55vw, 1.65rem); line-height: 1.25; letter-spacing: -0.015em; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; transition: color 0.15s; }
+.pregunta:hover { color: var(--cobalto); }
+.pregunta i { font-style: normal; font-family: var(--font-sans); font-weight: 300; transition: transform 0.25s; }
+.pregunta[aria-expanded="true"] i { transform: rotate(45deg); }
+.contesta { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.contesta[data-abierta] { grid-template-rows: 1fr; }
+.contesta > div { overflow: hidden; }
+.contesta p { margin: 0 0 0.75rem; max-inline-size: 38rem; }
+.contesta > div > :last-child { margin-block-end: 1.4rem; }
+.mas { min-block-size: 3rem; margin-block-start: 1rem; cursor: pointer; font-family: var(--font-sans); font-weight: 500; font-size: 1.0625rem; color: var(--cobalto); text-decoration: underline; text-underline-offset: 0.25em; }
+
+/* ---- the thread: what you have read, in order ---- */
+.hilo { position: sticky; inset-block-end: 0; margin-block-start: auto; background: #fff; border-block-start: 1px solid var(--tinta); font-family: var(--font-sans); font-size: 0.9688rem; z-index: 8; }
+.hilo { display: flex; padding-inline: clamp(1.25rem, 5vw, 5rem); }
+.hilo ol { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scrollbar-width: none; min-inline-size: 0; }
+.hilo li { flex: none; display: flex; align-items: center; }
+.hilo li + li::before { content: "→"; color: var(--tenue); margin-inline: 0.75rem; }
+.hilo a { min-block-size: 2.9rem; display: inline-flex; align-items: center; color: var(--tenue); }
+.hilo a:hover { color: var(--cobalto); text-decoration: underline; text-underline-offset: 0.25em; }
+.hilo a[aria-current] { color: var(--tinta); font-weight: 500; }
+.hilo b { font-weight: 500; margin-inline-end: 1rem; flex: none; display: flex; align-items: center; }
+
+.pie { font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.55; color: var(--tenue); padding-block: 2rem; border-block-start: 1px solid var(--raya); }
+.pie p { margin: 0; max-inline-size: 48rem; }
+@media (max-width: 60rem) {
+  .respuesta, .todas { grid-template-columns: minmax(0, 1fr); }
+  .respuesta > :first-child, .respuesta > .consejo { grid-column: 1; grid-row: auto; }
+  .buscar { position: static; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .filtros button { min-block-size: 2.75rem; }
+  .cabeza { gap: 0.5rem; flex-wrap: nowrap; }
+  .cabeza:has(.regreso) .marca span { display: none; }
+  .cabeza nav { gap: 0 1rem; }
+  .largo { display: none; }
+  .corto { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) { .abierto span { animation: none; opacity: 1; } .contesta, .pregunta i { transition: none; } }

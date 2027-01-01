@@ -1,0 +1,21 @@
+/* C, the article: one molecule, in real time, that the scroll builds. */
+.articulo { position: relative; }
+.escena { position: sticky; inset-block-start: 0; block-size: 100svh; overflow: hidden; cursor: grab; touch-action: pan-y; }
+.escena:active { cursor: grabbing; }
+.escena canvas { display: block; inline-size: 100%; block-size: 100%; }
+.escena::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(5 6 8 / 0.9) 12%, rgb(5 6 8 / 0.6) 32%, transparent 52%); }
+.gira { position: absolute; z-index: 3; inset-block-end: 2rem; inset-inline-end: clamp(1.25rem, 3vw, 2.5rem); margin: 0; font-size: 1rem; color: #b7bdc7; pointer-events: none; }
+.pasos { position: relative; z-index: 2; margin-block-start: -100svh; pointer-events: none; }
+.paso { min-block-size: 135svh; padding: 0 clamp(1.25rem, 3vw, 2.5rem); }
+.paso:last-child { min-block-size: 100svh; }
+.paso > div { position: sticky; inset-block-start: 0; min-block-size: 100svh; display: grid; align-content: center; gap: 1rem; max-inline-size: 33rem; }
+.paso > div > * { pointer-events: auto; }
+.paso h1, .paso h2 { margin: 0; font-size: clamp(2.5rem, 1.3rem + 4.2vw, 5.5rem); line-height: 0.96; letter-spacing: -0.052em; font-weight: 400; text-wrap: balance; }
+.paso p { margin: 0; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); line-height: 1.5; text-wrap: pretty; max-inline-size: 30rem; }
+.paso .letras { color: var(--azul); }
+.despues { padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 3vw, 2.5rem); background: #050608; position: relative; z-index: 3; }
+@media (max-width: 60rem) {
+  .escena::after { background: linear-gradient(0deg, rgb(5 6 8 / 0.96) 22%, rgb(5 6 8 / 0.5) 44%, transparent 58%); }
+  .paso > div { align-content: end; padding-block-end: 2rem; }
+  .gira { display: none; }
+}

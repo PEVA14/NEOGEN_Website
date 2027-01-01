@@ -168,6 +168,12 @@ export interface NotificationOutbox {
   get(id: string): Promise<OutboxEntry | null>;
   markSent(id: string, providerMessageId: string, at: string): Promise<void>;
   markFailed(id: string, error: string, at: string): Promise<void>;
+  /**
+   * Rewrite a message that has NOT gone out, and make it due again: its order
+   * was corrected, and what waits still names the old email or address. A sent
+   * message is never touched.
+   */
+  replaceUnsent(message: NotificationMessage): Promise<void>;
   pending(): Promise<readonly OutboxEntry[]>;
   /** Every entry for one order, oldest first — the console's message history. */
   forOrder(orderId: string): Promise<readonly OutboxEntry[]>;

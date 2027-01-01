@@ -397,6 +397,11 @@ export async function settleFromProvider(providerRef: string): Promise<Notificat
   return { status: 200, outcome: applied.outcome, state: applied.order.state };
 }
 
+/** May a refund be sent from here? Live money needs its own switch; the console asks the same question. */
+export function refundsSwitchedOn(provider: Pick<PaymentProvider, "mode">): boolean {
+  return provider.mode() !== "live" || process.env.OPS_LIVE_REFUNDS === "enabled";
+}
+
 /**
  * SUBMIT A REFUND to the provider — an operator's decision, never automatic.
  *
@@ -442,7 +447,7 @@ export async function submitRefund(
 
   const provider = providerById(order.provider);
   if (!provider || !order.providerRef) return { ok: false, reason: "no_provider" };
-  if (provider.mode() === "live" && process.env.OPS_LIVE_REFUNDS !== "enabled") {
+  if (!refundsSwitchedOn(provider)) {
     return { ok: false, reason: "live_refunds_disabled" };
   }
 

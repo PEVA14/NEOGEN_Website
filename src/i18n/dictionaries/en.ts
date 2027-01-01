@@ -1149,59 +1149,188 @@ const en: Dictionary = {
       years: "Jump to year",
     },
     hub: {
-      index: "01",
-      label: "Research",
-      qualifier: "Scientific archive",
-      title: "NEOGEN Research",
-      lede: "What the published literature describes about each compound in the catalogue, statement by statement and always with its source.",
+      zoom: {
+        label: "From a vial to three amino acids",
+        scale: "Distance",
+        limit: "As far as a light microscope goes",
+        approach: "Get closer",
+        search: "Find a compound",
+        skip: "Go straight to the compounds",
+        close: "Close",
+        levels: {
+          vial: {
+            short: "The vial",
+            name: "Get closer to what is known, and to what is not.",
+            size: "",
+            text: "The compound is in the vial. In the dish, the tissue where it is studied. Scroll down and the picture moves closer, step by step, to the pieces a peptide is made of.",
+          },
+          tejido: {
+            short: "A tissue",
+            name: "A tissue",
+            size: "About a tenth of a millimetre",
+            text: "Collagen fibres and, among them, cells. The one in the middle is the one you will see next.",
+          },
+          celula: {
+            short: "A cell",
+            name: "A cell",
+            size: "About 20 microns",
+            text: "Fifty like this one fit in a millimetre. In vitro studies work at this scale: cells in a dish, outside an organism.",
+          },
+          membrana: {
+            short: "The membrane",
+            name: "The membrane",
+            size: "About 4 nanometres thick",
+            text: "The edge of the cell, where signals arrive. A light microscope can no longer make it out. From here on the grey is our choice, and blue marks the peptide.",
+          },
+          receptor: {
+            short: "A receptor",
+            name: "A receptor",
+            size: "A few nanometres",
+            text: "It crosses the membrane seven times and leaves a hollow. When a molecule that activates it goes in, the cell responds. Not all receptors have this shape.",
+          },
+          aminoacidos: {
+            short: "Three amino acids",
+            name: "Three amino acids",
+            size: "0.4 to 1 nanometre each",
+            text: "Glycine, histidine and lysine: GHK, atom by atom. Here blue marks the nitrogens. A peptide is a chain like this one, from a few pieces to a few dozen.",
+          },
+        },
+        chains: {
+          "ghk-cu": "These three pieces, bound to copper",
+          "ahk-cu": "With the first piece changed",
+          kpv: "Lysine, proline and valine",
+        },
+      },
+      sentence: {
+        start: "I want to understand",
+        hint: "Change the blue words in the sentence. The underlined ones in the text are explained right there, without leaving the page.",
+        topicLabel: "What you want to understand",
+        depthLabel: "Where to start from",
+        depths: { plain: "from scratch", studies: "with the studies in front of me" },
+        group: {
+          count: "There are {n} compounds here.",
+          some: "For {n}, the texts we cite give some result in people.",
+          none: "For none of them do the texts we cite give a result in people.",
+          lines: "Among what is studied: {lines}.",
+          link: "See what is studied, with its compounds",
+        },
+        topics: {
+          peptide: {
+            phrase: "what a peptide is",
+            plain:
+              "A peptide is a short chain of amino acids joined together. Amino acids are the pieces the body builds proteins from, and the difference between a peptide and a protein is mostly one of size.",
+            studies:
+              "The order of the amino acids is the peptide's identity: changing a single piece of the sequence makes a different molecule. That is why they are studied. Their sequence determines what they interact with, and their size lets them be produced and purified reproducibly.",
+            link: "Read the full guide",
+          },
+          known: {
+            phrase: "how we know what we know",
+            plain:
+              "It often starts in vitro, in cells outside an organism. Then it may move on to an animal model. And only sometimes does it reach a clinical trial, with people. Each step answers a different question, and none answers the next one's.",
+            studies:
+              "A result in an animal model does not show the same effect in people. A phase 2 result is still exploratory. And a number without its placebo beside it does not say how much would have changed anyway.",
+            link: "See it in one case: BPC157",
+          },
+          metabolic: {
+            phrase: "what is studied about metabolism",
+            plain:
+              "Metabolism is how the body obtains, stores and spends energy. Here are the compounds that act on receptors of gut hormones such as GLP-1, and those studied in relation to fat, glucose or the mitochondrion.",
+          },
+          "tissue-repair": {
+            phrase: "how tissue repair is studied",
+            plain:
+              "When a tissue is injured, cells migrate, form new vessels (angiogenesis) and rebuild the material that holds them. Here are the compounds studied in one of those steps, mostly in animal models, and others studied in relation to muscle mass or the hair follicle.",
+          },
+          "neuro-endocrine": {
+            phrase: "how cells signal to each other",
+            plain:
+              "Cells talk to each other with molecules: one releases it and another has the receptor that recognises it. Here are the compounds studied in that conversation, from growth hormone to the rhythm of day and night.",
+          },
+          immune: {
+            phrase: "what is studied about immunity",
+            plain:
+              "The immune system recognises what is foreign and regulates inflammation. Here are the peptides studied for how they modulate that response or for their activity against microorganisms.",
+          },
+          cellular: {
+            phrase: "what happens inside a cell",
+            plain:
+              "Here are the compounds studied for what happens inside the cell: the energy the mitochondrion produces, cellular senescence, the ends of chromosomes or gene expression.",
+          },
+          certificate: {
+            phrase: "how to read a certificate of analysis",
+            plain:
+              "A certificate of analysis is a laboratory's report on one specific sample: what was analysed, by which method and with what result.",
+            studies:
+              "It covers the lot analysed, not the compound in general. Purity is usually measured by high-performance liquid chromatography, and identity by mass spectrometry: the mass measured is compared with the one expected for the declared sequence.",
+            link: "Read the full guide",
+          },
+          storage: {
+            phrase: "how a material is kept",
+            plain:
+              "Many materials arrive lyophilised: a dry solid that tolerates transport and storage better than a solution.",
+            studies:
+              "A lyophilised material is hygroscopic, and some materials are light-sensitive. Degradation happens with water, oxygen or light. That is why specific conditions are published per product, not as a general rule.",
+            link: "Read the full guide",
+          },
+        },
+      },
       search: {
-        label: "Find a compound",
-        placeholder: "Name, alias or presentation",
-        submit: "Search",
+        open: "Search {n} questions",
+        title: "Every question",
+        label: "Search the questions",
+        placeholder: "Try: receptor, GHK, placebo",
+        kinds: "Kind of question",
+        all: "All",
+        kind: {
+          guide: "To begin with",
+          compound: "Compounds",
+          line: "What is studied",
+          word: "Words",
+        },
+        ask: {
+          compound: "What is known about {name}?",
+          line: "{name}: what is studied?",
+          word: "What does “{name}” mean?",
+        },
+        members: "Compounds: {names}.",
+        more: {
+          guide: "Read the guide",
+          compound: "Open its page",
+          line: "See what each study says",
+          word: "See it in the glossary",
+        },
+        count: "{n} questions",
+        one: "1 question",
+        none: "Nothing with “{q}”. Try a compound's name or a shorter word.",
+        elsewhere: "Search “{q}” in all compounds",
+        showMore: "Show more questions",
+        loading: "Opening the questions",
+        failed: "The questions could not be opened.",
+        close: "Close the search",
       },
-      plate: {
-        label: "The archive, compound by compound",
-        record: "With a scientific record",
-        noRecord: "No record",
-        none: "No area",
-        summary:
-          "{n} compounds in {areas} catalogue areas, each under its first area; {records} have a scientific record.",
+      areas: {
+        title: "Explore by area",
+        lede: "Open an area to see its compounds, from A to Z.",
+        all: "All compounds",
+        compendium: "Open in Compounds",
+        catalog: "See in the catalogue",
       },
-      stats: {
-        label: "What the archive holds",
-        compounds: "Compounds",
-        records: "Scientific records",
-        references: "References",
-        lines: "Research lines",
-        terms: "Terms",
+      first: {
+        title: "First time here? Start from scratch.",
+        body: "What a peptide is, how this archive is organised and how to read what it says about each compound. No background needed.",
+        start: "Start",
+        guides: "Short guides",
       },
       paths: {
-        index: "02",
-        label: "Routes",
-        qualifier: "Three ways in",
         title: "Where to begin",
-        chooser: "Other ways in",
         begin: {
-          question: "Start from zero",
-          label: "If this is your first time",
-          body: "What a peptide is, how this archive is organised and how a record is read.",
           start: {
             title: "Start here",
             body: "The whole path: five steps, from zero to reading a record.",
-            meta: "5 steps · the starting point",
-          },
-          peptides: {
-            title: "What a peptide is",
-            body: "The path's first step, with a diagram.",
-            meta: "Step 1",
           },
           glossary: { title: "Glossary", body: "{n} terms, with the records that use them." },
         },
         explore: {
-          question: "Explore by area",
-          label: "If you have no name",
-          flagships: "Records of the flagship compounds",
-          areasMeta: "{n} areas",
           body: "No name in mind? The compounds of each field of study.",
           compendium: {
             title: "All compounds",
@@ -1211,24 +1340,12 @@ const en: Dictionary = {
             title: "Research lines",
             body: "{n} receptors, pathways and processes studied.",
           },
-          areas: {
-            title: "The areas",
-            body: "Each field of study, with its compounds from A to Z.",
-          },
         },
         evaluate: {
-          question: "Go deeper",
-          label: "If you want to go further",
-          mapMeta: "{n} statements",
           map: {
             title: "Map: compounds by line",
-            body: "Every sourced statement, placed in its research line.",
+            body: "{n} sourced statements, each in its research line.",
           },
-          referencesMeta: "{n} sources",
-          qualityMeta: "4 levels",
-          handlingMeta: "Laboratory reference",
-          notesMeta: "{n} guides",
-          body: "Research lines, sources, documentation and handling: the archive's tools.",
           references: { title: "References", body: "{n} sources, each with a DOI or PMID." },
           quality: {
             title: "How quality is documented",
@@ -1238,40 +1355,14 @@ const en: Dictionary = {
             title: "Laboratory handling",
             body: "Stability, receipt and storage of lyophilised materials.",
           },
-          notes: {
-            title: "Short guides",
-            body: "Short reads on vocabulary, documentation and handling.",
-          },
         },
       },
+      stats: { records: "Scientific records" },
       deeper: {
-        index: "03",
-        label: "Go deeper",
-        qualifier: "The archive's tools",
         title: "Go deeper",
-        lede: "What the literature studies, where each statement comes from and how quality is documented. All one step from any record.",
-      },
-      areas: {
-        index: "02",
-        label: "Areas",
-        qualifier: "By field of study",
-        title: "Explore by area",
-        compounds: "Compounds",
-        references: "References",
-        /* The tiles lead to the catalogue's area views, so the mark says so
-           rather than "Entrar" / "Enter", which named no destination. */
-        enter: "See in the catalogue",
-        all: "All compounds",
-        featured: "Featured records",
-        open: "See its compounds",
-        close: "Close",
-        compendium: "Open in Compounds",
-        roster: "{area} compounds, A to Z",
+        lede: "What the literature studies, where each statement comes from and how quality is documented.",
       },
       lines: {
-        index: "04",
-        label: "Map",
-        qualifier: "Compounds by line",
         title: "Map: compounds by line",
         show: "Show the map",
         lede: "Receptors, pathways and processes studied by the literature the records cite. A compound appears in a line only if a sourced statement in its record supports it.",
@@ -1296,33 +1387,12 @@ const en: Dictionary = {
         },
       },
       quality: {
-        index: "05",
-        label: "Quality",
-        qualifier: "Evidence model",
         title: "How quality is documented",
         lede: "A document attaches to the most specific thing it examines: the presentation, or the lot. Nothing extends from one presentation to another, and no status appears without a document behind it.",
         explorer: "Explore documentation",
       },
-      notes: {
-        index: "06",
-        label: "Guides",
-        qualifier: "Short reading",
-        title: "Short guides",
-        lede: "Vocabulary, documentation and handling, explained without jargon. Short reading to understand what is being bought.",
-        all: "All guides",
-      },
-      references: {
-        index: "07",
-        label: "References",
-        qualifier: "Sources",
-        title: "References",
-        empty:
-          "No references are published. A reference appears here when a verified source supports a statement on a compound's page.",
-        citedBy: "Cited on",
-        /* "See all 74 references" */
-        all: "See all {n} references",
-        showing: "The {n} most recent",
-      },
+      references: { citedBy: "Cited on" },
+      note: "The pictures are 3D illustrations, not micrographs, and the sizes are approximate. Sizes of the cell, the membrane and the amino acids: Cell Biology by the Numbers. Limit of a light microscope: Molecular Expressions, Florida State University.",
     },
   },
 
@@ -1502,30 +1572,14 @@ const en: Dictionary = {
       label: "Scientific record",
       purpose:
         "What the published literature describes about this compound, with its sources. It is not a guide to use.",
-      index: "In this record",
-      jump: "Jump to section",
       sections: {
-        identity: "Identity",
         mechanism: "Mechanism",
         research: "Published research",
-        areas: "By research area",
-        notes: "Technical notes and limits",
-        references: "References",
         documentation: "Documentation",
         product: "In the catalogue",
-        related: "Keep exploring",
-      },
-      ledes: {
-        mechanism: "How the sources describe the compound's action, in their own terms.",
-        research:
-          "Which studies have been published, in which model and with what result, including the adverse events and limits they report.",
-        areas: "What the literature has examined in each area of the catalogue.",
-        notes: "What helps in reading the sources: what they actually studied and how far they go.",
-        references: "Numbered in the order they are cited. Each opens at its original source.",
       },
       identity: {
         caption: "Compound identity",
-        name: "Name",
         alias: "Alternative designation",
         type: "Type",
         composition: "Composition",
@@ -1538,10 +1592,81 @@ const en: Dictionary = {
         cas: "CAS number",
         source: "Source of identity",
       },
+      /* The compound page (design D, approved on 31 December 2026). */
+      reader: {
+        depth: {
+          label: "How much you want to read",
+          ask: "Tell me",
+          steps: ["In a sentence", "In detail", "With the sources"],
+          more: "I want more detail",
+        },
+        pictures: {
+          tissue: "A tissue, close up. Illustration.",
+          cells: "Cells, close up. Illustration.",
+          membrane: "A cell's membrane. Illustration.",
+          receptor: "A receptor in the membrane. Illustration.",
+          three: "Three receptors in the membrane. Illustration.",
+          tripeptide: "GHK, atom by atom, without the copper. Illustration.",
+        },
+        lens: { label: "Move closer to a receptor", all: "All three", source: "Source:" },
+        shelves: {
+          title: "What has been seen, and in whom",
+          many: "sourced statements",
+          one: "sourced statement",
+        },
+        models: {
+          lab: {
+            label: "In the laboratory",
+            meaning:
+              "With cells, tissues, receptors or computer models. It shows what can happen outside an organism, not what happens inside one.",
+          },
+          animal: {
+            label: "In animals",
+            meaning:
+              "It shows what happens in a whole organism. It does not demonstrate the same effect in people.",
+          },
+          human: {
+            label: "In people",
+            meaning:
+              "It answers a particular question in a particular group. The design, the phase and the number of participants say how much can be concluded.",
+          },
+        },
+        questions: {
+          mechanism: "How does it act, according to the sources?",
+          findings: "What have the studies found?",
+          areas: "What has been examined in each area?",
+          people: "How many people took part?",
+          safety: "What adverse effects and limits do they report?",
+          open: "What is still unknown?",
+          sources: "Where does all this come from?",
+          next: "You might ask now",
+          compound: "What is known about {name}?",
+          peptide: "What is a peptide?",
+        },
+        people: { count: "{n} people.", phase: "phase {n}", dot: "Each dot is one." },
+        note: { label: "Source", how: "How we know in whom:" },
+        guess: {
+          ask: "Before you see the result: at {weeks} weeks, how much weight do you think the placebo group lost, on average?",
+          close: "Very close.",
+          answer:
+            "The placebo group lost {n}% on average. Without that figure, any other number looks bigger than it is.",
+          slider: "Your estimate of the weight change with placebo, as a percentage",
+          value: "minus {n} per cent",
+          show: "See what happened",
+          legend:
+            "Each bead is one percentage point of mean change in body weight. A phase 2 result is still exploratory.",
+          percent: "−{n}%",
+          yours: "your estimate, with placebo",
+          said: "what you said",
+          placebo: "with placebo",
+          least: "the {name} group that changed least",
+          most: "the {name} group that changed most",
+        },
+        never: "Nothing on this page is an indication or a recommendation for use in people.",
+      },
       citation: "Reference {n}",
       termOpen: "Open in the glossary",
       documentation: {
-        body: "Analytical documentation attaches to a specific presentation or lot, and is consulted on the product page, where it is shown with its exact scope.",
         link: "See the product's documentation",
         count: "{n} public documents",
         one: "1 public document",
@@ -1551,14 +1676,8 @@ const en: Dictionary = {
         link: "See in the catalogue",
       },
       related: {
-        compounds: "Compounds in the same lines",
         compoundsBody:
           "Studied in at least one of this record's lines. It implies neither similar effects nor a combination.",
-        shared: "{n} lines in common",
-        sharedOne: "1 line in common",
-        terms: "Terms in this record",
-        termsBody: "Words from this record defined in the glossary.",
-        lines: "This record's lines",
         back: "All compounds",
       },
     },

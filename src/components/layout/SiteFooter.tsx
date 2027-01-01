@@ -86,7 +86,7 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
   ];
 
   return (
-    <footer data-surface="dark" className={styles.footer}>
+    <footer id="site-footer" data-surface="dark" className={styles.footer}>
       {/*
        * THE SIGNATURE, AT THE SCALE OF THE PAGE. Behind the footer, the mark
        * a metre tall, cropped by the footer's own edges: as the reader
@@ -102,7 +102,7 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
         ink={{ rest: 0.8, disturb: 2.2 }}
       />
       <Container width="full">
-        <div className={styles.brand}>
+        <div className={styles.brand} data-outside-checkout="">
           {/*
            * THE SIGNATURE. Every page ends on the mark forming: as the reader
            * scrolls the footer in, the hub and the four nodes register, then
@@ -119,9 +119,9 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
           </Body>
         </div>
 
-        <div className={styles.rule} />
+        <div className={styles.rule} data-outside-checkout="" />
 
-        <div className={styles.columns}>
+        <div className={styles.columns} data-outside-checkout="">
           <div className={styles.column}>
             <Mono size="2xs" className={styles.heading}>
               {dict.meta.siteName}
@@ -166,7 +166,7 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
           ))}
         </div>
 
-        <div className={styles.rule} />
+        <div className={styles.rule} data-outside-checkout="" />
 
         <div className={styles.legal}>
           {/*

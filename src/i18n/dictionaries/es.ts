@@ -1252,62 +1252,194 @@ const es = {
      * the lines, the quality model, the notes and the sources.
      */
     hub: {
-      index: "01",
-      label: "Investigación",
-      qualifier: "Archivo científico",
-      title: "NEOGEN Research",
-      lede: "Lo que la literatura publicada describe de cada compuesto del catálogo, afirmación por afirmación y siempre con su fuente.",
+      /* LA ENTRADA (diseño D, 2026-12-31): seis distancias, del vial a tres
+         aminoácidos. Los tamaños y de dónde salen: `research/home/levels.ts`. */
+      zoom: {
+        label: "De un vial a tres aminoácidos",
+        scale: "Distancia",
+        limit: "Hasta aquí, un microscopio de luz",
+        approach: "Acercarse",
+        search: "Buscar un compuesto",
+        skip: "Ir directo a los compuestos",
+        close: "Cerrar",
+        levels: {
+          vial: {
+            short: "El vial",
+            name: "Acércate a lo que se sabe, y a lo que no.",
+            size: "",
+            text: "En el vial está el compuesto. En la placa, el tejido donde se estudia. Baja y la imagen se acerca, paso a paso, hasta las piezas de las que está hecho un péptido.",
+          },
+          tejido: {
+            short: "Un tejido",
+            name: "Un tejido",
+            size: "Cerca de una décima de milímetro",
+            text: "Fibras de colágeno y, entre ellas, células. La que está en el centro es la que vas a ver ahora.",
+          },
+          celula: {
+            short: "Una célula",
+            name: "Una célula",
+            size: "Unas 20 micras",
+            text: "En un milímetro caben cincuenta como esta. A esta escala trabajan los estudios in vitro: células en una placa, fuera de un organismo.",
+          },
+          membrana: {
+            short: "La membrana",
+            name: "La membrana",
+            size: "Unos 4 nanómetros de grosor",
+            text: "El borde de la célula, donde llegan las señales. Un microscopio de luz ya no lo distingue. Desde aquí el gris es una decisión nuestra, y el azul marca el péptido.",
+          },
+          receptor: {
+            short: "Un receptor",
+            name: "Un receptor",
+            size: "Unos pocos nanómetros",
+            text: "Cruza la membrana siete veces y deja un hueco. Cuando entra en él una molécula que lo activa, la célula responde. No todos los receptores tienen esta forma.",
+          },
+          aminoacidos: {
+            short: "Tres aminoácidos",
+            name: "Tres aminoácidos",
+            size: "De 0.4 a 1 nanómetro cada uno",
+            text: "Glicina, histidina y lisina: GHK, átomo por átomo. Aquí el azul marca los nitrógenos. Un péptido es una cadena como esta, de unas pocas piezas a unas pocas decenas.",
+          },
+        },
+        chains: {
+          "ghk-cu": "Estas tres piezas, unidas a cobre",
+          "ahk-cu": "Con la primera pieza cambiada",
+          kpv: "Lisina, prolina y valina",
+        },
+      },
+      /* LA FRASE QUE TERMINA EL LECTOR. Cada respuesta resume una guía, el
+         glosario o la descripción de sus líneas; ninguna añade un dato. */
+      sentence: {
+        start: "Quiero entender",
+        hint: "Cambia las palabras azules de la frase. Las subrayadas del texto se explican ahí mismo, sin salir de la página.",
+        topicLabel: "Qué quieres entender",
+        depthLabel: "Por dónde empezar",
+        depths: { plain: "desde cero", studies: "con los estudios delante" },
+        group: {
+          count: "Aquí hay {n} compuestos.",
+          some: "En {n}, los textos que citamos dan algún resultado en personas.",
+          none: "En ninguno dan los textos que citamos un resultado en personas.",
+          lines: "Entre lo que se investiga: {lines}.",
+          link: "Ver qué se investiga, con sus compuestos",
+        },
+        topics: {
+          peptide: {
+            phrase: "qué es un péptido",
+            plain:
+              "Un péptido es una cadena corta de aminoácidos unidos entre sí. Los aminoácidos son las piezas con las que el cuerpo construye las proteínas, y la diferencia entre un péptido y una proteína es sobre todo de tamaño.",
+            studies:
+              "El orden de los aminoácidos es la identidad del péptido: cambiar una sola pieza de la secuencia produce una molécula diferente. Por eso se estudian. Su secuencia determina con qué interactúan, y su tamaño permite producirlos y purificarlos de forma reproducible.",
+            link: "Leer la guía completa",
+          },
+          known: {
+            phrase: "cómo se sabe lo que se sabe",
+            plain:
+              "Muchas veces se empieza in vitro, en células fuera de un organismo. Después puede pasar a un modelo animal. Y solo a veces llega a un ensayo clínico, con personas. Cada paso responde una pregunta distinta, y ninguno responde la del siguiente.",
+            studies:
+              "Un resultado en un modelo animal no demuestra el mismo efecto en personas. Un resultado de fase 2 todavía es exploratorio. Y un número sin su placebo al lado no dice cuánto habría cambiado de todos modos.",
+            link: "Verlo en un caso: BPC157",
+          },
+          metabolic: {
+            phrase: "qué se estudia del metabolismo",
+            plain:
+              "El metabolismo es cómo el cuerpo obtiene, guarda y gasta energía. Aquí están los compuestos que actúan sobre receptores de hormonas intestinales como el GLP-1, y los que se estudian por su relación con la grasa, la glucosa o la mitocondria.",
+          },
+          "tissue-repair": {
+            phrase: "cómo se estudia la reparación de tejidos",
+            plain:
+              "Cuando un tejido se lesiona, las células migran, forman vasos nuevos (angiogénesis) y reconstruyen el material que las sostiene. Aquí están los compuestos que se estudian en alguno de esos pasos, sobre todo en modelo animal, y otros que se estudian por la masa muscular o el folículo piloso.",
+          },
+          "neuro-endocrine": {
+            phrase: "cómo se envían señales las células",
+            plain:
+              "Las células se hablan con moléculas: una la libera y otra tiene el receptor que la reconoce. Aquí están los compuestos que se estudian en esa conversación, desde la hormona de crecimiento hasta el ritmo de día y noche.",
+          },
+          immune: {
+            phrase: "qué se investiga sobre la inmunidad",
+            plain:
+              "El sistema inmunitario reconoce lo ajeno y regula la inflamación. Aquí están los péptidos que se estudian por cómo modulan esa respuesta o por su actividad frente a microorganismos.",
+          },
+          cellular: {
+            phrase: "qué pasa dentro de una célula",
+            plain:
+              "Aquí están los compuestos que se estudian por lo que ocurre dentro de la célula: la energía que produce la mitocondria, la senescencia celular, los extremos de los cromosomas o la expresión génica.",
+          },
+          certificate: {
+            phrase: "cómo leer un certificado de análisis",
+            plain:
+              "Un certificado de análisis es el informe de un laboratorio sobre una muestra concreta: qué se analizó, con qué método y con qué resultado.",
+            studies:
+              "Cubre el lote analizado, no el compuesto en general. La pureza suele medirse por cromatografía líquida de alta resolución, y la identidad por espectrometría de masas: la masa medida se compara con la esperada para la secuencia declarada.",
+            link: "Leer la guía completa",
+          },
+          storage: {
+            phrase: "cómo se conserva un material",
+            plain:
+              "Muchos materiales llegan en forma de liofilizado: un sólido seco que tolera mejor el transporte y el almacenamiento que una solución.",
+            studies:
+              "Un liofilizado es higroscópico, y algunos materiales son fotosensibles. La degradación ocurre con el agua, el oxígeno o la luz. Por eso las condiciones concretas se publican por producto, no como regla general.",
+            link: "Leer la guía completa",
+          },
+        },
+      },
+      /* EL BUSCADOR: cada guía, compuesto, línea y palabra, escrito como la
+         pregunta que responde. */
       search: {
-        label: "Buscar un compuesto",
-        placeholder: "Nombre, alias o presentación",
-        submit: "Buscar",
+        open: "Busca entre {n} preguntas",
+        title: "Todas las preguntas",
+        label: "Buscar entre las preguntas",
+        placeholder: "Busca: receptor, GHK, placebo",
+        kinds: "Tipo de pregunta",
+        all: "Todas",
+        kind: {
+          guide: "Para empezar",
+          compound: "Compuestos",
+          line: "Qué se investiga",
+          word: "Palabras",
+        },
+        ask: {
+          compound: "¿Qué se sabe de {name}?",
+          line: "{name}: ¿qué se investiga?",
+          word: "¿Qué significa «{name}»?",
+        },
+        members: "Compuestos: {names}.",
+        more: {
+          guide: "Leer la guía",
+          compound: "Abrir su página",
+          line: "Ver qué dice cada estudio",
+          word: "Verla en el glosario",
+        },
+        count: "{n} preguntas",
+        one: "1 pregunta",
+        none: "Nada con «{q}». Prueba con el nombre de un compuesto o con una palabra más corta.",
+        elsewhere: "Buscar «{q}» en todos los compuestos",
+        showMore: "Ver más preguntas",
+        loading: "Abriendo las preguntas",
+        failed: "No se pudieron abrir las preguntas.",
+        close: "Cerrar la búsqueda",
       },
-      /* The archive plate on the hub's first screen (Research colour
-         completion): every compound once, coloured by its first area,
-         filled where a record exists. */
-      plate: {
-        label: "El archivo, compuesto por compuesto",
-        record: "Con registro científico",
-        noRecord: "Sin registro",
-        none: "Sin área",
-        summary:
-          "{n} compuestos en {areas} áreas de catálogo, cada uno en su primera área; {records} tienen registro científico.",
+      areas: {
+        title: "Explorar por área",
+        lede: "Abre un área para ver sus compuestos, de la A a la Z.",
+        all: "Todos los compuestos",
+        compendium: "Abrir en Compuestos",
+        catalog: "Ver en el catálogo",
       },
-      stats: {
-        label: "Contenido del archivo",
-        compounds: "Compuestos",
-        records: "Registros científicos",
-        references: "Referencias",
-        lines: "Líneas de investigación",
-        terms: "Términos",
+      first: {
+        title: "¿Primera vez aquí? Empieza desde cero.",
+        body: "Qué es un péptido, cómo está organizado este archivo y cómo se lee lo que dice de cada compuesto. Sin saber nada antes.",
+        start: "Empezar",
+        guides: "Guías breves",
       },
       paths: {
-        index: "02",
-        label: "Rutas",
-        qualifier: "Tres maneras de entrar",
         title: "Por dónde empezar",
-        chooser: "Otras maneras de entrar",
         begin: {
-          question: "Empezar desde cero",
-          label: "Si es tu primera vez",
-          body: "Qué es un péptido, cómo está organizado este archivo y cómo se lee un registro.",
           start: {
             title: "Empezar aquí",
             body: "El recorrido completo: cinco pasos, de cero a leer un registro.",
-            meta: "5 pasos · el punto de partida",
-          },
-          peptides: {
-            title: "Qué es un péptido",
-            body: "El primer paso del recorrido, con un esquema.",
-            meta: "Paso 1",
           },
           glossary: { title: "Glosario", body: "{n} términos, con los registros que los usan." },
         },
         explore: {
-          question: "Explorar por área",
-          label: "Si no sabes el nombre",
-          flagships: "Registros de los compuestos insignia",
-          areasMeta: "{n} áreas",
           body: "Si no tienes un nombre: los compuestos de cada campo de estudio.",
           compendium: {
             title: "Todos los compuestos",
@@ -1317,24 +1449,12 @@ const es = {
             title: "Líneas de investigación",
             body: "{n} receptores, vías y procesos estudiados.",
           },
-          areas: {
-            title: "Las áreas",
-            body: "Cada campo de estudio, con sus compuestos de la A a la Z.",
-          },
         },
         evaluate: {
-          question: "Profundizar",
-          label: "Si quieres ir más allá",
-          mapMeta: "{n} afirmaciones",
           map: {
             title: "Mapa: compuestos por línea",
-            body: "Cada afirmación con fuente, situada en su línea de investigación.",
+            body: "{n} afirmaciones con fuente, cada una en su línea de investigación.",
           },
-          referencesMeta: "{n} fuentes",
-          qualityMeta: "4 niveles",
-          handlingMeta: "Referencia de laboratorio",
-          notesMeta: "{n} guías",
-          body: "Líneas de investigación, fuentes, documentación y manejo: las herramientas del archivo.",
           references: { title: "Referencias", body: "{n} fuentes, cada una con DOI o PMID." },
           quality: {
             title: "Cómo se documenta la calidad",
@@ -1344,43 +1464,14 @@ const es = {
             title: "Manejo en laboratorio",
             body: "Estabilidad, recepción y almacenamiento de liofilizados.",
           },
-          notes: {
-            title: "Guías breves",
-            body: "Lecturas cortas sobre vocabulario, documentación y manejo.",
-          },
         },
       },
+      stats: { records: "Registros científicos" },
       deeper: {
-        index: "03",
-        label: "Profundizar",
-        qualifier: "Las herramientas del archivo",
         title: "Profundizar",
-        lede: "Qué estudia la literatura, de dónde sale cada afirmación y cómo se documenta la calidad. Todo a un paso de cada registro.",
-      },
-      areas: {
-        index: "02",
-        label: "Áreas",
-        qualifier: "Por campo de estudio",
-        title: "Explorar por área",
-        compounds: "Compuestos",
-        references: "Referencias",
-        /* The tiles lead to the catalogue's area views, so the mark says so
-           rather than "Entrar" / "Enter", which named no destination. */
-        enter: "Ver en el catálogo",
-        all: "Todos los compuestos",
-        /* The flagships' records, under the areas: a way into a record for a
-           reader who has no name yet. */
-        featured: "Registros destacados",
-        /* An area opens in place into its compounds (finishing pass). */
-        open: "Ver sus compuestos",
-        close: "Cerrar",
-        compendium: "Abrir en Compuestos",
-        roster: "Compuestos de {area}, de la A a la Z",
+        lede: "Qué estudia la literatura, de dónde sale cada afirmación y cómo se documenta la calidad.",
       },
       lines: {
-        index: "04",
-        label: "Mapa",
-        qualifier: "Compuestos por línea",
         title: "Mapa: compuestos por línea",
         /* Collapsed on a phone; the map is a wide instrument. */
         show: "Ver el mapa",
@@ -1407,33 +1498,12 @@ const es = {
         },
       },
       quality: {
-        index: "05",
-        label: "Calidad",
-        qualifier: "Modelo de evidencia",
         title: "Cómo se documenta la calidad",
         lede: "Un documento se vincula a lo más específico que examina: la presentación, o el lote. Nada se extiende de una presentación a otra, y ningún estado aparece sin un documento detrás.",
         explorer: "Explorar documentación",
       },
-      notes: {
-        index: "06",
-        label: "Guías",
-        qualifier: "Lectura breve",
-        title: "Guías breves",
-        lede: "Vocabulario, documentación y manejo, explicados sin jerga. Lectura breve para entender qué es lo que se está comprando.",
-        all: "Todas las guías",
-      },
-      references: {
-        index: "07",
-        label: "Referencias",
-        qualifier: "Fuentes",
-        title: "Referencias",
-        empty:
-          "No hay referencias publicadas. Una referencia aparece aquí cuando una fuente verificada respalda una afirmación en la página de un compuesto.",
-        citedBy: "Citada en",
-        /* "Ver las 74 referencias" */
-        all: "Ver las {n} referencias",
-        showing: "Las {n} más recientes",
-      },
+      references: { citedBy: "Citada en" },
+      note: "Las imágenes son ilustraciones 3D, no micrografías, y los tamaños son aproximados. Tamaños de la célula, la membrana y los aminoácidos: Cell Biology by the Numbers. Límite del microscopio de luz: Molecular Expressions, Florida State University.",
     },
   },
 
@@ -1623,32 +1693,14 @@ const es = {
       /* Qué es esta página, para quien llega directo (pase de arquitectura). */
       purpose:
         "Lo que la literatura publicada describe de este compuesto, con sus fuentes. No es una guía de uso.",
-      index: "En este registro",
-      jump: "Ir a la sección",
       sections: {
-        identity: "Identidad",
         mechanism: "Mecanismo",
         research: "Investigación publicada",
-        areas: "Por área de investigación",
-        notes: "Notas técnicas y límites",
-        references: "Referencias",
         documentation: "Documentación",
         product: "En el catálogo",
-        related: "Seguir explorando",
-      },
-      ledes: {
-        mechanism: "Cómo describen las fuentes la acción del compuesto, en sus propios términos.",
-        research:
-          "Qué estudios se han publicado, en qué modelo y con qué resultado, incluidos los eventos adversos y los límites que reportan.",
-        areas: "Lo que la literatura ha examinado en cada área del catálogo.",
-        notes:
-          "Lo que conviene saber para leer las fuentes: qué estudiaron realmente y hasta dónde llegan.",
-        references:
-          "Numeradas en el orden en que se citan. Cada una se abre en su fuente original.",
       },
       identity: {
         caption: "Identidad del compuesto",
-        name: "Nombre",
         alias: "Designación alternativa",
         type: "Tipo",
         composition: "Composición",
@@ -1661,10 +1713,81 @@ const es = {
         cas: "Número CAS",
         source: "Fuente de la identidad",
       },
+      /* La página del compuesto (diseño D, aprobado el 31 de diciembre de 2026). */
+      reader: {
+        depth: {
+          label: "Cuánto quieres leer",
+          ask: "Cuéntamelo",
+          steps: ["En una frase", "Con detalle", "Con las fuentes"],
+          more: "Quiero más detalle",
+        },
+        pictures: {
+          tissue: "Un tejido, de cerca. Ilustración.",
+          cells: "Células, de cerca. Ilustración.",
+          membrane: "La membrana de una célula. Ilustración.",
+          receptor: "Un receptor en la membrana. Ilustración.",
+          three: "Tres receptores en la membrana. Ilustración.",
+          tripeptide: "GHK, átomo por átomo, sin el cobre. Ilustración.",
+        },
+        lens: { label: "Acercarse a un receptor", all: "Los tres", source: "Fuente:" },
+        shelves: {
+          title: "Lo que se ha visto, y en quién",
+          many: "afirmaciones con fuente",
+          one: "afirmación con fuente",
+        },
+        models: {
+          lab: {
+            label: "En el laboratorio",
+            meaning:
+              "Con células, tejidos, receptores o modelos por computadora. Muestra qué puede pasar fuera de un organismo, no qué ocurre dentro de uno.",
+          },
+          animal: {
+            label: "En animales",
+            meaning:
+              "Muestra qué ocurre en un organismo completo. No demuestra el mismo efecto en personas.",
+          },
+          human: {
+            label: "En personas",
+            meaning:
+              "Responde una pregunta concreta en un grupo concreto. El diseño, la fase y el número de participantes dicen cuánto se puede concluir.",
+          },
+        },
+        questions: {
+          mechanism: "¿Cómo actúa, según las fuentes?",
+          findings: "¿Qué han encontrado los estudios?",
+          areas: "¿Qué se ha examinado en cada área?",
+          people: "¿Cuántas personas participaron?",
+          safety: "¿Qué efectos adversos y límites señalan?",
+          open: "¿Qué no se sabe todavía?",
+          sources: "¿De dónde sale todo esto?",
+          next: "Podrías preguntarte ahora",
+          compound: "¿Qué se sabe de {name}?",
+          peptide: "¿Qué es un péptido?",
+        },
+        people: { count: "{n} personas.", phase: "fase {n}", dot: "Cada punto es una." },
+        note: { label: "Fuente", how: "Cómo sabemos en quién:" },
+        guess: {
+          ask: "Antes de ver el resultado: a las {weeks} semanas, ¿cuánto crees que bajó de peso, en promedio, el grupo que recibió placebo?",
+          close: "Muy cerca.",
+          answer:
+            "El grupo con placebo bajó {n} % en promedio. Sin ese dato, cualquier otro número parece más grande de lo que es.",
+          slider: "Tu estimación del cambio de peso con placebo, en porcentaje",
+          value: "menos {n} por ciento",
+          show: "Ver qué pasó",
+          legend:
+            "Cada cuenta es un punto porcentual de cambio medio de peso corporal. Un resultado de fase 2 todavía es exploratorio.",
+          percent: "−{n} %",
+          yours: "tu estimación, con placebo",
+          said: "lo que dijiste",
+          placebo: "con placebo",
+          least: "el grupo con {name} que menos cambió",
+          most: "el grupo con {name} que más cambió",
+        },
+        never: "Nada en esta página es una indicación ni una recomendación de uso en personas.",
+      },
       citation: "Referencia {n}",
       termOpen: "Abrir en el glosario",
       documentation: {
-        body: "La documentación analítica se vincula a una presentación o a un lote concretos, y se consulta en la ficha del producto, donde se muestra con su alcance exacto.",
         link: "Ver la documentación del producto",
         count: "{n} documentos públicos",
         one: "1 documento público",
@@ -1674,14 +1797,8 @@ const es = {
         link: "Ver en el catálogo",
       },
       related: {
-        compounds: "Compuestos en las mismas líneas",
         compoundsBody:
           "Estudiados en al menos una de las líneas de este registro. No implica efectos parecidos ni una combinación.",
-        shared: "{n} líneas en común",
-        sharedOne: "1 línea en común",
-        terms: "Términos en este registro",
-        termsBody: "Palabras de este registro definidas en el glosario.",
-        lines: "Líneas de este registro",
         back: "Todos los compuestos",
       },
     },

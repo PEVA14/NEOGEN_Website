@@ -29,6 +29,13 @@ export async function GET(
   const order = await orderRepository().get(id);
   const shipment = order?.shipments.find((s) => s.id === shipmentId);
   if (!shipment?.providerRef) return new Response("Not found", { status: 404 });
+  /* A page left open must not hand out a label that was cancelled. */
+  if (shipment.state === "cancelled") {
+    return new Response("Esta guía se canceló. Usa la guía nueva del pedido.", {
+      status: 410,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
 
   const provider = shippingProviderById(shipment.provider);
   if (!provider?.isConfigured())

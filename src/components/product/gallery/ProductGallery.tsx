@@ -351,6 +351,12 @@ function Lightbox({
   useEffect(() => {
     const node = dialog.current;
     if (node && !node.open) node.showModal();
+    /* The page behind holds still while the picture is open (its CSS). */
+    const page = document.documentElement;
+    page.dataset.galleryOpen = "";
+    return () => {
+      delete page.dataset.galleryOpen;
+    };
   }, []);
 
   const step = (by: number) => {

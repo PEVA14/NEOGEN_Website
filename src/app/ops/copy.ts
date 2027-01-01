@@ -1,3 +1,4 @@
+import type { SystemPart, SystemStatus } from "@/server/ops/status";
 import type { AdjustmentReason } from "@/domain/inventory";
 import type { NotificationKind, OutboxStatus } from "@/domain/notifications";
 import type {
@@ -119,7 +120,7 @@ export const OPS = {
     stock_unavailable: "No hay producto",
     fraud_suspected: "Sospecha de fraude",
     address_undeliverable: "No se puede entregar en esa dirección",
-    payment_refunded: "Reembolsado desde Mercado Pago",
+    payment_refunded: "Se devolvió el dinero",
     operator_other: "Otro",
   } satisfies Record<CancellationReason, string>,
 
@@ -148,7 +149,7 @@ export const OPS = {
       "No se pudo comprar la guía. El pedido sigue pagado y su producto apartado. Intenta de nuevo, o envíalo por tu cuenta y regístralo.",
     shipping_unbooked: "Se pagó hace más de 30 minutos y aún no tiene guía. Cómprala desde Envío.",
     carrier_cancel_pending:
-      "El pedido se canceló, pero su guía sigue activa. Cancélala desde Envío.",
+      "El pedido ya no se envía, pero su guía puede seguir activa. Resuélvela desde Envío.",
   } satisfies Record<AttentionReason, string>,
 
   refusals: {
@@ -195,11 +196,34 @@ export const OPS = {
     not_bookable: "El pedido no está en un estado en el que se pueda comprar una guía.",
     booking_settled: "La guía ya está comprada o la solicitud cambió. Recarga la página.",
     carrier_cancel_not_requested: "No hay una cancelación de guía pendiente para este envío.",
+    label_active:
+      "Este envío tiene una guía activa. Cancélala en la paquetería con «Cancelar la guía».",
+    label_unknown:
+      "No se guardó. Se pidió una guía y la paquetería aún no dice si la hizo. Pulsa «Volver a pedir la guía» hasta tener respuesta y después corrige la dirección.",
+    manual_active:
+      "No se guardó. Ya registraste un envío con la dirección anterior. Anúlalo en Envío y vuelve a corregirla.",
+    correction_closed:
+      "El paquete ya salió, así que aquí ya no se puede corregir. Pide el cambio a la paquetería.",
+    no_changes: "No cambiaste ningún dato.",
+    email_invalid: "No se guardó: revisa el correo.",
+    phone_invalid: "No se guardó: el teléfono debe tener 10 dígitos.",
+    postal_invalid: "No se guardó: el código postal debe tener 5 dígitos.",
+    address_invalid: "No se guardó: falta un dato de la dirección o es demasiado largo.",
+    replace_label_required:
+      "No se guardó. Para cambiar la dirección o el teléfono hay que cancelar la guía actual: marca la casilla.",
+    label_cancel_refused:
+      "No se guardó. La paquetería no permitió cancelar la guía, y el paquete iría a la dirección anterior. Pídele el cambio a la paquetería.",
+    label_cancel_unreachable:
+      "No se guardó. No se pudo contactar a la paquetería para cancelar la guía. Inténtalo más tarde.",
+    correction_after_cancel:
+      "La guía se canceló, pero la corrección no se guardó. Vuelve a corregir los datos antes de comprar otra guía.",
+    correction_emails:
+      "Los datos se corrigieron, pero los correos que aún no salen conservan los anteriores. Avisa a quien administra el sitio.",
     not_found: "No existe ese pedido.",
     conflict: "El pedido cambió mientras tanto. Vuelve a intentarlo.",
     no_provider: "Este pedido no tiene un pago de Mercado Pago que se pueda reembolsar aquí.",
     live_refunds_disabled:
-      "Los reembolsos con credenciales productivas están desactivados (OPS_LIVE_REFUNDS).",
+      "No se devolvió nada: los reembolsos reales están apagados en este sitio. Hazlo desde Mercado Pago y el pedido se actualizará solo.",
     provider_refused: "Mercado Pago rechazó el reembolso. Puedes intentarlo de nuevo.",
     confirm_required: "Marca la casilla de confirmación para continuar.",
     untracked: "Ese producto aún no se ha contado. Registra primero cuántas unidades hay.",
@@ -216,6 +240,8 @@ export const OPS = {
       "Reembolso registrado. Falta el paso 2: enviarlo a Mercado Pago para devolver el dinero.",
     refund_submitted: "Reembolso enviado. Se confirmará cuando Mercado Pago lo informe.",
     refund_confirmed: "Mercado Pago confirmó el reembolso.",
+    refund_confirmed_label:
+      "Mercado Pago confirmó el reembolso. Ahora cancela la guía: sigue activa en la paquetería.",
     reconcile_settled: "Mercado Pago respondió y el pago se actualizó.",
     reconcile_unchanged: "El pago sigue igual en Mercado Pago. No cambió nada.",
     reconcile_released:
@@ -229,9 +255,11 @@ export const OPS = {
     label_creating: "La paquetería está generando la guía. Actualiza el estado en un momento.",
     label_retry_later:
       "La paquetería no respondió o sigue procesando. No se compró otra guía; se reintentará.",
+    label_disabled:
+      "No se compró la guía: la compra de guías reales está apagada en este sitio. Nadie contactó a la paquetería.",
     label_failed: "La paquetería rechazó la guía. El motivo está en Envío y en el historial.",
     label_skipped: "Este pedido no necesita una guía ahora.",
-    label_unconfigured: "La paquetería no está configurada en este entorno.",
+    label_unconfigured: "No se compró la guía: falta configurar la paquetería en este sitio.",
     shipment_refreshed: "Estado del envío actualizado desde la paquetería.",
     shipment_unchanged: "La paquetería informa lo mismo. No se cambió nada.",
     shipment_unreachable: "No se pudo consultar a la paquetería. Inténtalo más tarde.",
@@ -241,6 +269,9 @@ export const OPS = {
       "La paquetería no permitió cancelar la guía (puede que ya la hayan recolectado). Quedó en el historial.",
     label_cancel_unreachable: "No se pudo contactar a la paquetería. Inténtalo más tarde.",
     label_cancel_skipped: "Este envío no tiene una guía que cancelar.",
+    corrected: "Datos corregidos.",
+    corrected_label:
+      "Datos corregidos y guía anterior cancelada. Ahora compra la guía nueva y vuelve a imprimir la hoja de empaque.",
     lot: "Lote actualizado.",
     shipment: "Envío registrado.",
     shipment_state: "Estado del envío actualizado.",
@@ -275,6 +306,7 @@ export const OPS = {
     shipment_booking: "Guía de envío",
     carrier_cancel: "Cancelación de guía",
     order_cancelled: "Pedido cancelado",
+    delivery_corrected: "Datos de entrega corregidos",
     refund_requested: "Reembolso solicitado",
     refund_submitted: "Reembolso enviado",
     refund_failed: "Reembolso rechazado",
@@ -356,6 +388,99 @@ export const OPS = {
     cancelled: "No hay pedidos cancelados.",
     all: "Todavía no hay pedidos. Aparecen aquí en cuanto un cliente confirma su compra.",
   } satisfies Record<OrderView, string>,
+
+  /* Why a label could not be bought. An unknown code stays as written. */
+  bookingErrors: {
+    not_allowed: "la compra de guías reales está apagada en este sitio",
+    unconfigured: "falta configurar la paquetería",
+    configuration: "la paquetería no aceptó los datos de NEOGEN (origen o paquete)",
+    insufficient_credits: "no hay saldo en Skydropx",
+    destination: "la paquetería no aceptó la dirección del cliente",
+    invalid_address: "la paquetería no aceptó la dirección del cliente",
+    carta_porte: "falta un dato fiscal del paquete (Carta Porte)",
+    rate_not_found: "la tarifa venció",
+    no_coverage: "ninguna paquetería llega a esa dirección",
+    refused: "la paquetería rechazó la solicitud",
+    timeout: "la paquetería no respondió",
+    in_progress: "la paquetería sigue procesando la solicitud",
+    provider_error: "la paquetería tuvo una falla",
+    provider_failed: "la paquetería no pudo generar la guía",
+    requote_service_unavailable: "ese servicio ya no se ofrece para esta dirección",
+    requote_invalid_address: "la paquetería no aceptó la dirección del cliente",
+    requote_no_coverage: "ninguna paquetería llega a esa dirección",
+    requote_timeout: "la paquetería no respondió al cotizar de nuevo",
+    requote_configuration: "la paquetería no aceptó los datos de NEOGEN (origen o paquete)",
+    requote_provider_error: "la paquetería tuvo una falla al cotizar de nuevo",
+  } as Record<string, string>,
+
+  /* The fields a correction may name in the history. Names, never values. */
+  correctedFields: {
+    recipient: "quién recibe",
+    street: "calle",
+    numeroExterior: "número exterior",
+    numeroInterior: "número interior",
+    colonia: "colonia",
+    postalCode: "código postal",
+    city: "ciudad",
+    state: "estado",
+    notes: "indicaciones",
+    phone: "teléfono",
+    name: "nombre",
+    email: "correo",
+  } as Record<string, string>,
+
+  /* What the site can really do right now (`server/ops/status.ts`), by code. */
+  system: {
+    title: "Estado del sistema",
+    help: "Qué está funcionando de verdad en este sitio.",
+    off: "Lo apagado lo activa quien administra el sitio.",
+    parts: {
+      payments: "Pagos",
+      labels: "Guías",
+      refunds: "Reembolsos",
+      emails: "Correos",
+      database: "Base de datos",
+    } satisfies Record<SystemPart, string>,
+    levels: { on: "Activo", test: "De prueba", off: "Apagado" } satisfies Record<
+      SystemStatus["level"],
+      string
+    >,
+    detail: {
+      payments: {
+        live: "Los clientes pagan con dinero real.",
+        test: "Los pagos no son dinero real.",
+        closed: "La tienda está cerrada: nadie puede comprar.",
+        missing: "Falta conectar Mercado Pago. Nadie puede pagar.",
+        incomplete: "Falta una clave del sitio. Nadie puede pagar.",
+        no_database: "Falta la base de datos. No se cobra dinero real sin ella.",
+      },
+      labels: {
+        live: "Cada pedido pagado compra su guía real.",
+        test: "Las guías son de prueba: no sirven para enviar.",
+        switched_off:
+          "Las guías reales no se compran. Un pedido pagado se queda sin guía hasta activarlas.",
+        incomplete: "Faltan datos del paquete (Carta Porte). No se puede comprar ninguna guía.",
+        missing: "Falta conectar Skydropx. Registra los envíos a mano.",
+      },
+      refunds: {
+        live: "Devuelven dinero real desde el panel.",
+        test: "No mueven dinero real.",
+        switched_off: "No se pueden enviar desde el panel. Hazlos desde Mercado Pago.",
+        missing: "Falta conectar Mercado Pago.",
+      },
+      emails: {
+        live: "Los clientes y el equipo reciben sus avisos.",
+        test: "Todos los correos llegan a un buzón de prueba, no al cliente.",
+        no_team_inbox: "Los clientes reciben sus avisos, pero el equipo no: falta su correo.",
+        missing: "No sale ningún correo. Se guardan hasta que se active.",
+      },
+      database: {
+        live: "Los pedidos se guardan.",
+        memory: "Los datos son temporales: se borran al reiniciar.",
+        unreachable: "No responde. Los pedidos no se pueden leer ni guardar.",
+      },
+    } as Record<SystemPart, Record<string, string>>,
+  },
 
   /* Why a parcel is in exception (D1), as the provider reported it. */
   shipmentException: {
@@ -467,6 +592,20 @@ export const OPS = {
     correction: "Corrección",
   } satisfies Record<AdjustmentReason, string>,
 };
+
+/** Results that came back as `ok` but did NOT do what was asked: shown as a problem. */
+export const NOT_DONE: ReadonlySet<string> = new Set([
+  "label_retry_later",
+  "label_disabled",
+  "label_failed",
+  "label_unconfigured",
+  "shipment_unreachable",
+  "label_cancel_refused",
+  "label_cancel_unreachable",
+  "label_cancel_skipped",
+  "reconcile_unreachable",
+  "reconcile_failed",
+]);
 
 /** "hace 3 h", "hace 2 d" — order age at a glance. */
 export function age(iso: string, now: number): string {

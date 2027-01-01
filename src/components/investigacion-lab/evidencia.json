@@ -1,0 +1,1064 @@
+{
+  "semaglutide-mechanism-molecule": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "su afinidad por el receptor de GLP-1 es de 0.38 nM"
+      }
+    ]
+  },
+  "semaglutide-mechanism-pk": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En minicerdos"
+      }
+    ]
+  },
+  "semaglutide-research-step-1": {
+    "models": [
+      {
+        "m": "human",
+        "q": "Ensayo de fase 3 (STEP 1) en 1,961 adultos con sobrepeso u obesidad"
+      }
+    ],
+    "phase": 3,
+    "n": 1961
+  },
+  "semaglutide-research-surpass-2": {
+    "models": [
+      {
+        "m": "human",
+        "q": "SURPASS-2, 1,879 personas"
+      }
+    ],
+    "n": 1879
+  },
+  "semaglutide-research-adverse-events": {
+    "models": [
+      {
+        "m": "human",
+        "q": "4.5 % suspendió por eventos gastrointestinales, frente a 0.8 % con placebo"
+      }
+    ]
+  },
+  "tirzepatide-mechanism-receptors": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "In vitro activó la señalización de ambos receptores"
+      }
+    ]
+  },
+  "tirzepatide-mechanism-mice": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratones produjo secreción de insulina dependiente de glucosa"
+      }
+    ]
+  },
+  "tirzepatide-research-surmount-1": {
+    "models": [
+      {
+        "m": "human",
+        "q": "Ensayo de fase 3 (SURMOUNT-1) en 2,539 adultos con obesidad"
+      }
+    ],
+    "phase": 3,
+    "n": 2539
+  },
+  "tirzepatide-research-surpass-2": {
+    "models": [
+      {
+        "m": "human",
+        "q": "Ensayo de fase 3 abierto (SURPASS-2) en 1,879 personas con diabetes tipo 2"
+      }
+    ],
+    "phase": 3,
+    "n": 1879
+  },
+  "tirzepatide-research-adverse-events": {
+    "models": [
+      {
+        "m": "human",
+        "q": "concentrados en el periodo inicial de los ensayos"
+      }
+    ]
+  },
+  "reta-mechanism-receptors": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "In vitro, su actividad es equilibrada en los receptores de glucagón y GLP-1"
+      }
+    ]
+  },
+  "reta-mechanism-energy": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratones con obesidad"
+      }
+    ]
+  },
+  "reta-research-obesity-phase2": {
+    "models": [
+      {
+        "m": "human",
+        "q": "Ensayo de fase 2 en 338 adultos con obesidad"
+      }
+    ],
+    "phase": 2,
+    "n": 338
+  },
+  "reta-research-t2d-phase2": {
+    "models": [
+      {
+        "m": "human",
+        "q": "Ensayo de fase 2 en 281 adultos con diabetes tipo 2"
+      }
+    ],
+    "phase": 2,
+    "n": 281
+  },
+  "reta-research-adverse-events": {
+    "models": [
+      {
+        "m": "human",
+        "q": "El ensayo de obesidad también registró un aumento del ritmo cardiaco"
+      }
+    ]
+  },
+  "cagrilintide-mechanism-amylin": {
+    "models": []
+  },
+  "cagrilintide-research-phase2": {
+    "models": [
+      {
+        "m": "human",
+        "q": "906 adultos sin diabetes"
+      }
+    ],
+    "phase": 2,
+    "n": 906
+  },
+  "cagrilintide-research-adverse-events": {
+    "models": [
+      {
+        "m": "human",
+        "q": "Los eventos gastrointestinales fueron más frecuentes que con placebo"
+      }
+    ]
+  },
+  "survodutide-mechanism-dual": {
+    "models": []
+  },
+  "survodutide-mechanism-preclinical": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratones redujo el peso corporal"
+      }
+    ]
+  },
+  "survodutide-research-mash": {
+    "models": [
+      {
+        "m": "human",
+        "q": "293 adultos con esteatohepatitis metabólica (MASH) confirmada por biopsia"
+      }
+    ],
+    "phase": 2,
+    "n": 293
+  },
+  "mazdutide-mechanism-dual": {
+    "models": []
+  },
+  "mazdutide-research-glory-2": {
+    "models": [
+      {
+        "m": "human",
+        "q": "461 adultos chinos con obesidad moderada a grave"
+      }
+    ],
+    "n": 461
+  },
+  "mazdutide-research-t2d": {
+    "models": [
+      {
+        "m": "human",
+        "q": "Ensayo de fase 3 en 320 adultos chinos con diabetes tipo 2"
+      }
+    ],
+    "phase": 3,
+    "n": 320
+  },
+  "mazdutide-research-adverse-events": {
+    "models": [
+      {
+        "m": "human",
+        "q": "2.9 % suspendió el tratamiento por eventos adversos, frente a 0 % con placebo"
+      }
+    ]
+  },
+  "bpc157-mechanism-pathways": {
+    "models": [],
+    "review": true
+  },
+  "bpc157-mechanism-metabolism": {
+    "models": []
+  },
+  "bpc157-research-systematic-review": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En modelos preclínicos mejoró resultados funcionales, estructurales y biomecánicos en lesiones de músculo, tendón, ligamento y hueso"
+      },
+      {
+        "m": "human",
+        "q": "35 fueron preclínicos y uno clínico"
+      }
+    ],
+    "review": true,
+    "limit": "de 36 estudios incluidos, 35 fueron preclínicos y uno clínico"
+  },
+  "bpc157-research-safety-status": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "Los estudios preclínicos de seguridad no mostraron efectos adversos en varios sistemas de órganos"
+      }
+    ],
+    "review": true,
+    "limit": "la revisión no encontró datos de seguridad clínica"
+  },
+  "bpc157-research-achilles": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en ratas con reparación del tendón de Aquiles"
+      }
+    ],
+    "nullResult": "sin significancia estadística en la puntuación histopatológica total"
+  },
+  "bpc157-research-evidence-limit": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "el 67 % de las publicaciones usó modelos animales"
+      },
+      {
+        "m": "human",
+        "q": "los estudios en humanos son pocos y en su mayoría sin controles robustos"
+      }
+    ],
+    "review": true,
+    "limit": "los estudios en humanos son pocos y en su mayoría sin controles robustos, y que los beneficios musculoesqueléticos que se les atribuyen no están respaldados por los ensayos en humanos actuales"
+  },
+  "tb500-mechanism-identity": {
+    "models": []
+  },
+  "tb500-mechanism-actin": {
+    "models": []
+  },
+  "tb500-research-wound-model": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En un modelo de herida de espesor total en rata"
+      }
+    ]
+  },
+  "tb500-research-achilles": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en ratas con reparación del tendón de Aquiles"
+      }
+    ]
+  },
+  "tb500-research-tissues": {
+    "models": [],
+    "review": true
+  },
+  "tb500-research-evidence-limit": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "el 67 % de las publicaciones usó modelos animales"
+      },
+      {
+        "m": "human",
+        "q": "los estudios en humanos son pocos y en su mayoría sin controles robustos"
+      }
+    ],
+    "review": true,
+    "limit": "los estudios en humanos son pocos y en su mayoría sin controles robustos, y que los beneficios musculoesqueléticos que se les atribuyen no están respaldados por los ensayos en humanos actuales"
+  },
+  "bpc-5mg-tb-5mg-mechanism-components": {
+    "models": [],
+    "review": true
+  },
+  "bpc-5mg-tb-5mg-research-combination": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en ratas con reparación del tendón de Aquiles"
+      }
+    ],
+    "nullResult": "la combinación no aportó beneficios adicionales frente a cada compuesto por separado"
+  },
+  "bpc-5mg-tb-5mg-research-evidence-limit": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "el 67 % de las publicaciones usó modelos animales"
+      },
+      {
+        "m": "human",
+        "q": "los estudios en humanos son pocos y en su mayoría sin controles robustos"
+      }
+    ],
+    "review": true,
+    "limit": "los estudios en humanos son pocos y en su mayoría sin controles robustos, y que los beneficios musculoesqueléticos que se les atribuyen no están respaldados por los ensayos en humanos actuales"
+  },
+  "bpc-10mg-tb-10mg-mechanism-components": {
+    "models": [],
+    "review": true
+  },
+  "bpc-10mg-tb-10mg-research-combination": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en ratas con reparación del tendón de Aquiles"
+      }
+    ],
+    "nullResult": "la combinación no aportó beneficios adicionales frente a cada compuesto por separado"
+  },
+  "bpc-10mg-tb-10mg-research-evidence-limit": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "el 67 % de las publicaciones usó modelos animales"
+      },
+      {
+        "m": "human",
+        "q": "los estudios en humanos son pocos y en su mayoría sin controles robustos"
+      }
+    ],
+    "review": true,
+    "limit": "los estudios en humanos son pocos y en su mayoría sin controles robustos, y que los beneficios musculoesqueléticos que se les atribuyen no están respaldados por los ensayos en humanos actuales"
+  },
+  "melanotan-1-mechanism-msh-analogue": {
+    "models": []
+  },
+  "melanotan-1-research-epp": {
+    "models": [
+      {
+        "m": "human",
+        "q": "Dos ensayos multicéntricos, aleatorizados, doble ciego y controlados con placebo"
+      }
+    ]
+  },
+  "melanotan-2-mechanism-mc1r": {
+    "models": []
+  },
+  "melanotan-2-research-case-report": {
+    "models": [
+      {
+        "m": "human",
+        "q": "un reporte de caso con seguimiento de tres meses de una persona"
+      }
+    ],
+    "n": 1
+  },
+  "mgf-mechanism-isoform": {
+    "models": []
+  },
+  "mgf-research-cartilage": {
+    "models": [],
+    "review": true
+  },
+  "mgf-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "peg-mgf-mechanism-pegylated": {
+    "models": [],
+    "review": true
+  },
+  "peg-mgf-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "hcg-mechanism-gonadotropin": {
+    "models": [],
+    "review": true
+  },
+  "hcg-research-systematic-review": {
+    "models": [
+      {
+        "m": "human",
+        "q": "evaluó su eficacia y seguridad en infertilidad masculina"
+      }
+    ],
+    "review": true
+  },
+  "hgh-fragment-mechanism-domain": {
+    "models": []
+  },
+  "hgh-fragment-mechanism-lipolysis": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En modelos animales"
+      }
+    ]
+  },
+  "glow-mechanism-components": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "estudiado en modelos preclínicos de lesión musculoesquelética"
+      }
+    ]
+  },
+  "glow-research-combination": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en ratas con reparación del tendón de Aquiles"
+      }
+    ],
+    "nullResult": "la combinación no aportó beneficios adicionales frente a cada compuesto por separado"
+  },
+  "glow-research-evidence-limit": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "el 67 % de las publicaciones usó modelos animales"
+      },
+      {
+        "m": "human",
+        "q": "los estudios en humanos son pocos y en su mayoría sin controles robustos"
+      }
+    ],
+    "review": true,
+    "limit": "los estudios en humanos son pocos y en su mayoría sin controles robustos, y que los beneficios musculoesqueléticos que se les atribuyen no están respaldados por los ensayos en humanos actuales"
+  },
+  "klow-mechanism-components": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "en modelos celulares"
+      },
+      {
+        "m": "animal",
+        "q": "en modelos celulares y murinos"
+      }
+    ]
+  },
+  "klow-research-combination": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en ratas con reparación del tendón de Aquiles"
+      }
+    ],
+    "nullResult": "la combinación no aportó beneficios adicionales frente a cada compuesto por separado"
+  },
+  "klow-research-evidence-limit": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "el 67 % de las publicaciones usó modelos animales"
+      },
+      {
+        "m": "human",
+        "q": "los estudios en humanos son pocos y en su mayoría sin controles robustos"
+      }
+    ],
+    "review": true,
+    "limit": "los estudios en humanos son pocos y en su mayoría sin controles robustos, y que los beneficios musculoesqueléticos que se les atribuyen no están respaldados por los ensayos en humanos actuales"
+  },
+  "tesamorelin-mechanism-ghrh": {
+    "models": []
+  },
+  "tesamorelin-research-visceral": {
+    "models": [
+      {
+        "m": "human",
+        "q": "412 personas con VIH y acumulación de grasa abdominal"
+      }
+    ],
+    "n": 412
+  },
+  "ipamorelin-mechanism-pentapeptide": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "In vitro liberó hormona de crecimiento de células hipofisarias de rata"
+      }
+    ]
+  },
+  "ipamorelin-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "sermorelin-mechanism-ghrh": {
+    "models": [],
+    "review": true
+  },
+  "sermorelin-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "thymalin-mechanism-dipeptides": {
+    "models": []
+  },
+  "thymalin-research-mechanism-study": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "El estudio citado es de modelado molecular y expresión génica"
+      }
+    ]
+  },
+  "cjc-1295-dac-mechanism-albumin": {
+    "models": [
+      {
+        "m": "human",
+        "q": "estimulan la producción de hormona de crecimiento durante más de seis días en humanos"
+      }
+    ]
+  },
+  "cjc-1295-dac-research-healthy-adults": {
+    "models": [
+      {
+        "m": "human",
+        "q": "en adultos sanos de 21 a 61 años"
+      }
+    ]
+  },
+  "cjc-1295-dac-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "cjc-1295-nodac-mechanism-ghrh": {
+    "models": [],
+    "review": true
+  },
+  "cjc-1295-nodac-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "cjc-ipa-mechanism-two-routes": {
+    "models": []
+  },
+  "cjc-ipa-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "dermorphin-mechanism-mu-opioid": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en un modelo de apnea inducida por fentanilo en ratas"
+      }
+    ]
+  },
+  "dermorphin-research-apnoea-model": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en ratas, una cantidad alta de fentanilo desencadena una apnea sostenida"
+      }
+    ]
+  },
+  "aod9604-mechanism-identity": {
+    "models": []
+  },
+  "aod9604-mechanism-beta3": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratones obesos"
+      }
+    ]
+  },
+  "aod9604-research-zucker": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratas Zucker obesas"
+      }
+    ]
+  },
+  "epithalon-mechanism-telomere": {
+    "models": [],
+    "review": true
+  },
+  "epithalon-research-review-limits": {
+    "models": [],
+    "review": true,
+    "limit": "los péptidos con aprobación regulatoria, que cuentan con perfiles de seguridad de ensayos grandes, y los no aprobados, de los que dice que muestran resultados prometedores; el epitalón está en el segundo grupo"
+  },
+  "ghrp-2-mechanism-secretagogue": {
+    "models": []
+  },
+  "ghrp-2-research-clinical-test": {
+    "models": [
+      {
+        "m": "human",
+        "q": "antes y después de una gastrectomía en manga en pacientes con obesidad"
+      }
+    ]
+  },
+  "ghrp-2-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "ghrp-6-mechanism-hexapeptide": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "se comparó la potencia de la ipamorelina in vitro"
+      }
+    ]
+  },
+  "ghrp-6-research-infarct": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En un modelo de infarto de miocardio sin reperfusión en ratas"
+      }
+    ]
+  },
+  "ghrp-6-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "hexarelin-mechanism-secretagogue": {
+    "models": [],
+    "review": true
+  },
+  "hexarelin-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "ghk-cu-mechanism-identity": {
+    "models": []
+  },
+  "ghk-cu-mechanism-matrix": {
+    "models": []
+  },
+  "ghk-cu-mechanism-genes": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "Según datos de expresión génica"
+      }
+    ]
+  },
+  "ghk-cu-research-tissue": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "con cicatrización sistémica descrita en ratas, ratones y cerdos"
+      }
+    ]
+  },
+  "ghk-cu-research-topical": {
+    "models": [
+      {
+        "m": "human",
+        "q": "En productos cosméticos tópicos se ha estudiado en firmeza, elasticidad y densidad de la piel"
+      }
+    ]
+  },
+  "ghk-cu-research-evidence-limit": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "el 67 % de las publicaciones usó modelos animales"
+      },
+      {
+        "m": "human",
+        "q": "los estudios en humanos son pocos y en su mayoría sin controles robustos"
+      }
+    ],
+    "review": true,
+    "limit": "los estudios en humanos son pocos y en su mayoría sin controles robustos, y que los beneficios musculoesqueléticos que se les atribuyen no están respaldados por los ensayos en humanos actuales"
+  },
+  "ahk-cu-mechanism-tripeptide-copper": {
+    "models": []
+  },
+  "ahk-cu-research-hair-follicle": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "En folículos pilosos humanos ex vivo"
+      }
+    ],
+    "nullResult": "la reducción de células apoptóticas no alcanzó significancia estadística"
+  },
+  "igf-1lr3-mechanism-analogue": {
+    "models": [],
+    "review": true
+  },
+  "igf-1lr3-research-cachexia-model": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "en células musculares C2C12"
+      },
+      {
+        "m": "animal",
+        "q": "en un modelo murino"
+      }
+    ]
+  },
+  "igf-1lr3-research-limits": {
+    "models": [],
+    "review": true
+  },
+  "kisspeptin-10-mechanism-gnrh": {
+    "models": []
+  },
+  "kisspeptin-10-research-men": {
+    "models": [
+      {
+        "m": "human",
+        "q": "En hombres sanos"
+      }
+    ]
+  },
+  "nad-mechanism-coenzyme": {
+    "models": []
+  },
+  "nad-research-ageing": {
+    "models": [],
+    "review": true
+  },
+  "mots-c-mechanism-mitochondrial": {
+    "models": []
+  },
+  "mots-c-research-metabolic": {
+    "models": []
+  },
+  "thymosin-alpha-1-mechanism-identity": {
+    "models": [],
+    "review": true
+  },
+  "thymosin-alpha-1-research-etass": {
+    "models": [
+      {
+        "m": "human",
+        "q": "361 pacientes con sepsis grave en seis hospitales"
+      }
+    ],
+    "n": 361
+  },
+  "thymosin-alpha-1-research-safety": {
+    "models": [
+      {
+        "m": "human",
+        "q": "En ese ensayo no se registró ningún evento adverso grave relacionado con el fármaco"
+      }
+    ],
+    "limit": "El intervalo de confianza del riesgo relativo cruza 1, y los autores describen el efecto como posible en una población específica de sepsis grave, no como establecido"
+  },
+  "pt141-mechanism-melanocortin": {
+    "models": []
+  },
+  "pt141-research-reconnect": {
+    "models": [
+      {
+        "m": "human",
+        "q": "en mujeres premenopáusicas con trastorno del deseo sexual hipoactivo"
+      }
+    ],
+    "phase": 3
+  },
+  "5-amino-1mq-mechanism-nnmt": {
+    "models": []
+  },
+  "5-amino-1mq-mechanism-selectivity": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "En adipocitos cultivados"
+      }
+    ]
+  },
+  "5-amino-1mq-research-mice": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratones con obesidad inducida por una dieta alta en grasa"
+      }
+    ]
+  },
+  "humanin-mechanism-mitochondrial": {
+    "models": []
+  },
+  "humanin-research-rat-model": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratas, el tratamiento con humanina"
+      }
+    ]
+  },
+  "cerebrolysin-mechanism-multimodal": {
+    "models": []
+  },
+  "cerebrolysin-research-thrombectomy": {
+    "models": [
+      {
+        "m": "human",
+        "q": "pacientes seleccionados con trombectomía endovascular por ictus"
+      }
+    ],
+    "limit": "Los autores describen el análisis como generador de hipótesis, una emulación de ensayo diana y no un ensayo aleatorizado"
+  },
+  "gdf-8-mechanism-identity": {
+    "models": []
+  },
+  "gdf-8-research-knockout": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "estableció su papel regulador de la masa muscular en el ratón"
+      }
+    ]
+  },
+  "melatonin-mechanism-hormone": {
+    "models": []
+  },
+  "melatonin-research-circadian": {
+    "models": []
+  },
+  "p021-mechanism-cntf-mimetic": {
+    "models": []
+  },
+  "p021-research-cdkl5": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "en modelos in vitro"
+      },
+      {
+        "m": "animal",
+        "q": "en modelos in vitro e in vivo del trastorno por deficiencia de CDKL5"
+      }
+    ]
+  },
+  "adipotide-mechanism-prohibitin": {
+    "models": []
+  },
+  "adipotide-research-mice": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratones, la inducción dirigida de apoptosis"
+      }
+    ]
+  },
+  "adipotide-research-monkeys": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En monos obesos del Viejo Mundo"
+      }
+    ]
+  },
+  "ace-031-mechanism-actriib": {
+    "models": []
+  },
+  "ace-031-research-marmoset": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En el tití común, un primate no humano"
+      }
+    ]
+  },
+  "selank-mechanism-tuftsin": {
+    "models": []
+  },
+  "selank-research-rats": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "En ratas, en un modelo de abstinencia de morfina"
+      }
+    ]
+  },
+  "semax-mechanism-acth-analogue": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "en rebanadas de cerebro de rata"
+      }
+    ]
+  },
+  "semax-research-review": {
+    "models": [],
+    "review": true
+  },
+  "selank-semax-mechanism-components": {
+    "models": []
+  },
+  "oxytocin-mechanism-receptor": {
+    "models": [],
+    "review": true
+  },
+  "oxytocin-research-literature": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "en estudios animales"
+      },
+      {
+        "m": "human",
+        "q": "en estudios animales y humanos"
+      }
+    ],
+    "review": true
+  },
+  "ss-31-mechanism-cardiolipin": {
+    "models": []
+  },
+  "ss-31-research-bioenergetics": {
+    "models": [],
+    "review": true
+  },
+  "slu-pp-332-mechanism-err": {
+    "models": []
+  },
+  "slu-pp-332-research-muscle": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "En una línea celular de músculo esquelético"
+      },
+      {
+        "m": "animal",
+        "q": "En ratones aumentó las fibras oxidativas de tipo IIa"
+      }
+    ]
+  },
+  "b12-mechanism-cofactor": {
+    "models": []
+  },
+  "b12-research-deficiency": {
+    "models": [
+      {
+        "m": "human",
+        "q": "la deficiencia subclínica afecta entre 2.5 % y 26 % de la población general"
+      }
+    ]
+  },
+  "l-carnitine-mechanism-transport": {
+    "models": []
+  },
+  "l-carnitine-mechanism-deficiency": {
+    "models": []
+  },
+  "l-carnitine-research-meta": {
+    "models": [
+      {
+        "m": "human",
+        "q": "nueve ensayos aleatorizados (911 participantes en total)"
+      }
+    ],
+    "review": true,
+    "n": 911
+  },
+  "kpv-mechanism-pept1": {
+    "models": []
+  },
+  "kpv-research-cells": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "En células epiteliales intestinales humanas y linfocitos T"
+      }
+    ]
+  },
+  "kpv-research-colitis": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "Se estudió en dos modelos murinos de colitis"
+      }
+    ]
+  },
+  "vip-mechanism-neuropeptide": {
+    "models": []
+  },
+  "vip-research-sepsis-review": {
+    "models": [],
+    "review": true
+  },
+  "ara-290-mechanism-helix-b": {
+    "models": []
+  },
+  "ara-290-research-preclinical": {
+    "models": [
+      {
+        "m": "cell",
+        "q": "neuroprotector in vitro"
+      },
+      {
+        "m": "animal",
+        "q": "protector de tejidos in vivo en varios modelos"
+      }
+    ]
+  },
+  "ara-290-research-sarcoidosis": {
+    "models": [
+      {
+        "m": "human",
+        "q": "en pacientes con pérdida documentada de fibras nerviosas pequeñas asociada a sarcoidosis"
+      }
+    ]
+  },
+  "foxo4-mechanism-p53": {
+    "models": []
+  },
+  "foxo4-research-senescence": {
+    "models": []
+  },
+  "glutathione-mechanism-thiol": {
+    "models": []
+  },
+  "glutathione-research-overview": {
+    "models": [],
+    "review": true
+  },
+  "ll-37-mechanism-identity": {
+    "models": []
+  },
+  "ll-37-research-reepithelialisation": {
+    "models": [
+      {
+        "m": "human",
+        "q": "En piel humana, los niveles de hCAP18 aumentan al producirse una herida"
+      }
+    ]
+  },
+  "dihexa-mechanism-angiotensin-iv": {
+    "models": []
+  },
+  "dihexa-research-huntington-model": {
+    "models": [
+      {
+        "m": "animal",
+        "q": "Se estudió en ratas"
+      }
+    ]
+  }
+}

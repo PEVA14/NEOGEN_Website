@@ -1,0 +1,5 @@
+.noche { background: #050608; color: var(--luz); }
+.lectura { position: relative; z-index: 4; background: #fff; color: var(--tinta); padding-block-start: clamp(3.5rem, 8vw, 7rem); }
+.lectura > header { padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
+.lectura > header h2 { margin: 0; font-size: clamp(2.25rem, 1.3rem + 3.8vw, 5rem); line-height: 1; letter-spacing: -0.048em; font-weight: 500; text-wrap: balance; max-inline-size: 16ch; }
+.lectura h2 { font-weight: 500 !important; }

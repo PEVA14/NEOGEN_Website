@@ -4,15 +4,18 @@ import { available } from "@/domain/inventory";
 import { activeChannel } from "@/server/notifications";
 import { requireOperator } from "@/server/ops/auth";
 import { skuLabel } from "@/server/ops/data";
+import { systemStatus } from "@/server/ops/status";
 import { inventoryStore, notificationOutbox, orderRepository } from "@/server/persistence";
 
 import { OPS } from "./copy";
 import styles from "./ops.module.css";
 import { OrderRows } from "./OrderRows";
 import { Shell } from "./Shell";
-import { EmptyState, Fold, PageHeader, Section } from "./ui";
+import { EmptyState, Fold, PageHeader, Section, State } from "./ui";
 
 import type { OrderView } from "@/domain/order";
+import type { SystemStatus } from "@/server/ops/status";
+import type { Tone } from "./lifecycle";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +29,8 @@ const WORK: readonly { view: OrderView; todo: string; empty: string }[] = [
   { view: "in_transit", todo: "Con guía o en camino", empty: "Ningún envío en curso" },
 ];
 
+const SYSTEM_TONE: Record<SystemStatus["level"], Tone> = { on: "good", test: "warn", off: "bad" };
+
 /**
  * INICIO — what there is to do today, for someone who has never used this.
  *
@@ -36,10 +41,11 @@ export default async function OpsHome() {
   const operator = await requireOperator();
   const now = new Date().toISOString();
   const orders = orderRepository();
-  const [counts, levels, outbox] = await Promise.all([
+  const [counts, levels, outbox, system] = await Promise.all([
     orders.counts(now),
     inventoryStore().levels(),
     notificationOutbox().recent(100),
+    systemStatus(),
   ]);
 
   /* One short list to start from: what is stuck, or else the work nearest the door. */
@@ -159,6 +165,24 @@ export default async function OpsHome() {
             </ul>
           </Section>
         ) : null}
+
+        <Section
+          id="sistema"
+          title={OPS.system.title}
+          description={`${OPS.system.help}${system.some((s) => s.level === "off") ? ` ${OPS.system.off}` : ""}`}
+        >
+          <ul className={styles.system}>
+            {system.map((s) => (
+              <li key={s.part}>
+                <strong>{OPS.system.parts[s.part]}</strong>
+                <State tone={SYSTEM_TONE[s.level]} strong={s.level === "off"}>
+                  {OPS.system.levels[s.level]}
+                </State>
+                <span>{OPS.system.detail[s.part][s.code]}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
         <div className={styles.folds}>
           <Fold

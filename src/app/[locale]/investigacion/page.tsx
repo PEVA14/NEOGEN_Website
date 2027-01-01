@@ -1,48 +1,40 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { MarkField } from "@/components/brand/MarkField";
-import { NoteIndex } from "@/components/editorial";
-import { SectionHeader } from "@/components/layout";
-import { Container, Section } from "@/components/primitives";
-import { EvidenceChain } from "@/components/quality";
-import {
-  CitationRail,
-  KnowledgeHead,
-  PathPicker,
-  ResearchAreaIndex,
-  type PathEntry,
-} from "@/components/research";
-import { Body, Mono } from "@/components/typography";
-import { TextLink } from "@/components/ui";
-import { AreaTag } from "@/components/ui/AreaSignet";
-import { PhoneCollapse } from "@/components/research/PhoneCollapse";
-import { ResearchAnchor } from "@/components/research/ResearchAnchor";
-import { ArchivePlate } from "@/components/research/ArchivePlate";
-import { routes } from "@/config/routes";
-import { compendiumStats, hasRecord, linesByGroup } from "@/content/compendium";
-import { publicArticles } from "@/content/editorial";
-import { RESEARCH_FUNCTION_GROUPS } from "@/content/functions";
-import { researchReferenceIndex, referencesForArea } from "@/content/research";
-import { getProduct, publishedProducts } from "@/data/catalog";
 import {
   ArchiveMap,
   type ArchiveCompound,
   type ArchiveStatements,
 } from "@/components/research/ArchiveMap";
-import { productsInArea, publicAreas, publicAreasFor } from "@/data/discovery";
+import styles from "@/components/research/home/home.module.css";
+import { groupAnchor, LEVELS, LIGHT_LIMIT, SHORT_CHAINS } from "@/components/research/home/levels";
+import { QuestionSearch, SearchButton } from "@/components/research/home/QuestionSearch";
+import { Sentence, type SentenceTopic } from "@/components/research/home/Sentence";
+import { Zoom } from "@/components/research/home/Zoom";
+import { PhoneCollapse } from "@/components/research/PhoneCollapse";
+import { OpenWord } from "@/components/research/record/OpenWord";
+import { PICTURE_FILE } from "@/components/research/record/pictures";
+import { ResearchAnchor } from "@/components/research/ResearchAnchor";
+import { AreaMarks } from "@/components/ui/AreaMarks";
+import { routes } from "@/config/routes";
+import { compendiumStats, hasRecord, linesByGroup } from "@/content/compendium";
+import { publicArticles } from "@/content/editorial";
+import { RESEARCH_FUNCTION_GROUPS } from "@/content/functions";
+import { termSpans } from "@/content/glossary";
+import { getProduct, publishedProducts } from "@/data/catalog";
+import { publicAreas, publicAreasFor } from "@/data/discovery";
 import { publicEvidenceIndex } from "@/domain/quality";
-import { isLocale, localeTags } from "@/i18n/config";
+import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
 import { alternates } from "@/lib/alternates";
 import { socialMetadata } from "@/lib/meta";
 import { count, fill, libraryEntries, linkableLines } from "@/server/knowledge";
-
-import styles from "./page.module.css";
+import { homeGroups, researchQuestions } from "@/server/researchHome";
 
 import type { Metadata } from "next";
-import type { DiscoveryAreaId } from "@/data/discovery";
+import type { ReactNode } from "react";
 
 export async function generateMetadata({
   params,
@@ -61,28 +53,34 @@ export async function generateMetadata({
   };
 }
 
+/** Where a finished sentence goes on: a guide, or the line of a group. */
+const GUIDE = {
+  peptide: "que-es-un-peptido",
+  certificate: "como-leer-un-certificado-de-analisis",
+  storage: "manejo-y-almacenamiento-en-laboratorio",
+} as const;
+
+/** "Receptores incretínicos" inside a sentence; an acronym keeps its capitals. */
+const inSentence = (text: string) =>
+  /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+
 /**
- * NEOGEN RESEARCH — the entry point to the knowledge system.
+ * NEOGEN RESEARCH — the entry point to the knowledge system (design D,
+ * approved 2026-12-31).
  *
- * SIMPLE ON THE SURFACE, DEEP ON DEMAND (architecture pass, 2026-10-05).
- * Research is compound-centred, not architecture-centred: within seconds a
- * first-time reader knows what this is, can search a compound, can browse
- * without a name, has a beginner path, and sees that there is a deeper layer
- * — without first scrolling through an expert visualisation.
- *
- *   01  FRONT DOOR — title, one sentence, the SEARCH; then three intentions
- *                    (explore by area / start from zero / go deeper), whose
- *                    panel opens that path's doors; the archive plate beside
- *                    the title on a wide screen and after the intentions on a
- *                    phone; the counts readout
- *   02  EXPLORE BY AREA — the eight places, and the featured records
- *   03  GO DEEPER  — the archive's tools, one step away:
- *         04 the map of compounds by line · 05 how quality is documented ·
- *         06 short guides + 07 references, side by side
+ *   THE WAY IN    a zoom from a vial in the sun to three amino acids in the
+ *                 dark, each distance with the compounds studied there
+ *   A SENTENCE    "I want to understand ___": nine endings, each answered
+ *   SEARCH        every question Research answers, and every compound
+ *   BY AREA       the catalogue's areas, each opening into its compounds
+ *   FIRST VISIT   the path from scratch, and the short guides
+ *   DEEPER        the archive's tools, the map (`#mapa`) and how quality is
+ *                 documented (`#calidad`)
  *
  * Every count is derived; every link goes to a page that exists — the
  * reference index and the documentation explorer are linked only while they
- * do (`check:output` asserts both).
+ * do (`check:output` asserts both). While the plain summaries and the evidence
+ * reading are held (`BATCH_7`, `BATCH_8`), `homeGroups` leaves them out.
  */
 export default async function ResearchPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -90,40 +88,146 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
 
   const dict = await getDictionary(locale);
   const hub = dict.research.hub;
+  const counts = dict.knowledge.counts;
   const path = (to: string) => localizePath(to, locale);
   const notes = publicArticles();
   const stats = compendiumStats();
-
-  const areas = publicAreas();
+  const groups = homeGroups(locale);
   const library = libraryEntries(locale, dict);
-  const areaEntries = areas.map((area) => {
-    const items = productsInArea(area.id);
+
+  /* Each glossary word opens where it is first used in its own text. */
+  const words = (text: string, seen = new Set<string>()): ReactNode =>
+    termSpans(text, locale, seen).map((span, i) =>
+      span.term ? (
+        <OpenWord
+          key={i}
+          href={path(routes.glossaryTerm(span.term.id))}
+          text={span.text}
+          definition={span.term.definition[locale]}
+        />
+      ) : (
+        span.text
+      ),
+    );
+
+  /* ---- the way in ---- */
+  const inZoom = new Set<string>(["vial", "peptido"]);
+  const levels = LEVELS.map((level) => {
+    const copy = hub.zoom.levels[level.id];
     return {
-      id: area.id,
-      index: String(area.order).padStart(2, "0"),
-      short: dict.discovery.areas[area.id].short,
-      title: dict.discovery.areas[area.id].title,
-      body: dict.discovery.areas[area.id].body,
-      /* Research stays in Research: an area browses the compounds index; the
-         catalogue is the roster's one labelled way into commerce. */
-      href: `${path(routes.compendium)}?area=${area.id}`,
-      catalogHref: path(routes.area(area.slug)),
-      compounds: items.length,
-      references: referencesForArea(area.id).length,
-      examples: items.slice(0, 3).map((p) => p.name),
-      compendiumHref: `${path(routes.compendium)}?area=${area.id}`,
-      /* The roster the tile opens into: the compendium's own rows for the
-         area, A to Z, each leading to its record opened in the compendium. */
-      roster: library
-        .filter((entry) => entry.areas.some((a) => a.id === area.id))
-        .map((entry) => ({
-          slug: entry.slug,
-          name: entry.name,
-          depth: entry.depth,
-          href: `${path(routes.compendium)}?area=${area.id}&ficha=${entry.slug}`,
-        })),
+      ...level,
+      short: copy.short,
+      name: copy.name,
+      size: copy.size,
+      text: words(copy.text, inZoom),
+      links:
+        level.id === "aminoacidos"
+          ? SHORT_CHAINS.filter(hasRecord).map((slug) => ({
+              href: path(routes.compound(slug)),
+              name: getProduct(slug)?.name ?? slug,
+              note: hub.zoom.chains[slug],
+            }))
+          : [],
     };
   });
+  const zoomGroups = groups.map((group) => {
+    const seen = new Set<string>();
+    return {
+      id: group.id,
+      anchor: groupAnchor(group.id),
+      name: group.name,
+      count: count(group.count, counts.compounds, counts.compound),
+      href: `${path(routes.lines)}#${groupAnchor(group.id)}`,
+      sheet: group.lines
+        .filter((line) => line.compounds.length > 0)
+        .map((line) => (
+          <section key={line.id} className={styles.line}>
+            <h3>{line.name}</h3>
+            <p>{words(line.hint, seen)}</p>
+            {line.compounds.map((c) => (
+              <Link key={c.slug} href={c.href} prefetch={false} className={styles.entry}>
+                <b>{c.name}</b>
+                {c.text ? <span>{c.text}</span> : null}
+                {c.reach ? <em>{c.reach}</em> : null}
+              </Link>
+            ))}
+          </section>
+        )),
+    };
+  });
+
+  /* ---- the sentence ---- */
+  const said = hub.sentence;
+  const { topics } = said;
+  const guide = (id: keyof typeof GUIDE): SentenceTopic => ({
+    id,
+    phrase: topics[id].phrase,
+    plain: words(topics[id].plain),
+    studies: words(topics[id].studies),
+    href: path(routes.article(GUIDE[id])),
+    link: topics[id].link,
+  });
+  const sentence: SentenceTopic[] = [
+    guide("peptide"),
+    {
+      id: "known",
+      phrase: topics.known.phrase,
+      plain: words(topics.known.plain),
+      studies: words(topics.known.studies),
+      href: path(routes.compound("bpc157")),
+      link: topics.known.link,
+    },
+    ...RESEARCH_FUNCTION_GROUPS.flatMap(({ id }) => {
+      const group = groups.find((g) => g.id === id);
+      if (!group) return [];
+      return [
+        {
+          id,
+          phrase: topics[id].phrase,
+          plain: words(topics[id].plain),
+          studies: words(
+            [
+              fill(said.group.count, { n: group.count }),
+              group.people === null
+                ? null
+                : group.people > 0
+                  ? fill(said.group.some, { n: group.people })
+                  : said.group.none,
+              fill(said.group.lines, {
+                lines: group.lines
+                  .slice(0, 4)
+                  .map((l) => inSentence(l.name))
+                  .join(", "),
+              }),
+            ]
+              .filter(Boolean)
+              .join(" "),
+          ),
+          href: `${path(routes.lines)}#${groupAnchor(id)}`,
+          link: said.group.link,
+        },
+      ];
+    }),
+    guide("certificate"),
+    guide("storage"),
+  ];
+
+  /* ---- by area: inside Research; the catalogue is the one way into the shop ---- */
+  const areas = publicAreas().map((area) => ({
+    id: area.id,
+    title: dict.discovery.areas[area.id].title,
+    body: dict.discovery.areas[area.id].body,
+    compendiumHref: `${path(routes.compendium)}?area=${area.id}`,
+    catalogHref: path(routes.area(area.slug)),
+    /* A compound without a record opens in the compounds index. */
+    roster: library
+      .filter((entry) => entry.areas.some((a) => a.id === area.id))
+      .map((entry) => ({
+        slug: entry.slug,
+        name: entry.name,
+        href: entry.recordHref ?? `${path(routes.compendium)}?area=${area.id}&ficha=${entry.slug}`,
+      })),
+  }));
 
   const linkable = linkableLines();
   const lineGroups = linesByGroup(locale)
@@ -186,496 +290,235 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
     areaOrder.map((id) => [id, dict.discovery.areas[id].short]),
   );
 
+  /* ---- deeper: the same places the Research navigation offers ---- */
   const hasPublicDocuments = publicEvidenceIndex(publishedProducts).length > 0;
-  const referenceIndex = researchReferenceIndex();
-  /* Four: a sample rather than a truncated list, and a column that sits
-     level with the notes beside it. */
-  const referencePreview = referenceIndex.slice(0, 4);
-
-  /*
-   * THE ARCHIVE PLATE (Research colour completion): every compound once, in
-   * the catalogue's area order, under the first area it is filed in — the
-   * same entries and the same record facts the compendium lists.
-   */
-  const plateRows = [
-    ...areas.map((area) => ({
-      area: area.id as DiscoveryAreaId | null,
-      label: dict.discovery.areas[area.id].short,
-    })),
-    { area: null, label: hub.plate.none },
-  ]
-    .map((row) => ({
-      ...row,
-      compounds: library
-        .filter((entry) => (entry.areas[0]?.id ?? null) === row.area)
-        .map((entry) => ({
-          slug: entry.slug,
-          name: entry.name,
-          record: entry.recordHref !== null,
-          href: `${path(routes.compendium)}?${row.area ? `area=${row.area}&` : ""}ficha=${entry.slug}`,
-        })),
-    }))
-    .filter((row) => row.compounds.length > 0);
-  const plateSummary = fill(hub.plate.summary, {
-    n: library.length,
-    areas: areas.length,
-    records: library.filter((entry) => entry.recordHref !== null).length,
-  });
-
-  const statList = [
-    { label: hub.stats.compounds, n: stats.compounds, href: path(routes.compendium) },
-    {
-      label: hub.stats.records,
-      n: stats.records,
-      href: `${path(routes.compendium)}?registro=1`,
-    },
-    ...(referenceIndex.length > 0
-      ? [
-          {
-            label: hub.stats.references,
-            n: stats.references,
-            href: path(routes.researchReferences),
-          },
-        ]
-      : []),
-    { label: hub.stats.lines, n: stats.lines, href: path(routes.lines) },
-    { label: hub.stats.terms, n: stats.terms, href: path(routes.glossary) },
-  ];
-
-  const paths = hub.paths;
-  const counts = dict.knowledge.counts;
-  /* The flagships' records — the three compounds with a world of their own,
-     a catalogue fact, not a ranking. Only those with a record are offered. */
-  const flagships = publishedProducts.filter((p) => p.world !== null && hasRecord(p.slug));
-
-  const searchForm = (id: string) => (
-    /* A plain GET form: it works before hydration and without JavaScript, and
-       lands on the compendium already filtered. */
-    <form action={path(routes.compendium)} method="get" className={styles.search}>
-      <label htmlFor={id} className={styles.searchLabel}>
-        {hub.search.label}
-      </label>
-      <div className={styles.searchRow}>
-        <input
-          id={id}
-          name="q"
-          type="search"
-          placeholder={hub.search.placeholder}
-          className={styles.searchInput}
-          autoComplete="off"
-        />
-        <button type="submit" className={styles.searchButton}>
-          {hub.search.submit}
-        </button>
-      </div>
-    </form>
-  );
-
-  /* THE THREE INTENTIONS beside the search (which is direct lookup, so no
-     door repeats it): browse without a name, start from zero, go deeper. */
-  const exploreEntry: PathEntry = {
-    id: "explore",
-    letter: "A",
-    question: paths.explore.question,
-    body: paths.explore.body,
-    doors: [
-      {
-        href: "#areas-title",
-        title: paths.explore.areas.title,
-        body: paths.explore.areas.body,
-        meta: fill(paths.explore.areasMeta, { n: areas.length }),
-      },
-      {
-        href: path(routes.compendium),
-        title: paths.explore.compendium.title,
-        body: fill(paths.explore.compendium.body, { n: stats.compounds, records: stats.records }),
-        meta: count(stats.compounds, counts.compounds, counts.compound),
-      },
-    ],
-    extra: (
-      <div className={styles.explore}>
-        <ul className={styles.areaChips}>
-          {areas.map((area) => (
-            <li key={area.id}>
-              <AreaTag id={area.id} href={`${path(routes.compendium)}?area=${area.id}`}>
-                {dict.discovery.areas[area.id].short}
-              </AreaTag>
-            </li>
-          ))}
-        </ul>
-        {flagships.length > 0 ? (
-          <div className={styles.flagships}>
-            <p className={styles.flagshipsLabel}>{paths.explore.flagships}</p>
-            <ul>
-              {flagships.map((p) => (
-                <li key={p.slug}>
-                  <Link href={path(routes.compound(p.slug))} className={styles.flagship}>
-                    {p.name} <span aria-hidden="true">→</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-      </div>
-    ),
-  };
-  const beginEntry: PathEntry = {
-    id: "begin",
-    letter: "B",
-    question: paths.begin.question,
-    body: paths.begin.body,
-    doors: [
-      {
-        href: path(routes.start),
-        title: paths.begin.start.title,
-        body: paths.begin.start.body,
-        meta: paths.begin.start.meta,
-      },
-      {
-        href: path(routes.peptides),
-        title: paths.begin.peptides.title,
-        body: paths.begin.peptides.body,
-        meta: paths.begin.peptides.meta,
-      },
-      {
-        href: path(routes.glossary),
-        title: paths.begin.glossary.title,
-        body: fill(paths.begin.glossary.body, { n: stats.terms }),
-        meta: count(stats.terms, counts.terms, counts.term),
-      },
-    ],
-  };
-  const mapPoints = Object.keys(mapStatements).length;
-  /* The deeper layer, the same list the hub's "Profundizar" section and the
-     Research navigation offer. */
-  const deeperDoors = [
+  const { paths } = hub;
+  const tools = [
     {
       href: path(routes.lines),
       title: paths.explore.lines.title,
       body: fill(paths.explore.lines.body, { n: stats.lines }),
-      meta: count(stats.lines, counts.lines, counts.line),
     },
     {
       href: "#mapa",
       title: paths.evaluate.map.title,
-      body: paths.evaluate.map.body,
-      meta: fill(paths.evaluate.mapMeta, { n: mapPoints }),
+      body: fill(paths.evaluate.map.body, { n: Object.keys(mapStatements).length }),
     },
-    ...(referenceIndex.length > 0
+    ...(stats.references > 0
       ? [
           {
             href: path(routes.researchReferences),
             title: paths.evaluate.references.title,
-            body: fill(paths.evaluate.references.body, { n: referenceIndex.length }),
-            meta: fill(paths.evaluate.referencesMeta, { n: referenceIndex.length }),
+            body: fill(paths.evaluate.references.body, { n: stats.references }),
           },
         ]
       : []),
     {
-      href: "#calidad",
-      title: paths.evaluate.quality.title,
-      body: paths.evaluate.quality.body,
-      meta: paths.evaluate.qualityMeta,
+      href: path(routes.glossary),
+      title: paths.begin.glossary.title,
+      body: fill(paths.begin.glossary.body, { n: stats.terms }),
     },
-    {
-      href: path(routes.handling),
-      title: paths.evaluate.handling.title,
-      body: paths.evaluate.handling.body,
-      meta: paths.evaluate.handlingMeta,
-    },
-    ...(notes.length > 0
-      ? [
-          {
-            href: path(routes.articles),
-            title: paths.evaluate.notes.title,
-            body: paths.evaluate.notes.body,
-            meta: fill(paths.evaluate.notesMeta, { n: notes.length }),
-          },
-        ]
-      : []),
+    { href: "#calidad", ...paths.evaluate.quality },
+    { href: path(routes.handling), ...paths.evaluate.handling },
   ];
-  const deeperEntry: PathEntry = {
-    id: "evaluate",
-    letter: "C",
-    question: paths.evaluate.question,
-    body: paths.evaluate.body,
-    doors: deeperDoors,
-  };
-  const pathEntries: PathEntry[] = [exploreEntry, beginEntry, deeperEntry];
+  const chain = dict.quality.record.chain;
 
   return (
-    <>
-      {/*
-       * 01 — THE FRONT DOOR. Title, a search for the reader who already knows
-       * what they want, and the three-way choice for everyone else; the
-       * archive's counts close the section as a readout.
-       */}
+    <div className={styles.page}>
       {/* The overview is the top of Research: arriving here is starting
           again, so the compound being investigated is let go. */}
       <ResearchAnchor anchor={null} />
-      <Section mode="quiet" aria-labelledby="research-title" className={styles.hero}>
-        {/*
-         * NEOGEN RESEARCH, set inside the mark. The BRAND layer only: one mark,
-         * far larger than any figure, cropped by the page's edge, in the
-         * paper's own stone, behind the title — and kept out of the column
-         * where the archive plate (data) sits.
-         */}
-        <MarkField name="research" className={styles.heroField} />
-        <Container width="full">
-          {/*
-           * ORIENTATION BEFORE INSTRUMENTS. Title, one sentence and the
-           * search lead; the three intentions follow; the archive plate
-           * stands beside the title on a wide screen and AFTER the
-           * intentions on a phone — never between a reader and the search.
-           */}
-          <div className={styles.front}>
-            <div className={styles.frontHead}>
-              <KnowledgeHead
-                crumbs={[]}
-                crumbsLabel={hub.label}
-                eyebrow={`${hub.label} // ${hub.qualifier}`}
-                title={hub.title}
-                titleId="research-title"
-                lede={hub.lede}
-              >
-                <div className={styles.frontSearch}>{searchForm("hub-search")}</div>
-              </KnowledgeHead>
-            </div>
+      <QuestionSearch
+        copy={hub.search}
+        source={`/api/preguntas/${locale}`}
+        compounds={path(routes.compendium)}
+      >
+        <Zoom
+          copy={hub.zoom}
+          levels={levels}
+          groups={zoomGroups}
+          limit={LIGHT_LIMIT}
+          skipHref="#areas-title"
+          search={
+            <SearchButton href={path(routes.compendium)} className={styles.door}>
+              {hub.zoom.search}
+            </SearchButton>
+          }
+        />
 
-            <div className={styles.chooser}>
-              <PathPicker paths={pathEntries} label={paths.chooser} initial="explore" />
-            </div>
-
-            <div className={styles.frontPlate}>
-              <ArchivePlate
-                rows={plateRows}
-                copy={{
-                  label: hub.plate.label,
-                  legend: { record: hub.plate.record, none: hub.plate.noRecord },
-                  summary: plateSummary,
-                }}
-              />
-            </div>
+        <div className={styles.reading}>
+          <Sentence copy={said} topics={sentence} />
+          <div className={styles.margin}>
+            <SearchButton href={path(routes.compendium)} className={styles.bar}>
+              {fill(hub.search.open, { n: researchQuestions(locale, dict).length })}
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="8.5" cy="8.5" r="5.75" />
+                <path d="M13 13l4.5 4.5" />
+              </svg>
+            </SearchButton>
           </div>
 
-          <div className={styles.readout}>
-            <p className={styles.readoutLabel}>{hub.stats.label}</p>
-            <ul className={styles.readoutList}>
-              {statList.map((stat) => (
-                <li key={stat.label}>
-                  <Link href={stat.href} className={styles.readoutItem}>
-                    <span className={styles.readoutValue}>{stat.n}</span>
-                    <span className={styles.readoutName}>{stat.label}</span>
+          <section className={`${styles.margin} ${styles.block}`} aria-labelledby="areas-title">
+            <div className={styles.blockHead}>
+              <div>
+                <h2 id="areas-title">{hub.areas.title}</h2>
+                <p className={styles.lede}>{hub.areas.lede}</p>
+              </div>
+              <Link href={path(routes.compendium)} className={styles.more}>
+                {hub.areas.all} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <ul className={styles.areas}>
+              {areas.map((area) => (
+                <li key={area.id}>
+                  <details>
+                    <summary className={styles.area}>
+                      <AreaMarks areas={[area.id]} />
+                      <span className={styles.areaName}>{area.title}</span>
+                      <span className={styles.areaBody}>{area.body}</span>
+                      <span className={styles.areaCount}>
+                        {count(area.roster.length, counts.compounds, counts.compound)}
+                      </span>
+                      <i aria-hidden="true">+</i>
+                    </summary>
+                    <div className={styles.roster}>
+                      <ul>
+                        {area.roster.map((c) => (
+                          <li key={c.slug}>
+                            <Link href={c.href} prefetch={false}>
+                              {c.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className={styles.rosterLinks}>
+                        <Link href={area.compendiumHref} prefetch={false} className={styles.more}>
+                          {hub.areas.compendium} <span aria-hidden="true">→</span>
+                        </Link>
+                        <Link href={area.catalogHref} prefetch={false} className={styles.more}>
+                          {hub.areas.catalog} <span aria-hidden="true">→</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={styles.visit} data-surface="dark" aria-labelledby="first-title">
+            <div className={styles.visitPicture}>
+              <Image
+                src={PICTURE_FILE.receptor}
+                alt=""
+                fill
+                sizes="(max-width: 60rem) 100vw, 50vw"
+              />
+            </div>
+            <div className={styles.visitText}>
+              <h2 id="first-title">{hub.first.title}</h2>
+              <p>{hub.first.body}</p>
+              <Link href={path(routes.start)} className={styles.door}>
+                {hub.first.start} <span aria-hidden="true">→</span>
+              </Link>
+              {notes.length > 0 ? (
+                <>
+                  <h3>{hub.first.guides}</h3>
+                  <ul className={styles.guides}>
+                    {notes.map((note) => (
+                      <li key={note.slug}>
+                        <Link href={path(routes.article(note.slug))}>{note.title[locale]}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </div>
+          </section>
+
+          <section
+            id="profundizar"
+            className={`${styles.margin} ${styles.block}`}
+            aria-labelledby="deeper-title"
+          >
+            <div className={styles.blockHead}>
+              <div>
+                <h2 id="deeper-title">{hub.deeper.title}</h2>
+                <p className={styles.lede}>{hub.deeper.lede}</p>
+              </div>
+            </div>
+            <ul className={styles.tools}>
+              {tools.map((tool) => (
+                <li key={tool.href}>
+                  <Link href={tool.href}>
+                    <b>{tool.title}</b>
+                    <span>{tool.body}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
-        </Container>
-      </Section>
+          </section>
 
-      <Section mode="quiet" aria-labelledby="areas-title" className="bg-(--surface-raised)">
-        <Container width="full">
-          <SectionHeader
-            index={hub.areas.index}
-            label={`${hub.areas.label} // ${hub.areas.qualifier}`}
-            title={hub.areas.title}
-            id="areas-title"
-            /* Every compound, A to Z, without choosing an area — inside
-               Research (architecture pass). */
-            action={<TextLink href={path(routes.compendium)}>{hub.areas.all}</TextLink>}
-          />
-          <ResearchAreaIndex
-            entries={areaEntries}
-            copy={{ ...hub.areas, depth: dict.knowledge.compendium.depth }}
-          />
-          {/* A way into a record for a reader with no name yet. */}
-          {flagships.length > 0 ? (
-            <div className={`${styles.flagships} ${styles.featured}`}>
-              <p className={styles.flagshipsLabel}>{hub.areas.featured}</p>
-              <ul>
-                {flagships.map((p) => (
-                  <li key={p.slug}>
-                    <Link href={path(routes.compound(p.slug))} className={styles.flagship}>
-                      {p.name} <span aria-hidden="true">→</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </Container>
-      </Section>
-
-      {/*
-       * 03 — GO DEEPER. The archive's tools, all one intentional step away and
-       * none competing with finding a compound: an index of them first, then
-       * the map, the quality model, the guides and the references.
-       */}
-      <Section mode="quiet" aria-labelledby="deeper-title" id="profundizar">
-        <Container width="full">
-          <SectionHeader
-            index={hub.deeper.index}
-            label={`${hub.deeper.label} // ${hub.deeper.qualifier}`}
-            title={hub.deeper.title}
-            lede={hub.deeper.lede}
-            id="deeper-title"
-          />
-          <ul className={styles.tools}>
-            {deeperDoors.map((door) => (
-              <li key={door.href}>
-                <Link href={door.href} className={styles.tool}>
-                  <span className={styles.toolMeta}>{door.meta}</span>
-                  <span className={styles.toolTitle}>
-                    {door.title} <span aria-hidden="true">→</span>
-                  </span>
-                  <span className={styles.toolBody}>{door.body}</span>
+          {lineGroups.length > 0 ? (
+            <section
+              id="mapa"
+              className={`${styles.margin} ${styles.block}`}
+              aria-labelledby="map-title"
+            >
+              <div className={styles.blockHead}>
+                <div>
+                  <h2 id="map-title">{hub.lines.title}</h2>
+                  <p className={styles.lede}>{hub.lines.lede}</p>
+                </div>
+                <Link href={path(routes.lines)} className={styles.more}>
+                  {hub.lines.all} <span aria-hidden="true">→</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </Section>
-
-      {lineGroups.length > 0 ? (
-        <Section
-          mode="quiet"
-          aria-labelledby="hub-lines-title"
-          id="mapa"
-          className="bg-(--surface-raised)"
-        >
-          <Container width="full">
-            <SectionHeader
-              index={hub.lines.index}
-              label={`${hub.lines.label} // ${hub.lines.qualifier}`}
-              title={hub.lines.title}
-              lede={hub.lines.lede}
-              id="hub-lines-title"
-              action={<TextLink href={path(routes.lines)}>{hub.lines.all}</TextLink>}
-            />
-            <PhoneCollapse summary={hub.lines.show}>
-              <ArchiveMap
-                groups={mapGroups}
-                compounds={mapCompounds}
-                statements={mapStatements as ArchiveStatements}
-                copy={{ ...hub.lines.map, areas: mapAreaNames }}
-              />
-            </PhoneCollapse>
-          </Container>
-        </Section>
-      ) : null}
-
-      <Section mode="quiet" aria-labelledby="quality-model-title" id="calidad">
-        <Container width="full">
-          <SectionHeader
-            index={hub.quality.index}
-            label={`${hub.quality.label} // ${hub.quality.qualifier}`}
-            title={hub.quality.title}
-            id="quality-model-title"
-            lede={hub.quality.lede}
-            action={
-              /* Only a link to a page that exists: the explorer 404s in
-                 production until a public document does. */
-              hasPublicDocuments ? (
-                <TextLink href={path(routes.qualityExplorer)}>{hub.quality.explorer}</TextLink>
-              ) : undefined
-            }
-          />
-          <EvidenceChain copy={dict.quality.record.chain} variant="layers" />
-        </Container>
-      </Section>
-
-      {/* 05 + 06 — the reading and the sources, side by side: both are
-          things to read, held to the same evidence rules. */}
-      <Section
-        mode="quiet"
-        aria-label={`${hub.notes.title} · ${hub.references.title}`}
-        className="bg-(--surface-raised)"
-      >
-        <Container width="full">
-          <div className={styles.reading}>
-            {notes.length > 0 ? (
-              <div className={styles.readingColumn}>
-                <SectionHeader
-                  scale="record"
-                  index={hub.notes.index}
-                  label={`${hub.notes.label} // ${hub.notes.qualifier}`}
-                  title={hub.notes.title}
-                  id="hub-notes-title"
-                  action={<TextLink href={path(routes.articles)}>{hub.notes.all}</TextLink>}
-                />
-                <NoteIndex
-                  notes={notes.map((note) => ({
-                    slug: note.slug,
-                    href: path(routes.article(note.slug)),
-                    topic: dict.editorial.topics[note.topic],
-                    title: note.title[locale],
-                    summary: note.summary[locale],
-                    publishedOn: note.publishedOn,
-                  }))}
-                  localeTag={localeTags[locale]}
-                  ordered={false}
-                />
               </div>
-            ) : null}
+              <PhoneCollapse summary={hub.lines.show}>
+                <ArchiveMap
+                  groups={mapGroups}
+                  compounds={mapCompounds}
+                  statements={mapStatements as ArchiveStatements}
+                  copy={{ ...hub.lines.map, areas: mapAreaNames }}
+                />
+              </PhoneCollapse>
+            </section>
+          ) : null}
 
-            <div className={styles.readingColumn}>
-              <SectionHeader
-                scale="record"
-                index={hub.references.index}
-                label={`${hub.references.label} // ${hub.references.qualifier}`}
-                title={hub.references.title}
-                id="references-title"
-              />
-              {referenceIndex.length === 0 ? (
-                <Body tone="muted" className="max-w-(--container-prose)">
-                  {hub.references.empty}
-                </Body>
-              ) : (
-                <>
-                  <Mono size="2xs" className="mb-(--space-sm) block text-(--ink-muted) uppercase">
-                    {fill(hub.references.showing, { n: referencePreview.length })}
-                  </Mono>
-                  <CitationRail
-                    references={referencePreview.map((e) => e.reference)}
-                    copy={dict.citations}
-                    citedBy={{
-                      label: hub.references.citedBy,
-                      byReference: Object.fromEntries(
-                        referencePreview.map((e) => [
-                          e.reference.id,
-                          e.products.map((slug) => {
-                            const area = publicAreasFor(slug)[0]?.id;
-                            return {
-                              name: getProduct(slug)?.name ?? slug,
-                              href: `${path(routes.compendium)}?${area ? `area=${area}&` : ""}ficha=${slug}`,
-                              areas: publicAreasFor(slug).map((a) => a.id),
-                            };
-                          }),
-                        ]),
-                      ),
-                    }}
-                  />
-                  <div className="mt-(--space-lg) flex flex-wrap items-baseline gap-x-(--space-xl) gap-y-(--space-sm)">
-                    <TextLink href={path(routes.researchReferences)}>
-                      {fill(hub.references.all, { n: referenceIndex.length })}
-                    </TextLink>
-                    <Mono size="2xs" className="text-(--ink-muted)">
-                      {hub.references.citedBy} —{" "}
-                      {count(
-                        [...new Set(referenceIndex.flatMap((e) => e.products))].length,
-                        counts.compounds,
-                        counts.compound,
-                      )}
-                    </Mono>
-                  </div>
-                </>
-              )}
+          <section
+            id="calidad"
+            className={`${styles.margin} ${styles.block}`}
+            aria-labelledby="quality-title"
+          >
+            <div className={styles.blockHead}>
+              <div>
+                <h2 id="quality-title">{hub.quality.title}</h2>
+                <p className={styles.lede}>{hub.quality.lede}</p>
+              </div>
+              {/* Only a link to a page that exists: the explorer 404s in
+                  production until a public document does. */}
+              {hasPublicDocuments ? (
+                <Link href={path(routes.qualityExplorer)} className={styles.more}>
+                  {hub.quality.explorer} <span aria-hidden="true">→</span>
+                </Link>
+              ) : null}
             </div>
+            {/* The rule, never that a document exists. */}
+            <ol className={styles.chain} aria-label={chain.label}>
+              {(["product", "variant", "lot", "document"] as const).map((step) => (
+                <li key={step}>
+                  <h3>{chain.steps[step].title}</h3>
+                  <p>{chain.steps[step].rule}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <div className={`${styles.margin} ${styles.foot}`}>
+            <p>{hub.note}</p>
           </div>
-        </Container>
-      </Section>
-    </>
+        </div>
+      </QuestionSearch>
+    </div>
   );
 }

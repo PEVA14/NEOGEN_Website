@@ -1,6 +1,7 @@
 import {
   activeShipment,
   attentionReasons,
+  labelUnknown,
   needsBooking,
   openRefund,
   shipmentSummary,
@@ -72,6 +73,23 @@ export function nextStep(order: Order, now: string): NextStep {
           : "El reembolso está registrado, pero el dinero no se mueve hasta que lo envíes a Mercado Pago.",
       action: { type: "jump", href: "#pago", label: "Ir al reembolso" },
       covers: ["refund_open"],
+    };
+  }
+  /* The order stopped, and its label did not. First, because it costs money
+     and a courier may still come for the parcel. */
+  if (order.cancellation && active && reasons.includes("carrier_cancel_pending")) {
+    const unknown = labelUnknown(order, active);
+    return {
+      kind: "problem",
+      short: unknown ? "Revisar la guía" : "Cancelar la guía",
+      title: unknown
+        ? "No envíes este pedido y revisa si su guía existe"
+        : "No envíes este pedido y cancela su guía",
+      detail: unknown
+        ? "Se pidió una guía y la paquetería nunca respondió. Búscala en Skydropx: si existe, cancélala ahí."
+        : "El pedido ya no va a salir, pero la guía sigue activa en la paquetería.",
+      action: { type: "jump", href: "#envio", label: "Ir a la guía" },
+      covers: ["carrier_cancel_pending"],
     };
   }
   if (refund && refund.status === "submitted") {
@@ -177,7 +195,22 @@ export function nextStep(order: Order, now: string): NextStep {
       },
     };
   }
-  if (active?.state === "pending") {
+  if (f === "ready_to_ship" && active?.booking && !active.providerRef) {
+    const waiting = active.booking.status === "requested" && active.booking.lastError === null;
+    return {
+      kind: waiting ? "wait" : "problem",
+      short: waiting ? "Guía en proceso" : "Falta la guía",
+      title: waiting
+        ? "Ya está empacado. La paquetería está haciendo su guía"
+        : "Ya está empacado, pero no se pudo comprar su guía",
+      detail: waiting
+        ? "No lo entregues todavía: sin guía no puede viajar."
+        : "No lo entregues sin guía. En Envío está el motivo y puedes intentarlo otra vez.",
+      action: { type: "jump", href: "#envio", label: "Ir a la guía" },
+      covers: waiting ? [] : ["shipping_failed", "shipping_unbooked"],
+    };
+  }
+  if (f === "ready_to_ship" && active?.state === "pending") {
     return {
       kind: "act",
       short: "Entregar a la paquetería",

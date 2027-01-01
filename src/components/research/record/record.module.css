@@ -1,0 +1,917 @@
+/*
+ * ONE COMPOUND IN RESEARCH (design D, approved 2026-12-31): the dark picture it
+ * is seen in, then a white page as deep as the reader asks for. The blue is the
+ * peptide's, as in the pictures, and the Design Bible's cobalt.
+ */
+.page {
+  --night: #050608;
+  --night-ink: #f2f3f5;
+  --night-quiet: #d6dae1;
+  --ink: #17191c;
+  --quiet: #5b5f66;
+  --line: #d9dbe0;
+  --blue: #1d3fbf;
+  position: relative;
+  background: var(--night);
+  color: var(--ink);
+}
+
+.margin {
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---- the picture --------------------------------------------------------- */
+
+.hero {
+  --ink-primary: var(--night-ink);
+  --ink-secondary: var(--night-quiet);
+  --ink-muted: var(--night-quiet);
+  --border-strong: rgb(255 255 255 / 0.5);
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-block-size: max(
+    34rem,
+    calc(100svh - var(--header-height) - var(--benefits-height) - 2.75rem)
+  );
+  background: var(--night);
+  color: var(--night-ink);
+}
+
+.hero :focus-visible {
+  outline-color: #fff;
+}
+
+.lens {
+  --l: 118vmax;
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 64%;
+  inline-size: var(--l);
+  block-size: var(--l);
+  margin: calc(var(--l) / -2) 0 0 calc(var(--l) / -2);
+  mask-image: radial-gradient(circle closest-side, #000 50%, transparent 97%);
+  animation: closer 1.5s cubic-bezier(0.16, 0.8, 0.24, 1) both;
+}
+
+.lens[data-picture="three"] {
+  --l: 100vmax;
+  inset-inline-start: 66%;
+}
+
+.lens img {
+  transition: transform 1s cubic-bezier(0.3, 0.7, 0.15, 1);
+}
+
+@keyframes closer {
+  from {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(5 6 8 / 0.94), rgb(5 6 8 / 0.74) 27%, transparent 50%);
+}
+
+.names {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 1rem;
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding: 2rem max(var(--gutter), calc(100% - var(--gutter) - 33rem)) 2rem var(--gutter);
+}
+
+.names h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.4rem + 3.7vw, 5.25rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.048em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.said {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.names:has(.receptors) .said {
+  min-block-size: 15rem;
+}
+
+.said h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.said p {
+  margin: 0;
+  max-inline-size: 31rem;
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+.said .from {
+  color: var(--night-quiet);
+  font-size: 1rem;
+}
+
+.receptors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.receptors button {
+  min-block-size: 3rem;
+  padding-inline: 1.25rem;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.14);
+  font-size: 1rem;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-base),
+    color var(--motion-duration-base);
+}
+
+.receptors button:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+
+.receptors button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+
+.caption {
+  position: absolute;
+  inset: auto var(--gutter) 1.25rem auto;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  background: rgb(5 6 8 / 0.6);
+  color: var(--night-quiet);
+  font-size: 0.9375rem;
+}
+
+/* ---- how deep ------------------------------------------------------------ */
+
+.reading {
+  position: relative;
+  background: #fff;
+  color: var(--ink);
+}
+
+.reading h2,
+.reading h3 {
+  text-wrap: balance;
+}
+
+.dial {
+  position: sticky;
+  inset-block-start: var(--header-height);
+  z-index: var(--z-sticky);
+  border-block-end: 1px solid var(--ink);
+  background: #fff;
+}
+
+.dial > div {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dial span {
+  flex: none;
+  color: var(--quiet);
+}
+
+.dial button {
+  position: relative;
+  flex: none;
+  min-block-size: 3.25rem;
+  color: var(--quiet);
+  cursor: pointer;
+  transition: color var(--motion-duration-fast);
+}
+
+.dial button:hover {
+  color: var(--blue);
+}
+
+.dial button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dial button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 3px;
+  background: var(--blue);
+}
+
+.dial button:focus-visible {
+  outline-offset: -3px;
+}
+
+.body {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 7vw, 6rem);
+}
+
+.body [id] {
+  scroll-margin-block-start: 3.25rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.layer:focus,
+.ask > p:focus {
+  outline: none;
+}
+
+.layer > div {
+  min-block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s 0.55s;
+}
+
+.layer[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.layer[data-open] > div {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.reading[data-instant] .layer,
+.reading[data-instant] .layer > div {
+  transition: none;
+}
+
+/* ---- in a sentence ------------------------------------------------------- */
+
+.reach {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.reach p {
+  margin: 0;
+  max-inline-size: 34ch;
+  font-size: clamp(1.45rem, 1.1rem + 1.45vw, 2.5rem);
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.reach p + p {
+  color: var(--quiet);
+}
+
+.notes {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 42rem;
+}
+
+.reach + .notes {
+  margin-block-start: 1.5rem;
+}
+
+.notes p {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.shelves {
+  margin-block-start: clamp(3rem, 6vw, 5rem);
+}
+
+.reading h2 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.shelves ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(1.25rem, 3vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelves li {
+  padding-block-start: 1.1rem;
+  border-block-start: 4px solid var(--blue);
+}
+
+.shelves li[data-empty] {
+  border-color: var(--line);
+}
+
+.shelves h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.count {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.count b {
+  margin-inline-end: 0.2em;
+  color: var(--blue);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.small {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.more {
+  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+}
+
+.button {
+  justify-self: start;
+  min-block-size: 3rem;
+  padding-inline: 1.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base);
+}
+
+.button:hover {
+  background: var(--blue);
+}
+
+/* ---- in detail: who it was seen in, what was seen, where it is written ---- */
+
+.block {
+  padding-block-start: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.lead + .layer .block:first-child {
+  padding-block-start: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 42rem) minmax(0, 18rem);
+  gap: 0.5rem clamp(1.5rem, 4vw, 4rem);
+  margin-block-end: 1.75rem;
+}
+
+.row > * {
+  grid-column: 2;
+}
+
+.row > .seen {
+  grid-column: 1;
+  padding-block-start: 0.35rem;
+  color: var(--quiet);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.row > .note {
+  grid-column: 3;
+}
+
+.row > p {
+  margin: 0;
+  font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.note {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  align-self: start;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--blue);
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s 0.15s;
+}
+
+.reading[data-depth="2"] .note {
+  opacity: 1;
+  visibility: visible;
+}
+
+.note p {
+  margin: 0;
+}
+
+.note a,
+.links a,
+.facts a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--blue) 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.note a:hover,
+.links a:hover,
+.facts a:hover {
+  color: var(--blue);
+}
+
+.note a {
+  display: inline-block;
+  padding-block: 0.15rem;
+}
+
+.note q {
+  color: var(--blue);
+}
+
+/* A word that opens, and what it writes. */
+.word {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--blue) 50%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--motion-duration-fast);
+}
+
+.word:hover,
+.word[aria-expanded="true"],
+.written {
+  color: var(--blue);
+}
+
+.written {
+  font-style: italic;
+}
+
+.written span {
+  opacity: 0;
+  animation: write 0.35s ease forwards;
+}
+
+@keyframes write {
+  to {
+    opacity: 1;
+  }
+}
+
+.hero .word {
+  text-decoration-color: rgb(255 255 255 / 0.5);
+}
+
+.hero .word:hover,
+.hero .word[aria-expanded="true"],
+.hero .written {
+  color: #9db2ff;
+}
+
+/* People, one dot each. */
+.people {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.people figure {
+  margin: 0;
+}
+
+.people svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  color: var(--blue);
+}
+
+.people figcaption {
+  margin-block-end: 0.65rem;
+  color: var(--quiet);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.people b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Guess first. */
+.guess {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+  margin-block: 2.5rem;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  background: #f3f4f6;
+}
+
+.ask {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.ask > p:first-child {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+}
+
+.ask input {
+  inline-size: 100%;
+  block-size: 2.75rem;
+  margin: 0;
+  accent-color: var(--blue);
+  cursor: grab;
+}
+
+.rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  min-block-size: 33rem;
+  border-block-start: 6px solid var(--ink);
+}
+
+.rail figure {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  margin: 0;
+}
+
+.rail figure:not([data-mine]) {
+  animation: hang 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.rail figure:nth-child(3) {
+  animation-delay: 0.25s;
+}
+
+.rail figure:nth-child(4) {
+  animation-delay: 0.5s;
+}
+
+@keyframes hang {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+
+.rail[data-done] [data-mine] svg {
+  opacity: 0.45;
+}
+
+.rail svg {
+  display: block;
+  inline-size: 1.5rem;
+  overflow: visible;
+}
+
+.rail figcaption {
+  max-inline-size: 9.5rem;
+  padding-block-start: 0.75rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.rail b {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 0.9rem + 1.1vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* ---- always open: the product, and where to go next ---------------------- */
+
+.never {
+  margin: clamp(3rem, 6vw, 5rem) 0 0;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  gap: 2rem clamp(1.5rem, 5vw, 5rem);
+  align-items: start;
+  margin-block-start: clamp(3rem, 6vw, 5rem);
+}
+
+.facts {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.facts h2 {
+  margin: 0;
+}
+
+.facts p {
+  margin: 0;
+  max-inline-size: 42rem;
+  line-height: 1.55;
+}
+
+.facts table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.facts th,
+.facts td {
+  padding-block: 0.7rem;
+  border-block-start: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: start;
+  vertical-align: top;
+}
+
+.facts th {
+  inline-size: 13rem;
+  padding-inline-end: 1.5rem;
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.facts [data-code] {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.next {
+  margin-block-start: clamp(3rem, 7vw, 6rem);
+  padding-block-start: clamp(2rem, 5vw, 4rem);
+  border-block-start: 1px solid var(--ink);
+}
+
+.next h2 {
+  margin-block-end: 1rem;
+}
+
+.links {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: inline-block;
+  padding-block: 0.45rem;
+  color: var(--blue);
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.85rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-decoration-color: transparent;
+}
+
+.links a:hover {
+  text-decoration-color: currentColor;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  margin-block-start: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ---- smaller screens ----------------------------------------------------- */
+
+@media (max-width: 63.999rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row > *,
+  .row > .seen,
+  .row > .note {
+    grid-column: 1;
+  }
+
+  .row > .seen {
+    padding: 0;
+  }
+
+  .reading:not([data-depth="2"]) .note {
+    display: none;
+  }
+
+  .guess {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail figcaption {
+    padding-inline: 0.25rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .shelves ul,
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .product > :first-child {
+    max-inline-size: 16rem;
+  }
+
+  .dial span {
+    display: none;
+  }
+
+  .dial > div {
+    gap: 1.25rem;
+  }
+
+  .facts th {
+    inline-size: 42%;
+  }
+}
+
+/* Upright: the picture above, the words below it. */
+@media (max-width: 60rem) and (max-aspect-ratio: 105/100) {
+  .lens,
+  .lens[data-picture="three"] {
+    inset-block-start: 31%;
+    inset-inline-start: 50%;
+  }
+
+  .lens {
+    --l: 100vmax;
+  }
+
+  .lens[data-picture="three"] {
+    --l: 165vw;
+  }
+
+  .veil {
+    background: linear-gradient(
+      0deg,
+      rgb(5 6 8 / 0.97) 38%,
+      rgb(5 6 8 / 0.78) 54%,
+      transparent 72%
+    );
+  }
+
+  .names {
+    align-content: end;
+    gap: 0.7rem;
+    padding: 14rem var(--gutter) 1.75rem;
+  }
+
+  .names:has(.receptors) .said {
+    min-block-size: 13.5rem;
+  }
+
+  .trail {
+    position: absolute;
+    inset: 0.25rem var(--gutter) auto;
+  }
+
+  @media (max-width: 47.999rem) {
+    /* The section's own row, right above, already names the place. */
+    .trail {
+      display: none;
+    }
+
+    .names + .caption {
+      inset-block-start: 0.75rem;
+    }
+  }
+
+  .said p {
+    line-height: 1.42;
+  }
+
+  .receptors {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  .receptors button {
+    padding-inline: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .caption {
+    inset: 2.75rem auto auto var(--gutter);
+    padding-inline: 0;
+    background: none;
+    font-size: 0.875rem;
+  }
+}
+
+/* The page slides over the picture only where the whole picture fits. */
+@media (min-height: 44rem) and (min-width: 48rem) {
+  .hero {
+    position: sticky;
+    inset-block-start: var(--header-height);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens,
+  .written span,
+  .rail figure:not([data-mine]) {
+    animation: none;
+  }
+
+  .written span {
+    opacity: 1;
+  }
+
+  .lens img,
+  .layer,
+  .layer > div,
+  .note {
+    transition: none;
+  }
+}
+
+/* Without script, and on paper, every depth is open and the dial is gone. */
+@media (scripting: none), print {
+  .layer {
+    grid-template-rows: 1fr;
+  }
+
+  .layer > div,
+  .reading .note {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .reading:not([data-depth="2"]) .note {
+    display: grid;
+  }
+
+  .dial,
+  .more,
+  .receptors,
+  .guess {
+    display: none;
+  }
+}

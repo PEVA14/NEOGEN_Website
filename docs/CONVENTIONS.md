@@ -90,6 +90,28 @@ either ground (`SpecTable`).
   (`lib/reducedMotion.ts`) at the moment it would move; nobody spells the
   media query again.
 
+### No `:has()` on the page's root
+
+Never write `:root:has(…)`, `html:has(…)` or `body:has(…)`, in any stylesheet.
+In Chrome, one such rule makes every element added to the page restyle the whole
+document (about 2,350 elements on the homepage). Next prefetches the CSS of the
+pages a screen links to, so a rule written for the checkout also slows the
+homepage. `check:output` fails the build if one ships.
+
+What to do instead:
+
+- **A page that changes the shell** (the checkout hides the navigation): the page
+  renders a small `<style>`, and the shell's parts carry a data attribute. It
+  leaves with the page.
+- **An open dialog that locks the page:** the component sets a data attribute on
+  `<html>` and removes it when it closes.
+- **A page that drives a shell animation** (the homepage's mark): the page sets
+  a custom property on `:root` and the shell's whole rule sits inside
+  `@container style(--property: value)`. Do not pass only the timeline: an
+  animation whose timeline arrives later stays frozen on its first frame.
+
+`:has()` on a component's own element is fine.
+
 ### The everyday motion system (permanent since 2026-10-05)
 
 Under the flagships, the whole site runs on one small vocabulary; its pieces
@@ -1293,6 +1315,45 @@ native-`<dialog>` quick view), `GlossaryExplorer`, `DepthMarks`,
 horizontally scrolling child needs an explicit `minmax(0, 1fr)` track, or
 the column sizes to the child's unscrolled width and the page overflows —
 found three times in this pass.
+
+**The record page** (`components/research/record`, design D, 2026-12-31) is a
+dark picture and then a white page with three depths: a sentence, the
+statements, the sources. Every depth is in the server's HTML;
+`RecordReader` only opens and closes them, and a link into a closed one
+(`#mecanismo`, `#ref-01`) opens it. Collapsed depths are
+`visibility: hidden`, so nothing in them takes focus, and they are open
+without script and on paper. A glossary word writes its definition into the
+sentence (`OpenWord`); the sourced words are not changed. The picture comes
+from the compound's first research line (`record/pictures.ts`) and is always
+captioned as an illustration.
+
+**The evidence reading** (`content/evidence`): who each statement was seen in,
+how far the cited literature goes, what stays open. It adds no finding. Each
+mark keeps the exact words it reads, in both languages, and `check:content`
+fails when they are not in the statement or when a new statement has no mark.
+`mention` is for a text that names a model and reports no result in it. Held
+by `BATCH_8_EVIDENCE_READING`; while held, `recordEvidence` is null and the
+page starts at the statements.
+
+**Research's homepage** (`components/research/home`, design D, 2027-01-01) is
+six distances from a vial to three amino acids, then a white page. `Zoom` is
+one pinned scene; scrolling is the zoom, and a distance has an address
+(`#tejido`), as has a group of research lines (`#grupo-metabolic`). What each
+distance shows, its scale and which groups it opens are data
+(`home/levels.ts`), with the source of every size in a comment and named on
+the page. Without script or on paper the six are stacked and readable; with
+reduced motion the picture changes without travelling. `researchHome.ts`
+groups the compounds by function and writes no sentence. The questions are the
+guides, compounds, lines and glossary words that already exist, asked as
+questions, served as static JSON at `/api/preguntas/<locale>` and fetched when
+the search opens.
+
+**A page that opens dark** puts `data-joins-header` on its first row and
+`:root { --opens-dark: yes; }` in a page-local `<style>` (`ResearchNav` does
+both), and the header is dark from the first paint. A section that turns from
+light to dark in place carries `data-surface-live` and changes its own
+`data-surface`; `HeaderSurfaceSync` follows it. Over either, the bar is solid
+(`data-solid`), because what lies behind it is the page's paper.
 
 **The Quick Record** (the compendium drawer) is built server-side by
 `server/quickRecord.ts` and served as static JSON at

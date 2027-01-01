@@ -97,6 +97,17 @@ They live on the local branch `noche/2026-12-31`. What they replace is kept as r
 | C2  | The picture shows the exact number of vials of a product up to five, then stays at five; the number beside it is always exact                                                    | Approved with C1                                   |
 | C3  | The rewritten checkout sentences, among them "Por ahora los envíos no incluyen cadena de frío"                                                                                   | In the build. **The owner should still read them** |
 
+### Research (31 December 2026)
+
+| #   | Decision                                                                                                                                                                                         | Status                                           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| I1  | Design D, "the mix": it opens in sunlight, goes dark as the reader gets closer, and turns white to read. A's clear pictures and few words, B's reading depth, opening words and search, C's zoom | **Approved** by the owner, 31 December           |
+| I2  | Research may use dark pictures on its own pages. A second exception to "One light shop", beside the three flagship openings; long text is always on white                                        | Approved with I1                                 |
+| I3  | The one-sentence summary of each compound (`STUDIED_FOR`, BATCH_7)                                                                                                                               | **Pending.** The approval of I1 did not cover it |
+| I4  | Who each statement was seen in (cells, animals, people) and the 13 exact phrases that replace the mark where it would mislead                                                                    | **Pending**, as I3                               |
+| I5  | The 62 compound pages on the real site, in design D, in Spanish and English. The texts of I3 and I4 stay held; they are numbered in `docs/reviews/research-texts.md`                             | **Approved** by the owner, 31 December           |
+| I6  | Research's homepage on the real site, in design D, in Spanish and English. Its new texts are section F of `docs/reviews/research-texts.md`                                                       | **Approved** by the owner, 1 January 2027        |
+
 ### The homepage's order (31 December 2026, at the owner's request)
 
 "Los primeros tres bloques están bien pero lo demás puede organizarse de una mejor manera … no me refiero a cambiar cada componente."

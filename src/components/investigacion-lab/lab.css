@@ -1,0 +1,6 @@
+/* Shared floor for the three directions. Everything visual lives in each one's own module. */
+:root { --cobalto: #1d3fbf; --tinta: #17191c; }
+body { background: #fff; color: var(--tinta); }
+.solo-lector { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: fixed; inset-block-start: 0.75rem; inset-inline-start: 0.75rem; z-index: 90; background: var(--tinta); color: #fff; padding: 0.75rem 1rem; transform: translateY(-200%); }
+.saltar:focus { transform: none; }

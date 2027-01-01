@@ -173,8 +173,19 @@ export function ResearchNav({
     </form>
   );
 
+  /* A compound opens on a dark picture, and this row stands on it. */
+  const onPicture = pathname.startsWith(`${compounds}/`);
+
   return (
-    <nav ref={root} aria-label={copy.menu} className={styles.nav}>
+    <nav
+      ref={root}
+      aria-label={copy.menu}
+      className={styles.nav}
+      data-surface={onPicture ? "dark" : undefined}
+      data-joins-header={onPicture ? "" : undefined}
+    >
+      {/* The site's bar is dark from the first paint too (`SiteHeader.module.css`). */}
+      {onPicture ? <style>{":root { --opens-dark: yes; }"}</style> : null}
       <div className={styles.row}>
         {/* Wide: the four places, side by side. */}
         <ul className={styles.links}>

@@ -1,0 +1,89 @@
+/* B, one compound: a file of questions, as deep as the reader asks for. */
+.portada { padding-block: clamp(2rem, 7svh, 5rem) clamp(1.5rem, 4svh, 3rem); }
+.portada h1 { margin: 0; font-size: clamp(2.5rem, 1.2rem + 5vw, 6.25rem); line-height: 1.02; letter-spacing: -0.034em; font-weight: 400; max-inline-size: 15ch; text-wrap: balance; }
+.portada h1 em { font-style: normal; color: var(--cobalto); overflow-wrap: anywhere; }
+
+/* how deep */
+.dial { position: sticky; inset-block-start: 0; z-index: 6; background: #fff; border-block: 1px solid var(--tinta); font-family: var(--font-sans); font-size: 1rem; }
+.dial div { display: flex; gap: 0.25rem 2rem; align-items: center; overflow-x: auto; scrollbar-width: none; }
+.dial span { color: var(--tenue); flex: none; }
+.dial button { min-block-size: 3.25rem; cursor: pointer; color: var(--tenue); position: relative; flex: none; transition: color 0.15s; }
+.dial button:hover { color: var(--cobalto); }
+.dial button[aria-pressed="true"] { color: var(--tinta); font-weight: 600; }
+.dial button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; block-size: 3px; background: var(--cobalto); }
+
+.cuerpo { padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem); }
+/* who it was seen in, what was seen, and where it is written: one line, three columns */
+.fila { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 42rem) minmax(0, 18rem); gap: 0.5rem clamp(1.5rem, 4vw, 4rem); margin-block-end: 1.5rem; }
+.fila > * { grid-column: 2; }
+.fila > .sello { grid-column: 1; }
+.fila > .nota { grid-column: 3; }
+.fila > p, .grande { margin: 0; text-wrap: pretty; }
+.fila > p { font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem); line-height: 1.55; }
+.fila > .grande { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.35; letter-spacing: -0.015em; }
+.capa { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.capa[data-abierta] { grid-template-rows: 1fr; }
+.capa > div { overflow: hidden; min-block-size: 0; }
+.bloque { padding-block-start: clamp(2.5rem, 5vw, 4.25rem); }
+.bloque h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.6rem); line-height: 1.1; letter-spacing: -0.022em; font-weight: 400; text-wrap: balance; }
+.sello { font-family: var(--font-sans); font-size: 1rem; line-height: 1.4; color: var(--tenue); padding-block-start: 0.35rem; }
+
+/* sources, in the margin, beside the sentence they hold up */
+.nota { font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.5; color: var(--tenue); border-inline-start: 2px solid var(--cobalto); padding-inline-start: 1rem; align-self: start; opacity: 0; transition: opacity 0.4s 0.15s; display: grid; gap: 0.6rem; }
+.nota[data-ve] { opacity: 1; }
+.nota:not([data-ve]) { visibility: hidden; }
+.nota a { color: var(--tinta); text-decoration: underline; text-decoration-color: rgb(29 63 191 / 0.4); text-underline-offset: 0.2em; }
+.nota a:hover { color: var(--cobalto); }
+.nota p { margin: 0; }
+.nota q { color: var(--cobalto); }
+
+/* people, one dot each */
+.gente { margin: 1.5rem 0 0; display: grid; gap: 1.5rem; }
+.gente figure { margin: 0; }
+.gente svg { display: block; inline-size: 100%; block-size: auto; }
+.gente figcaption { font-family: var(--font-sans); font-size: 1rem; line-height: 1.45; color: var(--tenue); margin-block-end: 0.65rem; }
+.gente figcaption b { color: var(--tinta); font-weight: 600; }
+
+/* guess first */
+.apuesta { margin: 2rem 0 0; border-block: 1px solid var(--tinta); padding-block: 1.5rem 1.75rem; }
+.apuesta > p { margin: 0 0 1.25rem; font-size: 1.375rem; line-height: 1.35; letter-spacing: -0.01em; }
+.regla { position: relative; block-size: 7.5rem; margin-inline: 0.75rem; }
+.eje { position: absolute; inset: 3.5rem 0 auto; block-size: 1px; background: var(--tinta); }
+.regla input { position: absolute; inset: 2.35rem -0.75rem auto; inline-size: calc(100% + 1.5rem); block-size: 2.4rem; appearance: none; background: transparent; cursor: grab; margin: 0; z-index: 2; }
+.regla input:active { cursor: grabbing; }
+.regla input::-webkit-slider-thumb { appearance: none; inline-size: 1.5rem; block-size: 1.5rem; border-radius: 99px; background: #fff; border: 3px solid var(--cobalto); }
+.regla input::-moz-range-thumb { inline-size: 1.1rem; block-size: 1.1rem; border-radius: 99px; background: #fff; border: 3px solid var(--cobalto); }
+.regla input:disabled::-webkit-slider-thumb { border-color: #9aa0a8; cursor: default; }
+.regla input:disabled { cursor: default; }
+.pongo { position: absolute; inset-block-start: 0.35rem; transform: translateX(-50%); font-family: var(--font-sans); font-size: 1rem; font-weight: 500; white-space: nowrap; color: var(--cobalto); font-variant-numeric: tabular-nums; }
+.pongo[data-hecha] { color: var(--tenue); }
+.numeros { position: absolute; inset: 4.1rem 0 auto; display: flex; justify-content: space-between; font-family: var(--font-sans); font-size: 0.9375rem; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.barra { position: absolute; inset-block-start: 5.9rem; block-size: 0.85rem; background: var(--cobalto); transform-origin: 0 50%; animation: crece 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.barra[data-placebo] { background: var(--tinta); }
+@keyframes crece { from { transform: scaleX(0); } }
+.leyenda { display: flex; flex-wrap: wrap; gap: 0.35rem 2rem; font-family: var(--font-sans); font-size: 1rem; line-height: 1.45; margin: 0.5rem 0 0; }
+.leyenda span::before { content: ""; display: inline-block; inline-size: 0.8rem; block-size: 0.8rem; margin-inline-end: 0.5rem; background: var(--cobalto); }
+.leyenda span[data-placebo]::before { background: var(--tinta); }
+.boton { min-block-size: 3rem; padding-inline: 1.35rem; background: var(--cobalto); color: #fff; font-family: var(--font-sans); font-size: 1rem; font-weight: 500; cursor: pointer; transition: background-color 0.2s; }
+.boton:hover { background: var(--tinta); }
+
+.fuentes { list-style: none; margin: 0 0 0 calc(9rem + clamp(1.5rem, 4vw, 4rem)); padding: 0; max-inline-size: 42rem; }
+.fuentes li { padding-block: 0.9rem; border-block-start: 1px solid var(--raya); font-size: 1.125rem; line-height: 1.45; }
+.fuentes a { text-decoration: underline; text-decoration-color: rgb(29 63 191 / 0.4); text-underline-offset: 0.2em; }
+.fuentes a:hover { color: var(--cobalto); }
+.fuentes span { display: block; font-family: var(--font-sans); font-size: 0.9375rem; color: var(--tenue); }
+.siguiente { border-block-start: 1px solid var(--tinta); padding-block: clamp(2rem, 5vw, 4rem); }
+.siguiente h2 { margin: 0 0 1rem; font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.6rem); letter-spacing: -0.022em; line-height: 1.1; font-weight: 400; }
+.siguiente ul { list-style: none; margin: 0; padding: 0; }
+.siguiente a { display: inline-block; padding-block: 0.45rem; font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.85rem); letter-spacing: -0.015em; line-height: 1.3; color: var(--cobalto); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.18em; transition: text-decoration-color 0.2s; }
+.siguiente a:hover { text-decoration-color: currentColor; }
+@media (max-width: 60rem) {
+  .fila { grid-template-columns: minmax(0, 1fr); }
+  .fila > *, .fila > .sello, .fila > .nota { grid-column: 1; }
+  .sello { padding: 0; }
+  .fuentes { margin-inline-start: 0; }
+  .nota:not([data-ve]) { display: none; }
+  .dial span { display: none; }
+  .dial div { gap: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .capa, .nota { transition: none; } .barra { animation: none; } }

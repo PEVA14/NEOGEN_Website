@@ -5501,7 +5501,42 @@ Built on `explora/compra`; **design approved by the owner the same day**. Decisi
 - **Reviewing it:** `bash revision-compra/abrir.sh`, then http://localhost:3160. Mercado Pago and Skydropx are simulated there and nothing leaves the computer; its values are invented and the site never loads it. Before and after of 26 states: `node revision-compra/comparar.mjs`.
 - **Not tested:** Mercado Pago's real card fields (Preview with test credentials), Safari, a real phone. With JavaScript off altogether, `checkout/loading.tsx` leaves the page on its waiting screen, as before.
 
-## 8cj. Privacy, shipping and returns drafted, and a box for promotions (2026-12-31)
+## 8cj. The homepage, lighter (2026-12-31)
+
+The owner: "The homepage feels very laggy". Nothing changes in the design.
+
+- **The cause.** Six stylesheets had rules on the page's root with `:has()` (the checkout's shell, the homepage's mark, the gallery's dialog). In Chrome, each element added to the page then restyled all of it, about 2,350 elements. Next prefetches the CSS of linked pages, so the checkout's rules were active on the homepage.
+- **The fix.** The same results without `:has()` on the root: a `<style>` the checkout brings with it, `data-gallery-open` on `<html>`, and `--hero-lands` with a style query. The rule is in CONVENTIONS §4, and `check:output` now fails if one ships.
+- **Explora.** Its cuts are no longer inherited, so opening a panel restyles about 98 elements per frame instead of 161. The gain is small.
+- **Measured** in Chrome slowed four times, old and new builds alternated (two runs each). The evidence section: longest block 61–75 ms before, 24–38 after. The closing catalogue: 57–64 before, 14–15 after. Load: blocking time about 660 ms before, 550 after; largest picture at 1.23 s before, 1.12 after.
+- **Compared with the old build:** the homepage at 1440 and 390, every state of Explora, the header's mark (also after going back), the gallery's dialog, and the bag and checkout. Same positions and sizes. Not tried in Safari, Firefox or on a real phone.
+- **Merged with Research (2027-01-01).** Its header's two `html:has([data-joins-header])` rules are gone: the page says so with `--opens-dark` and a style query (CONVENTIONS §17d).
+
+## 8ck. Research, four prototypes and the chosen design (2026-12-31)
+
+Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with the owner's yes. The owner saw three directions (A the gallery, B the question, C the scale), asked for a mix, and **approved the mix, D, the same day**. Decisions I1 to I6 in `docs/redesign/DECISIONS.md`.
+
+- **The prototypes** are at `/investigacion.lab/{a,b,c,d}`, in folders of their own (`app/investigacion.lab`, `components/investigacion-lab`, `public/investigacion-lab`, `scripts/investigacion-lab`). They read the real registries. On the public site they answer 404.
+- **Reviewing them:** `bash revision-investigacion/abrir.sh`, then http://localhost:3142. `HUB=` and `SITIO=` choose other ports. Its captures are git-ignored: `node revision-investigacion/capturas.mjs`.
+- **Pictures** are illustrations rendered in Blender, not micrographs, and the pages say so. D's are made by `scripts/investigacion-lab/mezcla.py`; the originals are in `3d assets/photo/investigacion-2026-12` (git-ignored).
+- **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes the product cards, product pages and Vista rápida.
+- **Texts to read, numbered:** `docs/reviews/research-texts.md`.
+- **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map keeps its old look.
+- **Next, not started:** the interactive article ("¿Qué es un péptido?").
+- **Pending from the owner:** I3 and I4. Not tested: Safari, a real phone.
+
+## 8cl. The panel's four launch blockers (2027-01-01)
+
+From the audit of `/ops` (`docs/auditoria-ops`, section 6). Built on `panel/bloqueos`; the owner asked for these four and nothing else from the report.
+
+- **A refund without cancelling left the label alive.** It now marks the label for cancellation and keeps the order in "Necesitan tu ayuda", by the same path as cancelling (`stopShipment`). Nobody can mark a live label cancelled by hand.
+- **A paid order without a label was missing from the help list** on Postgres, though the order's own page flagged it. The rule is now in the query, and `check:operations` compares both on 18 kinds of order. Parcels recorded by hand are no longer flagged.
+- **An address can be corrected** until the parcel leaves (Envío → "Corregir la dirección o el contacto"). The old label is cancelled first; if the carrier refuses, nothing is saved. The new label is quoted again and bought by an operator.
+- **Estado del sistema** on Inicio: payments, labels, refunds, emails and database, each on, test or off. With labels or live refunds off, the order says so instead of offering a button that fails. Failures are no longer shown in green.
+- **Checked** in an isolated copy with invented orders and simulated providers, test and live modes, 1440 and 390 px. **Not tested:** a real cancellation or re-quote at Skydropx, or a real refund at Mercado Pago.
+- **Known limits.** If the carrier refuses to cancel a stopped order's label, the order stays flagged with no way to close it here. A confirmation already sent to a wrong email is not sent again.
+
+## 8cm. Privacy, shipping and returns drafted, and a box for promotions (2026-12-31)
 
 Built on `lanzamiento/politicas`. The owner asked for the drafts, and to collect email and phone for promotions.
 
@@ -5515,7 +5550,7 @@ Built on `lanzamiento/politicas`. The owner asked for the drafts, and to collect
 - **To approve:** as in §8by, for each policy; `marketing` goes to `approved`, version "1", with the privacy notice. Then update the "none is approved" assertions in `check:checkout` and `check:output`.
 - **Checked** on `next dev` with simulated providers: an order from contact to the payment step with the box ticked, its receipt and its `/ops` page; the four pages; 390 and 1440 px.
 
-## 8ck. The wait after the address, shortened (2027-01-01)
+## 8cn. The wait after the address, shortened (2027-01-01)
 
 The owner noticed it in the rehearsal: after the address, the delivery step
 waits for Skydropx's live rates (up to 20 s).
