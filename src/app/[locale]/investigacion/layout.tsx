@@ -50,6 +50,7 @@ export default async function ResearchLayout({
         deeper={deeper}
         deepPaths={[
           path(routes.lines),
+          path(routes.qualityExplorer),
           path(routes.researchReferences),
           path(routes.glossary),
           path(routes.handling),

@@ -39,8 +39,8 @@ export interface ResearchNavCopy {
  *   Inicio · Compuestos · Empezar aquí · Profundizar ▾      ← Volver a X   [buscar]
  *
  * On a phone it folds to "Investigación / <section> ▾" and a search button.
- * It is LOCAL orientation, not a second header: mono labels at the size the
- * record's index uses, a hairline below, not sticky. The current section is
+ * It is LOCAL orientation, not a second header: the page's own type, a
+ * hairline below, not sticky. The current section is
  * marked by weight and an underline (`aria-current`), never by colour.
  *
  * "← Volver a X" is the compound being investigated (`anchorStore`), shown

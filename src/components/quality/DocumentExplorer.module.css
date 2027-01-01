@@ -1,4 +1,5 @@
 .explorer {
+  margin-block-start: clamp(3rem, 6vw, 5rem);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -22,18 +23,28 @@
 .count {
   color: var(--ink-muted);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  text-transform: var(--label-case, uppercase);
 }
 
 .select {
   appearance: none;
-  background: transparent;
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
+    linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 10px) 55%,
+    calc(100% - 5px) 55%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
   border: 0;
-  border-block-end: 1px solid var(--border-default);
+  border-block-end: 1px solid var(--border-strong);
   border-radius: var(--radius-none);
   color: var(--ink-primary);
   font-size: var(--text-sm);
   min-block-size: 2.75rem;
+  padding-inline-end: var(--space-md);
+  text-overflow: ellipsis;
 }
 
 .select:focus-visible,
@@ -65,7 +76,7 @@
   letter-spacing: var(--tracking-label);
   padding-block-end: var(--space-xs);
   text-align: start;
-  text-transform: uppercase;
+  text-transform: var(--label-case, uppercase);
 }
 
 .table th,
@@ -83,11 +94,12 @@
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  text-transform: var(--label-case, uppercase);
 }
 
 .mono {
   font-family: var(--font-mono);
+  white-space: nowrap;
 }
 
 .link {
@@ -97,4 +109,5 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+  white-space: nowrap;
 }

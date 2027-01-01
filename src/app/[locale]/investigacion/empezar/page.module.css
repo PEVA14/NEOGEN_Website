@@ -1,290 +1,196 @@
-/*
- * START HERE — what is specific to the walkthrough. The skeleton is
- * `KnowledgeDocument.module.css`.
- */
+/* START HERE: what is its own. The rest is `KnowledgeDocument`. */
 
 .condition {
-  background: var(--surface-raised);
-  border-inline-start: 2px solid var(--ink-primary);
-  color: var(--ink-primary);
-  line-height: var(--leading-relaxed);
+  max-inline-size: 48rem;
   margin: 0;
-  max-inline-size: 44rem;
-  padding: var(--space-md) var(--space-lg);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  background: #f3f4f6;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-lg);
+  gap: 0 1.75rem;
 }
 
-/* ---- 02: the map — five levels, general to specific --------------------- */
+/* ---- the archive's five levels ---- */
 
 .map {
-  border-block-start: 1px solid var(--border-default);
   display: grid;
-  list-style: none;
+  gap: 0 clamp(1.25rem, 2.5vw, 2.5rem);
   margin: 0;
   padding: 0;
-}
-
-@media (min-width: 64rem) {
-  .map {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-.level {
-  border-block-end: 1px solid var(--border-subtle);
-}
-
-@media (min-width: 64rem) {
-  .level {
-    border-block-end: 0;
-    border-inline-end: 1px solid var(--border-subtle);
-  }
-
-  .level:last-child {
-    border-inline-end: 0;
-  }
+  list-style: none;
 }
 
 .levelLink {
-  color: var(--ink-primary);
   display: grid;
-  gap: var(--space-3xs) var(--space-md);
-  grid-template-columns: auto minmax(0, 1fr);
-  padding: var(--space-md) var(--space-sm) var(--space-md) 0;
-  text-decoration: none;
-}
-
-@media (min-width: 64rem) {
-  .levelLink {
-    block-size: 100%;
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-md);
-  }
-
-  .level:first-child .levelLink {
-    padding-inline-start: 0;
-  }
-}
-
-.levelIndex {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  grid-row: span 3;
-  letter-spacing: var(--tracking-label);
-  padding-block-start: 0.6em;
-}
-
-@media (min-width: 64rem) {
-  .levelIndex {
-    grid-row: auto;
-    padding-block-start: 0;
-  }
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  gap: 0 1rem;
+  block-size: 100%;
+  padding-block: 1.1rem 1.5rem;
+  border-block-start: 1px solid var(--ink);
 }
 
 .levelCount {
-  font-family: var(--font-display);
-  font-size: var(--text-4xl);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 700;
-  letter-spacing: var(--tracking-display);
+  grid-row: span 2;
+  color: var(--blue);
+  font-size: 2.75rem;
+  font-weight: 500;
   line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .levelTitle {
+  font-size: 1.1875rem;
   font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  transition: color var(--motion-duration-fast);
 }
 
 .levelLink:hover .levelTitle {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  color: var(--blue);
 }
 
 .levelBody {
-  color: var(--ink-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  color: var(--quiet);
+  line-height: 1.5;
 }
 
-.levelLink:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: calc(var(--focus-ring-offset-width) * -1);
-}
+@media (min-width: 48rem) {
+  .map {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
 
-/* ---- 03: the annotated specimen ------------------------------------------ */
+  .levelLink {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.5rem;
+  }
 
-.specimen {
-  display: grid;
-  gap: var(--space-lg);
-  margin: 0;
-}
-
-@media (min-width: 80rem) {
-  .specimen {
-    align-items: start;
-    gap: var(--space-xl);
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  .levelCount {
+    grid-row: auto;
   }
 }
 
-.excerpt {
-  background: var(--surface-raised);
+/* ---- a real record, with its parts named ---- */
+
+.specimen {
   display: grid;
-  gap: var(--space-md);
-  padding: var(--space-lg) var(--space-lg) var(--space-lg) var(--space-xl);
+  gap: 2rem clamp(2rem, 4vw, 4rem);
+  margin: 0;
+}
+
+.excerpt {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: #f3f4f6;
 }
 
 .excerptSection {
-  align-items: center;
-  color: var(--ink-primary);
   display: flex;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-stretch: var(--font-stretch-display);
-  font-weight: 700;
-  letter-spacing: var(--tracking-display);
-  line-height: 1;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0;
-  position: relative;
-  text-transform: uppercase;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
 }
 
 .excerptText {
-  border-inline-start: 1px solid var(--border-strong);
-  color: var(--ink-primary);
-  font-size: var(--text-lg);
-  line-height: var(--leading-editorial);
   margin: 0;
-  padding-inline-start: var(--space-md);
-  position: relative;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+
+.excerptText > .callout {
+  margin-inline-end: 0.35rem;
 }
 
 .excerptMark {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  position: relative;
+  color: var(--quiet);
+  font-size: 0.9375rem;
   white-space: nowrap;
 }
 
 .excerptRef {
-  border-block-start: 1px solid var(--border-default);
+  border-block-start: 1px solid var(--line);
 }
 
-/* Callouts sit in the excerpt's left margin (section, statement) or just
-   above the marker they point at — outside the text, never over it. */
 .callout,
 .key {
-  align-items: center;
-  background: var(--neogen-charcoal);
-  block-size: 1.25rem;
-  color: var(--neogen-paper);
-  display: inline-flex;
+  display: inline-grid;
   flex: none;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-stretch: normal;
-  font-weight: 400;
-  inline-size: 1.25rem;
-  justify-content: center;
-  letter-spacing: 0;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
   line-height: 1;
-}
-
-.excerptSection .callout,
-.excerptText .callout {
-  inset-inline-start: calc(var(--space-xl) * -1 + var(--space-2xs));
-  position: absolute;
-}
-
-.excerptSection .callout {
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-}
-
-.excerptText .callout {
-  inset-block-start: 0.35em;
-}
-
-/*
- * In the line, right after the marker it names. Floated above the marker it
- * landed on whatever words the previous line had at that point ("glucagon"),
- * wherever the paragraph wrapped. In flow it takes its own space and cannot
- * cover text; `.excerptMark` is nowrap, so "[01] 3" never splits across lines.
- */
-.excerptText .excerptMark .callout {
-  margin-inline-start: var(--space-2xs);
-  position: static;
-  transform: none;
-  vertical-align: 0.1em;
 }
 
 .annotations {
   display: grid;
-  gap: var(--space-md);
-  list-style: none;
+  align-content: start;
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.annotations li {
+.annotations > li {
   display: grid;
-  gap: var(--space-sm);
-  grid-template-columns: 1.25rem minmax(0, 1fr);
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.9rem;
 }
 
 .key[data-plain="true"] {
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  color: var(--ink-muted);
+  background: #e3e6ec;
+  color: var(--ink);
 }
 
 .annotationTitle {
-  color: var(--ink-primary);
+  margin: 0 0 0.2rem;
+  font-size: 1.125rem;
   font-weight: 600;
-  margin: 0 0 var(--space-3xs);
+  line-height: 1.4;
 }
 
 .annotationBody {
-  color: var(--ink-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
   margin: 0;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-/* ---- 04: documentation ---------------------------------------------------- */
+@media (min-width: 80rem) {
+  .specimen {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* ---- what to ask of a document ---- */
 
 .questions {
-  display: grid;
-  list-style: none;
-  margin: 0;
-  max-inline-size: 44rem;
+  max-inline-size: 52rem;
+  margin: 0 0 1rem;
   padding: 0;
+  border-block-end: 1px solid var(--line);
+  list-style: none;
 }
 
 .questions li {
-  border-block-start: 1px solid var(--border-subtle);
-  color: var(--ink-primary);
-  display: grid;
-  font-size: var(--text-lg);
-  gap: var(--space-md);
-  grid-template-columns: 2rem minmax(0, 1fr);
-  line-height: var(--leading-snug);
-  padding-block: var(--space-sm);
-}
-
-.questionIndex {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  padding-block-start: 0.35em;
-}
-
-.chain {
-  margin-block: var(--space-sm);
+  padding-block: 1.1rem;
+  border-block-start: 1px solid var(--line);
+  font-size: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  line-height: 1.45;
 }

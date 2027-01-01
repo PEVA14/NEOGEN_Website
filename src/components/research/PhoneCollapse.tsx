@@ -14,7 +14,16 @@ const NARROW = "(max-width: 47.999rem)";
  * the rest of the page. A native `<details>`: keyboard and screen readers
  * get a real disclosure. Turning a phone to a wide screen opens it again.
  */
-export function PhoneCollapse({ summary, children }: { summary: string; children: ReactNode }) {
+export function PhoneCollapse({
+  summary,
+  line = false,
+  children,
+}: {
+  summary: string;
+  /** Drawn as a line of a Research sheet instead of a boxed label. */
+  line?: boolean;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const node = ref.current;
@@ -50,7 +59,7 @@ export function PhoneCollapse({ summary, children }: { summary: string; children
     };
   }, []);
   return (
-    <details ref={ref} className={styles.collapse} open>
+    <details ref={ref} className={styles.collapse} data-line={line ? "" : undefined} open>
       <summary className={styles.summary}>
         {summary}
         <span className={styles.caret} aria-hidden="true" />

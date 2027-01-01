@@ -1,24 +1,18 @@
-.index {
-  margin-block-start: var(--space-xl);
-}
-
 .foot {
   display: grid;
-  gap: var(--space-md);
-  margin-block-start: var(--space-2xl);
-}
-
-@media (min-width: 64rem) {
-  .foot {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: var(--space-2xl);
-  }
+  gap: 1rem 4rem;
+  margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .onward {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-md);
+  gap: 0.5rem 1.75rem;
   align-items: baseline;
+}
+
+/* `TextLink` sets technical labels in capitals; Research does not. */
+.onward a {
+  color: var(--blue);
+  text-transform: none;
 }

@@ -1306,8 +1306,8 @@ a sourced sentence to insert links.
 **Identity** (`content/identity.ts`) — formula, mass, sequence, CAS — is empty
 and renders only with an approved source. No "pending" row, ever.
 
-**Components** (`components/research`): `KnowledgeHead` (breadcrumb, eyebrow,
-h1, lede, counts, aside), `SectionIndex` (sticky scroll-spy index; a strip
+**Components** (`components/research`): `KnowledgeHead` (breadcrumb, h1,
+lede, purpose, counts, aside), `SectionIndex` (sticky scroll-spy index; a strip
 under the header below 64rem), `KnowledgeDocument.module.css` (the shared
 document skeleton), `CompoundLibrary` (URL-state filters via `lib/useUrlSearch`,
 native-`<dialog>` quick view), `GlossaryExplorer`, `DepthMarks`,
@@ -1402,6 +1402,32 @@ block a figure needs is gone.
   other order of pieces is "another molecule that none of our pages names";
   never say whether it exists.
 - A page that opens on a dark picture is listed in `ResearchNav`'s `opensDark`.
+
+### The white pages (2027-01-01)
+
+Glossary, references, quality, handling, lines, one line, start here, the short
+guides and the compounds index are `research/sheet/Sheet`: the reading side of
+design D, with no dark picture.
+
+- **The sheet sets tokens, not components.** `sheet.module.css` redefines the
+  tokens the shared pieces already read: one typeface, sentence case, nothing
+  under 15px, white, one blue for links and marks. A shared piece asks
+  `var(--label-case, uppercase)`, so outside the sheet it stays as it was.
+- **A piece shared with the shop keeps the shop's look.** What only Research
+  needs is a variant (`PhoneCollapse` has `line`), never an edit of the base.
+  `CitationRail`, `PhoneCollapse`, `TermLens` and `ResearchUseNotice` are on
+  product pages too.
+- **Never give a `Mono` a `letter-spacing` from a module.** `Mono` sets its own
+  with a single class, so the two tie, and the order in which Next loads the
+  stylesheets decides. That order changes when an unrelated page changes its
+  imports. It moved labels on product and area pages in this pass.
+- **The references' chart** (`ReferenceIndex`) is one dot per source over its
+  year, on a true time axis: a year without sources leaves its gap. Each year
+  links to its sources. On a phone it opens on the newest. It counts our
+  sources; it says nothing about how much has been published.
+- **The map** (`ArchiveMap`): a blue dot is one sourced statement. Area colour
+  is only the line that files the columns. Under 64rem the dots are read, not
+  pressed: the line opens to its compounds.
 
 ### Research architecture: simple on the surface, deep on demand (2026-10-05)
 

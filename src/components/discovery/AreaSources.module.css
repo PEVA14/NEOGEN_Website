@@ -45,9 +45,10 @@
   border-block-start: 1px solid var(--border-default);
 }
 
+/* Its spacing is `Mono`'s: saying another here would let the order in which the
+   two stylesheets load decide which one wins. */
 .groupLabel {
   color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 

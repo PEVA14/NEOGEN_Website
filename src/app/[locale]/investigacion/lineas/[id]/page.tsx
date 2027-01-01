@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Container, Section } from "@/components/primitives";
 import { SourceTether } from "@/components/motion/SourceTether";
-import { CitationMarks, CitationRail, KnowledgeHead, RouteList } from "@/components/research";
+import { CitationMarks, CitationRail, KnowledgeHead } from "@/components/research";
 import { AreaMarks } from "@/components/ui/AreaMarks";
+import { Onward } from "@/components/research/sheet/Onward";
+import { Sheet } from "@/components/research/sheet/Sheet";
 import { routes } from "@/config/routes";
 import { lineIds, researchLine, researchLines } from "@/content/compendium";
 import { RESEARCH_FUNCTION_GROUPS } from "@/content/functions";
@@ -117,116 +118,114 @@ export default async function LinePage({
   );
 
   return (
-    <Section mode="quiet" aria-labelledby="line-title">
-      <Container width="full">
-        <KnowledgeHead
-          crumbs={[
-            { label: dict.knowledge.crumbs.research, href: path(routes.research) },
-            { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
-            { label: dict.knowledge.crumbs.lines, href: path(routes.lines) },
-          ]}
-          current={line.fn.label[locale]}
-          purpose={copy.line.purpose}
-          crumbsLabel={dict.knowledge.crumbs.trail}
-          eyebrow={`${copy.label} // ${group?.label[locale] ?? ""}`}
-          title={line.fn.label[locale]}
-          titleId="line-title"
-          lede={line.fn.hint[locale]}
-          meta={[
-            count(compounds.length, counts.compounds, counts.compound),
-            count(references.length, counts.references, counts.reference),
-          ]}
-          aside={<p className={styles.note}>{copy.line.note}</p>}
-        />
+    <Sheet labelledBy="line-title">
+      <KnowledgeHead
+        crumbs={[
+          { label: dict.knowledge.crumbs.research, href: path(routes.research) },
+          { label: dict.knowledge.crumbs.deeper, href: `${path(routes.research)}#profundizar` },
+          { label: dict.knowledge.crumbs.lines, href: path(routes.lines) },
+        ]}
+        current={line.fn.label[locale]}
+        purpose={copy.line.purpose}
+        crumbsLabel={dict.knowledge.crumbs.trail}
+        title={line.fn.label[locale]}
+        titleId="line-title"
+        lede={line.fn.hint[locale]}
+        meta={[
+          ...(group ? [group.label[locale]] : []),
+          count(compounds.length, counts.compounds, counts.compound),
+          count(references.length, counts.references, counts.reference),
+        ]}
+        aside={<p className={styles.note}>{copy.line.note}</p>}
+      />
 
-        {/* Claim ↔ source, as on a record: a citation draws to its source,
+      {/* Claim ↔ source, as on a record: a citation draws to its source,
             the source marks the statements citing it — in the colour of the
             compound whose statement it is. */}
-        <SourceTether>
-          <section aria-labelledby="line-compounds" className={styles.section}>
-            <h2 id="line-compounds" className={styles.sectionTitle}>
-              {copy.line.compounds}
-            </h2>
-            <ol className={styles.compounds}>
-              {compounds.map(({ product, statements }) => (
-                /* Each compound carries its own first area as its context: its
+      <SourceTether>
+        <section aria-labelledby="line-compounds" className={styles.section}>
+          <h2 id="line-compounds" className={styles.sectionTitle}>
+            {copy.line.compounds}
+          </h2>
+          <ol className={styles.compounds}>
+            {compounds.map(({ product, statements }) => (
+              /* Each compound carries its own first area as its context: its
                  marks, its area names, the rule it takes when pointed at and
                  the connections from its statements. Never the line's. */
-                <li
-                  key={product.slug}
-                  className={styles.compound}
-                  data-area={publicAreasFor(product.slug)[0]?.id}
-                >
-                  <div className={styles.compoundHead}>
-                    <Link href={path(routes.compound(product.slug))} className={styles.name}>
-                      {product.name}
-                    </Link>
-                    <p className={styles.areas}>
-                      <AreaMarks areas={publicAreasFor(product.slug).map((a) => a.id)} />
-                      {publicAreasFor(product.slug)
-                        .map((a) => dict.discovery.areas[a.id].title)
-                        .join(" · ")}
+              <li
+                key={product.slug}
+                className={styles.compound}
+                data-area={publicAreasFor(product.slug)[0]?.id}
+              >
+                <div className={styles.compoundHead}>
+                  <Link href={path(routes.compound(product.slug))} className={styles.name}>
+                    {product.name}
+                  </Link>
+                  <p className={styles.areas}>
+                    <AreaMarks areas={publicAreasFor(product.slug).map((a) => a.id)} />
+                    {publicAreasFor(product.slug)
+                      .map((a) => dict.discovery.areas[a.id].title)
+                      .join(" · ")}
+                  </p>
+                </div>
+                <div className={styles.why}>
+                  <p className={styles.whyLabel}>{copy.line.why}</p>
+                  {statements.map((s) => (
+                    <p key={s.id} className={styles.statement} data-cites={s.citations.join(" ")}>
+                      {s.text}{" "}
+                      <CitationMarks
+                        citations={s.citations}
+                        anchor={refAnchor}
+                        label={dict.knowledge.record.citation}
+                      />
                     </p>
+                  ))}
+                  <div className={styles.actions}>
+                    <Link href={path(routes.compound(product.slug))} className={styles.action}>
+                      {copy.line.record} <span aria-hidden="true">→</span>
+                    </Link>
+                    <Link href={path(routes.product(product.slug))} className={styles.action}>
+                      {copy.line.product} <span aria-hidden="true">→</span>
+                    </Link>
                   </div>
-                  <div className={styles.why}>
-                    <p className={styles.whyLabel}>{copy.line.why}</p>
-                    {statements.map((s) => (
-                      <p key={s.id} className={styles.statement} data-cites={s.citations.join(" ")}>
-                        {s.text}{" "}
-                        <CitationMarks
-                          citations={s.citations}
-                          anchor={refAnchor}
-                          label={dict.knowledge.record.citation}
-                        />
-                      </p>
-                    ))}
-                    <div className={styles.actions}>
-                      <Link href={path(routes.compound(product.slug))} className={styles.action}>
-                        {copy.line.record} <span aria-hidden="true">→</span>
-                      </Link>
-                      <Link href={path(routes.product(product.slug))} className={styles.action}>
-                        {copy.line.product} <span aria-hidden="true">→</span>
-                      </Link>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-          <section aria-labelledby="line-references" className={styles.section}>
-            <h2 id="line-references" className={styles.sectionTitle}>
-              {copy.line.references}
-            </h2>
-            <CitationRail
-              references={references}
-              copy={dict.citations}
-              anchorPrefix="ref-"
-              citedBy={{ label: dict.research.hub.references.citedBy, byReference: citedBy }}
-            />
-          </section>
-        </SourceTether>
+        <section aria-labelledby="line-references" className={styles.section}>
+          <h2 id="line-references" className={styles.sectionTitle}>
+            {copy.line.references}
+          </h2>
+          <CitationRail
+            references={references}
+            copy={dict.citations}
+            anchorPrefix="ref-"
+            citedBy={{ label: dict.research.hub.references.citedBy, byReference: citedBy }}
+          />
+        </section>
+      </SourceTether>
 
-        {siblings.length > 0 ? (
-          <section aria-labelledby="line-siblings" className={styles.section}>
-            <h2 id="line-siblings" className={styles.sectionTitle}>
-              {copy.line.others}
-            </h2>
-            <RouteList
-              routes={siblings.map((l) => ({
-                href: path(routes.line(l.fn.id)),
-                title: l.fn.label[locale],
-                body: l.fn.hint[locale],
-                meta: count(l.compounds.length, counts.compounds, counts.compound),
-              }))}
-            />
-          </section>
-        ) : null}
+      {siblings.length > 0 ? (
+        <section aria-labelledby="line-siblings" className={styles.section}>
+          <h2 id="line-siblings" className={styles.sectionTitle}>
+            {copy.line.others}
+          </h2>
+          <Onward
+            routes={siblings.map((l) => ({
+              href: path(routes.line(l.fn.id)),
+              title: l.fn.label[locale],
+              body: l.fn.hint[locale],
+              meta: count(l.compounds.length, counts.compounds, counts.compound),
+            }))}
+          />
+        </section>
+      ) : null}
 
-        <Link href={path(routes.lines)} className={styles.back}>
-          <span aria-hidden="true">←</span> {copy.line.back}
-        </Link>
-      </Container>
-    </Section>
+      <Link href={path(routes.lines)} className={styles.back}>
+        <span aria-hidden="true">←</span> {copy.line.back}
+      </Link>
+    </Sheet>
   );
 }

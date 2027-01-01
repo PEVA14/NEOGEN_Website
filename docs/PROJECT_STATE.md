@@ -5521,7 +5521,7 @@ Built on `explora/investigacion`, merged into local `main` on 2027-01-01 with th
 - **Pictures** are illustrations rendered in Blender, not micrographs, and the pages say so. D's are made by `scripts/investigacion-lab/mezcla.py`; the originals are in `3d assets/photo/investigacion-2026-12` (git-ignored).
 - **The 62 compound pages are built on the real site, approved by the owner on 2026-12-31 (I5),** in design D, both languages, same addresses and anchors (`CONVENTIONS` §17d). They open on the approved effects text and start at the statements while I3 and I4 are held; approving those two batches adds the one-sentence depth, the three columns, Retatrutide's receptors and its placebo guess. Approving BATCH_7 also changes the product cards, product pages and Vista rápida.
 - **Texts to read, numbered:** `docs/reviews/research-texts.md`.
-- **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map keeps its old look.
+- **Research's homepage is built on the real site, approved by the owner on 2027-01-01 (I6):** the zoom, the sentence the reader finishes, the search over 164 questions, the areas, the guides, the tools and the map. Same address and anchors. Removed from the old homepage: the archive plate, the three-way chooser, the row of counts, the documentation sheets and the sample of references (the references page is linked instead). The map kept its old look then (now §8cq).
 - **The article** ("¿Qué es un péptido?", approved by the owner on 2027-01-01, I7, and merged into local `main` with their yes): same address as the guide, `notas/que-es-un-peptido`. Six steps where the scroll builds one molecule (one piece, three, one changed, a few dozen, a protein, the two meeting), then the approved guide on white with three figures: the length of the chain, a peptide built from three pieces, and the order that fits a receptor. Research's "¿Primera vez aquí?" leads to it and still offers the start page. Rules in CONVENTIONS §17d.
 - **Fixed on the way:** on a phone, a link to `#calidad` on Research's homepage landed far below it, because the folded map above shrinks after the page lands. `PhoneCollapse` now keeps the reader's place.
 - **Not tested:** Safari, a real phone, a screen reader.
@@ -5572,3 +5572,16 @@ waits for Skydropx's live rates (up to 20 s).
   head start, 4 s after 5 s of typing, immediate after 10 s. Not yet measured
   against Skydropx.
 - The privacy text says these four facts are sent while the address is typed.
+
+## 8cq. Research, the remaining pages in design D (2027-01-01)
+
+Built on `explora/investigacion`. **Not approved by the owner yet** (I8 in `docs/redesign/DECISIONS.md`), not merged. §8co and §8cp belong to other branches.
+
+- **What changes:** glossary, references, handling, lines and each line, start here, the short guides, the compounds index and its quick view, quality, the map, and the section's menu and trail. The menu and the trail also change on the pages already approved (compounds, homepage, article); nothing else on those does, apart from the map. Same addresses and anchors. Rules in `CONVENTIONS` §17d, "The white pages".
+- **New:** the references open with a chart of one dot per source by year. The glossary's search and topics stay beside the words on a wide screen.
+- **No scientific text changes.** Compared word by word in both languages, what left is decoration and repeats: the small headings above titles ("Glosario // Vocabulario"), the numbers before sections, and the count of lines per group. Start here also loses the tag "sin documento público" at the end of its four steps, as Research's homepage did in I6.
+- **Quality** still exists only in development, until there is a public document. Its table was checked with invented rows, in a scratch copy only. On a phone the table scrolls sideways to reach "Ver documento".
+- **The shop does not change.** Three things had moved and were put back: the sources' fold on product pages (12px taller on a phone, because it shares a piece with the map), the spacing of labels on the area pages and of the sources' list, and TB500's subtitle. The cause of the last two is in `CONVENTIONS`. Every Spanish product and area page, the homepage, catalogue, bag, tracking and questions measure the same as `f3b9d7e`, element by element, at 1440 and 390.
+- **Checked:** 14 kinds of page, two languages, five widths (1440 to 360): no errors, no overflow. 62 checks of use. One accessibility notice remains, as before: the map's dots at 768px are smaller than 24px. They are not pressed there; the line that holds them opens instead.
+- **Not tested:** Safari, a real phone, a screen reader.
+- **Before and after:** `revision-investigacion/paginas/antes-y-despues.html` (git-ignored).

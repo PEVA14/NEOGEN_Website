@@ -17,6 +17,7 @@ import { OpenWord } from "@/components/research/record/OpenWord";
 import { PICTURE_FILE } from "@/components/research/record/pictures";
 import { ResearchAnchor } from "@/components/research/ResearchAnchor";
 import { AreaMarks } from "@/components/ui/AreaMarks";
+import { Chain } from "@/components/research/sheet/Chain";
 import { routes } from "@/config/routes";
 import { compendiumStats, hasRecord, linesByGroup } from "@/content/compendium";
 import { PEPTIDE_ARTICLE, publicArticles } from "@/content/editorial";
@@ -321,7 +322,6 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
     { href: "#calidad", ...paths.evaluate.quality },
     { href: path(routes.handling), ...paths.evaluate.handling },
   ];
-  const chain = dict.quality.record.chain;
 
   return (
     <div className={styles.page}>
@@ -475,7 +475,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
                   {hub.lines.all} <span aria-hidden="true">→</span>
                 </Link>
               </div>
-              <PhoneCollapse summary={hub.lines.show}>
+              <PhoneCollapse summary={hub.lines.show} line>
                 <ArchiveMap
                   groups={mapGroups}
                   compounds={mapCompounds}
@@ -505,14 +505,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ local
               ) : null}
             </div>
             {/* The rule, never that a document exists. */}
-            <ol className={styles.chain} aria-label={chain.label}>
-              {(["product", "variant", "lot", "document"] as const).map((step) => (
-                <li key={step}>
-                  <h3>{chain.steps[step].title}</h3>
-                  <p>{chain.steps[step].rule}</p>
-                </li>
-              ))}
-            </ol>
+            <Chain copy={dict.quality.record.chain} />
           </section>
 
           <div className={`${styles.margin} ${styles.foot}`}>

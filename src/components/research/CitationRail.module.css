@@ -47,10 +47,12 @@
   column-gap: var(--space-sm);
 }
 
+/* `.index`, `.meta` and `.citedByLabel` are `Mono`, which sets their spacing:
+   saying another here would let the order in which the two stylesheets load
+   decide how a product page looks. */
 .index {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-label);
   padding-block-start: 0.2rem;
 }
 
@@ -63,8 +65,7 @@
 
 .meta {
   color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  text-transform: var(--label-case, uppercase);
 }
 
 .title {
@@ -102,7 +103,7 @@
   line-height: 2.75rem;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-transform: uppercase;
+  text-transform: var(--label-case, uppercase);
   text-underline-offset: 0.25em;
 }
 
@@ -134,8 +135,7 @@
 
 .citedByLabel {
   color: var(--ink-muted);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  text-transform: var(--label-case, uppercase);
 }
 
 .citer {

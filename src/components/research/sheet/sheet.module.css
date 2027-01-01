@@ -1,0 +1,45 @@
+/*
+ * A WHITE RESEARCH PAGE (design D): the reading side of Research, for the pages
+ * that hold its words, sources and lines. It gives the shared pieces the type
+ * of the compound pages by setting the tokens they already read: one typeface,
+ * sentence case, nothing under 15px, ink on white and one blue for links.
+ */
+.sheet {
+  --ink: #17191c;
+  --quiet: #5b5f66;
+  --line: #d9dbe0;
+  --blue: #1d3fbf;
+
+  --surface-base: #fff;
+  --surface-raised: #f3f4f6;
+  --surface-sunken: #eef0f3;
+  --ink-primary: var(--ink);
+  --ink-secondary: #3d4148;
+  --ink-muted: var(--quiet);
+  --border-subtle: #e6e8ec;
+  --border-default: var(--line);
+  --border-strong: #8d929b;
+
+  --font-mono: var(--font-sans);
+  --font-stretch-display: 100%;
+  --tracking-label: 0;
+  --tracking-mono: 0;
+  --tracking-display: -0.035em;
+  --label-case: none;
+  --text-2xs: 0.9375rem;
+  --text-xs: 0.9375rem;
+  --text-sm: 1rem;
+  --text-base: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
+  --text-3xl: clamp(1.75rem, 1.4rem + 1.3vw, 2.6rem);
+
+  background: #fff;
+  color: var(--ink);
+}
+
+.margin {
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--gutter) clamp(4rem, 8vw, 7rem);
+}

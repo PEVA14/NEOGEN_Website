@@ -3,18 +3,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { TermLens } from "@/components/motion/TermLens";
-import { useIndicator } from "@/components/motion/useIndicator";
-import { ValueRoll } from "@/components/motion/ValueRoll";
-import { AreaMarks } from "@/components/ui/AreaMarks";
 import { fold, foldIndex, matchesText } from "@/lib/search";
 
 import styles from "./GlossaryExplorer.module.css";
-
-import type { DiscoveryAreaId } from "@/data/discovery";
 
 export interface GlossaryEntry {
   id: string;
@@ -24,14 +19,13 @@ export interface GlossaryEntry {
   definition: string;
   seeAlso: readonly { id: string; label: string }[];
   /** Records whose own published text uses the term. */
-  usedIn: readonly { name: string; href: string; areas?: readonly DiscoveryAreaId[] }[];
+  usedIn: readonly { name: string; href: string }[];
   note: { href: string; label: string } | null;
   destination: { href: string; label: string } | null;
 }
 
 export interface GlossaryCopy {
   search: string;
-  searchPlaceholder: string;
   categoryAll: string;
   view: { label: string; category: string; alphabet: string };
   results: string;
@@ -89,12 +83,6 @@ export function GlossaryExplorer({
   const searchId = useId();
   const reduced = useReducedMotion();
   const router = useRouter();
-  const chipsRef = useRef<HTMLDivElement>(null);
-  const chipMark = useRef<HTMLSpanElement>(null);
-  const viewRef = useRef<HTMLDivElement>(null);
-  const viewMark = useRef<HTMLSpanElement>(null);
-  useIndicator(chipsRef, chipMark, '[aria-pressed="true"]', category);
-  useIndicator(viewRef, viewMark, '[aria-pressed="true"]', view);
 
   const results = useMemo(() => {
     const q = query.trim();
@@ -137,11 +125,7 @@ export function GlossaryExplorer({
    * place you consult, not a place you get lost in.
    */
   const [trail, setTrail] = useState<{ id: string; label: string } | null>(null);
-  const [fromRecord, setFromRecord] = useState<{
-    href: string;
-    name: string;
-    areas?: readonly DiscoveryAreaId[];
-  } | null>(null);
+  const [fromRecord, setFromRecord] = useState<{ href: string; name: string } | null>(null);
   useEffect(() => {
     /* Where the reader came from: the record's own note of it (a client
        navigation from its inline definition), else the referrer (a full
@@ -168,17 +152,11 @@ export function GlossaryExplorer({
     if (!fromPath) return;
     const record = entries.flatMap((e) => e.usedIn).find((r) => r.href === fromPath);
     if (!record) return;
-    /* The record's colour comes along (color pass): the word arrived at
-       registers in it, and the way back is marked with it. */
-    const area = record.areas?.[0];
     const target = window.location.hash
       ? document.getElementById(decodeURIComponent(window.location.hash.slice(1)))
       : null;
     requestAnimationFrame(() => {
-      if (target) {
-        if (area) target.setAttribute("data-area", area);
-        target.setAttribute("data-arrived", "");
-      }
+      target?.setAttribute("data-arrived", "");
       setFromRecord(record);
     });
   }, [entries]);
@@ -224,7 +202,6 @@ export function GlossaryExplorer({
       </>
     );
   };
-  const present = new Set(sections.map((sec) => sec.heading));
   const layout = reduced
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 420, damping: 42, mass: 0.9 };
@@ -234,209 +211,174 @@ export function GlossaryExplorer({
       className={styles.explorer}
       onFollow={(href, from) => goTo(href.replace(/^.*#/, ""), termOf(from))}
     >
-      <div className={styles.controls}>
-        <div className={styles.searchField}>
-          <label htmlFor={searchId} className={styles.label}>
-            {copy.search}
-          </label>
-          <input
-            id={searchId}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={copy.searchPlaceholder}
-            className={styles.input}
-            autoComplete="off"
-            spellCheck={false}
-          />
-        </div>
-
-        <div className={styles.chips} role="group" aria-label={copy.view.category} ref={chipsRef}>
-          <span ref={chipMark} className={styles.mark} aria-hidden="true" />
+      <div className={styles.side}>
+        <label htmlFor={searchId} className={styles.srOnly}>
+          {copy.search}
+        </label>
+        <input
+          id={searchId}
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={copy.search}
+          className={styles.field}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <div className={styles.kinds} role="group" aria-label={copy.view.category}>
           {[{ id: "all", label: copy.categoryAll }, ...categories].map((c) => (
             <button
               key={c.id}
               type="button"
-              className={styles.chip}
               aria-pressed={category === c.id}
               onClick={() => setCategory(c.id)}
             >
-              <span>{c.label}</span>
+              {c.label}
             </button>
           ))}
         </div>
-
-        <div className={styles.view} role="group" aria-label={copy.view.label} ref={viewRef}>
-          <span ref={viewMark} className={styles.mark} aria-hidden="true" />
+        <div className={styles.view} role="group" aria-label={copy.view.label}>
           {(["category", "alphabet"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              className={styles.viewButton}
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-            >
-              <span>{copy.view[v]}</span>
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+              {copy.view[v]}
             </button>
           ))}
         </div>
+        <p className={styles.count} aria-live="polite">
+          {results.length === 1 ? copy.result : copy.results.replace("{n}", String(results.length))}
+        </p>
       </div>
 
-      <div className={styles.status}>
-        <p className={styles.count} aria-live="polite">
-          <span className={styles.srOnly}>
-            {results.length === 1
-              ? copy.result
-              : copy.results.replace("{n}", String(results.length))}
-          </span>
-          <span aria-hidden="true">
-            <ValueRoll value={String(results.length).padStart(2, "0")} />{" "}
-            {(results.length === 1 ? copy.result : copy.results)
-              .replace("{n}", "")
-              .replace(/^1\s*/, "")
-              .trim()}
-          </span>
-        </p>
+      <div className={styles.found}>
         {view === "alphabet" && results.length > 0 ? (
           <nav aria-label={copy.letters} className={styles.letters}>
             <ul>
-              {ALPHABET.map((letter) =>
-                present.has(letter) ? (
-                  <li key={letter}>
-                    <a href={`#letra-${letter.toLowerCase()}`}>{letter}</a>
-                  </li>
-                ) : (
-                  <li key={letter} aria-hidden="true">
-                    <span className={styles.absent}>{letter}</span>
-                  </li>
-                ),
-              )}
+              {sections.map((section) => (
+                <li key={section.key}>
+                  <a href={`#${section.key}`}>{section.heading}</a>
+                </li>
+              ))}
             </ul>
           </nav>
         ) : null}
-      </div>
 
-      {results.length === 0 ? (
-        <p className={styles.empty}>{copy.empty}</p>
-      ) : (
-        <AnimatePresence initial={false} mode="popLayout">
-          {sections.map((section) => (
-            <motion.section
-              layout="position"
-              transition={layout}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.14 } }}
-              key={`${view}-${section.key}`}
-              id={view === "alphabet" ? section.key : `tema-${section.key}`}
-              className={styles.section}
-              aria-labelledby={`${section.key}-h`}
-            >
-              <h2 id={`${section.key}-h`} className={styles.heading} data-view={view}>
-                {section.heading}
-              </h2>
-              <div className={styles.terms}>
-                <AnimatePresence initial={false} mode="popLayout">
-                  {section.items.map((entry) => (
-                    <motion.article
-                      layout="position"
-                      transition={layout}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.12 } }}
-                      key={entry.id}
-                      id={entry.id}
-                      tabIndex={-1}
-                      className={styles.term}
-                    >
-                      <h3 className={styles.termName}>
-                        {marked(entry.term)}
-                        {entry.abbreviation ? (
-                          <abbr className={styles.abbr} title={entry.term}>
-                            {entry.abbreviation}
-                          </abbr>
-                        ) : null}
-                      </h3>
-                      <p className={styles.definition}>{marked(entry.definition)}</p>
-
-                      {entry.usedIn.length > 0 || entry.seeAlso.length > 0 ? (
-                        <dl className={styles.links}>
-                          {entry.usedIn.length > 0 ? (
-                            <div>
-                              <dt>{copy.usedIn}</dt>
-                              <dd>
-                                {entry.usedIn.slice(0, USED_IN_SHOWN).map((r, i) => (
-                                  <span key={r.href}>
-                                    {i > 0 ? ", " : null}
-                                    {r.areas && r.areas.length > 0 ? (
-                                      <>
-                                        <AreaMarks areas={r.areas} />{" "}
-                                      </>
-                                    ) : null}
-                                    <Link href={r.href} className={styles.inline}>
-                                      {r.name}
-                                    </Link>
-                                  </span>
-                                ))}
-                                {entry.usedIn.length > USED_IN_SHOWN ? (
-                                  <span className={styles.more}>
-                                    {" "}
-                                    {copy.more.replace(
-                                      "{n}",
-                                      String(entry.usedIn.length - USED_IN_SHOWN),
-                                    )}
-                                  </span>
-                                ) : null}
-                              </dd>
-                            </div>
+        {results.length === 0 ? (
+          <p className={styles.empty}>{copy.empty}</p>
+        ) : (
+          <AnimatePresence initial={false} mode="popLayout">
+            {sections.map((section) => (
+              <motion.section
+                layout="position"
+                transition={layout}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.14 } }}
+                key={`${view}-${section.key}`}
+                id={view === "alphabet" ? section.key : `tema-${section.key}`}
+                className={styles.section}
+                aria-labelledby={`${section.key}-h`}
+              >
+                <h2 id={`${section.key}-h`} className={styles.heading}>
+                  {section.heading}
+                </h2>
+                <div className={styles.terms}>
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {section.items.map((entry) => (
+                      <motion.article
+                        layout="position"
+                        transition={layout}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.12 } }}
+                        key={entry.id}
+                        id={entry.id}
+                        tabIndex={-1}
+                        className={styles.term}
+                      >
+                        <h3 className={styles.termName}>
+                          {marked(entry.term)}
+                          {entry.abbreviation ? (
+                            <abbr className={styles.abbr} title={entry.term}>
+                              {entry.abbreviation}
+                            </abbr>
                           ) : null}
-                          {entry.seeAlso.length > 0 ? (
-                            <div>
-                              <dt>{copy.seeAlso}</dt>
-                              <dd>
-                                {entry.seeAlso.map((sa, i) => (
-                                  <span key={sa.id}>
-                                    {i > 0 ? ", " : null}
-                                    {/* Opens the related definition in place
+                        </h3>
+                        <p className={styles.definition}>{marked(entry.definition)}</p>
+
+                        {entry.usedIn.length > 0 || entry.seeAlso.length > 0 ? (
+                          <dl className={styles.links}>
+                            {entry.usedIn.length > 0 ? (
+                              <div>
+                                <dt>{copy.usedIn}</dt>
+                                <dd>
+                                  {entry.usedIn.slice(0, USED_IN_SHOWN).map((r, i) => (
+                                    <span key={r.href}>
+                                      {i > 0 ? ", " : null}
+                                      <Link href={r.href} className={styles.inline}>
+                                        {r.name}
+                                      </Link>
+                                    </span>
+                                  ))}
+                                  {entry.usedIn.length > USED_IN_SHOWN ? (
+                                    <span className={styles.more}>
+                                      {" "}
+                                      {copy.more.replace(
+                                        "{n}",
+                                        String(entry.usedIn.length - USED_IN_SHOWN),
+                                      )}
+                                    </span>
+                                  ) : null}
+                                </dd>
+                              </div>
+                            ) : null}
+                            {entry.seeAlso.length > 0 ? (
+                              <div>
+                                <dt>{copy.seeAlso}</dt>
+                                <dd>
+                                  {entry.seeAlso.map((sa, i) => (
+                                    <span key={sa.id}>
+                                      {i > 0 ? ", " : null}
+                                      {/* Opens the related definition in place
                                         (TermLens); the card's own link, or a
                                         modified click, goes to the term. */}
-                                    <a
-                                      href={`#${sa.id}`}
-                                      className={styles.inline}
-                                      data-term={sa.id}
-                                    >
-                                      {sa.label}
-                                    </a>
-                                  </span>
-                                ))}
-                              </dd>
-                            </div>
-                          ) : null}
-                        </dl>
-                      ) : null}
+                                      <a
+                                        href={`#${sa.id}`}
+                                        className={styles.inline}
+                                        data-term={sa.id}
+                                      >
+                                        {sa.label}
+                                      </a>
+                                    </span>
+                                  ))}
+                                </dd>
+                              </div>
+                            ) : null}
+                          </dl>
+                        ) : null}
 
-                      {entry.note || entry.destination ? (
-                        <div className={styles.routes}>
-                          {entry.note ? (
-                            <Link href={entry.note.href} className={styles.route}>
-                              {entry.note.label} <span aria-hidden="true">→</span>
-                            </Link>
-                          ) : null}
-                          {entry.destination ? (
-                            <Link href={entry.destination.href} className={styles.route}>
-                              {entry.destination.label} <span aria-hidden="true">→</span>
-                            </Link>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </motion.article>
-                  ))}
-                </AnimatePresence>
-              </div>
-            </motion.section>
-          ))}
-        </AnimatePresence>
-      )}
+                        {entry.note || entry.destination ? (
+                          <div className={styles.routes}>
+                            {entry.note ? (
+                              <Link href={entry.note.href} className={styles.route}>
+                                {entry.note.label} <span aria-hidden="true">→</span>
+                              </Link>
+                            ) : null}
+                            {entry.destination ? (
+                              <Link href={entry.destination.href} className={styles.route}>
+                                {entry.destination.label} <span aria-hidden="true">→</span>
+                              </Link>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </motion.article>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </motion.section>
+            ))}
+          </AnimatePresence>
+        )}
+      </div>
 
       {/* The definitions a "see also" lifts in place (TermLens). */}
       <div hidden>
@@ -461,7 +403,6 @@ export function GlossaryExplorer({
           <motion.div
             key={trail ? `t-${trail.id}` : "record"}
             className={styles.trail}
-            data-area={!trail ? fromRecord?.areas?.[0] : undefined}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
@@ -500,5 +441,3 @@ export function GlossaryExplorer({
     </TermLens>
   );
 }
-
-const ALPHABET = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
