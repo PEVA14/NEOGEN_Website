@@ -607,6 +607,22 @@ const scanned = `${htmlFiles.length} HTML / ${clientAssets.length} client assets
   }
 }
 
+/*
+ * The panel's "Textos" opens a JSON file when it runs. The build leaves it out
+ * of the deployed server unless `next.config.ts` names it, and everything works
+ * on a laptop either way: it was missing in production until 2027-01-01.
+ */
+{
+  const dir = path.join(OUT, "server/app/ops/contenido");
+  const traces = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".nft.json"));
+  const without = traces.filter(
+    (f) => !readFileSync(path.join(dir, f), "utf8").includes("effects/simple-effects.json"),
+  );
+  if (traces.length === 0 || without.length > 0) {
+    fail("the panel's texts file is not deployed with it", without.join(", ") || dir);
+  }
+}
+
 if (failures.length) {
   console.error(`\noutput check FAILED — ${failures.length} problem(s)\n`);
   for (const f of failures.slice(0, 40)) console.error(`  ${f}`);

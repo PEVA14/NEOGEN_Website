@@ -46,6 +46,16 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 31536000,
   },
 
+  /*
+   * The panel's "Textos" reads this file when the page is opened, by a path the
+   * build cannot follow (`server/effects/store`), so it has to be named here.
+   * Without it the deployed panel said the file could not be read. It can be
+   * read there, never written.
+   */
+  outputFileTracingIncludes: {
+    "/ops/contenido/**": ["./src/content/effects/simple-effects.json"],
+  },
+
   /* The old beginner's page; the guide took its place (owner, 2027-01-01). */
   async redirects() {
     return [

@@ -5825,3 +5825,14 @@ strengths, and all of them promised the normal shipping time.
 - If the stock cannot be read, pages fall back to the curated map, as before.
 - No migration. Tests in `check:operations` (both stores). Walked in a local
   copy from the product page to delivery; payment was not connected there.
+
+## 8cy. The site is public, and "Textos" opens on it (2027-01-01)
+
+- The owner set Vercel to Standard Protection: the shop is public, sales are off.
+- **Found by the owner:** the panel's "Textos" said the file could not be read.
+  The build did not deploy `simple-effects.json`, which the page opens by a path
+  the build cannot follow. `next.config.ts` now names it and `check:output`
+  asserts it. The shop's own copy of those texts was never affected.
+- Deployed, "Textos" can be read and not edited, as designed (`server/effects/store.ts`).
+- **Asked by the owner:** changing prices from the panel. Not built; proposed for
+  after the first real order, because it touches what is charged.
