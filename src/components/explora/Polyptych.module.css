@@ -4,9 +4,8 @@
  * `--cut-1` … `--cut-4` are where the picture is cut, in per cent along the vial.
  * Everything else (which light shows, where each panel's words stand) is read
  * from them. Two things move a cut, each with a property of its own: pointing
- * at a panel moves `--p1` … `--p4`, a transition; scrolling the section in moves
- * `--open`, an animation. On one property the animation, while it runs,
- * overrides the transition and the panels jump.
+ * at a panel moves `--p1` … `--p4`; the section coming into the window moves
+ * `--open`. On one property, each would cut the other short and the panels jump.
  *
  * NONE OF THEM IS INHERITED. An inherited one restyles everything inside the
  * stage at every frame a cut moves (161 elements, audit 2026-12-31); these reach
@@ -149,6 +148,32 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+}
+
+/* Until its picture is there, a panel is that part of it in one colour (its average):
+   the words are never on the page's white. The cap stands on the page itself. */
+.light[data-light="research"] {
+  background: #13191f;
+}
+
+.light[data-light="search"] {
+  background: #d1d1ce;
+}
+
+.light[data-light="areas"] {
+  background: #8c8980;
+}
+
+.light[data-light="world-0"] {
+  background: #264679;
+}
+
+.light[data-light="world-1"] {
+  background: #7f5a33;
+}
+
+.light[data-light="world-2"] {
+  background: #865434;
 }
 
 .light img {
@@ -377,9 +402,9 @@
     max-block-size: 62.5vw;
 
     /*
-     * While the section scrolls in, the four panels come from the right as one
+     * As the section comes in, the four panels come from the right as one
      * piece, each at its own width: squeezed, their words wrapped again at every
-     * step of the scroll.
+     * step.
      */
     --cut-away: calc((100 - var(--p1)) * (1 - var(--open)));
     --cut-1: calc(var(--p1) + var(--cut-away));
@@ -387,6 +412,7 @@
     --cut-3: calc(var(--p3) + var(--cut-away));
     --cut-4: calc(var(--p4) + var(--cut-away));
     transition:
+      --open 1000ms var(--ease-standard),
       --p1 850ms var(--ease-out),
       --p2 850ms var(--ease-out),
       --p3 850ms var(--ease-out),
@@ -653,21 +679,12 @@
   }
 }
 
-/* The cuts are made as the picture arrives: one light, then five. */
-@supports (animation-timeline: view()) {
-  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-    .stage {
-      animation: cut linear backwards;
-      animation-timeline: view();
-      /* Done just before the whole of it is in view: nothing moves once it is read. */
-      animation-range: entry 35% entry 88%;
-    }
-  }
-}
-
-@keyframes cut {
-  from {
+/* The cuts are made as the picture arrives: one light, then five (`PolyptychStage`). */
+@media screen and (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .stage[data-enter="wait"] {
     --open: 0;
+
+    transition: none;
   }
 }
 

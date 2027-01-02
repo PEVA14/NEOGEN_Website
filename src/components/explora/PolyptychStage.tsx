@@ -7,6 +7,11 @@ import { scrollPace } from "@/components/experience/scrollQuiet";
 /** The pointer has to travel this far, in pixels, after a scroll to count as pointing again. */
 const INTENT = 4;
 
+/** How much of the stage is in the window when its panels come in. */
+const ENTER = 0.3;
+/** How long they wait for their pictures, in milliseconds. After it, each comes in on its own colour. */
+const PATIENCE = 700;
+
 /**
  * WHICH PANEL IS POINTED AT — by moving the pointer, never by scrolling under it
  * (owner, 2026-12-31: the panels "se siente un poco raro cuando se deslizan…
@@ -17,6 +22,10 @@ const INTENT = 4;
  * pointer, on a page that has stopped, opens or closes one; a scroll leaves the
  * panels as they are. CSS does the rest from `data-open` (`Polyptych.module.css`).
  * The keyboard needs none of it: a focused panel opens by `:focus-within`.
+ *
+ * It also says when the panels come in: once, in a time of their own (owner,
+ * 2027-01-01). Tied to the scroll, a fast one took them across the window in
+ * two frames, ahead of their pictures. A stage already in the window when the page loads has them in place.
  */
 export function PolyptychStage({
   className,
@@ -66,6 +75,42 @@ export function PolyptychStage({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  useEffect(() => {
+    const node = stage.current;
+    if (!node || node.getBoundingClientRect().top < window.innerHeight) return;
+    node.dataset.enter = "wait";
+    let ready: Promise<unknown> | undefined;
+    let timer = 0;
+    let gone = false;
+    const enter = () => {
+      window.clearTimeout(timer);
+      if (!gone) node.dataset.enter = "in";
+    };
+    const seen = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1);
+        if (!entry) return;
+        /* Met from below, after a jump past it: its first edge is enough. */
+        const past = entry.boundingClientRect.top < 0;
+        if (!entry.isIntersecting && !past) return;
+        /* The browser prepares a picture when it first shows; here, as the stage appears. */
+        ready ??= Promise.allSettled([...node.querySelectorAll("img")].map((i) => i.decode()));
+        if (!past && entry.intersectionRatio < ENTER) return;
+        seen.disconnect();
+        timer = window.setTimeout(enter, PATIENCE);
+        void ready.then(enter);
+      },
+      { threshold: [0, ENTER] },
+    );
+    seen.observe(node);
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+      seen.disconnect();
+      delete node.dataset.enter;
     };
   }, []);
 
