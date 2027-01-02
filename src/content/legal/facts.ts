@@ -6,8 +6,8 @@ import type { Locale } from "@/i18n/config";
  *
  * Same idea as the FAQ's tokens: a policy writes `{nationalDays}`, never the
  * number, so the document and the checkout cannot disagree. The difference is
- * the null half. Some facts only the owner can supply (who the seller legally
- * is, the returns rule); until they exist the token has no value, the draft
+ * the null half. Some facts only the owner can supply (the seller's
+ * address, the returns rule); until they exist the token has no value, the draft
  * shows a visible blank, and `isApproved` refuses to publish the document.
  */
 export type LegalFactId =
@@ -15,7 +15,6 @@ export type LegalFactId =
   | "email"
   | "nationalDays"
   | "madeToOrderWeeks"
-  | "sellerName"
   | "sellerAddress"
   | "returnsTerms"
   | "venue";
@@ -27,7 +26,6 @@ export function legalFacts(locale: Locale): Record<LegalFactId, string | null> {
     email: contact.email,
     nationalDays: String(fulfilment.estimateDays.national),
     madeToOrderWeeks: String(fulfilment.madeToOrderWeeks),
-    sellerName: legal.sellerName,
     sellerAddress: legal.sellerAddress,
     returnsTerms: legal.returnsTerms?.[locale] ?? null,
     venue: legal.venue,

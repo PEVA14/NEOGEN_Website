@@ -87,11 +87,12 @@ const ACKNOWLEDGEMENTS: readonly AcknowledgementDefinition[] = [
      * simple age line inside the Terms, so it is not a separate declaration.
      *
      * Version "0" was the draft, ticked only on Preview. Version "1" is the
-     * first approved text (2027-01-01).
+     * first approved text (2027-01-01). Version "2", the same day, names the
+     * seller as NEOGEN.
      */
     id: "terms",
     kind: "agreement",
-    version: "1",
+    version: "2",
     required: true,
     step: "review",
     policy: "terms",

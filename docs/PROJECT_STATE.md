@@ -5880,3 +5880,14 @@ Three notes from the owner after the opening.
 - **Checked** in Chrome: ten pages at 1920 and 3840, the record also at 1440 and
   2560, the checkout at 390, 1100, 1200, 1440 and 3840 with simulated payments.
   **Not tested:** a real television, Safari.
+
+## 8dc. The seller's legal name is not shown (2027-01-01)
+
+Owner: it must not be seen. The Terms, the privacy notice and the short notice
+at the contact step now say NEOGEN, in both languages; the address, phone and
+email stay. The name is gone from `siteConfig`, so no file of the site carries it.
+
+- The Terms are version "2": new orders record `terms@2`.
+- **For counsel:** they approved the texts with the name in them. Whether a
+  trade name alone is enough to identify the seller and who answers for the
+  data has not been confirmed.

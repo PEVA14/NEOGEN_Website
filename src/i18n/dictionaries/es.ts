@@ -2237,7 +2237,6 @@ const es = {
       note: "Este texto no se publica en Producción hasta que se apruebe. Si ves datos entre corchetes, todavía faltan.",
       blank: "[Falta: {fact}]",
       facts: {
-        sellerName: "nombre legal del vendedor",
         sellerAddress: "domicilio del vendedor",
         returnsTerms:
           "regla de cancelaciones y devoluciones: si se puede cancelar antes del envío, qué se puede devolver, en qué plazo y quién paga el envío de regreso",

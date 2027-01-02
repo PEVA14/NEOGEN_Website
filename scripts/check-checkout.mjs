@@ -690,7 +690,7 @@ deepEq(
 );
 deepEq(
   requiredAcknowledgements().map((a) => `${a.id}@${a.version}`),
-  ["terms@1", "research-use@1"],
+  ["terms@2", "research-use@1"],
   "the Terms and the research-use condition are required, and their accepted versions are pinned",
 );
 eq(
@@ -891,7 +891,7 @@ deepEq(
 );
 
 /* THE TEXTS THEMSELVES. */
-const OWNER_FACTS = ["sellerName", "sellerAddress", "returnsTerms", "venue"];
+const OWNER_FACTS = ["sellerAddress", "returnsTerms", "venue"];
 for (const policy of policies.filter((p) => WRITTEN.includes(p.id))) {
   const { id, body } = policy;
   eq(body.es.length, body.en.length, `${id}: both languages have the same sections`);

@@ -2103,7 +2103,6 @@ const en: Dictionary = {
       note: "This text is not published in Production until it is approved. Any facts in brackets are still missing.",
       blank: "[Missing: {fact}]",
       facts: {
-        sellerName: "the seller's legal name",
         sellerAddress: "the seller's address",
         returnsTerms:
           "the cancellation and returns rule: whether an order can be cancelled before dispatch, what can be returned, within how long, and who pays the return shipping",

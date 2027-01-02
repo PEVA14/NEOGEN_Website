@@ -2,6 +2,8 @@ import type { PolicyBody } from "@/content/policies";
 
 /**
  * TERMS AND CONDITIONS — approved by counsel as written (owner, 2027-01-01).
+ * Changed since, at the owner's request and not yet read by counsel: they name
+ * NEOGEN instead of the seller's legal name (version "2").
  *
  * Written by Claude at the owner's request, from what the site actually does
  * and the facts the owner has confirmed. `content/policies.ts` holds its status;
@@ -26,7 +28,7 @@ export const TERMS: PolicyBody = {
     {
       heading: "Quién vende y qué aceptas",
       paragraphs: [
-        "Estos términos se aplican al uso de este sitio y a las compras que haces en él. El vendedor es {sellerName} («NEOGEN»), con domicilio en {sellerAddress}. Puedes llamarnos al {phone}.",
+        "Estos términos se aplican al uso de este sitio y a las compras que haces en él. El vendedor es NEOGEN, con domicilio en {sellerAddress}. Puedes llamarnos al {phone}.",
         "Al marcar la casilla de aceptación confirmas que leíste estos términos y que estás de acuerdo con ellos. Si no lo estás, no hagas el pedido.",
       ],
     },
@@ -131,7 +133,7 @@ export const TERMS: PolicyBody = {
     {
       heading: "Who sells, and what you accept",
       paragraphs: [
-        "These terms apply to your use of this site and to the purchases you make on it. The seller is {sellerName} (“NEOGEN”), with its address at {sellerAddress}. You can call us on {phone}.",
+        "These terms apply to your use of this site and to the purchases you make on it. The seller is NEOGEN, with its address at {sellerAddress}. You can call us on {phone}.",
         "By ticking the acceptance box you confirm that you have read these terms and agree to them. If you do not agree, do not place the order.",
       ],
     },

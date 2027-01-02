@@ -2,6 +2,8 @@ import type { PolicyBody } from "@/content/policies";
 
 /**
  * AVISO DE PRIVACIDAD — approved by counsel as written (owner, 2027-01-01).
+ * Changed since, at the owner's request and not yet read by counsel: it names
+ * NEOGEN instead of the seller's legal name.
  *
  * Written by Claude at the owner's request, from what the code actually
  * collects and sends, against the LFPDPPP of 20 March 2025 (arts. 7, 10, 15,
@@ -21,7 +23,7 @@ export const PRIVACY: PolicyBody = {
     {
       heading: "Quién es responsable de tus datos",
       paragraphs: [
-        "{sellerName} («NEOGEN»), con domicilio en {sellerAddress}, es responsable de los datos personales que nos das en este sitio. Para cualquier asunto sobre tus datos escribe a {email}.",
+        "NEOGEN, con domicilio en {sellerAddress}, es responsable de los datos personales que nos das en este sitio. Para cualquier asunto sobre tus datos escribe a {email}.",
       ],
     },
     {
@@ -90,7 +92,7 @@ export const PRIVACY: PolicyBody = {
     {
       heading: "Who is responsible for your data",
       paragraphs: [
-        "{sellerName} (“NEOGEN”), with its address at {sellerAddress}, is responsible for the personal data you give us on this site. For anything about your data, write to {email}.",
+        "NEOGEN, with its address at {sellerAddress}, is responsible for the personal data you give us on this site. For anything about your data, write to {email}.",
       ],
     },
     {
@@ -163,6 +165,6 @@ export const PRIVACY: PolicyBody = {
  * Shown wherever the full notice can be read.
  */
 export const PRIVACY_SHORT = {
-  es: "{sellerName}, con domicilio en {sellerAddress}, usa los datos de esta compra para registrar, cobrar y entregar tu pedido, y para avisarte de él. Las promociones son opcionales. Para limitar el uso de tus datos, escribe a {email}.",
-  en: "{sellerName}, with its address at {sellerAddress}, uses the data in this purchase to register, charge and deliver your order, and to tell you about it. Promotions are optional. To limit the use of your data, write to {email}.",
+  es: "NEOGEN, con domicilio en {sellerAddress}, usa los datos de esta compra para registrar, cobrar y entregar tu pedido, y para avisarte de él. Las promociones son opcionales. Para limitar el uso de tus datos, escribe a {email}.",
+  en: "NEOGEN, with its address at {sellerAddress}, uses the data in this purchase to register, charge and deliver your order, and to tell you about it. Promotions are optional. To limit the use of your data, write to {email}.",
 } as const;

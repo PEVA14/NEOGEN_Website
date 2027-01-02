@@ -106,8 +106,8 @@ export const siteConfig = {
    * while one is null a document that uses it cannot be approved.
    */
   legal: {
-    /** Razón social, or the person's full name: whoever is on the invoice. */
-    sellerName: "Gerardo Eduardo Vargas Astorga" as string | null,
+    /* The seller's legal name is not printed anywhere: the texts say NEOGEN
+       (owner, 2027-01-01). Do not write it back here; this file ships. */
     /** Physical address of the seller, as it should be printed. */
     sellerAddress:
       "Av. Paseo San Arturo Norte 2000, Valle Real, C.P. 45019, Zapopan, Jalisco, México" as
