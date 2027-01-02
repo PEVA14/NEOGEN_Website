@@ -407,7 +407,9 @@ export function Zoom({
                         >
                           {copy.approach} <span aria-hidden="true">↓</span>
                         </button>
-                        {search}
+                        {/* Made on the server: alone in its fragment, or React takes
+                            it for a list's child without a key. */}
+                        <>{search}</>
                         <a href={skipHref} className={styles.skip}>
                           {copy.skip}
                         </a>
