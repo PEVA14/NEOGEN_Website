@@ -1297,6 +1297,24 @@ function stored(at = NOW, options) {
     "…and keeps them on the draft, where a choice is checked",
   );
 
+  /* The form is answered with it, and with nothing NEOGEN keeps to itself. */
+  const told = shipping.deliveryAnswer(await quoteEarly(draft, ADDRESS, "1.1.1.1"), ADDRESS, false);
+  eq(asked() - before, 1, "showing it in the form asks nothing more");
+  ok(told.methods.length > 0 && told.error === null, "the form is told its services");
+  ok(
+    !/carrier|cost|subsidy|quotationId|provider/i.test(JSON.stringify(told)),
+    "…and not the carrier, the quotation or what it costs",
+  );
+  eq(
+    shipping.deliveryAnswer(
+      { destinationKey: "x", quotedAt: "", quote: null, error: "no_coverage" },
+      ADDRESS,
+      false,
+    ),
+    { methods: [], error: "no_coverage" },
+    "without coverage there is a reason and no service, so no date either",
+  );
+
   /* Still on its way: joined, not repeated. And the address sent meanwhile stays. */
   sky.quotePolls = 2;
   draft = await fresh("early-2");
@@ -2186,7 +2204,7 @@ ok(
   "quote failures have customer copy in both languages",
 );
 
-/* The delivery step's wait: rendered at once, the options stream in. */
+/* The wait for a carrier: the screen stands at once, and only the answer is late. */
 {
   const { readFileSync } = await import("node:fs");
   const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -2199,7 +2217,7 @@ ok(
   ok(
     [es, en].every(
       (d) =>
-        waitCopy(d).loading.note && d.checkout.progress.steps.shipping && d.checkout.progress.edit,
+        waitCopy(d).loading.note && d.checkout.progress.parts.shipping && d.checkout.progress.edit,
     ),
     "…with its secondary line, and the address row above it with its way to edit, in both",
   );
@@ -2212,30 +2230,45 @@ ok(
     ),
     "…and names no provider, mechanism or timing",
   );
-  const page = read("../src/app/[locale]/checkout/entrega/page.tsx");
+  const page = read("../src/app/[locale]/checkout/revision/page.tsx");
   const step = page.slice(
-    page.indexOf("export default async function DeliveryStep"),
-    page.indexOf("async function DeliveryChoices"),
+    page.indexOf("export default async function ReviewStep"),
+    page.indexOf("async function SettledReview"),
   );
-  const choices = page.slice(page.indexOf("async function DeliveryChoices"));
+  const settled = page.slice(page.indexOf("async function SettledReview"));
   ok(
-    !step.includes("quoteForDraft(") && choices.includes("quoteForDraft("),
-    "the step's shell never waits for the quote; only the streamed part does",
+    !step.includes("settleDelivery(") && settled.includes("settleDelivery("),
+    "the review's shell never waits for the quote; only the streamed part does",
   );
   ok(
-    /<Suspense\s+fallback=[\s\S]*<QuoteWait[\s\S]*<DeliveryChoices[\s\S]*<\/Suspense>/.test(step) &&
-      /import \{ Suspense \} from "react";/.test(page) &&
-      step.indexOf("<ShipTo") < step.search(/<Suspense\s/),
-    "…behind the quote wait, with the address shown outside it",
+    /<Suspense\s+fallback=[\s\S]*<CheckoutShell[\s\S]*<QuoteWait[\s\S]*<SettledReview[\s\S]*<\/Suspense>/.test(
+      step,
+    ) && /import \{ Suspense \} from "react";/.test(page),
+    "…behind the quote wait, with the order shown around it",
   );
   ok(
     [
-      "quoted.errors[quoteError]",
+      "quoted.errors[error]",
       "refreshShippingQuote",
       "quoted.editAddress",
       "quoted.unavailable",
-    ].every((piece) => choices.includes(piece)),
-    "the failure, retry and unavailable paths are unchanged inside the streamed part",
+    ].every((piece) => settled.includes(piece)),
+    "the failure, retry and unavailable paths are all at the review",
+  );
+  const choice = read("../src/components/checkout/DeliveryChoice.tsx");
+  ok(
+    [
+      "copy.before",
+      "copy.later",
+      "quoted.errors[error]",
+      "quoted.retry",
+      "quoted.loading.title",
+    ].every((piece) => choice.includes(piece)),
+    "the form says what is missing, what is being asked, what failed and how to ask again",
+  );
+  ok(
+    !/@\/(server|shipping)\b/.test(choice),
+    "…and the browser's part of it imports nothing of the provider's",
   );
   const css = read("../src/components/checkout/QuoteWait.module.css");
   ok(

@@ -107,7 +107,15 @@ export function QuestionSearch({
         setList(
           questions.map((q) => {
             const words = `${q.question} ${q.answer.map((a) => a.text).join("")} ${q.also}`;
-            return { ...q, find: `${fold(words)} ${stem(words)}`, name: stem(q.question) };
+            /* "TB-500" and "TB 500" are also found as "tb500". */
+            const joined = fold(words)
+              .replace(/-/g, "")
+              .replace(/(\p{L})\s+(?=\d)/gu, "$1");
+            return {
+              ...q,
+              find: `${fold(words)} ${stem(words)} ${joined}`,
+              name: stem(q.question),
+            };
           }),
         ),
       )

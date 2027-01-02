@@ -1,8 +1,9 @@
 import { track } from "@/analytics/client";
 
-import { addLine, clearBag, removeLine, setQuantity } from ".";
+import { addLine, clearBag, reconcile, removeLine, setQuantity } from ".";
 import { EMPTY_BAG, readBag, writeBag } from "./storage";
 
+import type { BagChanges, BagFacts } from "./facts";
 import type { Bag, BagLine } from "./types";
 
 /**
@@ -99,4 +100,28 @@ export function remove(variantId: string): void {
 
 export function clear(): void {
   commit(clearBag(), true);
+}
+
+/**
+ * Brings the bag up to date with today's prices and says what moved, or null
+ * when nothing did. A presentation no longer sold leaves the bag. An empty
+ * answer is a failed one, and changes nothing.
+ */
+export function refresh(facts: BagFacts): BagChanges | null {
+  if (Object.keys(facts).length === 0) return null;
+  const { bag, removed, repriced } = reconcile(snapshot.bag, (id) => {
+    const amount = facts[id]?.price ?? null;
+    return amount === null ? null : { amount, currency: "MXN" };
+  });
+  if (removed.length === 0 && repriced.length === 0) return null;
+  commit(bag, true);
+  return {
+    repriced: repriced.map(({ line, was }) => ({
+      variantId: line.variantId,
+      name: line.name,
+      was: was.amount,
+      now: line.unitPrice.amount,
+    })),
+    removed: removed.map(({ variantId, name }) => ({ variantId, name })),
+  };
 }

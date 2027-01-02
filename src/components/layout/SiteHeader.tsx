@@ -2,17 +2,24 @@ import Link from "next/link";
 
 import { NeogenMark } from "@/components/brand/NeogenMark";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { BagSummary, deliveryCopy } from "@/components/commerce";
 import { BagIndicator } from "@/components/layout/BagIndicator";
 import { HeaderSurfaceSync } from "@/components/layout/HeaderSurfaceSync";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { NavLink } from "@/components/layout/NavLink";
 import { Container } from "@/components/primitives";
+import { SiteSearch } from "@/components/search/SiteSearch";
 import { primaryNav, routes } from "@/config/routes";
-import type { Locale } from "@/i18n/config";
+import { fulfilmentFacts } from "@/domain/fulfilment";
+import { localeTags, type Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import type { Dictionary } from "@/i18n/types";
+import { bagEnabled } from "@/payments";
 
 import styles from "./SiteHeader.module.css";
+
+/** Where the catalogue's results stand on its page (`storeView`). */
+const RESULTS_ID = "catalogo";
 
 interface SiteHeaderProps {
   locale: Locale;
@@ -84,6 +91,15 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
           <div className={styles.actions}>
             <LanguageSwitcher currentLocale={locale} label={dict.a11y.languageSwitcher} />
 
+            {/* Hidden while paying, like the navigation. */}
+            <SiteSearch
+              source={`/api/buscar/${locale}`}
+              catalog={localizePath(routes.products, locale)}
+              resultsId={RESULTS_ID}
+              copy={dict.siteSearch}
+              availability={dict.commerce.availability}
+            />
+
             {/*
              * The bag and its count, live.
              *
@@ -97,6 +113,48 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
               ariaLabel={dict.cart.title}
               className={styles.bag}
             />
+
+            {/* What opens when something is added, from any page (PED-01). */}
+            {bagEnabled() ? (
+              <BagSummary
+                productBase={localizePath(routes.products, locale)}
+                bagHref={localizePath(routes.cart, locale)}
+                locale={locale}
+                localeTag={localeTags[locale]}
+                copy={{
+                  heading: dict.cart.heading,
+                  empty: dict.cart.empty,
+                  added: dict.bagUi.added,
+                  addedMany: dict.bagUi.addedMany,
+                  close: dict.bagUi.close,
+                  keepShopping: dict.bagUi.keepShopping,
+                  fullBag: dict.bagUi.fullBag,
+                  availability: dict.commerce.availability,
+                  madeToOrder: dict.commerce.madeToOrder.replace(
+                    "{weeks}",
+                    String(fulfilmentFacts().madeToOrderWeeks),
+                  ),
+                  each: dict.bagUi.each,
+                  remove: dict.bagUi.remove,
+                  removed: dict.bagUi.removed,
+                  undo: dict.bagUi.undo,
+                  decrease: dict.bagUi.decrease,
+                  increase: dict.bagUi.increase,
+                  gift: { name: dict.bagUi.giftRow, price: dict.offer.line.price },
+                  shipping: dict.cart.summary.shipping,
+                  shippingFree: dict.bagUi.shippingFree,
+                  ...deliveryCopy(dict),
+                  repriced: dict.bagUi.repriced,
+                  gone: dict.bagUi.gone,
+                  total: dict.cart.summary.total,
+                  totalsNote: dict.bagUi.totalsNote,
+                  condition: dict.researchUse.label,
+                  checkout: dict.cart.checkout,
+                  checkoutBusy: dict.cart.checkoutBusy,
+                  unchecked: dict.bagUi.unchecked,
+                }}
+              />
+            ) : null}
           </div>
         </div>
       </Container>

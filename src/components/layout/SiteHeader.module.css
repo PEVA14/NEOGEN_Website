@@ -101,11 +101,18 @@
  * COMPACT — the links move to their own row rather than vanishing. Two rows of
  * real links beat one row plus a hidden menu.
  */
-@media (max-width: 39.999rem) {
+@media (max-width: 47.999rem) {
   .inner {
     flex-wrap: wrap;
+    column-gap: var(--space-2xs);
     padding-block: var(--space-2xs);
     min-block-size: 0;
+  }
+
+  /* Language, search and "Carrito" beside the wordmark from 320px: each
+     carries its own touch area, so little space is needed between them. */
+  .actions {
+    gap: 0;
   }
 
   .nav {
@@ -115,8 +122,49 @@
     border-block-start: 1px solid var(--border-subtle);
   }
 
+  /* With larger text it takes a second line, and never leaves the screen. */
   .navList {
-    gap: var(--space-md);
+    flex-wrap: wrap;
+    column-gap: var(--space-md);
+    row-gap: 0;
+  }
+}
+
+/* The narrowest phones: only the language the page is not in, and the four
+   links from edge to edge. */
+@media (max-width: 23.4375rem) {
+  .inner {
+    column-gap: 0;
+  }
+
+  .navList {
+    column-gap: var(--space-2xs);
+    justify-content: space-between;
+  }
+
+  .actions nav [aria-current] {
+    display: none;
+  }
+}
+
+@media (max-width: 21.25rem) {
+  .navList .navLink {
+    font-size: 0.8125rem;
+  }
+}
+
+/* A tablet upright: one row still, with less between its parts. */
+@media (min-width: 48rem) and (max-width: 55.999rem) {
+  .inner {
+    gap: var(--space-sm);
+  }
+
+  .navList {
+    gap: var(--space-sm);
+  }
+
+  .actions {
+    gap: var(--space-xs);
   }
 }
 

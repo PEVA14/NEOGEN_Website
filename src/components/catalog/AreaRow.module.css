@@ -229,41 +229,6 @@
   visibility: hidden;
 }
 
-/* Only once something is chosen, hanging from the closed tiles. */
-.clear {
-  position: absolute;
-  inset-block-start: calc(var(--areas-bar) + var(--space-2xs));
-  inset-inline-end: 0;
-  min-block-size: 2.25rem;
-  padding-inline: var(--space-sm);
-  border: 1px solid var(--border-default);
-  border-radius: 999px;
-  background: var(--neogen-paper);
-  color: var(--ink-primary);
-  font: inherit;
-  font-size: var(--text-xs);
-  cursor: pointer;
-  opacity: 0;
-  visibility: hidden;
-  translate: 0 -0.5rem;
-  transition:
-    opacity 200ms var(--ease-standard),
-    translate 260ms var(--ease-settle),
-    visibility 200ms;
-}
-
-.dock[data-compact] .clear {
-  opacity: 1;
-  visibility: visible;
-  translate: none;
-  pointer-events: auto;
-}
-
-.clear:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
 /* A phone: four across too, the symbol above the name. */
 @media (max-width: 29.999rem) {
   .icon {
@@ -310,7 +275,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cap,
-  .clear,
   .open span {
     transition: none;
   }

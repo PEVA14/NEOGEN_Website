@@ -6,6 +6,8 @@ import {
   deliveryEstimate,
   FlowNotice,
   OrderSummary,
+  type DetailsPart,
+  type StepAnswer,
   type StepRow,
 } from "@/components/checkout";
 import { Container, Section } from "@/components/primitives";
@@ -48,7 +50,7 @@ import type { ReactNode } from "react";
 /**
  * SHARED CHECKOUT PLUMBING — the gate every step passes through.
  *
- * Six routes need identical prerequisites: a valid locale, commerce switched
+ * Every step needs identical prerequisites: a valid locale, commerce switched
  * on, a draft with something in it, and permission to be on this particular
  * step. Writing that four times per page would guarantee that one of them
  * eventually drifted — and the one that drifts is the one that lets a customer
@@ -142,10 +144,17 @@ function Notice({
 /** Confirmation is where the checkout ends, not one more step of it. */
 const SHOWN_STEPS = CHECKOUT_STEPS.filter((id) => id !== "confirmation");
 
+/** Where each part of "Tus datos" stands in its form. */
+export const DETAILS_ANCHORS: Record<DetailsPart, string> = {
+  contact: "contacto",
+  shipping: "direccion",
+  delivery: "entrega",
+};
+
 /**
- * WHAT HAS BEEN ANSWERED, as the lines its step shows once it is done. The
- * first line is the one that identifies the answer: it is all that shows until
- * the review opens every step whole.
+ * WHAT "TUS DATOS" ANSWERED: who, where and how, each with its own way back to
+ * its place in the form. The first line is the one that identifies the answer:
+ * it is all that shows until the review opens every one whole.
  */
 function answers(
   given: {
@@ -156,12 +165,14 @@ function answers(
   },
   dict: Dictionary,
   tag: string,
-): Partial<Record<CheckoutStepId, readonly string[]>> {
+  href: string | null,
+): readonly StepAnswer[] {
   const { contact, address, delivery, lines } = given;
   const words = dict.checkout.progress.answers;
   const options = dict.checkout.steps.delivery.options;
   const estimate = deliveryEstimate(delivery, options, hasMadeToOrder(lines));
-  return {
+  const at = (part: DetailsPart) => (href ? `${href}#${DETAILS_ANCHORS[part]}` : null);
+  const said: Record<DetailsPart, readonly string[]> = {
     contact: [contact.email, contact.name, formatPhoneDisplay(contact.phone)],
     shipping: [
       formatAddress(address),
@@ -177,6 +188,9 @@ function answers(
         ]
       : [],
   };
+  return (["contact", "shipping", "delivery"] as const)
+    .filter((part) => said[part].length > 0)
+    .map((part) => ({ id: part, lines: said[part], href: at(part) }));
 }
 
 /**
@@ -277,13 +291,15 @@ export function CheckoutShell({
     },
     dict,
     tag,
+    stepPath("details"),
   );
   const rows = progression(draft, step)
     .filter((s) => s.id !== "confirmation")
     .map((s): StepRow => {
       if (s.current) return { id: s.id, state: "current" };
       if (!s.complete || !s.available) return { id: s.id, state: "upcoming" };
-      return { id: s.id, state: "done", answer: given[s.id], href: stepPath(s.id) };
+      const answers = s.id === "details" ? given : [];
+      return { id: s.id, state: "done", answers, href: stepPath(s.id) };
     });
 
   return (
@@ -335,6 +351,7 @@ export function OrderShell({
     },
     dict,
     tag,
+    null,
   );
   /* Review leaves nothing behind but the order itself. */
   const rows = SHOWN_STEPS.map((id): StepRow =>
@@ -343,10 +360,16 @@ export function OrderShell({
       : {
           id,
           state: "done",
-          answer:
+          answers:
             id === "review"
-              ? [`${dict.checkout.steps.payment.card.orderLabel} ${order.id}`]
-              : given[id],
+              ? [
+                  {
+                    id,
+                    lines: [`${dict.checkout.steps.payment.card.orderLabel} ${order.id}`],
+                    href: null,
+                  },
+                ]
+              : given,
           href: null,
         },
   );

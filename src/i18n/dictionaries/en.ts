@@ -445,6 +445,42 @@ const en: Dictionary = {
       "The same room late in the afternoon. The screen shows another three letters, K, P and V, and the blue chair is apart again.",
   },
 
+  siteSearch: {
+    trigger: "Search NEOGEN",
+    title: "Search NEOGEN",
+    label: "Name, presentation or topic",
+    placeholder: "Name or presentation",
+    hint: "For example, TB-500, BPC-157 10 mg or GHK-Cu. With or without hyphens, spaces and accents.",
+    clear: "Clear",
+    close: "Close search",
+    loading: "Searching…",
+    failed: "The search could not be loaded. Check your connection.",
+    retry: "Try again",
+    products: "Products",
+    topics: "Research and documents",
+    productOne: "1 product",
+    productMany: "{n} products",
+    topicOne: "1 thing to read",
+    topicMany: "{n} things to read",
+    and: " and ",
+    none: "Nothing matches “{q}”.",
+    noProducts: "No product matches.",
+    closeTo: "Did you mean:",
+    edit: "Edit the search",
+    catalog: "Open the catalogue",
+    all: "See all {n} products in the catalogue",
+    more: "See {n} more",
+    from: "From {price}",
+    mixed: "Varies by presentation",
+    kinds: {
+      compound: "Scientific record",
+      guide: "Guide",
+      line: "Research line",
+      word: "Glossary",
+      page: "Document",
+    },
+  },
+
   home: {
     hero: {
       eyebrow: "NEOGEN — Living Laboratory",
@@ -891,6 +927,8 @@ const en: Dictionary = {
       totalLabel: "Total",
       perVial: "per vial",
       tax: "IVA included",
+      /** Beside the price at the top of the page on a phone. */
+      currencyTax: "MXN, IVA included",
       noPrice: "No published price",
       documentation: "View quality and documentation",
       vial: "Vial",
@@ -1097,7 +1135,7 @@ const en: Dictionary = {
         vialsValue: "{n} vial",
         active: "Active filters",
         remove: "Remove filter",
-        clearAll: "Clear all",
+        clearAll: "Clear filters",
         showResults: "Show {n} results",
         showResult: "Show 1 result",
       },
@@ -1110,6 +1148,7 @@ const en: Dictionary = {
       empty: "No compound matches the applied filters.",
       /** A search alone found nothing: say what was searched, and what works. */
       emptySearch: "No compound matches “{q}”. Search by name or by strength, such as “10 mg”.",
+      closeTo: "Did you mean:",
       clearSearch: "Clear search",
       clear: "Clear filters",
       /** THE STOREFRONT — /productos as NEOGEN's primary store (2026-09-18). */
@@ -1128,7 +1167,6 @@ const en: Dictionary = {
           count: "{n} compounds",
           all: "View all compounds",
           open: "Open the {area} page",
-          clear: "Clear filters",
         },
         collection: {
           index: "03",
@@ -2316,13 +2354,12 @@ const en: Dictionary = {
       completed: "completed",
       edit: "Edit",
       steps: {
-        contact: "Contact",
-        shipping: "Address",
-        delivery: "Delivery",
+        details: "Your details",
         review: "Review",
         payment: "Payment",
         confirmation: "Confirmation",
       },
+      parts: { contact: "Contact", shipping: "Address", delivery: "Delivery" },
       answers: { recipient: "Recipient", notes: "Instructions" },
     },
 
@@ -2334,17 +2371,27 @@ const en: Dictionary = {
         name: "Full name",
         phone: "Phone",
         phoneHint: "10 digits. The carrier may need to call you.",
-        submit: "Continue to address",
       },
 
       shipping: {
         note: "We deliver anywhere in Mexico.",
         recipient: "Recipient",
-        recipientHint: "It can be someone else.",
+        recipientHint: "Only if it is someone else.",
         street: "Street",
         numeroExterior: "Exterior no.",
         numeroInterior: "Interior no.",
         postalCode: "Postal code",
+        postalPlace: "Postal code {cp} is in {place}.",
+        postalUse: "Change to {place}",
+        postalUnknown:
+          "We could not find postal code {cp}. Check it; if it is right, write your municipality and neighbourhood.",
+        postalFailed:
+          "We could not look up the postal code. Write your municipality and neighbourhood.",
+        coloniaChoose: "Choose your neighbourhood",
+        coloniaOther: "Not on the list",
+        coloniaBack: "Choose from the list",
+        source:
+          "Municipalities and neighbourhoods: data from {source}, adapted. Licence {license}.",
         colonia: "Neighbourhood (colonia)",
         city: "City or municipality",
         state: "State",
@@ -2352,11 +2399,12 @@ const en: Dictionary = {
         country: "Country",
         notes: "Delivery instructions",
         notesHint: "Landmarks, hours, gate.",
-        submit: "Continue to delivery",
       },
 
       delivery: {
         note: "Shipping is included in your order.",
+        before: "Enter your postal code, state, city and neighbourhood to see delivery times.",
+        later: "We confirm your shipping when you review the order.",
         options: {
           legend: "Delivery service",
           tiers: {
@@ -2392,18 +2440,21 @@ const en: Dictionary = {
             },
             retry: "Check again",
             editAddress: "Correct the address",
-            unavailableTitle: "Choose your shipping again",
-            unavailable: "The service you had chosen is no longer available.",
+            unavailableTitle: "Your shipping changed",
+            unavailable:
+              "Priority shipping is no longer available for this order. It goes by standard shipping, included.",
             loading: {
               title: "Preparing your shipping…",
               note: "We are checking delivery times for your address.",
             },
           },
         },
-        submit: "Continue to review",
+        submit: "Review my order",
       },
 
       review: {
+        prefilledTitle: "We used the details from your last order",
+        prefilled: "Check that they are still right before continuing.",
         note: "Check your details and what you are ordering. Continuing registers your order at these amounts and takes you to payment.",
         submit: "Continue to payment",
         busy: "Registering your order…",
@@ -2769,13 +2820,27 @@ const en: Dictionary = {
     increase: "Increase quantity",
     shippingFree: "Included",
     totalsNote: "Prices in MXN, IVA included.",
+    /** The summary that opens on adding, over any page. */
+    added: "You added {name}, {presentation}.",
+    addedMany: "You added {n} products.",
+    close: "Close",
+    keepShopping: "Keep shopping",
+    fullBag: "Open the full bag",
+    delivery: "Delivery",
+    madeToOrder: {
+      title: "About {weeks} weeks",
+      body: "Includes a made-to-order product. Once we receive it, we ship everything together.",
+    },
+    /* What moved since it was added: said before continuing. */
+    repriced: "{name}: the price changed from {was} to {now}.",
+    gone: "{name} is no longer available and left your bag.",
+    unchecked: "We could not check prices and times just now. They are reviewed when you continue.",
   },
 
   /** Commerce controls on a product page. */
   commerceUi: {
     add: "Add to bag",
     added: "Added",
-    confirmation: { title: "Added to your bag", view: "View bag", close: "Close" },
     soldOut: "Sold out",
     unavailable: "Purchasing opens once the regulatory review is complete.",
     decrease: "Decrease quantity",

@@ -88,6 +88,7 @@ export function ProductBench({
   specimen,
   gallery,
   galleryCopy,
+  lead,
   children,
 }: {
   slug: string;
@@ -96,6 +97,8 @@ export function ProductBench({
   /** The product's pictures, one set per presentation. */
   gallery: GalleryMedia;
   galleryCopy: GalleryCopy;
+  /** What one column shows before the gallery (`ProductLead`). */
+  lead: ReactNode;
   /** The commerce panel, server-rendered. */
   children: ReactNode;
 }) {
@@ -219,6 +222,9 @@ export function ProductBench({
       style={{ ["--bench-contact" as string]: pct(contactY) }}
     >
       <div className={styles.field} aria-hidden="true" />
+
+      {/* One column: the name, the price and when it arrives, before the picture. */}
+      <div className={styles.lead}>{lead}</div>
 
       <div className={styles.composition}>
         <div className={styles.frame}>

@@ -1,0 +1,431 @@
+/*
+ * The site's search. In the header: a field on a wide screen, a magnifier on a
+ * phone. Open: a sheet over the page, the whole screen on a phone. Quiet,
+ * neutral, and no motion but the sheet's own arrival.
+ */
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.glass {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+}
+
+/* --- In the header -------------------------------------------------------- */
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.triggerText {
+  display: none;
+}
+
+.trigger:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+@media (min-width: 64rem) {
+  .trigger {
+    justify-content: flex-start;
+    gap: var(--space-2xs);
+    inline-size: clamp(11rem, 17vw, 16rem);
+    padding-inline: var(--space-xs);
+    border: 1px solid var(--border-default);
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    transition: border-color var(--motion-duration-fast) var(--ease-standard);
+  }
+
+  .trigger:hover {
+    border-color: var(--ink-primary);
+  }
+
+  .trigger .glass {
+    inline-size: 1.0625rem;
+    block-size: 1.0625rem;
+  }
+
+  .triggerText {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Over a dark section the header remaps its tokens; `--border-default` is not
+   one of them. */
+[data-surface="dark"] > * .trigger {
+  border-color: color-mix(in oklab, var(--neogen-paper) 34%, transparent);
+}
+
+[data-surface="dark"] > * .trigger:hover {
+  border-color: var(--neogen-paper);
+}
+
+/* --- The sheet ------------------------------------------------------------ */
+
+/* The page's own light tokens, whatever the header under it is wearing. */
+.dialog {
+  --surface-base: var(--neogen-paper);
+  --surface-raised: var(--neogen-warm-stone);
+  --ink-primary: var(--neogen-charcoal);
+  --ink-secondary: var(--neogen-graphite);
+  --ink-muted: color-mix(in oklab, var(--neogen-graphite) 65%, var(--neogen-paper));
+  --focus-ring: var(--neogen-charcoal);
+
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-primary);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: color-mix(in oklab, var(--neogen-charcoal) 44%, transparent);
+}
+
+.sheet {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+  background: var(--surface-base);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--gutter);
+  border-block-end: 1px solid var(--border-default);
+}
+
+.bar:focus-within {
+  border-block-end-color: var(--ink-primary);
+  box-shadow: 0 1px 0 var(--ink-primary);
+}
+
+/* 16px or more: under it a phone zooms the page on focus. */
+.field {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.0625rem;
+  appearance: none;
+}
+
+.field:focus {
+  outline: none;
+}
+
+.field::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.field::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear,
+.close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.clear {
+  padding-inline: var(--space-2xs);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.close svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--gutter) var(--space-xl);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.status {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.status:empty {
+  display: none;
+}
+
+.status[data-nothing] {
+  color: var(--ink-primary);
+  font-size: var(--text-base);
+}
+
+.hint {
+  margin: 0;
+  max-inline-size: 34rem;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.heading {
+  margin: 0;
+  padding-block-end: var(--space-2xs);
+  border-block-end: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hits > li {
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.product,
+.topic {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 4.5rem;
+  padding-block: var(--space-2xs);
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-block-size: 2.75rem;
+  padding-block: 0.4rem;
+}
+
+@media (hover: hover) {
+  .product:hover,
+  .topic:hover {
+    background: var(--surface-raised);
+  }
+}
+
+.product:focus-visible,
+.topic:focus-visible,
+.all:focus-visible,
+.button:focus-visible,
+.clear:focus-visible,
+.close:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  block-size: 3.5rem;
+}
+
+.picture img {
+  inline-size: auto;
+  block-size: 3.5rem;
+}
+
+.what,
+.terms {
+  display: grid;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+
+.terms {
+  justify-items: end;
+  max-inline-size: 9rem;
+  text-align: end;
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.topic .name {
+  font-weight: 400;
+}
+
+.facts,
+.kind {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.kind {
+  flex: none;
+  max-inline-size: 40%;
+  text-align: end;
+}
+
+.price {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.ways,
+.closeTo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-sm);
+  border: 1px solid var(--border-strong);
+  background: none;
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--ink-primary);
+}
+
+/* A wide screen: a sheet under the header's line, the page behind it. */
+@media (min-width: 48rem) {
+  .sheet {
+    inline-size: min(46rem, 100% - 2 * var(--gutter));
+    block-size: auto;
+    max-block-size: min(44rem, 100dvh - 6rem);
+    margin: 3rem auto 0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .bar {
+    padding-inline-start: var(--space-md);
+  }
+
+  .body {
+    padding-inline: var(--space-md);
+    padding-block-end: var(--space-md);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] .sheet {
+    animation: arrive var(--motion-duration-base) var(--ease-settle) both;
+  }
+
+  .dialog[open]::backdrop {
+    animation: veil var(--motion-duration-base) var(--ease-standard) both;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}

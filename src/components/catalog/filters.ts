@@ -1,4 +1,4 @@
-import { matchesText, namesStrength } from "@/lib/search";
+import { closeNames, namesStrength, productRank } from "@/lib/search";
 
 import type { CardDetails, CardFace } from "@/components/ui/ProductCard";
 import type { RegisterPresentation } from "@/domain/storefront";
@@ -35,6 +35,8 @@ export interface CatalogProduct {
   slug: string;
   name: string;
   subtitle: string | null;
+  /** Its approved other names (`data/catalog/aliases`) — searched, not shown. */
+  aliases: readonly string[];
   /**
    * What it is studied for, in plain language (`StudiedFor`) — shown on the
    * card, never searched: the catalogue's search finds products by what they
@@ -61,8 +63,6 @@ export interface CatalogProduct {
   price: string | null;
   /** Cheapest amount in MXN, for sorting and the price range. Null where unpriced. */
   priceAmount: number | null;
-  /** "5 mg · 10 mg · 15 mg" — searched, and shown in the register view. */
-  strengths: string;
   /** "5 mg – 60 mg" — on the card. */
   range: string;
   presentations: number;
@@ -161,6 +161,34 @@ function flagFor(product: CatalogProduct, flag: FlagFacet): boolean {
 
 /* ---- matching ------------------------------------------------------------ */
 
+const fields = (product: CatalogProduct) => ({
+  name: product.name,
+  aliases: product.aliases,
+  strengths: product.presentationList.map((p) => p.label),
+  category: product.categoryLabel,
+});
+
+/* One search is asked of every product once per facet: the answer is kept. */
+const answers = new WeakMap<CatalogProduct, { query: string; rank: number | null }>();
+
+/** How well a product answers the search, or null. Lower is closer (`lib/search`). */
+function rankOf(product: CatalogProduct, query: string): number | null {
+  const kept = answers.get(product);
+  if (kept?.query === query) return kept.rank;
+  const rank = productRank(fields(product), query);
+  answers.set(product, { query, rank });
+  return rank;
+}
+
+/**
+ * Names close to a search nothing answered, to offer beside it. When the name is
+ * there and the filters are what hide it, there is nothing to suggest.
+ */
+export function suggestNames(products: readonly CatalogProduct[], query: string) {
+  const q = query.trim();
+  return products.some((p) => rankOf(p, q) !== null) ? [] : closeNames(products.map(fields), q);
+}
+
 type Exclude = ListFacet | FlagFacet | "price" | null;
 
 export function matches(
@@ -169,15 +197,7 @@ export function matches(
   except: Exclude = null,
 ): boolean {
   const q = filters.query.trim();
-  if (
-    q &&
-    !matchesText(
-      `${product.name} ${product.subtitle ?? ""} ${product.categoryLabel} ${product.strengths}`,
-      q,
-    )
-  ) {
-    return false;
-  }
+  if (q && rankOf(product, q) === null) return false;
   for (const facet of LIST_FACETS) {
     if (facet === except) continue;
     const selected = filters.lists[facet];
@@ -209,6 +229,7 @@ export function sortProducts(
   query = "",
 ): CatalogProduct[] {
   const list = [...products];
+  const q = query.trim();
   const amount = (product: CatalogProduct) => shownAmount(product, query);
   switch (sort) {
     case "name":
@@ -224,8 +245,13 @@ export function sortProducts(
       return list.sort(
         (a, b) => b.presentations - a.presentations || a.index.localeCompare(b.index),
       );
+    /* The catalogue's own order — and while something is searched, the closest
+       answer first: the exact name, an approved alias, then part of either. */
     default:
-      return list.sort((a, b) => a.index.localeCompare(b.index));
+      return list.sort(
+        (a, b) =>
+          (q ? (rankOf(a, q) ?? 99) - (rankOf(b, q) ?? 99) : 0) || a.index.localeCompare(b.index),
+      );
   }
 }
 

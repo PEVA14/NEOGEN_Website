@@ -107,6 +107,8 @@ interface ProductStageProps {
    * system as the card that led to it.
    */
   wordmark?: string;
+  /** What one column shows before the gallery (`ProductLead`). */
+  lead: ReactNode;
   /** The commerce panel, server-rendered. */
   children: ReactNode;
   /**
@@ -176,6 +178,7 @@ export function ProductStage({
   material,
   frameMarks,
   wordmark,
+  lead,
   children,
   slug,
   inspection,
@@ -453,6 +456,9 @@ export function ProductStage({
       ) : (
         <div className={styles.field} aria-hidden="true" />
       )}
+
+      {/* One column: the name, the price and when it arrives, before the vial. */}
+      <div className={styles.lead}>{lead}</div>
 
       {/* The name across the field, cropped by both edges. */}
       {wordmark ? (

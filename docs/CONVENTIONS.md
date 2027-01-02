@@ -104,7 +104,7 @@ What to do instead:
   renders a small `<style>`, and the shell's parts carry a data attribute. It
   leaves with the page.
 - **An open dialog that locks the page:** the component sets a data attribute on
-  `<html>` and removes it when it closes.
+  `<html>` and removes it when it closes (`lib/holdPage`).
 - **A page that drives a shell animation** (the homepage's mark): the page sets
   a custom property on `:root` and the shell's whole rule sits inside
   `@container style(--property: value)`. Do not pass only the timeline: an
@@ -720,6 +720,20 @@ mixes of its light tone that were measured to clear AA in all three worlds. So
 - pin only the **action**, and pin it to the raw `--neogen-paper` /
   `--neogen-charcoal` pair, which no world redefines.
 
+## 11b. The search (2027-01-02)
+
+One way of matching for every search on the site: `lib/search.ts`. Case, accents,
+spaces and hyphens never decide whether a name is found; units and decimals do
+("10 mg" is not "10 ml"). Results go exact, other name, partial.
+
+- **Other names are the owner's decision** (`data/catalog/aliases.ts`): an alias
+  says two names are one compound. Results always print the official name.
+- **The header's search answers in the browser** (`components/search`), from an
+  index it fetches once (`/api/buscar/<locale>`). What is typed is never sent, and
+  `site_searched` carries counts only.
+- **A close name is offered, never put in place of what was typed.**
+- It finds products by what they are, never by what they were studied for.
+
 ## 12. Checkout and orders (Phase 10)
 
 **The browser proposes; the server decides.** The bag is `localStorage` — this
@@ -732,9 +746,10 @@ number that arrives from a client is ever multiplied, added or stored as
 money.** A tampered bag produced the right price and a visible notice, which is
 the behaviour to preserve.
 
-**One route per step, forms over client state.** `/checkout/{contacto,envio,
-entrega,pago,revision}` are server components rendering plain `<form
-action={serverAction}>`. The whole flow works with no client JavaScript: back
+**Three steps, one route each, forms over client state** (owner, 2027-01-02).
+`/checkout/{datos,revision,pago}` are server components rendering plain `<form
+action={serverAction}>`. `datos` is one form for who, where and how it arrives;
+the old `contacto`, `envio` and `entrega` addresses redirect to it. The whole flow works with no client JavaScript: back
 and forward behave, a step can be reloaded, and the validation a customer meets
 is the same code that decides whether an order may be created. Client islands
 in the flow exist only where the browser must act: `ClearBagOnOrder` (the bag
@@ -746,6 +761,26 @@ draft's stored values; `canEnter` refuses a step whose predecessors are
 incomplete, **on the server at render time**. Hiding a link is not access
 control. There is no stored error list either — errors are re-derived every
 render, so a fixed field cannot keep showing a stale message.
+
+**One checkout, one order** (`domain/order/place.ts`). An order's number comes
+from the draft it was placed from, so a double press, two tabs or a lost answer
+all arrive at the same order. A draft that was ordered is emptied of personal
+data and keeps only which order it became (`spent`). Change what was agreed and
+it is a new order, never an edit of the old one. Do not bring back a random id
+at `placeOrder`.
+
+**The bag is checked before it is trusted.** `/api/carrito` answers with the
+price, stock state and picture of every presentation, for everybody alike: the
+browser never says what is in its bag. `useBagFacts` corrects the bag and
+`BagChangesNote` says what moved. "Nobody could look" is its own state
+(`unchecked`): it never becomes "in stock" and never gives a date.
+
+**A postal code proposes, the customer decides** (`domain/checkout/postal.ts`).
+Two digits give the state; `public/postal` gives the municipality and the
+colonias (GeoNames, CC BY 4.0, credited in the form; `scripts/import-postal-codes.mjs`
+rebuilds it). What the customer chose or wrote is never changed for them, only
+offered, and anything that is not on the list can be written. The list takes no
+part in validating an order, so an old list can never stop one.
 
 **Shipping is included; priority costs the difference** (owner, 2026-12-30).
 `provisionalShipping` is zero. With a carrier configured, `serviceTiers` turns

@@ -1,7 +1,7 @@
 /**
  * THE COMMERCE FUNNEL — one taxonomy, no vendor.
  *
- * Six events, named for what happened, carrying only what a funnel needs:
+ * Seven events, named for what happened, carrying only what a funnel needs:
  * SKUs, quantities, prices and step names. NEVER a name, email, phone,
  * address, order-status link, payment token or free text — there is no field
  * for any of them, and `sanitize` drops anything not declared here.
@@ -21,9 +21,17 @@ export interface FunnelItem {
   price: number;
 }
 
-export type CheckoutStep = "contact" | "shipping" | "delivery" | "review";
+export type CheckoutStep = "details" | "review";
+
+/**
+ * What a search of the site came to: how much it found and what was opened.
+ * Never what was typed — a search field is free text, and people put names and
+ * order numbers in it.
+ */
+export type SearchChoice = "product" | "topic" | "catalog" | null;
 
 export type FunnelEvent =
+  | { name: "site_searched"; products: number; topics: number; chose: SearchChoice }
   | { name: "product_viewed"; sku: string | null; product: string }
   | { name: "bag_added"; item: FunnelItem }
   | { name: "checkout_started"; items: readonly FunnelItem[]; value: number }
@@ -34,6 +42,7 @@ export type FunnelEvent =
 export type FunnelEventName = FunnelEvent["name"];
 
 export const FUNNEL_EVENTS: readonly FunnelEventName[] = [
+  "site_searched",
   "product_viewed",
   "bag_added",
   "checkout_started",
@@ -72,6 +81,14 @@ const amount = (n: number) => (Number.isFinite(n) && n >= 0 ? Math.round(n) : 0)
  */
 export function sanitize(event: FunnelEvent): FunnelEvent | null {
   switch (event.name) {
+    case "site_searched":
+      return {
+        name: event.name,
+        products: amount(event.products),
+        topics: amount(event.topics),
+        chose:
+          event.chose && ["product", "topic", "catalog"].includes(event.chose) ? event.chose : null,
+      };
     case "product_viewed":
       return SKU.test(event.product)
         ? {
@@ -88,7 +105,7 @@ export function sanitize(event: FunnelEvent): FunnelEvent | null {
     case "purchase_completed":
       return { name: event.name, items: items(event.items), value: amount(event.value) };
     case "checkout_progressed":
-      return ["contact", "shipping", "delivery", "review"].includes(event.step)
+      return ["details", "review"].includes(event.step)
         ? { name: event.name, step: event.step }
         : null;
     case "payment_attempted":

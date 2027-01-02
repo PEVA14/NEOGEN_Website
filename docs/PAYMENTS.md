@@ -177,6 +177,10 @@ behaviour is undocumented.
 - **Sent to Mercado Pago:** the total, the order id, the payer email, the
   optional tax id from the Brick, the token, and `NEOGEN` as the card
   statement text (`statement_descriptor`).
+- **When:** the Brick is given the order's email when the payment step opens, so
+  it does not ask for it again (`initialization.payer.email` hides its field);
+  the rest goes with the charge. What the Brick's own email field returned was
+  never read: the charge has always used the order's.
 - **Not sent:** line items, product names, names, phone, address and the
   device id. **Owner decision, 2026-10-13:** order and customer details are
   not shared with Mercado Pago, even though its quality checklist asks for

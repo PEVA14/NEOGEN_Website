@@ -1,19 +1,24 @@
+import { Suspense } from "react";
+
 import {
   Acknowledgements,
   AdjustmentNotice,
   BlockNotice,
+  QuoteWait,
   SubmitButton,
 } from "@/components/checkout";
 import { acknowledgementItems } from "@/components/checkout/acknowledgementItems";
 import { routes } from "@/config/routes";
 import { acknowledgementsAt } from "@/domain/acknowledgements";
-import { placementBlock } from "@/domain/checkout";
+import { addressRefused, placementBlock } from "@/domain/checkout";
 import { paymentAvailable } from "@/payments";
-import { placeOrder } from "@/server/checkout/actions";
+import { placeOrder, refreshShippingQuote } from "@/server/checkout/actions";
+import { settleDelivery } from "@/server/checkout/delivery";
 
-import { CheckoutShell, loadStep, stepMetadata } from "../shared";
+import { CheckoutShell, DETAILS_ANCHORS, loadStep, stepMetadata } from "../shared";
 import styles from "../page.module.css";
 
+import type { StepContext } from "../shared";
 import type { Metadata } from "next";
 
 /**
@@ -58,6 +63,11 @@ export async function generateMetadata({
  * it. A disabled primary action with no stated reason is the single most
  * frustrating thing a checkout can do.
  *
+ * THE DELIVERY IS SETTLED HERE when it is not known yet: no JavaScript, or a
+ * customer whose details came from their last order. It is the included service,
+ * so there is nothing to ask; a carrier can take ten seconds to say when it
+ * arrives, so the screen stands at once and only the order waits (`QuoteWait`).
+ *
  * THE DECLARATIONS ARE REQUIRED: the Terms, and the research-use condition.
  * `placeOrder` refuses to create an order without them — the checkboxes are
  * the visible half of a server-side gate, not the gate itself, and posting the
@@ -79,11 +89,59 @@ export default async function ReviewStep({
   if (load.kind === "notice") return load.node;
 
   const { ctx } = load;
+  if (ctx.draft.delivery) return <Review ctx={ctx} limited={limited} />;
+
+  const { loading } = ctx.dict.checkout.steps.delivery.options.quoted;
+  return (
+    <Suspense
+      fallback={
+        <CheckoutShell ctx={ctx} step="review">
+          <QuoteWait title={loading.title} note={loading.note} />
+        </CheckoutShell>
+      }
+    >
+      <SettledReview ctx={ctx} limited={limited} />
+    </Suspense>
+  );
+}
+
+/** The review once its delivery is known, or what stopped it. */
+async function SettledReview({ ctx, limited }: { ctx: StepContext; limited: boolean }) {
+  const { draft, error } = await settleDelivery(ctx.draft);
+  const settled = { ...ctx, draft };
+  if (!error) return <Review ctx={settled} limited={limited} />;
+
+  const { quoted } = ctx.dict.checkout.steps.delivery.options;
+  const refused = addressRefused(error);
+  return (
+    <CheckoutShell ctx={settled} step="review">
+      <BlockNotice
+        title={quoted.errorTitle}
+        body={quoted.errors[error]}
+        action={
+          refused
+            ? {
+                href: `${ctx.stepPath("details")}#${DETAILS_ANCHORS.shipping}`,
+                label: quoted.editAddress,
+              }
+            : undefined
+        }
+      />
+      {/* Asking again is its own action, with nothing else to press. */}
+      {refused ? null : (
+        <form action={refreshShippingQuote} className={styles.retry}>
+          <input type="hidden" name="locale" value={ctx.locale} />
+          <SubmitButton busy={quoted.loading.title}>{quoted.retry}</SubmitButton>
+        </form>
+      )}
+    </CheckoutShell>
+  );
+}
+
+function Review({ ctx, limited }: { ctx: StepContext; limited: boolean }) {
   const { dict, draft, tag, path } = ctx;
   const copy = dict.checkout.steps.review;
-
-  /* `canEnter` guarantees a delivery selection exists by this point. */
-  if (!draft.delivery) return null;
+  const { quoted } = dict.checkout.steps.delivery.options;
 
   const block = placementBlock(draft);
   /*
@@ -98,15 +156,8 @@ export default async function ReviewStep({
    */
   const payable = paymentAvailable();
 
-  /* The step that clears the block; an unticked declaration is on this one. */
-  const fix =
-    block === "contact_incomplete"
-      ? "contact"
-      : block === "shipping_incomplete"
-        ? "shipping"
-        : block === "delivery_missing" || block === "delivery_unquotable"
-          ? "delivery"
-          : null;
+  /* What is missing was written in the details; an unticked declaration is here. */
+  const fix = block === "contact_incomplete" || block === "shipping_incomplete";
 
   const acknowledgements = acknowledgementItems(acknowledgementsAt("review"), dict, ctx.locale);
 
@@ -124,6 +175,10 @@ export default async function ReviewStep({
       <form action={placeOrder} className={styles.step}>
         <input type="hidden" name="locale" value={ctx.locale} />
 
+        {draft.prefilled ? (
+          <BlockNotice title={copy.prefilledTitle} body={copy.prefilled} quiet />
+        ) : null}
+
         {/* What the server changed since the bag — dropped lines, moved
             prices, clamped quantities. Never silent. */}
         <AdjustmentNotice
@@ -140,7 +195,7 @@ export default async function ReviewStep({
               block === "empty"
                 ? { href: path(routes.cart), label: dict.checkout.summary.editBag }
                 : fix
-                  ? { href: path(routes.checkoutStep(fix)), label: copy.blocked.action }
+                  ? { href: ctx.stepPath("details"), label: copy.blocked.action }
                   : undefined
             }
           />
@@ -148,6 +203,10 @@ export default async function ReviewStep({
 
         {!block && !payable ? (
           <BlockNotice title={copy.blocked.notNow} body={copy.blocked.payment_unavailable} />
+        ) : null}
+
+        {draft.deliveryNotice === "unavailable" ? (
+          <BlockNotice title={quoted.unavailableTitle} body={quoted.unavailable} quiet />
         ) : null}
 
         {draft.deliveryNotice === "repriced" ? (

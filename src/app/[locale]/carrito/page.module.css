@@ -15,12 +15,6 @@
   padding-block-start: var(--space-sm);
 }
 
-.conditions ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .conditions p {
   margin: 0;
   text-wrap: pretty;

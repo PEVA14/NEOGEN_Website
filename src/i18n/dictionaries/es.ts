@@ -53,7 +53,7 @@ const es = {
         "Manejo en laboratorio de materiales liofilizados: recepción, estabilidad, errores comunes y almacenamiento. NEOGEN Research.",
       start:
         "Empezar aquí: qué es NEOGEN Research, cómo se organiza, cómo leer un registro científico y cómo evaluar su documentación.",
-      cart: "Tu bag de NEOGEN México.",
+      cart: "Tu carrito de NEOGEN México.",
       checkout: "Proceso de pago de NEOGEN México.",
     },
   },
@@ -166,8 +166,8 @@ const es = {
         source: "{n} fuente publicada",
         sources: "{n} fuentes publicadas",
         open: "Ver producto",
-        addAll: "Añadir lo de «Empieza aquí» a la bag",
-        addedAll: "Añadido a la bag",
+        addAll: "Añadir lo de «Empieza aquí» al carrito",
+        addedAll: "Añadido al carrito",
       },
       map: {
         title: "Cómo se conecta",
@@ -402,8 +402,8 @@ const es = {
     atlas: "Atlas",
     cart: "Carrito",
     checkout: "Pago",
-    /** Etiqueta de marca. SYSTEM STATUS V1: BAG, no Cart. La ruta sigue siendo /carrito. */
-    bag: "BAG",
+    /** Se dice «Carrito» en todo el sitio en español (dueño, enero de 2027). */
+    bag: "Carrito",
     about: "Nosotros",
   },
 
@@ -458,6 +458,46 @@ const es = {
     bring: "Acerca la silla",
     closingAlt:
       "La misma habitación al final de la tarde. En la pantalla hay otras tres letras, K, P y V, y la silla azul vuelve a estar aparte.",
+  },
+
+  /**
+   * EL BUSCADOR DEL SITIO — uno, desde el encabezado de cualquier página.
+   * `{q}` es lo que se escribió; `{n}`, un número; `{price}`, un precio.
+   */
+  siteSearch: {
+    trigger: "Buscar en NEOGEN",
+    title: "Buscar en NEOGEN",
+    label: "Nombre, presentación o tema",
+    placeholder: "Nombre o presentación",
+    hint: "Por ejemplo, TB-500, BPC-157 10 mg o GHK-Cu. Con o sin guiones, espacios y acentos.",
+    clear: "Borrar",
+    close: "Cerrar el buscador",
+    loading: "Buscando…",
+    failed: "No se pudo cargar el buscador. Revisa tu conexión.",
+    retry: "Reintentar",
+    products: "Productos",
+    topics: "Investigación y documentos",
+    productOne: "1 producto",
+    productMany: "{n} productos",
+    topicOne: "1 lectura",
+    topicMany: "{n} lecturas",
+    and: " y ",
+    none: "Nada coincide con «{q}».",
+    noProducts: "Ningún producto coincide.",
+    closeTo: "Quizá buscas:",
+    edit: "Editar la búsqueda",
+    catalog: "Abrir el catálogo",
+    all: "Ver los {n} productos en el catálogo",
+    more: "Ver {n} más",
+    from: "Desde {price}",
+    mixed: "Según presentación",
+    kinds: {
+      compound: "Registro científico",
+      guide: "Guía",
+      line: "Línea de investigación",
+      word: "Glosario",
+      page: "Documento",
+    },
   },
 
   home: {
@@ -877,7 +917,7 @@ const es = {
       label: "Insignia",
       title: "Compuestos insignia",
       action: "Catálogo completo",
-      cta: "Ver producto",
+      cta: "Ver ficha",
       mediaLabel: "Imagen pendiente",
       worldLabels: {
         reta: "Precisión",
@@ -932,6 +972,8 @@ const es = {
       totalLabel: "Total",
       perVial: "por vial",
       tax: "IVA incluido",
+      /** Beside the price at the top of the page on a phone. */
+      currencyTax: "MXN, IVA incluido",
       noPrice: "Sin precio publicado",
       documentation: "Ver calidad y documentación",
       vial: "Vial",
@@ -1059,7 +1101,7 @@ const es = {
       presentations: "{n} en catálogo",
       /* Solo si algún día se vuelve a vender en empaques de varios viales. */
       unit: "{price} por vial · empaque de {n}",
-      add: "Añadir a la bag",
+      add: "Añadir al carrito",
       added: "Añadido",
       view: "Ver producto",
     },
@@ -1180,7 +1222,7 @@ const es = {
         active: "Filtros activos",
         /* "Quitar filtro: Metabolismo" */
         remove: "Quitar filtro",
-        clearAll: "Limpiar todo",
+        clearAll: "Limpiar filtros",
         /* "Ver 16 resultados" */
         showResults: "Ver {n} resultados",
         showResult: "Ver 1 resultado",
@@ -1196,6 +1238,7 @@ const es = {
       /** A search alone found nothing: say what was searched, and what works. */
       emptySearch:
         "Ningún compuesto coincide con «{q}». Busca por nombre o por concentración, como «10 mg».",
+      closeTo: "Quizá buscas:",
       clearSearch: "Limpiar búsqueda",
       clear: "Limpiar filtros",
       /** The architecture exists; the taxonomy does not. Stated, not faked. */
@@ -1220,7 +1263,6 @@ const es = {
           count: "{n} compuestos",
           all: "Ver todos los compuestos",
           open: "Abrir la página de {area}",
-          clear: "Limpiar filtros",
         },
         collection: {
           index: "03",
@@ -2245,11 +2287,11 @@ const es = {
   },
 
   cart: {
-    /* SYSTEM STATUS V1: BAG, not Cart. The route stays /carrito. */
-    title: "Bag",
-    heading: "Tu bag",
+    /* «Carrito», no «Bag» (dueño, enero de 2027: controles en español). */
+    title: "Carrito",
+    heading: "Tu carrito",
     items: { one: "{n} artículo", many: "{n} artículos" },
-    empty: "Tu bag está vacía.",
+    empty: "Tu carrito está vacío.",
     /*
      * Says WHY it cannot be filled. Without this the empty state reads as a
      * step the reader failed to complete rather than as the state of the site.
@@ -2465,8 +2507,9 @@ const es = {
     optional: "opcional",
 
     /*
-     * THE FIVE STEPS. Confirmation is not one of them: it is what comes after,
-     * and counting it told people there was one more thing to do.
+     * THE THREE STEPS. Confirmation is not one of them: it is what comes after,
+     * and counting it told people there was one more thing to do. `parts` is
+     * what the first one asks, all of it in one form (owner, 2027-01-02).
      */
     progress: {
       label: "Pasos de la compra",
@@ -2474,13 +2517,12 @@ const es = {
       completed: "completado",
       edit: "Editar",
       steps: {
-        contact: "Contacto",
-        shipping: "Dirección",
-        delivery: "Entrega",
+        details: "Tus datos",
         review: "Revisión",
         payment: "Pago",
         confirmation: "Confirmación",
       },
+      parts: { contact: "Contacto", shipping: "Dirección", delivery: "Entrega" },
       /* Before an answer that needs a name: "Recibe: …". */
       answers: { recipient: "Recibe", notes: "Indicaciones" },
     },
@@ -2497,22 +2539,29 @@ const es = {
         name: "Nombre completo",
         phone: "Teléfono",
         phoneHint: "10 dígitos. La paquetería puede necesitar llamarte.",
-        submit: "Continuar a dirección",
       },
 
       shipping: {
         note: "Entregamos en todo México.",
         recipient: "Quién recibe",
-        recipientHint: "Puede ser otra persona.",
+        /* Left empty, it is the buyer: the same name is not asked twice. */
+        recipientHint: "Solo si es otra persona.",
         street: "Calle",
         numeroExterior: "Núm. exterior",
         numeroInterior: "Núm. interior",
         postalCode: "Código postal",
-        /*
-         * No SEPOMEX lookup. Autocompleting colonia and municipio from the CP
-         * is the right thing to do later; there is no verified source wired
-         * up, so the fields are typed rather than guessed.
-         */
+        /* The postal code proposes the state, municipality and colonias, and never
+           changes one written by hand: when the two disagree, both are said. */
+        postalPlace: "El código postal {cp} es de {place}.",
+        postalUse: "Cambiar a {place}",
+        postalUnknown:
+          "No encontramos el código postal {cp}. Revísalo; si es correcto, escribe tu municipio y colonia.",
+        postalFailed: "No pudimos consultar el código postal. Escribe tu municipio y colonia.",
+        coloniaChoose: "Elige tu colonia",
+        coloniaOther: "No está en la lista",
+        coloniaBack: "Elegir de la lista",
+        /* The credit its licence asks for. {source} and {license} are links. */
+        source: "Municipios y colonias: datos de {source}, adaptados. Licencia {license}.",
         colonia: "Colonia",
         city: "Ciudad o municipio",
         state: "Estado",
@@ -2520,11 +2569,14 @@ const es = {
         country: "País",
         notes: "Indicaciones para la entrega",
         notesHint: "Referencias, horarios, portón.",
-        submit: "Continuar a entrega",
       },
 
       delivery: {
         note: "El envío está incluido en tu pedido.",
+        /* No date before the destination is known to have service. */
+        before:
+          "Escribe tu código postal, estado, ciudad y colonia para ver los tiempos de entrega.",
+        later: "Confirmamos tu envío al revisar el pedido.",
         options: {
           legend: "Servicio de entrega",
           tiers: {
@@ -2562,18 +2614,22 @@ const es = {
             },
             retry: "Consultar de nuevo",
             editAddress: "Corregir la dirección",
-            unavailableTitle: "Elige de nuevo tu envío",
-            unavailable: "El servicio que habías elegido ya no está disponible.",
+            unavailableTitle: "Cambió tu envío",
+            unavailable:
+              "El envío prioritario ya no está disponible para este pedido. Va con el envío estándar, incluido.",
             loading: {
               title: "Preparando tu envío…",
               note: "Estamos consultando los tiempos de entrega para tu dirección.",
             },
           },
         },
-        submit: "Continuar a revisión",
+        submit: "Revisar mi pedido",
       },
 
       review: {
+        /* A customer who bought here in the last day is not asked again. */
+        prefilledTitle: "Usamos los datos de tu último pedido",
+        prefilled: "Comprueba que sigan siendo correctos antes de continuar.",
         note: "Revisa tus datos y lo que estás pidiendo. Al continuar, tu pedido queda registrado con estos importes y pasas al pago.",
         submit: "Continuar al pago",
         busy: "Registrando tu pedido…",
@@ -2629,7 +2685,7 @@ const es = {
         note: "Escribe los datos de tu tarjeta en los campos seguros de Mercado Pago. NEOGEN nunca recibe ni guarda el número.",
         /* The order is registered: nothing in it can be edited from here. */
         frozen:
-          "Este pedido ya está registrado y no se puede modificar. Para cambiar algo, haz uno nuevo desde tu bag.",
+          "Este pedido ya está registrado y no se puede modificar. Para cambiar algo, haz uno nuevo desde tu carrito.",
         slot: {
           states: {
             no_provider: {
@@ -2699,7 +2755,7 @@ const es = {
         },
         retry: {
           title: "El pago no se completó",
-          note: "Tu pedido sigue registrado y tu bag no cambió.",
+          note: "Tu pedido sigue registrado y tu carrito no cambió.",
         },
         declines: {
           insufficient_funds: "La tarjeta no tiene fondos suficientes. Prueba con otra tarjeta.",
@@ -2724,7 +2780,7 @@ const es = {
             "Un producto de tu pedido se acaba de agotar y ahora es sobre pedido: la entrega tarda unas {n} semanas. No se realizó ningún cargo. Si estás de acuerdo, vuelve a pagar.",
           generic: "El pago fue rechazado. Prueba de nuevo o usa otra tarjeta.",
         },
-        back: "Ir a mi bag",
+        back: "Ir a mi carrito",
       },
     },
 
@@ -2742,7 +2798,7 @@ const es = {
       madeToOrderEstimate: "Unas {n} semanas",
       madeToOrder: "Sobre pedido",
       note: "Precios en MXN con IVA incluido.",
-      editBag: "Editar la bag",
+      editBag: "Editar el carrito",
     },
 
     /* --- what the server changed -------------------------------------- */
@@ -2775,13 +2831,13 @@ const es = {
       title: "La compra aún no está habilitada",
       body: "El catálogo puede consultarse por completo. Los pedidos se activarán al concluir la revisión regulatoria.",
       catalogue: "Ver catálogo",
-      bag: "Ver la bag",
+      bag: "Ver el carrito",
     },
     expired: {
       title: "No hay un pedido en curso",
-      body: "Tu bag está vacía o la sesión de compra terminó. Puedes volver al catálogo y comenzar de nuevo.",
+      body: "Tu carrito está vacío o la sesión de compra terminó. Puedes volver al catálogo y comenzar de nuevo.",
       catalogue: "Ver catálogo",
-      bag: "Ver la bag",
+      bag: "Ver el carrito",
     },
 
     confirmation: {
@@ -2861,7 +2917,7 @@ const es = {
         title: "No encontramos ese pedido",
         body: "La referencia no corresponde a un pedido de este navegador. Si la tienes por escrito, consérvala y comunícate por teléfono.",
         catalogue: "Ver catálogo",
-        bag: "Ver la bag",
+        bag: "Ver el carrito",
       },
     },
 
@@ -2967,13 +3023,27 @@ const es = {
     increase: "Aumentar cantidad",
     shippingFree: "Incluido",
     totalsNote: "Precios en MXN con IVA incluido.",
+    /** El resumen que se abre al añadir, sobre cualquier página. */
+    added: "Añadiste {name}, {presentation}.",
+    addedMany: "Añadiste {n} productos.",
+    close: "Cerrar",
+    keepShopping: "Seguir comprando",
+    fullBag: "Abrir el carrito completo",
+    delivery: "Entrega",
+    madeToOrder: {
+      title: "Unas {weeks} semanas",
+      body: "Incluye producto sobre pedido. Cuando lo recibimos, enviamos todo junto.",
+    },
+    /* Lo que cambió desde que se añadió: se dice antes de continuar. */
+    repriced: "{name}: el precio cambió de {was} a {now}.",
+    gone: "{name} ya no está disponible y salió del carrito.",
+    unchecked: "No pudimos comprobar precios y plazos ahora. Se revisan al continuar.",
   },
 
   /** Commerce controls on a product page. */
   commerceUi: {
-    add: "Añadir a la bag",
+    add: "Añadir al carrito",
     added: "Añadido",
-    confirmation: { title: "Añadido a tu bag", view: "Ver bag", close: "Cerrar" },
     soldOut: "Agotado",
     unavailable: "La compra se activará al concluir la revisión regulatoria.",
     decrease: "Reducir cantidad",
@@ -3001,7 +3071,7 @@ const es = {
    * LA CONDICIÓN DE INVESTIGACIÓN — una sola redacción para todo el sitio.
    *
    * La usa `components/commerce/ResearchUseNotice` en catálogo, ficha de
-   * producto, bag, guía y preguntas frecuentes. Si cambia aquí, cambia en
+   * producto, carrito, guía y preguntas frecuentes. Si cambia aquí, cambia en
    * todas partes: es exactamente lo que evita que la misma condición se diga
    * de tres maneras distintas en tres pantallas.
    *

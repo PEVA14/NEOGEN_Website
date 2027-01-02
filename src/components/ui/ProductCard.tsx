@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { isMeasure, strengthRow } from "@/components/commerce/strengthParts";
 import { ValueRoll } from "@/components/motion/ValueRoll";
 import { PRESENTATION_PARAM, intendPresentation } from "@/components/commerce/presentationIntent";
 import { Mono } from "@/components/typography";
@@ -478,7 +479,7 @@ export function ProductCard({
               ) : null}
               {variant === "store" ? (
                 <span className={styles.go} aria-hidden="true">
-                  →
+                  {ctaLabel}
                 </span>
               ) : null}
             </span>
@@ -517,7 +518,7 @@ export function ProductCard({
             {details?.pack ? <span className={styles.pack}>{details.pack}</span> : null}
           </span>
           <span className={styles.go} aria-hidden="true">
-            →
+            {ctaLabel}
           </span>
         </div>
       ) : null}
@@ -569,9 +570,6 @@ export function ProductCard({
   );
 }
 
-/** "5 mg" → ["5", "mg"]; a blend's "5 mg + 5 mg" stays whole. */
-const measure = (label: string) => /^([\d.,]+)\s*(\S+)$/.exec(label)?.slice(1) ?? null;
-
 /**
  * THE STRENGTHS, ALL IN SIGHT. Every presentation is one tap away and the vial
  * above, its label and its price answer at once. Native radios: arrows move
@@ -593,9 +591,7 @@ function Strengths({
   onPick: (id: string) => void;
 }) {
   const group = useId();
-  const parts = faces.map((item) => measure(item.label));
-  const unit = parts[0]?.[1];
-  const shared = unit !== undefined && parts.every((part) => part?.[1] === unit);
+  const { figures, unit } = strengthRow(faces.map((item) => item.label));
   return (
     <>
       <span className={styles.strengths} role="radiogroup" aria-label={legend ?? name}>
@@ -609,11 +605,11 @@ function Strengths({
               aria-label={item.price ? `${item.label}, ${item.price}` : item.label}
               onChange={() => onPick(item.id)}
             />
-            <span aria-hidden="true">{shared ? parts[i]?.[0] : item.label}</span>
+            <span aria-hidden="true">{figures[i]}</span>
           </label>
         ))}
       </span>
-      {shared ? (
+      {unit ? (
         <span className={styles.unit} aria-hidden="true">
           {unit}
         </span>
@@ -658,7 +654,7 @@ function CardReveal({
   const rows: readonly { id?: string; label: string; price: string | null }[] =
     faces ?? details.ladder;
   /* A long ladder of short figures stands in two columns, read downwards. */
-  const pairs = rows.length > 4 && rows.every((row) => measure(row.label));
+  const pairs = rows.length > 4 && rows.every((row) => isMeasure(row.label));
   /* One area is already named on the face, right under the picture. */
   const meta =
     details.areas.length > 1 ? [details.type, ...details.areas].filter(Boolean).join(" · ") : null;

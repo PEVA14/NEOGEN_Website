@@ -25,19 +25,32 @@ export async function availabilityFor(
   variantIds: readonly string[],
   quantities?: ReadonlyMap<string, number>,
 ): Promise<Map<string, Availability | null>> {
+  return (await readAvailability(variantIds, quantities)).states;
+}
+
+/**
+ * The same, and whether the shelf could be READ. Without it, a `null` state says
+ * two things: counted with units to send, or nobody could look. Whoever promises
+ * a time from the state (the bag) has to tell them apart.
+ */
+export async function readAvailability(
+  variantIds: readonly string[],
+  quantities?: ReadonlyMap<string, number>,
+): Promise<{ states: Map<string, Availability | null>; read: boolean }> {
   const curated = await getAvailability(variantIds);
   let levels: readonly StockLevel[];
   try {
     levels = await inventoryStore().levels();
   } catch {
     signal("inventory.sync_failed", "warn", { view: "availability" });
-    return curated;
+    return { states: curated, read: false };
   }
   const byId = new Map(levels.map((l) => [l.variantId, l]));
-  return new Map(
+  const states = new Map(
     variantIds.map((id) => [
       id,
       customerAvailability(curated.get(id) ?? null, byId.get(id) ?? null, quantities?.get(id)),
     ]),
   );
+  return { states, read: true };
 }

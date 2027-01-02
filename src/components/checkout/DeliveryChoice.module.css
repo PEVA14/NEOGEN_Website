@@ -1,0 +1,24 @@
+.choice {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.say {
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  margin: 0;
+  max-inline-size: 36rem;
+  text-wrap: pretty;
+}
+
+.again {
+  background: none;
+  border: 1px solid var(--ink-primary);
+  color: var(--ink-primary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  justify-self: start;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-sm);
+}

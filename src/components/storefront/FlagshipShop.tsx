@@ -7,6 +7,7 @@ import { FrontPicture } from "@/components/product/gallery/ProductGallery";
 import { SHELF_GROUND } from "@/content/media/catalogueStills";
 import { formatPrice } from "@/data/commerce/format";
 import { useBag } from "@/domain/bag";
+import { showBagSummary } from "@/domain/bag/summary";
 import { perVial } from "@/domain/storefront";
 
 import styles from "./FlagshipShop.module.css";
@@ -128,6 +129,7 @@ export function FlagshipShop({
       presentation: variant.label,
       unitPrice: { amount: variant.amount, currency: "MXN" },
     });
+    showBagSummary([variant.id]);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 2000);
   };

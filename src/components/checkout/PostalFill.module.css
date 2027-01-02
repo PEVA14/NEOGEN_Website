@@ -1,0 +1,30 @@
+/* Under the postal code and the state, the width of both. */
+.say {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  grid-column: 1 / -1;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Nothing to say takes no room, and no gap in the grid either. */
+.say:empty {
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+}
+
+.say button {
+  background: none;
+  border: 0;
+  color: var(--ink-primary);
+  cursor: pointer;
+  font: inherit;
+  margin-block: -0.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

@@ -5,6 +5,7 @@ import { useState, type RefObject } from "react";
 
 import { Container } from "@/components/primitives";
 import { useBag } from "@/domain/bag";
+import { showBagSummary } from "@/domain/bag/summary";
 
 import { AtlasMap } from "./AtlasMap";
 import { AtlasMark } from "./AtlasMark";
@@ -630,6 +631,7 @@ function AddOne({ product, copy }: { product: AtlasResultProduct; copy: AtlasCop
           presentation: suggestion.presentation,
           unitPrice: suggestion.price,
         });
+        showBagSummary([suggestion.variantId]);
         setAdded(true);
         window.setTimeout(() => setAdded(false), 2000);
       }}
@@ -672,6 +674,7 @@ function AddAll({
             unitPrice: product.suggestion!.price,
           });
         }
+        showBagSummary(addable.map((product) => product.suggestion!.variantId));
         setAdded(true);
         window.setTimeout(() => setAdded(false), 2000);
       }}

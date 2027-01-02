@@ -5948,3 +5948,77 @@ the owner's, word for word and in its order. The page acts it out:
 - **For the owner:** the English text is a translation they have not read. "4
   años en el mercado" is fixed text and will age. Neither it nor "un equipo de
   expertos" has a source in the repository beyond their own words.
+
+## 8dg. The search, the bag and a three-step checkout (2027-01-02)
+
+The owner's document "Buscador y proceso de compra". Branch
+`mejoras/buscador-y-compra`, merged into local `main` at the owner's request. **P0
+and P1 are built; P2 (BUS-05, UX-04) is not**, because the document asks to
+measure first.
+
+- **Search (BUS-01 to 04).** In the header on every page: a field on a computer, a
+  magnifier on a phone. Products and things to read come apart. "TB500",
+  "TB-500" and "TB 500" open the same product. Rules: `CONVENTIONS.md` §11b.
+- **Catalogue and product page (UX-01 to 03).** "Bag" is now "Carrito" on the
+  Spanish site. Cards say "Ver ficha". On a phone the name, presentation, price and
+  availability come before the pictures. Coming back from a product returns to the
+  same card, also after loading more.
+- **Bag (PED-01).** Adding opens an editable summary. It replaces the "Agregado"
+  window.
+- **Checkout (PED-02, 03).** Five steps are three: details, review, payment. The
+  review settles the included delivery by itself. Prices and stock are checked
+  again on the server, and a change has to be confirmed. A double press, a second
+  tab or a lost answer gives one order.
+- **Postal code (PED-04).** It proposes the state, the municipality and the
+  colonias: one is filled in, several are chosen from, and "No está en la lista"
+  lets any other be written. What the customer wrote is never changed, only
+  questioned when it is in another place. An unknown code or a failed lookup says
+  so and leaves the form to be written by hand.
+  - **The list is GeoNames'** (`MX.txt`, 2 January 2027, 32,448 postal codes; the
+    owner approved the download). Its licence, CC BY 4.0, asks for credit, which is
+    the last line of the address. It comes "as is": some names lack an accent, and
+    they are left as they came.
+  - It is 96 static files in `public/postal`, one per first two digits. Only those
+    two digits are asked for. To update it: download
+    `https://download.geonames.org/export/zip/MX.zip` and run
+    `scripts/import-postal-codes.mjs`, which refuses a file it does not recognise.
+  - It proposes the **municipality**, so in Cancún it says Benito Juárez. "Cancún"
+    is accepted as well. Whether the carrier prefers one of the two is to be seen
+    in the sandbox.
+- **A customer who bought in the last 24 hours** finds their details filled in and
+  lands on the review. The 24 hours are the life of the cookie that already
+  existed; longer is a privacy decision.
+- **Invoicing fields are not asked:** there is no CFDI flow yet
+  (`INVOICING_READINESS.md`).
+- **For counsel:** the approved privacy notice still says "tu bag". Not touched.
+- **Analytics:** `checkout_progressed` now reports `details` and `review`, and
+  `site_searched` is new. No analytics product is connected.
+- **Checked** on the production build, in Chrome at 390 and 1440px, with invented
+  data, a simulated carrier and a simulated card: the whole purchase. In Safari on
+  an iPhone simulator: search, product, bag, the details form and the review.
+  **Not tested:** a real iPhone, a real Android, the real carrier and the real card
+  fields.
+- **At the merge with `main`:** "Nosotros" and the search did not fit in the header
+  together below 376px and at 768px. The links stand closer there; nothing was
+  taken out. Checked at thirteen widths with 18 units in the bag.
+- **Found, not changed:** the homepage's close (`ClosingShelf`) is 353px wide on
+  narrower phones, so the page moves sideways there. It is so on the published
+  site.
+- **Found, not changed:** without JavaScript the checkout's pages stay on their
+  loading screen (`checkout/loading.tsx`), so the forms cannot be reached. It was
+  already so on the published site, and `CONVENTIONS.md` §12 says otherwise.
+
+## 8dh. The card form does not ask for the email again (2027-01-02)
+
+Mercado Pago's Brick asked for an email the order already had, and what was typed
+there was never read: the charge has always used the order's. The Brick is now
+given that email when the payment step opens, and hides its field
+(`docs/PAYMENTS.md` §7). Nothing new is shared, but it is shared on opening the
+step and no longer only on pressing pay.
+
+- **Measured** locally, old against new, interleaved, five purchases each, with
+  simulated providers and a simulated typing pace. Median to fill in the card:
+  phone 22.5 s to 13.4 s, desktop 14.1 s to 8.1 s. Time up to the form: the same.
+- **Not verified:** the real Brick in Mercado Pago's sandbox, or a real phone.
+- **Undo it** if the real Brick still shows the field, rejects the email it is
+  given, or the form fails to load: remove `payer` from `initialization`.

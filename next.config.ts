@@ -64,6 +64,12 @@ const nextConfig: NextConfig = {
         destination: `/:locale${routes.peptides}`,
         permanent: true,
       },
+      /* Contact, address and delivery were three steps; they are one form now. */
+      {
+        source: "/:locale(es|en)/checkout/:step(contacto|envio|entrega)",
+        destination: `/:locale${routes.checkoutStep("details")}`,
+        permanent: false,
+      },
     ];
   },
 
@@ -80,6 +86,13 @@ const nextConfig: NextConfig = {
       {
         source: "/models/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      /* Postal codes: they change a few times a year, under the same address. */
+      {
+        source: "/postal/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
       },
     ];
   },

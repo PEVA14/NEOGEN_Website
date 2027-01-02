@@ -2,11 +2,9 @@
 
 import { createContext, useContext, useState, type FormEvent, type ReactNode } from "react";
 
-import { validateAddress, validateContact } from "@/domain/checkout/validate";
+import { validateDetails } from "@/domain/checkout/validate";
 
 import type { IssueCode } from "@/domain/checkout";
-
-const VALIDATORS = { contact: validateContact, shipping: validateAddress };
 
 /** What the browser has checked so far: a code, or null for "this is fine". */
 const Live = createContext<{
@@ -15,7 +13,7 @@ const Live = createContext<{
 }>({ checked: {}, messages: null });
 
 /**
- * A STEP'S FORM — a plain form post, with an answer while you type.
+ * THE DETAILS FORM — a plain form post, with an answer while you type.
  *
  * The server action decides, with or without JavaScript. This adds two
  * courtesies, asking the SAME validator the action asks, so no rule exists
@@ -25,13 +23,11 @@ const Live = createContext<{
  */
 export function StepForm({
   action,
-  step,
   messages,
   className,
   children,
 }: {
   action: (form: FormData) => Promise<void>;
-  step: keyof typeof VALIDATORS;
   messages: Readonly<Record<IssueCode, string>>;
   className?: string;
   children: ReactNode;
@@ -53,7 +49,7 @@ export function StepForm({
     const marked = field.getAttribute("aria-invalid") === "true";
     if (!leaving && !marked) return;
     const values = Object.fromEntries(new FormData(event.currentTarget));
-    const code = VALIDATORS[step](values).find((i) => i.field === field.name)?.code ?? null;
+    const code = validateDetails(values).find((i) => i.field === field.name)?.code ?? null;
     /* While typing, a message is only ever taken away. */
     if (!leaving && code) return;
     setChecked((now) =>

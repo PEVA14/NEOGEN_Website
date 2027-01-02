@@ -4,7 +4,7 @@ import { useCallback } from "react";
 
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
-import { activeFilterCount, clearFilters, toggleValue } from "./filters";
+import { toggleValue } from "./filters";
 import { useUrlFilters } from "./useUrlFilters";
 
 /**
@@ -34,12 +34,9 @@ export function useAreaChoice() {
     (id: string) => setFilters(toggleValue(filters, "area", id)),
     [filters, setFilters],
   );
-  const clear = useCallback(() => setFilters(clearFilters(filters)), [filters, setFilters]);
   return {
     chosen,
     toggle,
-    clear,
-    active: activeFilterCount(filters),
     searching: filters.query.trim().length > 0,
   };
 }

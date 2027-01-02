@@ -7,6 +7,7 @@ import { sceneFile } from "@/content/media/scenes";
 import { standInFile } from "@/content/media/standIns";
 import { OVERVIEWS, publicCopy, shopStudiedFor, type ProductOverview } from "@/content/overview";
 import { formatStrength, presentationRange, productType, type Product } from "@/data/catalog";
+import { searchAliases } from "@/data/catalog/aliases";
 import { formatPrice, getPrices, type Money } from "@/data/commerce";
 import { publicAreasFor } from "@/data/discovery";
 import { resolveEvidence, type QualityRegistries } from "@/domain/quality";
@@ -72,6 +73,7 @@ export async function catalogEntries(
       slug: product.slug,
       name: product.name,
       subtitle: product.subtitle,
+      aliases: searchAliases(product),
       /* Not for injected (preview) overviews: their statements are fixtures. */
       studiedFor: overviews ? null : (shopStudiedFor(product.slug, locale)?.text ?? null),
       simpleEffects: overviews ? null : publicSimpleEffects(product.slug, locale),
@@ -85,7 +87,6 @@ export async function catalogEntries(
       href: localizePath(routes.product(product.slug), locale),
       price: cheapest ? formatPrice(cheapest, tag) : null,
       priceAmount: cheapest?.amount ?? null,
-      strengths: product.variants.map((v) => formatStrength(v.strength)).join(" · "),
       range: presentationRange(product),
       presentations: product.variants.length,
       presentationList: product.variants.map((v) => ({

@@ -1,9 +1,18 @@
 export { ErrorSummary, Field, SelectField, TextareaField, type FieldCopy } from "./Field";
 export { errorsFor, type FieldErrors } from "./errors";
-export { EarlyQuote } from "./EarlyQuote";
+export { DeliveryChoice, type DeliveryChoiceCopy } from "./DeliveryChoice";
+export { ColoniaField } from "./ColoniaField";
+export { PostalFill } from "./PostalFill";
 export { StepForm } from "./StepForm";
 export { SubmitButton } from "./SubmitButton";
-export { CheckoutSteps, CheckoutStepsMenu, type StepRow, type StepsCopy } from "./CheckoutSteps";
+export {
+  CheckoutSteps,
+  CheckoutStepsMenu,
+  type DetailsPart,
+  type StepAnswer,
+  type StepRow,
+  type StepsCopy,
+} from "./CheckoutSteps";
 export {
   OrderLines,
   OrderSummary,
@@ -17,7 +26,8 @@ export {
   type PaymentStateCopy,
   type PaymentView,
 } from "./PaymentSlot";
-export { AdjustmentNotice, BlockNotice, FlowNotice, type AdjustmentCopy } from "./Notices";
+export { AdjustmentNotice, FlowNotice, type AdjustmentCopy } from "./Notices";
+export { BlockNotice } from "./BlockNotice";
 export { Acknowledgements, type AcknowledgementItem } from "./Acknowledgements";
 export { OrderReceipt, type ReceiptCopy } from "./OrderReceipt";
 export { OrderStatus, type OrderStatusCopy } from "./OrderStatus";

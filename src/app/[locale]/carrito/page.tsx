@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { BagLines, shippingLines } from "@/components/commerce";
+import { BagLines, deliveryCopy } from "@/components/commerce";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
 import { publishedProducts } from "@/data/catalog";
@@ -12,7 +12,7 @@ import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
 import { alternates } from "@/lib/alternates";
 import { bagEnabled } from "@/payments";
-import { availabilityFor } from "@/server/availability";
+import { readAvailability } from "@/server/availability";
 
 import styles from "./page.module.css";
 
@@ -61,7 +61,7 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
   const tag = localeTags[locale];
   const commerce = bagEnabled();
   const variantIds = publishedProducts.flatMap((p) => p.variants.map((v) => v.id));
-  const availability = await availabilityFor(variantIds);
+  const { states, read } = await readAvailability(variantIds);
 
   return (
     <Section mode="quiet" padded={false} className={styles.page} aria-labelledby="bag-title">
@@ -93,6 +93,10 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
             summary: cart.summary.title,
             shipping: cart.summary.shipping,
             shippingFree: bagUi.shippingFree,
+            ...deliveryCopy(dict),
+            unchecked: bagUi.unchecked,
+            repriced: bagUi.repriced,
+            gone: bagUi.gone,
             total: cart.summary.total,
             gift: { name: bagUi.giftRow, price: dict.offer.line.price, count: bagUi.giftCount },
             checkout: cart.checkout,
@@ -101,7 +105,7 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
             totalsNote: bagUi.totalsNote,
           }}
           pictures={bagPictures()}
-          madeToOrder={variantIds.filter((id) => availability.get(id) === "made-to-order")}
+          madeToOrder={read ? variantIds.filter((id) => states.get(id) === "made-to-order") : null}
           productBase={localizePath(routes.products, locale)}
           catalogHref={localizePath(routes.products, locale)}
           /*
@@ -117,19 +121,12 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
           localeTag={tag}
           locale={locale}
           /*
-           * THE CONDITIONS, BESIDE THE ACTION. The bag is the last screen
-           * before a customer commits to a flow, so it is where the fulfilment
-           * facts stop being marketing and start being what they bought, and
-           * where the research-use condition is stated once more before the
-           * step that asks them to accept it.
+           * THE CONDITION, BESIDE THE ACTION: research use, stated once more
+           * before the step that asks them to accept it. When it arrives is in
+           * the summary itself, one time and not both (January 2027).
            */
           notes={
-            <div className={styles.conditions}>
-              <ul>
-                {shippingLines(dict.shipping).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
+            <div key="conditions" className={styles.conditions}>
               <p>
                 <strong>{dict.researchUse.label}.</strong> {dict.researchUse.statement}{" "}
                 <Link href={localizePath(routes.article("uso-exclusivo-en-investigacion"), locale)}>

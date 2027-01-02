@@ -1911,7 +1911,7 @@ const client = {
 
 {
   const { sanitize, FUNNEL_EVENTS, noneSink } = await import("../src/analytics/events.ts");
-  eq(FUNNEL_EVENTS.length, 6, "six funnel events");
+  eq(FUNNEL_EVENTS.length, 7, "seven events, the search among them");
   eq(noneSink.isConfigured(), false, "no analytics product is integrated");
   const leaky = sanitize({
     name: "purchase_completed",
@@ -1939,6 +1939,22 @@ const client = {
     sanitize({ name: "checkout_progressed", step: "payment-card-number" }),
     null,
     "only named steps",
+  );
+  eq(
+    sanitize({
+      name: "site_searched",
+      products: 2,
+      topics: 0,
+      chose: "product",
+      query: "maria lopez NG-X-001",
+    }),
+    { name: "site_searched", products: 2, topics: 0, chose: "product" },
+    "a search says how much it found, never what was typed",
+  );
+  eq(
+    sanitize({ name: "site_searched", products: -3, topics: 1, chose: "maria" })?.chose ?? null,
+    null,
+    "…nor through what was opened",
   );
   const { noneInvoiceProvider } = await import("../src/domain/invoicing/types.ts");
   eq((await noneInvoiceProvider.issue()).ok, false, "no invoicing provider is integrated");

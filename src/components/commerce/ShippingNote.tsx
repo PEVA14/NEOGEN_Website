@@ -3,6 +3,8 @@ import { fulfilmentFacts, priorityZone, supports } from "@/domain/fulfilment";
 
 import styles from "./ShippingNote.module.css";
 
+import type { Dictionary } from "@/i18n/types";
+
 export interface ShippingCopy {
   label: string;
   /** "Envíos a todo México." */
@@ -59,26 +61,48 @@ export function ShippingNote({ copy, className }: { copy: ShippingCopy; classNam
   );
 }
 
+const fillCopy = (template: string, values: Record<string, string>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+
 /** The sentences themselves: also what the bag says under its summary. */
 export function shippingLines(copy: ShippingCopy): readonly string[] {
   const facts = fulfilmentFacts();
-  const fill = (template: string, values: Record<string, string>) =>
-    template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
-
   const lines: string[] = [];
   if (supports("national")) lines.push(copy.national);
   if (supports("shipping-included")) lines.push(copy.free);
   if (supports("next-day-priority")) {
     lines.push(
-      fill(copy.priority, {
+      fillCopy(copy.priority, {
         zone: priorityZone(copy.and),
         days: String(facts.priorityDays),
       }),
     );
-    lines.push(fill(copy.standard, { days: String(facts.nationalDays) }));
+    lines.push(fillCopy(copy.standard, { days: String(facts.nationalDays) }));
   }
 
-  lines.push(fill(copy.madeToOrder, { weeks: String(facts.madeToOrderWeeks) }));
+  lines.push(fillCopy(copy.madeToOrder, { weeks: String(facts.madeToOrderWeeks) }));
 
   return lines;
+}
+
+/**
+ * When a bag arrives, in both cases: the general times, and the one a
+ * made-to-order line replaces them with. Which applies is known in the browser.
+ */
+export function deliveryCopy(dict: Dictionary) {
+  const facts = fulfilmentFacts();
+  return {
+    delivery: dict.bagUi.delivery,
+    deliveryGeneral: supports("next-day-priority")
+      ? fillCopy(dict.pdp.commerce.estimate, {
+          zone: priorityZone(dict.shipping.and),
+          priority: String(facts.priorityDays),
+          national: String(facts.nationalDays),
+        })
+      : dict.shipping.national,
+    deliveryMadeToOrder: {
+      title: fillCopy(dict.bagUi.madeToOrder.title, { weeks: String(facts.madeToOrderWeeks) }),
+      body: dict.bagUi.madeToOrder.body,
+    },
+  };
 }

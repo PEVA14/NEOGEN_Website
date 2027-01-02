@@ -121,6 +121,21 @@
   translate: 0 -50%;
 }
 
+/* Under a box: back to the list it can also be chosen from. */
+.swap {
+  align-self: start;
+  background: none;
+  border: 0;
+  color: var(--ink-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  min-block-size: 2.75rem;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 .hint,
 .error {
   font-size: var(--text-sm);
@@ -176,7 +191,8 @@
   color: var(--ink-primary);
   display: inline-block;
   font-size: 0.9375rem;
-  padding-block: 0.35rem;
+  /* A finger's height: on a phone this list is how the form is fixed. */
+  padding-block: 0.7rem;
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 0.25em;

@@ -67,7 +67,7 @@ export interface AcknowledgementDefinition {
   /** Required declarations block order creation. Optional ones do not. */
   required: boolean;
   /** Where the checkout asks: beside the data it is about, or before paying. */
-  step: "contact" | "review";
+  step: "details" | "review";
   /** The document being agreed to. Null for a declaration that stands alone. */
   policy: PolicyId | null;
   status: AcknowledgementStatus;
@@ -118,7 +118,7 @@ const ACKNOWLEDGEMENTS: readonly AcknowledgementDefinition[] = [
     kind: "agreement",
     version: "1",
     required: false,
-    step: "contact",
+    step: "details",
     policy: "privacy",
     status: "approved",
   },

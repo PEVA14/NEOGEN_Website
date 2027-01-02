@@ -215,15 +215,15 @@
 }
 
 /*
- * THE HEADER IS TWO ROWS BELOW 40rem (SiteHeader: "the links move to their own
+ * THE HEADER IS TWO ROWS BELOW 48rem (SiteHeader: "the links move to their own
  * row rather than vanishing"), so the single 4rem value was only true on wide
  * screens. Everything sticky or anchored under the header reads this token,
  * and at compact widths it put the FAQ's sticky topic headings, the catalogue's
  * anchors and the research pages' section strip behind the bar. 8.625rem is
- * the measured two-row height (138px at 375–639px). Below ~360px the nav row
- * itself wraps and the bar grows again; that width is outside the QA range.
+ * the measured two-row height (138px at 320–767px). It was 40rem until the search
+ * and "Carrito" joined the bar (January 2027): one row no longer fits there.
  */
-@media (max-width: 39.999rem) {
+@media (max-width: 47.999rem) {
   :root {
     --header-height: 8.625rem;
   }

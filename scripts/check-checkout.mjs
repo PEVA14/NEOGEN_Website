@@ -25,6 +25,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 
 import {
+  CHECKOUT_STEPS,
   canEnter,
   createDraft,
   firstIncomplete,
@@ -42,16 +43,29 @@ import {
   routeForAddress,
   select,
   snapshotMatches,
+  spent,
+  stateForPostalCode,
   stepComplete,
   touch,
   validateAddress,
   validateContact,
+  validateDetails,
+  withRecipient,
   withSnapshot,
+  MX_STATES,
 } from "../src/domain/checkout/index.ts";
+import {
+  cityFits,
+  coloniaAfter,
+  placeIn,
+  postalRegion,
+  sameName,
+} from "../src/domain/checkout/postal.ts";
 import { priceLines, reprice, fingerprint } from "../src/domain/checkout/pricing.ts";
 import { memoryDraftStore, __resetDraftStore } from "../src/domain/checkout/adapters/memory.ts";
 import { answerAttempt, applyPaymentEvent, beginAttempt } from "../src/domain/order/events.ts";
 import { createOrder, quote, transition } from "../src/domain/order/index.ts";
+import { orderIdFor, originOf, placeOnce } from "../src/domain/order/place.ts";
 import { mutate } from "../src/domain/order/repository.ts";
 import { memoryOrderRepository, __resetOrderStore } from "../src/domain/order/adapters/memory.ts";
 import {
@@ -375,26 +389,200 @@ eq(quoted.total.amount, priceA * 2, "the total is subtotal plus shipping");
 /* ---- draft progression -------------------------------------------------- */
 
 let draft = createDraft("test-draft");
-eq(firstIncomplete(draft), "contact", "a new draft starts at contact");
-ok(canEnter(draft, "contact"), "contact is always enterable");
-ok(!canEnter(draft, "shipping"), "shipping is not enterable before contact");
+eq(firstIncomplete(draft), "details", "a new draft starts at the details");
+ok(canEnter(draft, "details"), "the details are always enterable");
 ok(!canEnter(draft, "review"), "review is not enterable from an empty draft");
 
 draft = withSnapshot(draft, twoLines.snapshot, twoLines.adjustments);
 draft = touch(draft, { contact: CONTACT });
-ok(stepComplete(draft, "contact"), "a valid contact completes the step");
-eq(firstIncomplete(draft), "shipping", "the next incomplete step is shipping");
-ok(canEnter(draft, "shipping"), "shipping opens once contact is valid");
-ok(!canEnter(draft, "delivery"), "delivery is still closed");
+ok(!stepComplete(draft, "details"), "who, without where, does not complete the details");
+ok(!canEnter(draft, "review"), "and the review stays closed");
+
+draft = touch(draft, { address: ADDRESS });
+ok(stepComplete(draft, "details"), "who and where complete the details");
+eq(firstIncomplete(draft), "review", "a customer whose details are known lands on the review");
+ok(draft.delivery === null, "…where the included delivery is settled, not asked");
 
 /* Clearing a field UN-completes its step — completeness is derived. */
 const cleared = touch(draft, { contact: { ...CONTACT, email: "" } });
-ok(!stepComplete(cleared, "contact"), "clearing a field un-completes the step");
-ok(!canEnter(cleared, "shipping"), "and closes the steps after it");
+ok(!stepComplete(cleared, "details"), "clearing a field un-completes the step");
+ok(!canEnter(cleared, "review"), "and closes the steps after it");
 
-draft = touch(draft, { address: ADDRESS });
-ok(stepComplete(draft, "shipping"), "a valid address completes shipping");
-eq(firstIncomplete(draft), "delivery", "delivery is next");
+/* ONE FORM: who receives it is asked only when it is somebody else. */
+{
+  const noRecipient = { ...ADDRESS, recipient: "" };
+  const all = { ...CONTACT, ...noRecipient };
+  eq(validateDetails(all).length, 0, "no recipient written is not a mistake");
+  eq(
+    withRecipient(noRecipient, CONTACT.name).recipient,
+    CONTACT.name,
+    "…it is the buyer who receives",
+  );
+  eq(
+    withRecipient({ ...noRecipient, recipient: "Otra Persona" }, CONTACT.name).recipient,
+    "Otra Persona",
+    "a recipient who was named is kept",
+  );
+  deepEq(
+    validateDetails({}).map((i) => i.field),
+    [
+      "email",
+      "name",
+      "phone",
+      "postalCode",
+      "state",
+      "city",
+      "colonia",
+      "street",
+      "numeroExterior",
+    ],
+    "what is missing is listed in the order the form asks it",
+  );
+}
+
+/* THE POSTAL CODE PROPOSES THE STATE, and only ever a real one. */
+{
+  for (const [cp, state] of [
+    ["01000", "CMX"],
+    ["16999", "CMX"],
+    ["20000", "AGU"],
+    ["34000", "DUR"],
+    ["44100", "JAL"],
+    ["45019", "JAL"],
+    ["57000", "MEX"],
+    ["64000", "NLE"],
+    ["97000", "YUC"],
+    ["99999", "ZAC"],
+  ]) {
+    eq(stateForPostalCode(cp), state, `${cp} is in ${state}`);
+  }
+  for (const cp of ["", "4410", "00001", "17000", "18500", "19000", "441000", "abcde"]) {
+    eq(stateForPostalCode(cp), null, `"${cp}" proposes nothing`);
+  }
+  const proposed = new Set();
+  for (let n = 0; n < 100; n += 1) {
+    const state = stateForPostalCode(`${String(n).padStart(2, "0")}500`);
+    if (state) proposed.add(state);
+  }
+  eq(proposed.size, MX_STATES.length, "every state can be proposed");
+  ok(
+    [...proposed].every((code) => isMxState(code)),
+    "and only states on the list",
+  );
+}
+
+/* ---- municipality and colonia ------------------------------------------- */
+
+/* The list as it is published: whole, and agreeing with the state. */
+const regionFile = (start) =>
+  JSON.parse(readFileSync(new URL(`../public/postal/${start}.json`, import.meta.url), "utf8"));
+{
+  const files = readdirSync(new URL("../public/postal", import.meta.url));
+  let codes = 0;
+  const wrong = [];
+  for (const file of files) {
+    const start = file.replace(".json", "");
+    for (const [cp, row] of Object.entries(regionFile(start))) {
+      codes += 1;
+      const [city, town, ...colonias] = row;
+      const names = [city, ...colonias];
+      if (
+        !isMxPostalCode(cp) ||
+        postalRegion(cp) !== start ||
+        typeof town !== "string" ||
+        colonias.length === 0 ||
+        new Set(colonias).size !== colonias.length ||
+        names.some((name) => !name || name !== name.trim() || name.length > 120 || name === "*")
+      )
+        wrong.push(cp);
+    }
+  }
+  eq(wrong.join(), "", "every postal code on the list can be used in the form");
+  ok(codes > 30_000, `the list is whole (${codes} postal codes)`);
+  for (let n = 0; n < 100; n += 1) {
+    const start = String(n).padStart(2, "0");
+    eq(
+      files.includes(`${start}.json`),
+      postalRegion(start) !== null,
+      `region ${start} has its file`,
+    );
+  }
+}
+{
+  eq(postalRegion("4"), null, "one digit asks for nothing");
+  eq(postalRegion("44"), "44", "two digits are enough to ask");
+  const one = placeIn(regionFile("44"), "44100");
+  eq(one.city, "Guadalajara", "44100 is in Guadalajara");
+  eq(one.colonias.length, 1, "and has one colonia");
+  ok(placeIn(regionFile("45"), "45019").colonias.length > 1, "45019 has several");
+  eq(placeIn(regionFile("44"), "44999"), null, "a code that is not on the list has no place");
+  eq(placeIn(regionFile("44"), "toString"), null, "and neither has a word");
+
+  const cancun = placeIn(regionFile("77"), "77500");
+  eq(cancun.city, "Benito Juárez", "the municipality is what is proposed");
+  for (const said of ["Cancún", "cancun", "benito juarez", "", "Cancún, Quintana Roo"])
+    ok(cityFits(said, cancun), `"${said}" is where 77500 is`);
+  ok(!cityFits("Mérida", cancun), "and Mérida is not");
+  const roma = placeIn(regionFile("06"), "06700");
+  for (const said of ["CDMX", "Ciudad de México", "Cuauhtémoc", "Roma Norte"])
+    ok(cityFits(said, roma), `"${said}" is where 06700 is`);
+  ok(!cityFits("Zapopan", roma), "and Zapopan is not");
+  ok(sameName("San Ángel", "san angel") && !sameName("", ""), "a name is its letters");
+}
+{
+  const written = { value: "Mi colonia", list: null, writing: true };
+  const empty = { value: "", list: null, writing: true };
+  const place = (colonias) => ({ type: "place", colonias });
+  const same = (a, b, what) => eq(JSON.stringify(a), JSON.stringify(b), what);
+  const several = ["Centro", "San Ángel"];
+  same(
+    coloniaAfter(empty, place(["Centro"])),
+    { value: "Centro", list: ["Centro"], writing: false },
+    "a single colonia is proposed",
+  );
+  const open = coloniaAfter(empty, place(several));
+  same(open, { value: "", list: several, writing: false }, "several are asked, never guessed");
+  eq(coloniaAfter(written, place(several)).value, "Mi colonia", "what was written stays");
+  eq(coloniaAfter(written, place(several)).writing, true, "and can still be written");
+  same(
+    coloniaAfter({ ...written, value: "san angel" }, place(several)),
+    { value: "San Ángel", list: several, writing: false },
+    "one that is on the list is recognised in it",
+  );
+  const chosen = coloniaAfter(open, { type: "set", value: "Centro" });
+  eq(coloniaAfter(chosen, place(["Otra", "Más"])).value, "", "a choice belongs to its postal code");
+  for (const state of [written, chosen]) {
+    const after = coloniaAfter(state, place(null));
+    same(
+      after,
+      { value: state.value, list: null, writing: true },
+      "with no answer nothing is lost",
+    );
+  }
+  const other = coloniaAfter(open, { type: "write" });
+  same(other, { value: "", list: several, writing: true }, "what is not on the list is written");
+  same(coloniaAfter(other, { type: "choose" }), open, "and the list can be taken again");
+}
+{
+  /* The list's licence asks for credit: a link to it, one to the licence, and
+     that it was changed (CC BY 4.0). */
+  const form = readFileSync(
+    new URL("../src/app/[locale]/checkout/datos/page.tsx", import.meta.url),
+    "utf8",
+  );
+  for (const link of ["https://www.geonames.org", "https://creativecommons.org/licenses/by/4.0/"])
+    ok(form.includes(link), `the form links to ${link}`);
+  for (const locale of ["es", "en"]) {
+    const words = readFileSync(
+      new URL(`../src/i18n/dictionaries/${locale}.ts`, import.meta.url),
+      "utf8",
+    );
+    ok(
+      /source:\s*"[^"]*\{source\}, adap[^"]*\{license\}/.test(words),
+      `and says it was adapted, in ${locale}`,
+    );
+  }
+}
 
 /* Shipping does not depend on the subtotal, so the choice outlives a change. */
 const bigEnough = await priceLines([{ variantId: A.variant.id, quantity: ORDER_LIMITS.max }]);
@@ -510,6 +698,82 @@ eq(
   null,
   "no order without a delivery selection",
 );
+
+/* ---- one checkout, one order -------------------------------------------- */
+
+{
+  __resetOrderStore();
+  const from = { ...ready, id: "a-checkout", createdAt: "2027-01-02T10:00:00.000Z" };
+  const build =
+    (draft, address = ADDRESS) =>
+    (id) =>
+      createOrder(
+        draft,
+        normaliseContact(CONTACT),
+        normaliseAddress(address),
+        "es",
+        undefined,
+        () => id,
+      );
+  const stored = async () =>
+    (await memoryOrderRepository.list({ view: "all", now: new Date().toISOString() })).orders;
+
+  /* Five presses at the same instant. */
+  const presses = await Promise.all(
+    Array.from({ length: 5 }, () => placeOnce(memoryOrderRepository, from, build(from))),
+  );
+  eq(new Set(presses.map((p) => p.order.id)).size, 1, "five presses together are one order");
+  eq(presses.filter((p) => !p.repeated).length, 1, "…written once");
+  eq((await stored()).length, 1, "…and stored once");
+
+  /* The answer was lost, and the press repeated later. */
+  const again = await placeOnce(memoryOrderRepository, from, build(from));
+  eq(again.order.id, presses[0].order.id, "a repeated press finds its order");
+  ok(again.repeated, "…and says it was already there");
+
+  /* Going back to change the address is another order, never the old one. */
+  const moved = await placeOnce(
+    memoryOrderRepository,
+    from,
+    build(from, { ...ADDRESS, street: "Otra Calle" }),
+  );
+  ok(moved.order.id !== again.order.id, "a changed order is not answered with the old one");
+  eq(moved.order.shipping.street, "Otra Calle", "…and carries the change");
+
+  /* Somebody else's order on the same number is never handed over. */
+  const mine = { ...from, id: "mine" };
+  await memoryOrderRepository.create({
+    ...build(from)(orderIdFor(mine)),
+    origin: originOf({ ...from, id: "theirs" }),
+  });
+  const safe = await placeOnce(memoryOrderRepository, mine, build(from));
+  ok(safe.order.id !== orderIdFor(mine), "a taken number is left alone");
+  eq(safe.order.origin, originOf(mine), "…and the next one is used");
+
+  ok(/^NG-[0-9A-Z]+-[0-9A-Z]{3}$/.test(orderIdFor(from)), "the number reads like every other");
+  ok(!JSON.stringify(again.order).includes(from.id), "the checkout's id is not on the order");
+  eq(
+    await placeOnce(memoryOrderRepository, from, () => null),
+    null,
+    "nothing to order, nothing written",
+  );
+
+  /* What is left of the draft can say it was ordered, and nothing about whom. */
+  const left = spent(
+    touch(ready, { contact: CONTACT, address: ADDRESS, shippingQuote: null }),
+    again.order.id,
+  );
+  eq(left.orderId, again.order.id, "the spent draft knows its order");
+  eq(left.id, ready.id, "…under the same id");
+  ok(
+    ![CONTACT.email, CONTACT.name, CONTACT.phone, ADDRESS.street].some((v) =>
+      JSON.stringify(left).includes(v),
+    ),
+    "…and holds no name, email, phone or address",
+  );
+  eq(placementBlock(left), "already_placed", "…and cannot be ordered again");
+  __resetOrderStore();
+}
 
 /* ---- payment events: idempotency, ordering, non-regression -------------- */
 
@@ -715,14 +979,14 @@ deepEq(
 );
 deepEq(
   [
-    acknowledgementsAt("contact", true).map((a) => `${a.id}:${a.required}`),
+    acknowledgementsAt("details", true).map((a) => `${a.id}:${a.required}`),
     acknowledgementsAt("review", true).map((a) => a.id),
   ],
   [["marketing:false"], ["terms", "research-use"]],
   "promotions are asked beside the contact details, as an option; review asks the two required ones",
 );
 deepEq(
-  acknowledgementsAt("contact", false).map((a) => `${a.id}:${a.required}`),
+  acknowledgementsAt("details", false).map((a) => `${a.id}:${a.required}`),
   ["marketing:false"],
   "Production asks about promotions as an option, beside an approved notice",
 );
@@ -731,7 +995,7 @@ deepEq(
    back at contact, never stands in for a required box, and review cannot add it. */
 const wasEnv = process.env.VERCEL_ENV;
 process.env.VERCEL_ENV = "preview";
-const promos = acceptAt("contact", ["marketing", "research-use"], []);
+const promos = acceptAt("details", ["marketing", "research-use"], []);
 deepEq(
   promos.map((a) => a.id),
   ["marketing"],
@@ -747,7 +1011,7 @@ deepEq(
   ["terms", "research-use"],
   "review cannot record a promotions consent it did not ask for",
 );
-eq(acceptAt("contact", [], promos).length, 0, "unticking the box at contact withdraws it");
+eq(acceptAt("details", [], promos).length, 0, "unticking the box at contact withdraws it");
 deepEq(
   missingAcknowledgements(touch(ready, { acknowledged: promos })).map((id) => id.split("@")[0]),
   ["terms", "research-use"],
@@ -944,12 +1208,12 @@ ok(INTERNAL_ONLY_TYPES.has("supplier-documentation"), "supplier documentation is
 
 /* ---- routes ------------------------------------------------------------ */
 
-eq(new Set(Object.values(checkoutSegments)).size, 6, "every step has a distinct URL segment");
+eq(new Set(Object.values(checkoutSegments)).size, 4, "every step has a distinct URL segment");
 for (const [step, segment] of Object.entries(checkoutSegments)) {
   ok(/^[a-z]+$/.test(segment), `\`${step}\` has a clean URL segment (${segment})`);
 }
 eq(progression(ready, "review").filter((s) => s.current).length, 1, "exactly one step is current");
-eq(progression(ready, "review").length, 6, "the progression has six steps");
+eq(progression(ready, "review").length, 4, "three steps and the confirmation");
 
 /* ---- payment availability --------------------------------------------- */
 
@@ -1023,7 +1287,7 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `checkout check passed — 6 steps, ${policies.length} policy slots (${policies.filter(isApproved).length} approved), ` +
+  `checkout check passed — ${CHECKOUT_STEPS.length} steps, ${policies.length} policy slots (${policies.filter(isApproved).length} approved), ` +
     `${acknowledgements.length} declarations (${publicAcknowledgements().length} publishable), ` +
     `${DOCUMENTS.length} documents declared, payment ${paymentAvailable() ? "ENABLED" : "disabled"}`,
 );

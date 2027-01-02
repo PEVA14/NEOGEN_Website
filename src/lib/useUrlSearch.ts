@@ -43,3 +43,13 @@ export function useUrlSearch(): [string, (search: string) => void] {
   }, []);
   return [search, setSearch];
 }
+
+/**
+ * The same page with another query, as a NEW history entry: the back button
+ * returns to the one before. For a control outside the list (the site's search)
+ * that asks the page it is already on for something else.
+ */
+export function pushUrlSearch(search: string): void {
+  window.history.pushState(null, "", `${window.location.pathname}${search}`);
+  window.dispatchEvent(new Event(SEARCH_EVENT));
+}
