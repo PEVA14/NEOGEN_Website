@@ -1,5 +1,6 @@
 import { matchesView, oldestFirst, ORDER_VIEWS, orderColumns } from "../attention";
 import { indexedRefs } from "../repository";
+import { salesReport } from "../sales";
 import { matchesSearch } from "../search";
 import { upgradeOrder } from "../upgrade";
 
@@ -131,6 +132,10 @@ export const memoryOrderRepository: OrderRepository = {
     return Object.fromEntries(
       ORDER_VIEWS.map((view) => [view, columns.filter((c) => matchesView(c, view)).length]),
     ) as Record<OrderView, number>;
+  },
+
+  async sales(query) {
+    return salesReport([...store().orders.values()].map(clone), query);
   },
 };
 

@@ -1,5 +1,6 @@
 import { mercadoPagoProvider } from "./adapters/mercadopago";
 import { missingMercadoPagoEnv } from "./adapters/mercadopago/config";
+import { TEST_ORDER_PREFIX } from "./adapters/mercadopago/vocabulary";
 import { noneProvider } from "./adapters/none";
 
 import type { PaymentProvider } from "./types";
@@ -29,6 +30,9 @@ export { DECLINE_REASONS } from "./types";
  * application refers to a provider by name.
  */
 const PROVIDERS: readonly PaymentProvider[] = [mercadoPagoProvider, noneProvider];
+
+/** How each provider's TEST references begin: payments that moved no money. */
+export const TEST_REF_PREFIXES: readonly string[] = [TEST_ORDER_PREFIX];
 
 /**
  * COMMERCE MASTER SWITCH — a business decision, not a technical one.

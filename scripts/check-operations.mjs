@@ -24,6 +24,7 @@
  *   two checkouts racing for the last unit: exactly one wins
  *   messages are owed by state, queued once, and never marked sent without a provider
  *   an order-status link cannot be forged, guessed or reused across orders
+ *   sales are counted by payment date, once, over every order, in Mexico City's days
  *
  *   npm run check:operations
  */
@@ -2519,6 +2520,323 @@ const failing = (o, code, retryable) =>
   ok(!surface.includes("7"), "a quantity never reaches the customer");
 }
 
+/* ======================================================================== */
+/* 21. VENTAS — what was charged, when, over every order                      */
+/* ======================================================================== */
+{
+  const { periodOf, previousPeriod, nextPeriod, parseDay, dayAt, salesReport } = order$;
+  const { siteConfig } = await import("../src/config/site.ts");
+  const { ZONE } = await import("../src/domain/announcement/time.ts");
+  const { TEST_REF_PREFIXES } = await import("../src/payments/index.ts");
+  const { periodDates } = await import("../src/app/ops/copy.ts");
+  const { memoryOrderRepository, __resetOrderStore } =
+    await import("../src/domain/order/adapters/memory.ts");
+
+  /* ---- the calendar ---- */
+  eq(ZONE, siteConfig.market.timeZone, "the console's clock is the market's");
+  const span = (kind, day) => {
+    const p = periodOf(kind, day);
+    return [p.first, p.last, p.from, p.to];
+  };
+  eq(
+    span("day", "2027-01-01"),
+    ["2027-01-01", "2027-01-01", "2027-01-01T06:00:00.000Z", "2027-01-02T06:00:00.000Z"],
+    "a day runs from midnight to midnight in Mexico City",
+  );
+  for (const day of ["2026-12-28", "2026-12-31", "2027-01-03"]) {
+    eq(
+      span("week", day).slice(0, 2),
+      ["2026-12-28", "2027-01-03"],
+      `${day} is in the week of Monday 28 December`,
+    );
+  }
+  eq(span("month", "2028-02-10").slice(0, 2), ["2028-02-01", "2028-02-29"], "a leap February");
+  eq(span("year", "2026-06-01").slice(0, 2), ["2026-01-01", "2026-12-31"], "a year");
+  eq(
+    span("day", "2022-04-03").slice(2),
+    ["2022-04-03T06:00:00.000Z", "2022-04-04T05:00:00.000Z"],
+    "a day the clocks changed has its 23 hours: the offset is never assumed",
+  );
+  for (const kind of ["day", "week", "month", "year"]) {
+    const p = periodOf(kind, "2027-01-02");
+    const before = previousPeriod(p);
+    eq(before.to, p.from, `the previous ${kind} ends where this one begins`);
+    eq(nextPeriod(before), p, `and the next ${kind} comes back to it`);
+  }
+  eq(dayAt("2027-01-01T05:59:59.999Z"), "2026-12-31", "before midnight there, it is still 2026");
+  eq(
+    ["2026-02-31", "2026-2-1", "ayer", "", undefined, "0001-01-01"].map(parseDay),
+    [null, null, null, null, null, null],
+    "what is no day is refused",
+  );
+  eq(parseDay("2026-02-28"), "2026-02-28", "and a day is a day");
+  eq(
+    periodDates(periodOf("week", "2027-01-02")),
+    "Del 28 de diciembre de 2026 al 3 de enero de 2027",
+    "the exact dates are written out, with their years",
+  );
+  eq(
+    [periodOf("week", "2026-11-04"), periodOf("year", "2026-11-04")].map((p) => periodDates(p)),
+    ["Del 2 al 8 de noviembre de 2026", "Del 1 de enero al 31 de diciembre de 2026"],
+    "what both ends share is said once",
+  );
+
+  /* ---- invented orders ---- */
+  const local = (day, time) => new Date(`${day}T${time}-06:00`).toISOString();
+  const made = [];
+  const sell = (total, createdAt, ref = "ORD01VENTA") => {
+    const o = upgradeOrder(
+      legacyOrder("created", {
+        createdAt,
+        updatedAt: createdAt,
+        totals: { subtotal: mxn(total), shipping: mxn(0), total: mxn(total) },
+      }),
+    );
+    return { ...o, providerRef: `${ref}${o.id.slice(6, 10)}` };
+  };
+  const keep = (o) => {
+    made.push(o);
+    return o;
+  };
+
+  /* The owner's example: $800 and $1,200 on a Monday, $800 back on Tuesday. */
+  const a = pay(sell(800, local("2026-11-02", "09:00:00")), local("2026-11-02", "10:00:00"));
+  keep(providerMoves(a, "refunded", local("2026-11-03", "12:00:00")));
+  const b = pay(sell(1200, local("2026-11-02", "09:30:00")), local("2026-11-02", "18:00:00"));
+  /* The same payment told again under another event id, and a late refusal. */
+  const again = applyPaymentEvent(b, {
+    providerEventId: "mp:again",
+    provider: "mercadopago",
+    providerRef: b.providerRef,
+    state: "paid",
+    detail: null,
+    receivedAt: local("2026-11-03", "09:00:00"),
+  });
+  eq(again.outcome, "noop", "a payment told twice changes nothing");
+  keep(
+    applyPaymentEvent(again.order, {
+      providerEventId: "mp:late",
+      provider: "mercadopago",
+      providerRef: b.providerRef,
+      state: "payment_processing",
+      detail: null,
+      receivedAt: local("2026-11-04", "09:00:00"),
+    }).order,
+  );
+
+  /* Two sides of a local midnight, which is 06:00 the same day in UTC. */
+  keep(pay(sell(10, local("2026-10-05", "08:00:00")), "2026-10-06T05:59:59.999Z"));
+  keep(pay(sell(20, local("2026-10-05", "08:00:00")), "2026-10-06T06:00:00.000Z"));
+  /* The end of the year, in one week. */
+  keep(pay(sell(300, local("2026-12-31", "20:00:00")), local("2026-12-31", "23:59:59")));
+  keep(pay(sell(400, local("2026-12-31", "20:00:00")), local("2027-01-01", "00:00:00")));
+  /* Ordered in August, paid in September, refunded in October. */
+  const late = pay(sell(500, local("2026-08-30", "10:00:00")), local("2026-09-02", "10:00:00"));
+  const asked = must(
+    requestRefund(late, "customer_request", OP, local("2026-09-29", "10:00:00")),
+    "a refund asked for in September",
+  );
+  const sent = must(
+    markRefundSubmitted(asked, asked.refunds[0].id, OP, local("2026-09-30", "10:00:00")),
+    "sent in September",
+  );
+  keep(providerMoves(sent, "refunded", local("2026-10-20", "10:00:00")));
+  /* Disputed and won: paid once, in May. */
+  const disputed = providerMoves(
+    pay(sell(700, local("2026-05-04", "10:00:00")), local("2026-05-04", "11:00:00")),
+    "disputed",
+    local("2026-05-20", "10:00:00"),
+  );
+  keep(providerMoves(disputed, "paid", local("2026-06-15", "10:00:00")));
+  /* A refund asked for and not confirmed gives nothing back. */
+  const open = pay(sell(900, local("2026-07-01", "10:00:00")), local("2026-07-01", "11:00:00"));
+  keep(must(requestRefund(open, "returned", OP, local("2026-07-02", "10:00:00")), "open refund"));
+  /* Never paid, and a payment for another amount, which was refused. */
+  for (const state of ["created", "pending_payment", "payment_processing", "payment_failed"]) {
+    keep({ ...sell(5000, local("2026-07-01", "10:00:00")), state });
+  }
+  const { reconcileSnapshot } = await import("../src/payments/reconcile.ts");
+  const wrong = sell(5000, local("2026-07-01", "10:00:00"));
+  const refused = reconcileSnapshot(
+    wrong,
+    {
+      providerRef: wrong.providerRef,
+      eventId: "mp:wrong-amount",
+      state: "paid",
+      detail: null,
+      amount: mxn(1),
+      externalReference: wrong.id,
+      live: true,
+    },
+    "mercadopago",
+    local("2026-07-01", "11:00:00"),
+  );
+  eq(refused.outcome, "rejected", "a payment for another amount is refused");
+  keep(refused.order);
+  /* A test payment, refunded too. */
+  keep(
+    providerMoves(
+      pay(
+        sell(6000, local("2026-07-01", "10:00:00"), "ORDTST01VENTA"),
+        local("2026-07-01", "12:00:00"),
+      ),
+      "refunded",
+      local("2026-07-01", "13:00:00"),
+    ),
+  );
+  /* More orders than any list shows, on one day. */
+  for (let i = 0; i < 130; i += 1) {
+    keep(pay(sell(100, local("2026-03-10", "08:00:00")), local("2026-03-10", "12:00:00")));
+  }
+
+  /* As they were stored before operations existed: no axis, no refund record. */
+  const raw = (state, total, events) => ({
+    ...legacyOrder(state, {
+      totals: { subtotal: mxn(total), shipping: mxn(0), total: mxn(total) },
+      providerRef: "ORD01VIEJO",
+    }),
+    events: events.map(([kind, from, to, when], i) => ({
+      seq: i + 1,
+      at: when,
+      kind,
+      providerEventId: null,
+      from,
+      to,
+      note: null,
+    })),
+  });
+  const old = raw("refunded", 250, [
+    ["created", null, "created", local("2026-02-01", "10:00:00")],
+    ["payment_event_rejected", "created", "paid", local("2026-02-01", "10:01:00")],
+    ["payment_event_applied", "payment_processing", "paid", local("2026-02-02", "10:00:00")],
+    ["payment_event_duplicate", "paid", "paid", local("2026-02-05", "10:00:00")],
+    ["payment_event_applied", "paid", "refunded", local("2026-02-09", "10:00:00")],
+  ]);
+  /* Paid, by its state, with nothing that says when: not by its other dates. */
+  const silent = raw("paid", 8000, [
+    ["created", null, "created", local("2026-02-01", "10:00:00")],
+    ["payment_event_applied", "disputed", "paid", local("2026-02-20", "10:00:00")],
+  ]);
+  made.push(old, silent);
+
+  /* ---- what each period must say, by hand ---- */
+  const totals = (orders, gross, refunds = 0, refunded = 0, tests = 0) => ({
+    orders,
+    gross,
+    refunds,
+    refunded,
+    tests,
+  });
+  const EXPECTED = [
+    ["day", "2026-11-02", totals(2, 2000), "Monday keeps its two orders and $2,000"],
+    ["day", "2026-11-03", totals(0, 0, 1, 800), "Tuesday has $800 back and nothing charged"],
+    ["week", "2026-11-04", totals(2, 2000, 1, 800), "their week has both, apart"],
+    ["day", "2026-10-05", totals(1, 10), "a payment just before midnight is that day's"],
+    ["day", "2026-10-06", totals(1, 20), "and one at midnight is the next day's"],
+    ["day", "2026-12-31", totals(1, 300), "the last payment of the year"],
+    ["day", "2027-01-01", totals(1, 400), "the first of the next"],
+    ["week", "2027-01-01", totals(2, 700), "one week, in two years"],
+    ["month", "2026-12-15", totals(1, 300), "December stops at its end"],
+    ["year", "2027-01-01", totals(1, 400), "and so does the year"],
+    ["month", "2026-08-15", totals(0, 0), "an order is not a sale the month it was placed"],
+    ["month", "2026-09-15", totals(1, 500), "but the month it was paid"],
+    ["month", "2026-10-15", totals(2, 30, 1, 500), "and a refund is its own month's"],
+    ["month", "2026-05-15", totals(1, 700), "a disputed payment stays where it was"],
+    ["month", "2026-06-15", totals(0, 0), "and winning the dispute is not a second sale"],
+    ["month", "2026-07-15", totals(1, 900, 0, 0, 1), "no test, unpaid, refused or open refund"],
+    ["day", "2026-03-10", totals(130, 13000), "every order counts, not the first hundred"],
+    ["month", "2026-02-15", totals(1, 250, 1, 250), "old events, with no axis, have their dates"],
+    ["year", "2026-06-01", totals(139, 17680, 3, 1550, 1), "the whole year"],
+    ["month", "2025-01-15", totals(0, 0), "an empty month is zero"],
+  ];
+  const query = {
+    ranges: EXPECTED.map(([kind, day]) => periodOf(kind, day)),
+    testRefPrefixes: TEST_REF_PREFIXES,
+  };
+  const undated = { count: 1, ids: [silent.id] };
+  const expectSales = (report, label) => {
+    EXPECTED.forEach(([, day, want, what], i) =>
+      eq(report.periods[i], want, `${label}: ${what} (${day})`),
+    );
+    eq(report.undated, undated, `${label}: a payment with no date is said, and given none`);
+  };
+
+  const sdb = new PGlite();
+  const sclient = {
+    query: async (text, params) => ({
+      rows: (await sdb.query(text, params ? [...params] : [])).rows,
+    }),
+    transaction: (fn) => fn(sclient),
+  };
+  const dir = path.resolve(import.meta.dirname, "../db/migrations");
+  for (const f of readdirSync(dir).sort()) {
+    if (f.endsWith(".sql")) await sdb.exec(readFileSync(path.join(dir, f), "utf8"));
+  }
+  /* The database keeps another clock, and the answer must not notice. */
+  await sdb.exec("set time zone 'Asia/Tokyo'");
+  const pg = createPostgresOrderRepository(sclient);
+  const none = { periods: [totals(0, 0)], undated: { count: 0, ids: [] } };
+  const oneDay = { ...query, ranges: [periodOf("day", "2026-11-02")] };
+  eq(await pg.sales(oneDay), none, "Postgres: a shop with no orders has sold nothing");
+  __resetOrderStore();
+  eq(await memoryOrderRepository.sales(oneDay), none, "memory: the same");
+  for (const o of made) {
+    if (o === old || o === silent) {
+      /* Written straight to the table, as the first version of the shop did. */
+      await sdb.query(
+        `insert into neogen_orders (id, version, state, provider, provider_ref, total_amount, created_at, updated_at, data)
+         values ($1, 1, $2, 'mercadopago', $3, $4, $5, $5, $6::jsonb)`,
+        [o.id, o.state, o.providerRef, o.totals.total.amount, T0, JSON.stringify(o)],
+      );
+    } else {
+      await pg.create(o);
+    }
+    await memoryOrderRepository.create(o);
+  }
+  ok((await pg.list({ view: "all", now: T0 })).truncated, "the list stops at its hundred");
+  expectSales(await pg.sales(query), "Postgres");
+  expectSales(await memoryOrderRepository.sales(query), "memory");
+  expectSales(salesReport(made.map(upgradeOrder), query), "the rules");
+
+  /* A date nobody can read hides one order, not the page. */
+  await sdb.query(
+    `update neogen_orders set data = jsonb_set(data, '{events,2,at}', '"ayer"') where id = $1`,
+    [old.id],
+  );
+  eq((await pg.sales(query)).undated.count, 2, "an unreadable date is no date, and no failure");
+
+  /* A failed read is null, never a zero. */
+  const before = signals.length;
+  const { salesFor } = await import("../src/server/ops/sales.ts");
+  const real = memoryOrderRepository.sales;
+  memoryOrderRepository.sales = async () => {
+    throw new Error("unreachable");
+  };
+  eq(await salesFor(query.ranges), null, "sales that cannot be read are null");
+  eq(
+    signals.slice(before).map((s) => s.signal),
+    ["ops.sales_unavailable"],
+    "and the log says so",
+  );
+  memoryOrderRepository.sales = real;
+  expectSales(await salesFor(query.ranges), "the console");
+  __resetOrderStore();
+  await sdb.close();
+
+  /* ---- nobody reads the console without a session ---- */
+  const pages = readdirSync(path.resolve(import.meta.dirname, "../src/app/ops"), {
+    recursive: true,
+  }).filter((f) => f.endsWith("page.tsx") && !f.startsWith("acceso"));
+  ok(pages.includes(path.join("ventas", "page.tsx")), "the sales page is among the console's");
+  for (const f of pages) {
+    const source = readFileSync(path.resolve(import.meta.dirname, "../src/app/ops", f), "utf8");
+    const body = source.slice(source.indexOf("export default async function"));
+    const gate = body.search(/await (requireOperator|announcementPage)\(/);
+    const read = body.search(/salesFor\(|Repository\(\)|Store\(\)|<SalesSummary/);
+    ok(gate > 0 && (read < 0 || gate < read), `/ops/${f} asks who it is before reading`);
+  }
+}
+
 /* ---- the restore drill's reading ------------------------------------------ */
 {
   const { restoreCheck } = await import("./lib/restoreCheck.mjs");
@@ -2543,5 +2861,5 @@ if (failures.length) {
 }
 console.log(
   `operations check passed — ${passed} assertions: fulfilment, lots, shipments, cancellations, ` +
-    `refunds, disputes, attention, inventory (memory + Postgres), notifications, rate limits, CSP, migrations`,
+    `refunds, disputes, attention, inventory (memory + Postgres), notifications, rate limits, CSP, migrations, sales`,
 );

@@ -1,4 +1,5 @@
 import type { OrderView } from "./attention";
+import type { SalesQuery, SalesReport } from "./sales";
 import type { Order, PaymentState } from "./types";
 
 /**
@@ -61,6 +62,11 @@ export interface OrderRepository {
   list(query: OrderQuery): Promise<{ orders: Order[]; truncated: boolean }>;
   /** How many orders each view holds, for the console's tabs. */
   counts(now: string): Promise<Record<OrderView, number>>;
+  /**
+   * What was charged and refunded in each range (`sales.ts`), over EVERY
+   * order: never from `list`, which stops at its limit.
+   */
+  sales(query: SalesQuery): Promise<SalesReport>;
 }
 
 export interface OrderQuery {

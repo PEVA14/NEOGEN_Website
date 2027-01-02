@@ -14,6 +14,14 @@ import type { DeclineReason, PaymentSnapshot } from "../../types";
  * not listed maps to null (no change, recorded) rather than being guessed.
  */
 
+/**
+ * HOW A TEST ORDER'S ID BEGINS. Orders made with test credentials come back as
+ * `ORDTST01…`, real ones as `ORD01…`. SEEN, NOT DOCUMENTED: every sandbox order
+ * of this project has it and the published examples of real ones do not. It is
+ * the only trace a stored order keeps of which credentials charged it.
+ */
+export const TEST_ORDER_PREFIX = "ORDTST";
+
 /** The subset of an Orders API order this adapter reads. Everything else is ignored. */
 export interface MpOrder {
   id?: unknown;

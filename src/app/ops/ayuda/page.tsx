@@ -77,6 +77,17 @@ const TASKS: readonly {
     link: "Ir a Correos",
   },
   {
+    id: "ventas",
+    title: "Saber cuánto se ha vendido",
+    steps: [
+      "En Inicio, baja a «Ventas»: ahí están hoy, esta semana, este mes y este año.",
+      "Pulsa uno para verlo completo y usa las flechas para ir a fechas anteriores.",
+      "Lo devuelto va aparte, en la fecha en que se devolvió. Lo cobrado no es la ganancia.",
+    ],
+    href: "/ops/ventas",
+    link: "Ver las ventas",
+  },
+  {
     id: "anuncio",
     title: "Poner un anuncio en la tienda",
     steps: HELP.announcements,

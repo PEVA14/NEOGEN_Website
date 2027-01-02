@@ -1,8 +1,10 @@
+import { siteConfig } from "@/config/site";
+
 /**
  * MEXICO CITY TIME. An operator types and reads the business's clock wherever
  * their computer is; everything stored is UTC.
  */
-export const ZONE = "America/Mexico_City";
+export const ZONE = siteConfig.market.timeZone;
 
 const PARTS = new Intl.DateTimeFormat("en-CA", {
   timeZone: ZONE,

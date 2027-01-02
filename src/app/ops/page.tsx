@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { siteConfig } from "@/config/site";
 import { available } from "@/domain/inventory";
@@ -15,6 +16,7 @@ import styles from "./ops.module.css";
 import { OrderRows } from "./OrderRows";
 import { Shell } from "./Shell";
 import { EmptyState, Fold, PageHeader, Section, State } from "./ui";
+import { SalesLoading, SalesSummary } from "./ventas/SalesSummary";
 
 import type { OrderView } from "@/domain/order";
 import type { SystemStatus } from "@/server/ops/status";
@@ -315,6 +317,10 @@ export default async function OpsHome() {
             </ul>
           </Section>
         ) : null}
+
+        <Suspense fallback={<SalesLoading />}>
+          <SalesSummary now={now} />
+        </Suspense>
 
         {off.length > 0 ? (
           <Section id="sistema" title={OPS.system.offTitle} description={OPS.system.off}>

@@ -697,6 +697,105 @@
   }
 }
 
+/* ---- ventas: on Inicio, four periods; on its page, one ------------------- */
+
+/* Its height is kept while the figures are read, so nothing below it jumps. */
+.sales {
+  align-content: start;
+  display: grid;
+  gap: var(--space-sm);
+  min-block-size: 20rem;
+}
+
+.salesCards {
+  display: grid;
+  gap: var(--space-xs);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.salesCards > li {
+  display: grid;
+}
+
+.salesCard {
+  align-content: start;
+  border: 1px solid var(--border-default);
+  color: var(--ink-secondary);
+  display: grid;
+  font-size: var(--text-sm);
+  gap: var(--space-3xs);
+  line-height: 1.4;
+  padding: var(--space-sm);
+  text-decoration: none;
+}
+
+.salesCard:hover {
+  border-color: var(--ink-primary);
+}
+
+.salesCard strong {
+  color: var(--ink-primary);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.salesAmount,
+.salesFigures dd:not(.hint) {
+  color: var(--ink-primary);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.salesHead {
+  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  justify-content: space-between;
+  margin-block-end: var(--space-sm);
+}
+
+.salesFigures {
+  display: grid;
+  gap: var(--space-md) var(--space-lg);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin: 0;
+}
+
+.salesFigures dt {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.salesFigures dd {
+  margin: 0;
+}
+
+.salesFigures dd:not(.hint) {
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+}
+
+.salesRules {
+  display: grid;
+  font-size: var(--text-sm);
+  gap: var(--space-2xs);
+  line-height: var(--leading-normal);
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+
+@media (min-width: 60rem) {
+  .sales {
+    min-block-size: 11rem;
+  }
+}
+
 /* Steps to follow: numbered in a circle, one idea each. */
 .steps {
   counter-reset: paso;

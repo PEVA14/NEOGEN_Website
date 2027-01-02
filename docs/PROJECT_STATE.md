@@ -5904,3 +5904,22 @@ paquete ya está de vuelta en NEOGEN?" had the same fault.
 - **Measured** in the real panel with invented orders in 22 states, at five sizes
   from 320px to 3840px: every window open, none wider than itself. The fix in 8db
   had been checked on a page apart, which is why it missed this one.
+
+## 8de. Sales in the panel (2027-01-02)
+
+Session 01 of the owner's session list, on `panel/ventas`. Not merged, waiting for
+review.
+
+- **Inicio has "Ventas"** below the day's work: today, this week, this month and
+  this year. `/ops/ventas` shows one period at a time and moves through the past.
+- **Counted by the date of the first payment,** once per order, over every order.
+  Refunds stand on their own date and are never taken off what was charged. The
+  rules and their limits are in `OPERATIONS.md` §3.3.
+- **A failed read is not a zero:** it says so, and the rest of Inicio goes on.
+- **Checked:** `check:operations` compares invented orders in memory and on a
+  Postgres engine with figures written by hand; the panel in Chrome from 320 to
+  1440px, with sales, empty, failing and signed out. **Not tested:** the real
+  database, nor how long the query takes there.
+- **For the owner:** whether to show sales without shipping too, and whether the
+  real $150 rehearsal (`NG-MYDVX4R5-LIA`) should count. Today it does, with its
+  refund.

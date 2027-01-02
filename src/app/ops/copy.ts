@@ -707,6 +707,104 @@ export const dateOnly = new Intl.DateTimeFormat("es-MX", {
 export const money = (amount: number) =>
   new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(amount);
 
+/* A calendar day is not an instant: it is written as it is, in no time zone. */
+const calendar = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("es-MX", { ...options, timeZone: "UTC" });
+const WEEKDAY = calendar({ dateStyle: "full" });
+const DAY_NUMBER = calendar({ day: "numeric" });
+const LONG = {
+  full: calendar({ dateStyle: "long" }),
+  noYear: calendar({ day: "numeric", month: "long" }),
+};
+const SHORT = {
+  full: calendar({ dateStyle: "medium" }),
+  noYear: calendar({ day: "numeric", month: "short" }),
+};
+
+/**
+ * The exact days of a period, saying once what both ends share: "Del 2 al 8 de
+ * noviembre de 2026", "Del 28 de diciembre de 2026 al 3 de enero de 2027".
+ */
+export function periodDates(
+  { first, last }: { first: string; last: string },
+  size: "long" | "short" = "long",
+): string {
+  const [a, b] = [first, last].map((day) => new Date(`${day}T00:00:00Z`));
+  const { full, noYear } = size === "short" ? SHORT : LONG;
+  if (first === last) {
+    const day = (size === "short" ? full : WEEKDAY).format(a);
+    return day.charAt(0).toUpperCase() + day.slice(1);
+  }
+  const start =
+    first.slice(0, 7) === last.slice(0, 7)
+      ? DAY_NUMBER
+      : first.slice(0, 4) === last.slice(0, 4)
+        ? noYear
+        : full;
+  const text = `${start.format(a)} al ${full.format(b)}`;
+  return size === "short" ? text : `Del ${text}`;
+}
+
+/** VENTAS — what was charged and given back. Never called income or profit. */
+export const SALES = {
+  title: "Ventas",
+  description: "Cuántos pedidos se pagaron y cuánto se cobró.",
+  includes: "Lo cobrado incluye IVA y envío. No es la ganancia: faltan costos y comisiones.",
+  kindsLabel: "Periodo",
+  moveLabel: "Cambiar de fecha",
+  kinds: { day: "Día", week: "Semana", month: "Mes", year: "Año" },
+  /* In the address: `/ops/ventas?periodo=semana`. */
+  slug: { day: "dia", week: "semana", month: "mes", year: "anio" },
+  current: { day: "Hoy", week: "Esta semana", month: "Este mes", year: "Este año" },
+  running: {
+    day: "Hoy, hasta este momento.",
+    week: "Esta semana, hasta este momento. Va de lunes a domingo.",
+    month: "Este mes, hasta este momento.",
+    year: "Este año, hasta este momento.",
+  },
+  previous: "Anterior",
+  next: "Siguiente",
+  back: {
+    day: "Volver a hoy",
+    week: "Volver a esta semana",
+    month: "Volver a este mes",
+    year: "Volver a este año",
+  },
+  ordersLabel: "Pedidos pagados",
+  grossLabel: "Cobrado",
+  refundedLabel: "Devuelto a clientes",
+  orders: (n: number) => (n === 1 ? "1 pedido pagado" : `${n} pedidos pagados`),
+  refundedLine: (n: number, amount: string) =>
+    `Devuelto: ${amount} en ${n === 1 ? "1 reembolso" : `${n} reembolsos`}`,
+  refundsHint: (n: number) =>
+    n === 0
+      ? "Ningún reembolso confirmado en estas fechas."
+      : `${n === 1 ? "1 reembolso confirmado" : `${n} reembolsos confirmados`} en estas fechas. No se resta de lo cobrado.`,
+  empty: "No hubo pagos ni reembolsos en estas fechas.",
+  loading: "Leyendo las ventas…",
+  error:
+    "No se pudieron leer las ventas. Esto no quiere decir que no haya: los pedidos y los pagos siguen guardados.",
+  retry: "Intentar de nuevo",
+  tests: (n: number) =>
+    n === 1
+      ? "Hay 1 pago de prueba en estas fechas. No se suma."
+      : `Hay ${n} pagos de prueba en estas fechas. No se suman.`,
+  undated: (n: number) =>
+    n === 1
+      ? "Hay 1 pedido sin la fecha de su pago o reembolso en el historial. Lo que falta no se suma en ninguna fecha:"
+      : `Hay ${n} pedidos sin la fecha de su pago o reembolso en el historial. Lo que falta no se suma en ninguna fecha:`,
+  rulesTitle: "Qué se cuenta y qué no",
+  rules: [
+    "Un pedido cuenta una sola vez, el día en que Mercado Pago confirmó su pago, aunque se haya hecho antes.",
+    "Lo cobrado es el total del pedido: productos con IVA y el envío, si el cliente pagó uno más rápido.",
+    "Un reembolso aparece el día en que se confirmó. No cambia lo cobrado el día del pago.",
+    "Un pedido en disputa sigue contando como cobrado. Si el banco le da la razón al cliente, aparece como devuelto.",
+    "Una devolución parcial hecha directamente en Mercado Pago no aparece aquí.",
+    "Los pagos de prueba no se suman.",
+    "Las fechas son de la Ciudad de México. La semana va de lunes a domingo.",
+  ],
+} as const;
+
 /**
  * SIMPLE EFFECTS — the console's words for the owner-authored layer
  * (`content/effects`). Kept apart from the order vocabulary above.

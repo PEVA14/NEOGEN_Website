@@ -37,6 +37,7 @@ export type Signal =
   | "persistence.conflict"
   | "ops.login_failed"
   | "ops.login_locked"
+  | "ops.sales_unavailable"
   | "security.rate_limited"
   | "security.rate_limit_unavailable"
   | "security.csp_violation"

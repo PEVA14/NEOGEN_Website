@@ -282,6 +282,28 @@ City's. To take it down: "Desactivar", immediate.
 - **If something is missing.** Without migration 004 or with the database away,
   the panel says so and the shop shows no announcement; nothing else changes.
 
+### 3.3 Sales (`/ops/ventas`, 2027-01-02)
+
+Orders paid and gross charged by day, week, month and year, with confirmed
+refunds apart. Inicio shows the four current periods below the day's work.
+
+- **Rules:** `domain/order/sales.ts`. The Postgres adapter repeats them in SQL
+  over every order, and `check:operations` compares the two. No migration.
+- **Date:** the first `payment_event_applied` from an unpaid state to `paid`. That
+  is when NEOGEN recorded Mercado Pago's answer: a payment settled late by the
+  reconcile carries the reconcile's time.
+- **Amount:** the order's total, IVA and shipping included. Never reduced by a
+  refund. A dispute keeps counting until it is lost.
+- **Periods:** `domain/order/periods.ts`, on `siteConfig.market.timeZone`, weeks
+  from Monday.
+- **Undated:** an order whose history lacks the move is named on the page and
+  belongs to no period.
+- **Test payments** are left out by their reference (`ORDTST…`). Mercado Pago does
+  not document that prefix; it is what this project's sandbox orders carry.
+- **Not seen here:** a partial refund made in Mercado Pago, and a charge that
+  Mercado Pago approved but NEOGEN refused (`amount_mismatch`,
+  `paid_on_earlier_attempt`).
+
 ## 4. Inventory
 
 **What nobody has counted is sold as made to order**, about 2 weeks (owner,
@@ -889,6 +911,7 @@ Context never carries a customer's name, email, address, token or secret.
 | `notification.send_failed` / `notification.enqueue_failed`            | warn       | An email could not be sent or queued                                                                   | `/ops/mensajes`; retries are automatic, a permanent failure stays visible there                                                                                              |
 | `persistence.conflict`                                                | warn       | Two writes raced on one order                                                                          | Usually harmless (one won); repeated on one order: look at it                                                                                                                |
 | `ops.login_failed` / `ops.login_locked`                               | warn       | Console sign-in failures / a locked account                                                            | Unexpected names or volume: rotate `OPS_SESSION_SECRET` and passwords                                                                                                        |
+| `ops.sales_unavailable`                                               | error      | The sales could not be read; the page says so and shows no figure                                      | Check the database (`/api/health`)                                                                                                                                           |
 | `security.rate_limit_unavailable`                                     | error      | The shared rate limiter is down; limits fall back                                                      | Check the database                                                                                                                                                           |
 | `security.csp_violation`                                              | warn       | The browser blocked a resource                                                                         | A new third-party host needs adding to the CSP, or something injected                                                                                                        |
 

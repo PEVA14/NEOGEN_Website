@@ -7,6 +7,7 @@ import {
   VIEW_PREDICATES,
 } from "../attention";
 import { indexedRefs } from "../repository";
+import { BEFORE_PAID, ONCE_PAID, UNDATED_SHOWN } from "../sales";
 import { SEARCH_ACCENTS, searchTerms } from "../search";
 import { upgradeOrder } from "../upgrade";
 
@@ -122,6 +123,69 @@ function searchClause(search: string | null | undefined, params: unknown[]): str
     ? `(${words})`
     : `((${words}) or strpos(${SEARCH_PHONE}, ${bind(terms.phone)}) > 0)`;
 }
+
+interface SalesRow {
+  orders: string;
+  gross: string;
+  refunds: string;
+  refunded: string;
+  tests: string;
+  ids: string[] | null;
+}
+
+/** A stored instant, or null where the text is none: one bad row must not hide the rest. */
+const instant = (value: string) =>
+  `case when ${value} ~ '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}' then (${value})::timestamptz end`;
+
+/**
+ * `salesReport`, in SQL, over every order that was ever paid. The ranges arrive
+ * as instants, so the database's own time zone never enters into it.
+ */
+const SALES = `
+with sold as materialized (
+  select o.id, o.state, o.total_amount as amount,
+         exists (select 1 from unnest($1::text[]) p where starts_with(o.provider_ref, p)) as test,
+         (select ${instant("e.v ->> 'at'")}
+            from jsonb_array_elements(o.data -> 'events') with ordinality e(v, n)
+           where e.v ->> 'kind' = 'payment_event_applied'
+             and e.v ->> 'to' = 'paid' and e.v ->> 'from' = any($3::text[])
+           order by e.n limit 1) as paid_at,
+         (select ${instant("e.v ->> 'at'")}
+            from jsonb_array_elements(o.data -> 'events') with ordinality e(v, n)
+           where e.v ->> 'kind' = 'payment_event_applied' and e.v ->> 'to' = 'refunded'
+           order by e.n limit 1) as refunded_at,
+         jsonb_path_query_array(o.data, '$.refunds[*] ? (@.status == "confirmed")') as confirmed
+    from neogen_orders o
+   where o.state = any($2::text[])
+), back as materialized (
+  select s.id, s.test, ${instant("r ->> 'confirmedAt'")} as at,
+         (r -> 'amount' ->> 'amount')::bigint as amount
+    from sold s cross join lateral jsonb_array_elements(s.confirmed) r
+  union all
+  select s.id, s.test, s.refunded_at, s.amount
+    from sold s where s.state = 'refunded' and s.confirmed = '[]'::jsonb
+), undated as (
+  select id from sold where not test and paid_at is null
+  union
+  select id from back where not test and at is null
+)
+select g.n,
+       (select count(*) from sold
+         where not test and paid_at >= g.f::timestamptz and paid_at < g.t::timestamptz) as orders,
+       (select coalesce(sum(amount), 0) from sold
+         where not test and paid_at >= g.f::timestamptz and paid_at < g.t::timestamptz) as gross,
+       (select count(*) from back
+         where not test and at >= g.f::timestamptz and at < g.t::timestamptz) as refunds,
+       (select coalesce(sum(amount), 0) from back
+         where not test and at >= g.f::timestamptz and at < g.t::timestamptz) as refunded,
+       (select count(*) from sold
+         where test and paid_at >= g.f::timestamptz and paid_at < g.t::timestamptz) as tests,
+       null::text[] as ids
+  from unnest($4::text[], $5::text[]) with ordinality g(f, t, n)
+union all
+select null, (select count(*) from undated), 0, 0, 0, 0,
+       array(select id from undated order by id collate "C" limit ${UNDATED_SHOWN})
+ order by 1 nulls last`;
 
 function columnValues(order: Order): [string, string, boolean] {
   const c = orderColumns(order);
@@ -279,6 +343,28 @@ export function createPostgresOrderRepository(sql: SqlClient): OrderRepository {
       return Object.fromEntries(
         ORDER_VIEWS.map((view) => [view, Number(row?.[view] ?? 0)]),
       ) as Record<OrderView, number>;
+    },
+
+    async sales({ ranges, testRefPrefixes }) {
+      const found = await sql.query<SalesRow>(SALES, [
+        [...testRefPrefixes],
+        [...ONCE_PAID],
+        [...BEFORE_PAID],
+        ranges.map((r) => r.from),
+        ranges.map((r) => r.to),
+      ]);
+      /* The last row is not a range: it carries the orders nothing can date. */
+      const undated = found.rows.at(-1);
+      return {
+        periods: found.rows.slice(0, -1).map((r) => ({
+          orders: Number(r.orders),
+          gross: Number(r.gross),
+          refunds: Number(r.refunds),
+          refunded: Number(r.refunded),
+          tests: Number(r.tests),
+        })),
+        undated: { count: Number(undated?.orders ?? 0), ids: undated?.ids ?? [] },
+      };
     },
   };
 
