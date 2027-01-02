@@ -38,6 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
      * the notes, below.
      */
     routes.faq,
+    routes.about,
     ...(features.atlas ? [routes.atlas] : []),
     routes.cart,
     /*

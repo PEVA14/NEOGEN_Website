@@ -33,6 +33,8 @@ const en: Dictionary = {
         "NEOGEN quality documentation, tied to the exact presentation and lot each document examines.",
       research:
         "NEOGEN compound index, research areas, and the model each presentation's quality is documented by.",
+      about:
+        "A Mexican brand of research compounds, and a library open to anyone who arrives with a question. Meet the team behind NEOGEN.",
       faq: "Shipping, documentation, payment and research use: frequently asked questions for NEOGEN Mexico.",
       articles:
         "NEOGEN notes on laboratory vocabulary, analytical documentation and the handling of lyophilised materials.",
@@ -391,8 +393,56 @@ const en: Dictionary = {
     checkout: "Checkout",
     /** Brand label. SYSTEM STATUS V1: BAG, not Cart. The route stays /carrito. */
     bag: "BAG",
-    /** Route prepared; the page is built in a later phase. */
-    about: "About NEOGEN",
+    about: "About",
+  },
+
+  /** "About NEOGEN": translated from the owner's Spanish text (2 January 2027). */
+  about: {
+    eyebrow: "About NEOGEN",
+    title: "One more chair",
+    first:
+      "It's your first day in a laboratory. Everyone seems to understand what's on the screen. You've spent ten minutes trying to make out the same three letters.",
+    ask: "Ask",
+    second:
+      "At last you work up the courage to ask. Someone pulls up a chair, turns the screen towards you and says",
+    quote: "“Come on, let's look at it together.”",
+    openingAlt:
+      "A sunlit room. On a stone desk, a screen with the letters G, H and K, and two laboratory chairs: one white and one blue.",
+    letters: [
+      { letter: "G", name: "Glycine" },
+      { letter: "H", name: "Histidine" },
+      { letter: "K", name: "Lysine" },
+    ],
+    forget: "In time you may forget what those three letters meant.",
+    remember:
+      "It's harder to forget the person who made you feel there was a place for you there too.",
+    idea: "That idea is why we created NEOGEN.",
+    who: "We are a Mexican brand of research compounds. We have been in the market for 4 years and have a team of experts.",
+    asking: "While putting the catalogue together, we asked ourselves a very simple question.",
+    question: "What can we offer someone who gets this far with no intention of buying anything?",
+    library: {
+      lead: "That is how our research library was born.",
+      start: "A space where you can begin with something as simple as ",
+      guide: "understanding what a peptide is",
+      or: " or ",
+      studies: "go deeper into the studies on a compound",
+      where: ". Where ",
+      unknown: "recognising what we still don't know",
+      end: " matters as much as sharing what we do.",
+    },
+    believe: "We believe",
+    beliefs: [
+      "that curiosity deserves an answer,",
+      "that trust is built on transparency",
+      "and that knowledge takes on a special value when it is shared.",
+    ],
+    answer:
+      "If one day you leave here with an answer you can explain to someone else, we will be very glad.",
+    yours: "Especially if this time you are the one pulling up the chair.",
+    signature: "The NEOGEN team",
+    bring: "Pull up the chair",
+    closingAlt:
+      "The same room late in the afternoon. The screen shows another three letters, K, P and V, and the blue chair is apart again.",
   },
 
   home: {

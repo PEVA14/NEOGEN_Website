@@ -5923,3 +5923,28 @@ local `main` at the owner's request.
 - **For the owner:** whether to show sales without shipping too, and whether the
   real $150 rehearsal (`NG-MYDVX4R5-LIA`) should count. Today it does, with its
   refund.
+
+## 8df. "Una silla más": the About page (2027-01-02)
+
+`/nosotros`, in the header ("Nosotros"), the footer and the sitemap. The text is
+the owner's, word for word and in its order. The page acts it out:
+
+- **The opening.** A desk, a screen turned away and a blue chair apart. The reader
+  presses "Preguntar", or scrolls on, and the chair rolls up while the screen
+  turns to them. The scroll decides when, never how fast.
+- **Three letters** with their names, which fade as the text says they will and
+  come back when touched. They are GHK, whose sequence the site already publishes
+  (`content/chains.ts`); the close shows KPV.
+- **The mark forms** at "Con esa idea creamos NEOGEN".
+- **The library's three phrases are links**, each with its picture.
+- **The close.** The same room in late sun: the reader moves the chair, with a
+  slider (keyboard too) or by dragging the picture.
+- With reduced motion the opening shows the chair already there and no letter
+  fades. Without script everything can be read.
+- **Pictures:** `scripts/about/silla.py` (Blender, the approved light and stone),
+  `pantalla.mjs` for the screens, `export.mjs` for the site's sizes. Originals in
+  `3d assets/photo/nosotros-2027-01/`, git-ignored, on one disk. It is a set, not
+  NEOGEN's laboratory.
+- **For the owner:** the English text is a translation they have not read. "4
+  años en el mercado" is fixed text and will age. Neither it nor "un equipo de
+  expertos" has a source in the repository beyond their own words.

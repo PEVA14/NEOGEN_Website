@@ -143,15 +143,7 @@ export const routes = {
    * `content/policies.ts` for why an empty policy page is worse than none.
    */
   policy: (slug: string) => `/politicas/${slug}`,
-  /**
-   * PREPARED, NOT BUILT. The reference navigation is
-   * `NEOGEN | Products | NEOGEN Research | About NEOGEN | [ BAG: N ]`.
-   * The path is declared here so nav and routing are ready for it, but the
-   * page is out of scope for Phase 3 — so it is deliberately NOT in
-   * `primaryNav` yet. Adding it there before the route exists would ship a
-   * link straight to a 404.
-   * TODO(phase-later): build /nosotros and move this into primaryNav.
-   */
+  /** "Una silla más": who NEOGEN is, in the owner's words. */
   about: "/nosotros",
 } as const;
 
@@ -166,6 +158,7 @@ const navItems = [
    * Research so the commerce and evidence destinations stay first.
    */
   { key: "peptides", href: routes.peptides },
+  { key: "about", href: routes.about },
   /*
    * Atlas earns a header slot: it is the one place a first-time reader can
    * ask "where do I start" and get an answer built from the catalogue, and it
@@ -179,8 +172,5 @@ const navItems = [
  * Filtered by `config/features`: Atlas is V2 and has no header link in V1.
  */
 export const primaryNav = navItems.filter((item) => item.key !== "atlas" || features.atlas);
-
-/** Reference nav order, including routes not yet built. Documentation only. */
-export const plannedNav = ["products", "research", "about"] as const;
 
 export type NavKey = (typeof navItems)[number]["key"];

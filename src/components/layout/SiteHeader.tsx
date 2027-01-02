@@ -34,9 +34,6 @@ interface SiteHeaderProps {
  * with colour. The reference set paints the active item in RETA blue, but that
  * would make a product world into NEOGEN's generic UI accent — and colour alone
  * is a weak affordance regardless.
- *
- * `About NEOGEN` is routed in `config/routes.ts` but deliberately absent from
- * the nav until the page exists — a link to a 404 is worse than no link.
  */
 export function SiteHeader({ locale, dict }: SiteHeaderProps) {
   return (

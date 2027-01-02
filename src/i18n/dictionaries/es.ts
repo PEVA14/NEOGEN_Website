@@ -35,6 +35,8 @@ const es = {
         "Documentación de calidad de NEOGEN, vinculada a la presentación y al lote exactos que examina.",
       research:
         "Índice de compuestos NEOGEN, áreas de investigación y el modelo con que se documenta la calidad de cada presentación.",
+      about:
+        "Una marca mexicana de compuestos para investigación y una biblioteca abierta a quien llega con una pregunta. Conoce al equipo de NEOGEN.",
       faq: "Envíos, documentación, pagos y uso en investigación: las preguntas frecuentes de NEOGEN México.",
       articles:
         "Notas de NEOGEN sobre vocabulario de laboratorio, documentación analítica y manejo de materiales liofilizados.",
@@ -402,8 +404,60 @@ const es = {
     checkout: "Pago",
     /** Etiqueta de marca. SYSTEM STATUS V1: BAG, no Cart. La ruta sigue siendo /carrito. */
     bag: "BAG",
-    /** Ruta preparada; la página se construye en una fase posterior. */
     about: "Nosotros",
+  },
+
+  /**
+   * «Sobre NEOGEN». El texto es del propietario (2 de enero de 2027), palabra por
+   * palabra; la página solo lo reparte. Lo añadido son los nombres de las letras,
+   * los dos controles y las descripciones de las imágenes.
+   */
+  about: {
+    eyebrow: "Sobre NEOGEN",
+    title: "Una silla más",
+    first:
+      "Es tu primer día en un laboratorio. Todos parecen entender lo que hay en la pantalla. Tú llevas diez minutos intentando descifrar las mismas tres letras.",
+    ask: "Preguntar",
+    second:
+      "Por fin te animas a preguntar. Alguien acerca una silla, gira la pantalla hacia ti y te dice",
+    quote: "«Ven, lo vemos juntos».",
+    openingAlt:
+      "Una habitación con sol. Sobre una mesa de piedra, una pantalla con las letras G, H y K, y dos sillas de laboratorio: una blanca y una azul.",
+    letters: [
+      { letter: "G", name: "Glicina" },
+      { letter: "H", name: "Histidina" },
+      { letter: "K", name: "Lisina" },
+    ],
+    forget: "Quizá con el tiempo se te olvide qué significaban esas tres letras.",
+    remember:
+      "Es más difícil olvidar a quien te hizo sentir que ahí también había un lugar para ti.",
+    idea: "Con esa idea creamos NEOGEN.",
+    who: "Somos una marca mexicana de compuestos para investigación. Llevamos 4 años en el mercado y contamos con un equipo de expertos.",
+    asking: "Al armar el catálogo nos hicimos una pregunta muy sencilla.",
+    question: "¿Qué podemos ofrecerle a quien llega hasta aquí sin intención de comprar nada?",
+    library: {
+      lead: "Así nació nuestra biblioteca de investigación.",
+      start: "Un espacio donde puedes empezar por algo tan sencillo como ",
+      guide: "entender qué es un péptido",
+      or: " o ",
+      studies: "profundizar en los estudios sobre un compuesto",
+      where: ". Donde ",
+      unknown: "reconocer lo que todavía desconocemos",
+      end: " es tan importante como compartir lo que sabemos.",
+    },
+    believe: "Creemos",
+    beliefs: [
+      "que la curiosidad merece una respuesta,",
+      "que la confianza se construye con transparencia",
+      "y que el conocimiento adquiere un valor especial cuando se comparte.",
+    ],
+    answer:
+      "Si un día sales de aquí con una respuesta que puedes explicarle a alguien más, nos dará mucho gusto.",
+    yours: "Sobre todo si esta vez eres tú quien acerca la silla.",
+    signature: "El equipo de NEOGEN",
+    bring: "Acerca la silla",
+    closingAlt:
+      "La misma habitación al final de la tarde. En la pantalla hay otras tres letras, K, P y V, y la silla azul vuelve a estar aparte.",
   },
 
   home: {

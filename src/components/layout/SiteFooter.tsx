@@ -129,6 +129,9 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
             <Body size="sm" className={styles.about}>
               {dict.footer.about}
             </Body>
+            <Link href={localizePath(routes.about, locale)} className={styles.link}>
+              {dict.about.eyebrow}
+            </Link>
 
             {/*
              * Now that fulfilment is confirmed, these are facts rather than

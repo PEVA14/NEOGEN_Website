@@ -112,6 +112,12 @@ They live on the local branch `noche/2026-12-31`. What they replace is kept as r
 | I9  | The header's "Péptidos" opens the "¿Qué es un péptido?" guide; the old page at `/peptidos` is gone and its address redirects there                                                                                                                                                                                 | **Decided** by the owner, 1 January 2027                                    |
 | I10 | Once approved, the summaries of I3 show in Research only, not on product cards or product pages (`PLAIN_SUMMARIES_IN_SHOP`, off)                                                                                                                                                                                   | **Decided** by the owner, 1 January 2027; the shop waits for a legal review |
 
+### About (2 January 2027)
+
+| #   | Decision                                                                                                                                                                                                                         | Status                                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| N1  | "Una silla más" at `/nosotros`: the owner's text, acted out by a blue chair in a sunlit room. Two moving scenes, an exception to "no scroll scenes", because the owner asked for a dynamic, striking page with a strong identity | **Accepted:** the owner had it merged into local `main`, 2 January 2027 |
+
 ### The homepage's order (31 December 2026, at the owner's request)
 
 "Los primeros tres bloques están bien pero lo demás puede organizarse de una mejor manera … no me refiero a cambiar cada componente."
