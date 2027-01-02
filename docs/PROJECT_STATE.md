@@ -5907,8 +5907,8 @@ paquete ya está de vuelta en NEOGEN?" had the same fault.
 
 ## 8de. Sales in the panel (2027-01-02)
 
-Session 01 of the owner's session list, on `panel/ventas`. Not merged, waiting for
-review.
+Session 01 of the owner's session list. Built on `panel/ventas` and merged into
+local `main` at the owner's request.
 
 - **Inicio has "Ventas"** below the day's work: today, this week, this month and
   this year. `/ops/ventas` shows one period at a time and moves through the past.
