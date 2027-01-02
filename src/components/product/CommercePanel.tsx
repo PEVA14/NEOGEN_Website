@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { Mono } from "@/components/typography";
 import { TextLink, WorldDot } from "@/components/ui";
 import { AreaBadge } from "@/components/ui/AreaBadge";
@@ -11,6 +9,7 @@ import type { DiscoveryAreaId } from "@/data/discovery";
 import type { ReactNode } from "react";
 
 import styles from "./CommercePanel.module.css";
+import { TrailLink } from "./TrailLink";
 
 export interface CommerceCopy {
   name: string;
@@ -90,11 +89,13 @@ export function CommercePanel({
 }) {
   return (
     <div className={styles.panel}>
-      <nav className={styles.breadcrumb} aria-label={trailLabel}>
+      {/* `data-panel-identity`: hidden where the page is one column, which opens
+          with the trail and the name itself (`ProductLead`). */}
+      <nav className={styles.breadcrumb} aria-label={trailLabel} data-panel-identity="">
         <ol>
           {trail.map((step) => (
             <li key={step.href}>
-              <Link href={step.href}>{step.label}</Link>
+              <TrailLink href={step.href}>{step.label}</TrailLink>
             </li>
           ))}
         </ol>
@@ -112,14 +113,14 @@ export function CommercePanel({
       {area ? (
         /* The area as a large signet beside the name; its name on hover,
            focus or tap (`AreaBadge`). */
-        <div className={styles.nameRow}>
+        <div className={styles.nameRow} data-panel-identity="">
           <h1 className={styles.name} data-product-name="">
             {copy.name}
           </h1>
           <AreaBadge id={area.id} label={area.label} href={area.href} />
         </div>
       ) : (
-        <h1 className={styles.name} data-product-name="">
+        <h1 className={styles.name} data-product-name="" data-panel-identity="">
           {copy.name}
         </h1>
       )}

@@ -64,6 +64,12 @@ const nextConfig: NextConfig = {
         destination: `/:locale${routes.peptides}`,
         permanent: true,
       },
+      /* Contact, address and delivery were three steps; they are one form now. */
+      {
+        source: "/:locale(es|en)/checkout/:step(contacto|envio|entrega)",
+        destination: `/:locale${routes.checkoutStep("details")}`,
+        permanent: false,
+      },
     ];
   },
 

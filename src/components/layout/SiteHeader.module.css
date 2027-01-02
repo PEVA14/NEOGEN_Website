@@ -101,11 +101,18 @@
  * COMPACT — the links move to their own row rather than vanishing. Two rows of
  * real links beat one row plus a hidden menu.
  */
-@media (max-width: 39.999rem) {
+@media (max-width: 47.999rem) {
   .inner {
     flex-wrap: wrap;
+    column-gap: var(--space-2xs);
     padding-block: var(--space-2xs);
     min-block-size: 0;
+  }
+
+  /* Language, search and "Carrito" beside the wordmark from 320px: each
+     carries its own touch area, so little space is needed between them. */
+  .actions {
+    gap: 0;
   }
 
   .nav {
@@ -117,6 +124,17 @@
 
   .navList {
     gap: var(--space-md);
+  }
+}
+
+/* The narrowest phones: only the language the page is not in. */
+@media (max-width: 23.4375rem) {
+  .inner {
+    column-gap: 0;
+  }
+
+  .actions nav [aria-current] {
+    display: none;
   }
 }
 

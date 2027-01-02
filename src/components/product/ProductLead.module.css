@@ -1,0 +1,161 @@
+/*
+ * The phone's opening lines — see ProductLead.tsx. Token-driven, because it
+ * stands on the bright bench and inside a flagship's dark world alike. Where it
+ * shows is its stage's business (`.lead` in each): beside the picture it is not
+ * rendered at all.
+ */
+.lead {
+  display: grid;
+  justify-items: start;
+  inline-size: 100%;
+}
+
+.trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.trail li + li::before {
+  content: "/";
+  padding-inline: 0.5em;
+  color: var(--ink-muted);
+}
+
+.trail a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.trail a:focus-visible,
+.strengths button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.name {
+  margin: 0;
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+/* The card's own row: figures, the chosen one underlined, the unit once. */
+.choice {
+  display: flex;
+  align-items: center;
+  max-inline-size: 100%;
+  margin-inline-start: -0.75rem;
+}
+
+.strengths {
+  display: flex;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.strengths button {
+  position: relative;
+  flex: none;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.strengths button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem 0.5rem;
+  block-size: 2px;
+  background: currentcolor;
+  scale: 0 1;
+  transition: scale var(--motion-duration-base) var(--ease-standard);
+}
+
+.strengths button[aria-pressed="true"] {
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.strengths button[aria-pressed="true"]::after {
+  scale: 1;
+}
+
+.unit {
+  flex: none;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+}
+
+.only {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  margin: 0;
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+}
+
+.cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem var(--space-xs);
+  inline-size: 100%;
+  margin: 0;
+}
+
+.price {
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-stretch: var(--font-stretch-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+}
+
+.note,
+.condition {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.availability {
+  flex-basis: 100%;
+  color: var(--ink-primary);
+  font-size: var(--text-sm);
+}
+
+.condition {
+  margin: 0.125rem 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strengths button::after {
+    transition: none;
+  }
+}

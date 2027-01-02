@@ -506,6 +506,12 @@ export interface Order {
    * older copy of the order.
    */
   version: number;
+  /**
+   * Which checkout it came from, as a hash that leads nowhere else. It is how a
+   * repeated press finds the order it already made (`./place`). Absent on
+   * orders placed before 2027-01-02.
+   */
+  origin?: string;
   /** The PAYMENT state. Only a provider answer can make it `paid`. */
   state: PaymentState;
   /** Schema of this record. 2 = operations fields present (see `upgradeOrder`). */

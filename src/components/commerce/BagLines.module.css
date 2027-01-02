@@ -319,6 +319,20 @@ a.name:hover {
   margin: 0;
 }
 
+.delivery dt {
+  flex: none;
+}
+
+.delivery dd {
+  text-align: end;
+}
+
+.delivery span {
+  color: var(--ink-secondary);
+  display: block;
+  font-size: var(--text-sm);
+}
+
 .totals .grand {
   border-block-start: 1px solid var(--border-default);
   margin-block-start: var(--space-2xs);

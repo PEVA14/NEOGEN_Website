@@ -102,6 +102,16 @@ export function markAttempted(
   return touch(draft, { attempted: { ...draft.attempted, [step]: true } }, at);
 }
 
+/**
+ * THE DRAFT ONCE ITS ORDER EXISTS. It stays only to answer "was this already
+ * ordered?" when the same press arrives twice or the answer to it was lost, so
+ * everything personal leaves it: that lives in the order now.
+ */
+export function spent(draft: CheckoutDraft, orderId: string, at?: string): CheckoutDraft {
+  const { id, createdAt, snapshot, acknowledged } = draft;
+  return touch({ ...createDraft(id, createdAt), snapshot, acknowledged }, { orderId }, at);
+}
+
 /** Whether the snapshot still describes what the registry says today. */
 export function snapshotMatches(draft: CheckoutDraft, fresh: PriceSnapshot): boolean {
   return draft.snapshot.fingerprint === fresh.fingerprint;

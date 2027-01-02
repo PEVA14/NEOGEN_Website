@@ -108,12 +108,7 @@ export function validateContact(contact: Partial<Contact>): readonly ValidationI
 export function validateAddress(address: Partial<MxAddress>): readonly ValidationIssue[] {
   const issues: ValidationIssue[] = [];
 
-  require_(issues, "recipient", clean(address.recipient, 120), 120, address.recipient);
-  require_(issues, "street", clean(address.street, 160), 160, address.street);
-  require_(issues, "numeroExterior", clean(address.numeroExterior, 20), 20, address.numeroExterior);
-  require_(issues, "colonia", clean(address.colonia, 120), 120, address.colonia);
-  require_(issues, "city", clean(address.city, 120), 120, address.city);
-
+  /* In the order the form asks them, which is the order they are listed in. */
   const postal = clean(address.postalCode, 10);
   if (require_(issues, "postalCode", postal, 10, address.postalCode) && !isMxPostalCode(postal)) {
     issues.push({ field: "postalCode", code: "postal_invalid" });
@@ -123,6 +118,12 @@ export function validateAddress(address: Partial<MxAddress>): readonly Validatio
   if (require_(issues, "state", state, 8, address.state) && !isMxState(state)) {
     issues.push({ field: "state", code: "state_unknown" });
   }
+
+  require_(issues, "city", clean(address.city, 120), 120, address.city);
+  require_(issues, "colonia", clean(address.colonia, 120), 120, address.colonia);
+  require_(issues, "street", clean(address.street, 160), 160, address.street);
+  require_(issues, "numeroExterior", clean(address.numeroExterior, 20), 20, address.numeroExterior);
+  require_(issues, "recipient", clean(address.recipient, 120), 120, address.recipient);
 
   /*
    * Country is locked to MX by the form, so a different value did not come
@@ -143,6 +144,26 @@ export function validateAddress(address: Partial<MxAddress>): readonly Validatio
   }
 
   return issues;
+}
+
+/**
+ * THE WHOLE "TUS DATOS" FORM: the two above, as one answer. Who receives it is
+ * asked only when it is somebody else, so an empty recipient is the buyer and
+ * never a mistake. `withRecipient` is the same rule when it is stored.
+ */
+export function validateDetails(
+  values: Partial<Contact> & Partial<MxAddress>,
+): readonly ValidationIssue[] {
+  const named = clean(values.recipient, 120) !== "";
+  return [
+    ...validateContact(values),
+    ...validateAddress(values).filter((issue) => issue.field !== "recipient" || named),
+  ];
+}
+
+/** The address with its recipient: who was named, or else who is buying. */
+export function withRecipient(address: Partial<MxAddress>, buyer: string): Partial<MxAddress> {
+  return clean(address.recipient, 120) ? address : { ...address, recipient: buyer };
 }
 
 /**

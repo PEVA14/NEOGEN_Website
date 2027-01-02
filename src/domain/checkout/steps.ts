@@ -2,7 +2,7 @@ import { requiredAcknowledgements } from "@/domain/acknowledgements";
 
 import { CHECKOUT_STEPS } from "./types";
 import { isQuotable } from "./delivery";
-import { validateAddress, validateContact } from "./validate";
+import { validateAddress, validateContact, validateDetails } from "./validate";
 
 import type { CheckoutDraft, CheckoutStepId } from "./types";
 
@@ -32,6 +32,12 @@ export interface StepState {
 /**
  * Is this step's own data satisfied?
  *
+ * `details` is what the customer writes: who they are and where it goes. The
+ * delivery is NOT part of it. Shipping is included, so the included service is
+ * the answer unless a faster one is chosen, and the review settles it
+ * (`server/checkout/delivery.ts`). An order still cannot exist without one:
+ * see `placementBlock`.
+ *
  * `review` is complete once an order exists. `payment` is never complete from
  * the DRAFT's point of view: payment belongs to the order, on its own page
  * (`/checkout/pago/[id]`), and whether it succeeded is the order's state —
@@ -39,12 +45,8 @@ export interface StepState {
  */
 export function stepComplete(draft: CheckoutDraft, step: CheckoutStepId): boolean {
   switch (step) {
-    case "contact":
-      return validateContact(draft.contact).length === 0;
-    case "shipping":
-      return validateAddress(draft.address).length === 0;
-    case "delivery":
-      return draft.delivery !== null;
+    case "details":
+      return validateDetails({ ...draft.contact, ...draft.address }).length === 0;
     case "review":
       return draft.orderId !== null;
     case "payment":
@@ -81,8 +83,8 @@ export type PlacementBlock =
 export function placementBlock(draft: CheckoutDraft): PlacementBlock | null {
   if (draft.orderId) return "already_placed";
   if (draft.snapshot.lines.length === 0) return "empty";
-  if (!stepComplete(draft, "contact")) return "contact_incomplete";
-  if (!stepComplete(draft, "shipping")) return "shipping_incomplete";
+  if (validateContact(draft.contact).length > 0) return "contact_incomplete";
+  if (validateAddress(draft.address).length > 0) return "shipping_incomplete";
   if (!draft.delivery) return "delivery_missing";
   /* A delivery without a price is a hard stop, never a guessed total. */
   if (!isQuotable(draft.delivery)) return "delivery_unquotable";

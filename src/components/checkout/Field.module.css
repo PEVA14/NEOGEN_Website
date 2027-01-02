@@ -176,7 +176,8 @@
   color: var(--ink-primary);
   display: inline-block;
   font-size: 0.9375rem;
-  padding-block: 0.35rem;
+  /* A finger's height: on a phone this list is how the form is fixed. */
+  padding-block: 0.7rem;
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 0.25em;

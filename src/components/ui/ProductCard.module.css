@@ -647,10 +647,9 @@ a.revealRow {
  *
  * The storefront card. The product is a handled object, so its surface takes
  * the one softness the system allows (`--radius-object`). The commercial line
- * leads with the price at size, and the action is a compact charcoal square —
- * still charcoal-on-paper, still visible on every card, but no longer a bar
- * that repeats 85 times louder than the products it sells. The action's words
- * stay in the link for assistive technology.
+ * leads with the price at size, and the action says what it does, "Ver ficha"
+ * (owner, January 2027: an arrow alone did not). The same words stay in the
+ * link for assistive technology.
  */
 
 .card[data-variant="store"] {
@@ -663,7 +662,7 @@ a.revealRow {
   background-color: var(--neogen-paper);
 }
 
-/* On a world's dark ground the action inverts: paper square, charcoal arrow. */
+/* On a world's dark ground the action inverts: paper, charcoal words. */
 .card[data-variant="store"][data-format="flagship"] .go {
   background-color: var(--neogen-paper);
   color: var(--neogen-charcoal);
@@ -701,17 +700,19 @@ a.revealRow {
 .go {
   display: inline-grid;
   place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+  min-block-size: 2.5rem;
+  padding-inline: var(--space-xs);
   border-radius: calc(var(--radius-object) - 0.125rem);
   background-color: var(--neogen-charcoal);
   color: var(--neogen-paper);
-  font-size: var(--text-base);
-  transition: transform var(--motion-duration-base) var(--ease-standard);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: opacity var(--motion-duration-fast) var(--ease-standard);
 }
 
 .card[data-variant="store"]:hover .go {
-  transform: translateX(0.125rem);
+  opacity: 0.86;
 }
 
 .card[data-variant="store"] .cta {
@@ -737,19 +738,11 @@ a.revealRow {
     font-size: var(--text-lg);
   }
 
+  /* Two cards across a phone: the words take a line of their own. */
   .go {
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .go {
-    transition: none;
-  }
-
-  .card[data-variant="store"]:hover .go {
-    transform: none;
+    grid-column: 1 / -1;
+    min-block-size: 2.75rem;
+    margin-block-start: var(--space-3xs);
   }
 }
 
@@ -1110,6 +1103,8 @@ a.revealRow {
   }
 
   .strengths label {
+    justify-content: center;
+    min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
   }
 

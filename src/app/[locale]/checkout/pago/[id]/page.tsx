@@ -137,6 +137,7 @@ export default async function OrderPaymentPage({
               locale={locale}
               publicKey={action.publicKey}
               amount={action.amount.amount}
+              email={order.contact.email}
               sdkLocale={locale === "en" ? "en-US" : "es-MX"}
               copy={copy.card}
               retry={copy.retry}

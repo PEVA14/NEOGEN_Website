@@ -22,7 +22,7 @@ import type { MetadataRoute } from "next";
  * pages come from `publishedProducts`, the same list `generateStaticParams`
  * uses, so the sitemap cannot list a URL the site does not serve.
  *
- * Checkout and its six steps are excluded, matching their `noindex` — as is
+ * Checkout and its steps are excluded, matching their `noindex` — as is
  * the order confirmation, which carries a customer's address. No
  * `lastModified`: nothing here has a real modification date, and inventing one
  * would be telling crawlers something we do not know.

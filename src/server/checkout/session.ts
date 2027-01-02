@@ -2,9 +2,9 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import { createDraft, newDraftId } from "@/domain/checkout";
+import { createDraft, newDraftId, spent, validateDetails } from "@/domain/checkout";
 import { orderProof, verifyOrderProof, type ProofPurpose } from "@/server/orderAccess";
-import { draftStore } from "@/server/persistence";
+import { draftStore, orderRepository } from "@/server/persistence";
 import { earlyQuoteId } from "@/server/shipping/quote";
 
 import type { CheckoutDraft } from "@/domain/checkout";
@@ -40,7 +40,14 @@ export async function currentDraft(): Promise<CheckoutDraft | null> {
 }
 
 /**
- * Get or create the draft.
+ * Get or create the draft. One whose order exists is finished: the next checkout
+ * is a new one.
+ *
+ * A CUSTOMER WHO JUST BOUGHT IS NOT ASKED AGAIN. If this browser still holds the
+ * order it placed (`neogen.orders`, a day), its contact and address start the new
+ * draft, and the review says where they came from. Nothing new is kept to do it:
+ * it is the same order this browser can already open. The promotions box and the
+ * declarations are never carried over.
  *
  * ONLY CALLABLE FROM A SERVER ACTION OR ROUTE HANDLER, because it writes a
  * cookie and Next forbids that during rendering. Steps therefore call
@@ -50,10 +57,10 @@ export async function currentDraft(): Promise<CheckoutDraft | null> {
  */
 export async function ensureDraft(): Promise<CheckoutDraft> {
   const existing = await currentDraft();
-  if (existing) return existing;
+  if (existing && !existing.orderId) return existing;
 
   const jar = await cookies();
-  const draft = createDraft(newDraftId());
+  const draft = { ...createDraft(newDraftId()), ...(await lastDetails()) };
   await draftStore().put(draft);
   jar.set(COOKIE, draft.id, {
     httpOnly: true,
@@ -69,18 +76,16 @@ export async function saveDraft(draft: CheckoutDraft): Promise<CheckoutDraft> {
 }
 
 /**
- * Discard the draft after an order is created.
+ * The draft became an order.
  *
- * The DRAFT goes; the ORDER stays. Leaving the draft would let a reload of the
- * review step create a second order from the same basket — the classic
- * double-submit — and `draft.orderId` guards that too, but removing the
- * capability entirely is stronger than guarding it.
+ * WHAT STAYS IS THE ANSWER, NOT THE DATA (`spent`). Deleting the draft outright
+ * made a second order possible: when the answer to "Continuar al pago" was lost,
+ * the browser still held the form and had nothing left that knew it was done.
+ * The record expires with every other draft.
  */
-export async function clearDraft(): Promise<void> {
-  const jar = await cookies();
-  const id = jar.get(COOKIE)?.value;
-  if (id) await Promise.all([draftStore().delete(id), draftStore().delete(earlyQuoteId(id))]);
-  jar.delete(COOKIE);
+export async function finishDraft(draft: CheckoutDraft, orderId: string): Promise<void> {
+  await saveDraft(spent(draft, orderId));
+  await draftStore().delete(earlyQuoteId(draft.id));
 }
 
 /**
@@ -152,8 +157,32 @@ export function rememberOrder(orderId: string): Promise<void> {
   return remember("owner", orderId);
 }
 
-export function ownsOrder(orderId: string): Promise<boolean> {
-  return holds("owner", orderId);
+/**
+ * …or is the browser whose checkout became that order. The cookie that says so
+ * travels with the answer to the last press, and that answer can be lost; the
+ * checkout's own cookie was there before.
+ */
+export async function ownsOrder(orderId: string): Promise<boolean> {
+  return (await holds("owner", orderId)) || (await currentDraft())?.orderId === orderId;
+}
+
+/** Who and where, from the last order placed in this browser; nothing otherwise. */
+async function lastDetails(): Promise<Pick<
+  CheckoutDraft,
+  "contact" | "address" | "prefilled"
+> | null> {
+  for (const entry of await entries("owner")) {
+    const [id, proof] = entry.split(".");
+    if (!verifyOrderProof("owner", id, proof)) continue;
+    const order = await orderRepository().get(id);
+    if (!order) continue;
+    const { contact, shipping: address } = order;
+    /* An older order may not meet today's rules; then it is asked as usual. */
+    return validateDetails({ ...contact, ...address }).length === 0
+      ? { contact, address, prefilled: true }
+      : null;
+  }
+  return null;
 }
 
 /** This browser looked the order up by number and email. Status page only. */

@@ -221,6 +221,12 @@
   border-inline-start: 0;
 }
 
+/* --- The opening lines, where the page is one column (`ProductLead`) -------- */
+
+.lead {
+  display: none;
+}
+
 /* --- Commerce ------------------------------------------------------------- */
 
 /*
@@ -265,17 +271,38 @@
  * be pushed below the fold by a full-screen image on a phone.
  */
 @media (max-width: 63.999rem) {
+  /* The opening lines take a row of their own above every layer, so the plate,
+     the canvas and the name across the field still share one grid. */
   .stage {
     --stage-columns: minmax(0, 1fr);
     --stage-gap: var(--space-2xl);
     --well-inline: min(100%, 26rem);
     --mark: 1rem;
+
+    grid-template-areas: "lead" "stage";
+  }
+
+  .stage > .field {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+
+  .stage > .lead {
+    position: relative;
+    z-index: var(--z-content);
+    display: block;
+    grid-area: lead;
+    padding-block-start: var(--space-2xs);
+    padding-inline: var(--stage-band);
+  }
+
+  .commerce [data-panel-identity] {
+    display: none;
   }
 
   .composition,
   .canvasLayer {
     min-block-size: 0;
-    padding-block: var(--space-2xl) var(--space-3xl);
+    padding-block: var(--space-md) var(--space-3xl);
   }
 
   .commerce {
@@ -292,7 +319,7 @@
    * across the controls — which is why it used to be hidden here.
    */
   .wordmarkLayer {
-    padding-block: var(--space-2xl) var(--space-3xl);
+    padding-block: var(--space-md) var(--space-3xl);
   }
 
   .wordmark {

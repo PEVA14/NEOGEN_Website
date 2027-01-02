@@ -458,7 +458,7 @@ function control(req, res) {
   if (url.pathname === "/__sim/borrador") {
     const paso = q.paso ?? "contact";
     const id = sembrarBorrador(paso, q);
-    const ruta = { contact: "contacto", shipping: "envio", delivery: "entrega", review: "revision" }[paso];
+    const ruta = paso === "review" ? "revision" : "datos";
     res.setHeader("set-cookie", [galleta("neogen.checkout", id)]);
     return guion(
       `${guardar(lineas(q.bolsa))}location.replace(${JSON.stringify(ir ?? `/${q.locale ?? "es"}/checkout/${ruta}`)})`,

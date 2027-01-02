@@ -25,10 +25,10 @@ import type { CheckoutDraft, MxAddress, StoredQuote } from "@/domain/checkout";
  * remembered for a moment so a reload does not hammer the provider, and every
  * request counts against `RULES.shippingQuote` per address.
  *
- * ASKED EARLY. A quote takes several seconds, so the address step asks for it
- * as soon as the postal code, state, city and colonia are in (`quoteEarly`),
- * while the customer writes the rest. The delivery step then finds it ready, or
- * waits only for what is left of it (`earlyQuote`).
+ * ASKED EARLY. A quote takes several seconds, so the details form asks for it as
+ * soon as the postal code, state, city and colonia are in (`quoteEarly`), while
+ * the customer writes the rest, and shows the answer in place. The review then
+ * finds it ready, or waits only for what is left of it (`earlyQuote`).
  *
  * Returns null when no shipping provider is configured: checkout then keeps
  * its included-shipping behaviour, unchanged.
@@ -150,23 +150,29 @@ async function writeEarly(draftId: string, shippingQuote: StoredQuote): Promise<
   await draftStore().put(touch(createDraft(earlyQuoteId(draftId)), { shippingQuote }));
 }
 
-/** Ask now for the quote the delivery step will need. Never throws: it is a head start. */
+/**
+ * Ask now, for the details form, and answer with what came back. `again` is the
+ * customer pressing "Consultar de nuevo": a remembered failure is not repeated
+ * to them. Never throws: null means nothing could be said.
+ */
 export async function quoteEarly(
   draft: CheckoutDraft,
   address: MxAddress,
   client: string,
-): Promise<void> {
+  again = false,
+): Promise<StoredQuote | null> {
   try {
-    if (!shippingQuotesEnabled()) return;
+    if (!shippingQuotesEnabled()) return null;
     const now = Date.now();
     const key = destinationKey(address);
-    if (quoteUsable(draft.shippingQuote, address, now)) return;
+    if (quoteUsable(draft.shippingQuote, address, now)) return draft.shippingQuote ?? null;
     const previous = await readEarly(draft.id);
     if (previous?.destinationKey === key) {
       const age = now - Date.parse(previous.quotedAt);
       const waiting = !previous.quote && !previous.error && age < EARLY_WAIT_MS;
-      if (waiting || quoteUsable(previous, address, now)) return;
-      if (previous.error && age < FAILED_RETRY_MS) return;
+      if (waiting) return earlyQuote(draft.id, address);
+      if (quoteUsable(previous, address, now)) return previous;
+      if (previous.error && !again && age < FAILED_RETRY_MS) return previous;
     }
     const quotedAt = new Date(now).toISOString();
     await writeEarly(draft.id, { destinationKey: key, quotedAt, quote: null, error: null });
@@ -177,9 +183,25 @@ export async function quoteEarly(
     if (current?.destinationKey === key && current.quotedAt === quotedAt) {
       await writeEarly(draft.id, stored);
     }
+    return stored;
   } catch {
-    /* The delivery step asks for itself. */
+    /* The review asks for itself. */
+    return null;
   }
+}
+
+/** What is already known for this address, without asking or waiting. */
+export async function readyQuote(
+  draft: CheckoutDraft,
+  address: MxAddress,
+): Promise<StoredQuote | null> {
+  const now = Date.now();
+  const key = destinationKey(address);
+  for (const stored of [draft.shippingQuote, await readEarly(draft.id)]) {
+    if (stored?.destinationKey !== key) continue;
+    if (stored.error || quoteUsable(stored, address, now)) return stored;
+  }
+  return null;
 }
 
 /**

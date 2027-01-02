@@ -130,6 +130,28 @@ export function quotedMethods(
   ];
 }
 
+/** What a customer is told about the delivery to one destination. */
+export interface DeliveryAnswer {
+  methods: readonly DeliveryMethod[];
+  error: NonNullable<StoredQuote["error"]> | null;
+}
+
+/** A stored quote as that answer. Carrier and cost stay on the server. */
+export function deliveryAnswer(
+  stored: StoredQuote,
+  address: Pick<MxAddress, "city" | "state">,
+  standardOnly: boolean,
+): DeliveryAnswer {
+  return stored.error
+    ? { methods: [], error: stored.error }
+    : { methods: quotedMethods(stored, address, standardOnly), error: null };
+}
+
+/** The address itself is the problem: asking again would say the same. */
+export function addressRefused(error: StoredQuote["error"]): boolean {
+  return error === "invalid_address" || error === "no_coverage";
+}
+
 /**
  * Freeze the chosen rate — or nothing, when the id is not one of the two
  * services offered from the stored quote, the quote is for another address, or

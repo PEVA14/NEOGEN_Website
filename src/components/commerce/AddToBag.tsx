@@ -10,15 +10,16 @@ import { Mono } from "@/components/typography";
 import { ORDER_LIMITS } from "@/data/commerce/limits";
 import { formatPrice } from "@/data/commerce/format";
 import { useBag } from "@/domain/bag";
+import { showBagSummary } from "@/domain/bag/summary";
 import { giftUnits } from "@/domain/gift";
 
-import { AddedToBag, type AddedCopy, type AddedItem } from "./AddedToBag";
 import { PackageContents, type PackageContentsCopy, type PackageGift } from "./PackageContents";
 import {
   addressedPresentation,
   addressPresentation,
   intendedPresentation,
 } from "./presentationIntent";
+import { warmBagFacts } from "./useBagFacts";
 import styles from "./AddToBag.module.css";
 
 import type { Availability, Money } from "@/data/commerce";
@@ -59,8 +60,6 @@ export interface AddToBagCopy {
   /** "Sobre pedido: llega en unas 2 semanas", said before adding it. */
   madeToOrder: string;
   soldOut: string;
-  /** The confirmation beside the bag. */
-  confirmation: AddedCopy;
 }
 
 /**
@@ -111,14 +110,15 @@ export function AddToBag({
   );
   const [quantity, setQuantity] = useState<number>(ORDER_LIMITS.min);
   const [justAdded, setJustAdded] = useState(false);
-  const [addedItem, setAddedItem] = useState<AddedItem | null>(null);
   const { add } = useBag();
   const blockRef = useRef<HTMLDivElement>(null);
   /*
-   * THE DOCK — mobile only. Once the buy box has scrolled up out of view, a
-   * slim bar with the selected presentation, its price and the same action
+   * THE DOCK — mobile only. While the buy box is out of view, above or below,
+   * a slim bar with the selected presentation, its price and the same action
    * holds the bottom edge, so a long product page never strands the reader
-   * away from the one thing it sells. Only while the bag is enabled: a dock
+   * away from the one thing it sells. From the first screen too (January 2027):
+   * the presentations stand over the gallery there (`ProductLead`), so
+   * choosing and adding need no scroll. Only while the bag is enabled: a dock
    * offering a disabled button would be a permanent reminder of nothing.
    */
   const [docked, setDocked] = useState(false);
@@ -127,7 +127,7 @@ export function AddToBag({
     const el = blockRef.current;
     if (!el || !enabled || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
-      setDocked(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      setDocked(!entry.isIntersecting);
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -205,19 +205,9 @@ export function AddToBag({
      * and then clicks again on another gets 3 of that too.
      */
     setQuantity(ORDER_LIMITS.min);
-    /*
-     * The button answers where the finger is; `AddedToBag` shows what went in
-     * and where to find it (purchase redesign, 2026-12-31: a button that only
-     * changed its word left people looking for their bag).
-     */
-    setAddedItem((last) => ({
-      key: (last?.key ?? 0) + 1,
-      slug,
-      name,
-      presentation: selected.presentation,
-      image: selected.image ?? null,
-      quantity,
-    }));
+    /* The summary opens over the page with this line in it (PED-01): what went
+       in, what it all costs and when it arrives, and the way on. */
+    showBagSummary([selected.variantId], { [selected.variantId]: selected.image ?? null });
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 2000);
   };
@@ -328,6 +318,8 @@ export function AddToBag({
           <button
             type="button"
             className={styles.add}
+            onPointerEnter={warmBagFacts}
+            onFocus={warmBagFacts}
             onClick={onAdd}
             disabled={!canAdd}
             data-added={justAdded ? "true" : undefined}
@@ -362,12 +354,6 @@ export function AddToBag({
        */}
       {enabled && priced && browser
         ? createPortal(
-            <AddedToBag item={addedItem} copy={copy.confirmation} raised={docked} />,
-            document.body,
-          )
-        : null}
-      {enabled && priced && browser
-        ? createPortal(
             <div className={styles.dock} data-docked={docked ? "true" : undefined} inert={!docked}>
               <div className={styles.dockRecord}>
                 <span className={styles.dockName}>{name}</span>
@@ -385,6 +371,7 @@ export function AddToBag({
               <button
                 type="button"
                 className={styles.dockAdd}
+                onPointerEnter={warmBagFacts}
                 onClick={onAdd}
                 disabled={!canAdd}
                 data-added={justAdded ? "true" : undefined}

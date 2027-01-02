@@ -511,6 +511,75 @@ for (const area of AREAS) {
   }
 }
 
+/* ---- the search ------------------------------------------------------- *
+ *
+ * The owner's acceptance table (2027-01-02), against the real catalogue: how a
+ * name is written must not decide whether it is found.
+ */
+{
+  const check = (condition, what, detail = "") => {
+    if (!condition) fail(`search: ${what}`, detail);
+  };
+  const { productRank, closeNames, foldIndex } = await import("../src/lib/search.ts");
+  const { searchAliases } = await import("../src/data/catalog/aliases.ts");
+  const shop = publishedProducts.map((product) => ({
+    slug: product.slug,
+    name: product.name,
+    aliases: searchAliases(product),
+    strengths: product.variants.map((v) => formatStrength(v.strength)),
+    category: "",
+  }));
+  const find = (query) =>
+    shop
+      .map((product) => ({ product, rank: productRank(product, query) }))
+      .filter((hit) => hit.rank !== null)
+      .sort((a, b) => a.rank - b.rank)
+      .map((hit) => hit.product);
+
+  for (const spellings of [
+    ["TB500", "TB-500", "TB 500", "tb500", "tb 500"],
+    ["BPC157", "bpc-157", "BPC 157"],
+    ["GHK Cu", "GHK-Cu", "ghkcu"],
+  ]) {
+    const first = spellings.map((q) => find(q)[0]?.slug);
+    check(
+      first[0] && new Set(first).size === 1,
+      `${spellings.join(" / ")} open the same product first`,
+      first.join(", "),
+    );
+    for (const q of spellings) {
+      const slugs = find(q).map((p) => p.slug);
+      check(new Set(slugs).size === slugs.length, `"${q}" lists no product twice`);
+    }
+  }
+
+  /* 10 mg and 10 ml are two things. */
+  for (const unit of ["mg", "ml"]) {
+    const other = unit === "mg" ? "ml" : "mg";
+    const states = new RegExp(`(?<![\\d.,])10 ${unit}\\b`);
+    const found = find(`10 ${unit}`);
+    check(found.length > 0, `"10 ${unit}" finds something`);
+    for (const product of found) {
+      check(
+        product.strengths.some((s) => states.test(s)),
+        `"10 ${unit}" finds only what states 10 ${unit}`,
+        `${product.name}: ${product.strengths.join(", ")}`,
+      );
+    }
+    check(!namesStrength(`10 ${unit}`, `10 ${other}`), `10 ${unit} does not name 10 ${other}`);
+  }
+  check(!namesStrength("10 mg", "110 mg"), "10 mg does not name 110 mg");
+  check(!namesStrength("10 mg", "0.10 mg"), "nor a decimal that ends in it");
+
+  /* A name written wrong is offered, never put in its place. */
+  check(find("BPC158").length === 0, "a wrong number finds nothing by itself");
+  check(closeNames(shop, "BPC158").length > 0, "…and the close name is offered");
+  check(closeNames(shop, "asdfgh").length === 0, "nothing close, nothing offered");
+
+  /* The official name is what is shown, whatever was typed. */
+  check(foldIndex("TB500", "tb-500")?.join() === "0,5", "the mark sits on the name's own letters");
+}
+
 /* ---- catalogue filter engine ------------------------------------------- *
  *
  * The browser on the catalogue and on every area page runs this engine. Its
@@ -535,7 +604,8 @@ for (const area of AREAS) {
     href: "#",
     price: null,
     priceAmount: 1000,
-    strengths: "5 mg",
+    aliases: [],
+    presentationList: [{ id: `${overrides.slug}-5mg`, label: "5 mg" }],
     range: "5 mg",
     presentations: 1,
     formats: ["solid"],

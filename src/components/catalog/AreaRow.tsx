@@ -45,11 +45,10 @@ export function AreaRow({
     count: string;
     /** "Abrir la página de {area}". */
     open: string;
-    clear: string;
   };
   resultsId: string;
 }) {
-  const { chosen, toggle, clear, active, searching } = useAreaChoice();
+  const { chosen, toggle, searching } = useAreaChoice();
   const dock = useRef<HTMLDivElement>(null);
   const spacer = useRef<HTMLDivElement>(null);
 
@@ -132,11 +131,6 @@ export function AreaRow({
                 );
               })}
             </ul>
-            {active > 0 ? (
-              <button type="button" className={styles.clear} onClick={clear}>
-                {copy.clear} <span aria-hidden="true">×</span>
-              </button>
-            ) : null}
           </nav>
         </Container>
       </div>

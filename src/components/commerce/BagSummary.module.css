@@ -1,0 +1,398 @@
+/*
+ * The bag's summary: a panel at the right on a computer, a sheet from the lower
+ * edge on a phone. Paper and charcoal wherever it opens — a flagship's page is
+ * dark and the bag is not — so the tokens are set again here. Its only motion
+ * is arriving.
+ */
+.dialog {
+  --surface-base: var(--neogen-paper);
+  --surface-inverse: var(--neogen-charcoal);
+  --ink-primary: var(--neogen-charcoal);
+  --ink-secondary: color-mix(in oklab, var(--neogen-charcoal) 78%, var(--neogen-paper));
+  --ink-muted: color-mix(in oklab, var(--neogen-charcoal) 66%, var(--neogen-paper));
+  --ink-inverse: var(--neogen-paper);
+  --border-default: color-mix(in oklab, var(--neogen-charcoal) 22%, var(--neogen-paper));
+  --border-subtle: color-mix(in oklab, var(--neogen-charcoal) 12%, var(--neogen-paper));
+  --focus-ring: var(--neogen-charcoal);
+
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  letter-spacing: normal;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  display: grid;
+  align-items: end;
+  justify-items: end;
+}
+
+.dialog::backdrop {
+  background: color-mix(in oklab, var(--neogen-charcoal) 44%, transparent);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  inline-size: 100%;
+  max-block-size: 94dvh;
+  background: var(--surface-base);
+  border-radius: var(--radius-object) var(--radius-object) 0 0;
+}
+
+@media (min-width: 48rem) {
+  .panel {
+    inline-size: 28rem;
+    block-size: 100dvh;
+    max-block-size: none;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] .panel {
+    animation: summary-in 240ms var(--ease-standard) both;
+  }
+
+  @keyframes summary-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+}
+
+/* --- head ------------------------------------------------------------------ */
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2xs) var(--space-2xs) 0 var(--space-md);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* --- the lines ------------------------------------------------------------- */
+
+.body {
+  padding-inline: var(--space-md);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.status {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.undo {
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-2xs);
+  border: 0;
+  background: none;
+  color: var(--ink-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.changes {
+  display: grid;
+  gap: var(--space-3xs);
+  margin: var(--space-xs) 0 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-inline-start: 2px solid var(--ink-primary);
+  background: color-mix(in oklab, var(--neogen-charcoal) 5%, var(--neogen-paper));
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.empty {
+  margin: var(--space-lg) 0;
+}
+
+.lines {
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  column-gap: var(--space-sm);
+  padding-block: var(--space-sm);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.picture {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  block-size: 5.5rem;
+  border-radius: calc(var(--radius-object) - 0.125rem);
+  background: #ece7dc;
+}
+
+.picture img {
+  inline-size: auto;
+  block-size: 4.75rem;
+}
+
+.record p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* 44px to touch, without moving the text. */
+.name {
+  display: inline-block;
+  margin-block: -0.75rem;
+  padding-block: 0.75rem;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.name:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cost {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.cost strong {
+  font-weight: 600;
+}
+
+.cost span {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.controls {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: var(--space-2xs);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 2.75rem 2rem 2.75rem;
+  align-items: center;
+  border: 1px solid var(--border-default);
+}
+
+.stepper button {
+  block-size: 2.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  color: var(--ink-muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stepper output {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.remove {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--ink-primary);
+}
+
+/* --- what it comes to ------------------------------------------------------ */
+
+.foot {
+  padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--border-default);
+}
+
+.totals {
+  display: grid;
+  gap: var(--space-3xs);
+  margin: 0 0 var(--space-sm);
+  font-size: var(--text-sm);
+}
+
+.totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.totals dt {
+  flex: none;
+  color: var(--ink-secondary);
+}
+
+.totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.delivery dd {
+  max-inline-size: 18rem;
+}
+
+.delivery span {
+  display: block;
+  color: var(--ink-secondary);
+}
+
+.totals .grand {
+  align-items: baseline;
+  margin-block-start: var(--space-2xs);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.grand dt {
+  color: inherit;
+}
+
+.checkout {
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+  border: 1px solid var(--surface-inverse);
+  background: var(--surface-inverse);
+  color: var(--ink-inverse);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--ease-standard);
+}
+
+.checkout:hover:not(:disabled) {
+  background: var(--neogen-graphite);
+}
+
+.checkout:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.more button,
+.more a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+
+.note + .checkout {
+  margin-block-start: var(--space-sm);
+}
+
+.close:focus-visible,
+.undo:focus-visible,
+.name:focus-visible,
+.stepper button:focus-visible,
+.remove:focus-visible,
+.checkout:focus-visible,
+.more button:focus-visible,
+.more a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}

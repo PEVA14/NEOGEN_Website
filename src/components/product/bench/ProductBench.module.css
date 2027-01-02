@@ -180,6 +180,12 @@
   transform-origin: 50% 1%;
 }
 
+/* --- The opening lines, where the page is one column (`ProductLead`) ------- */
+
+.lead {
+  display: none;
+}
+
 /* --- Commerce ---------------------------------------------------------- */
 
 .commerce {
@@ -279,12 +285,30 @@
   .stage {
     --bench-gap: var(--space-xl);
     --bench-well: min(100%, 26rem);
+
+    grid-template-areas: "lead" "stage";
+  }
+
+  .stage > .field {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+
+  .stage > .lead {
+    position: relative;
+    display: block;
+    grid-area: lead;
+    padding-block-start: var(--space-2xs);
+    padding-inline: var(--bench-band);
+  }
+
+  .commerce [data-panel-identity] {
+    display: none;
   }
 
   .composition {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    padding-block: var(--space-lg) var(--space-2xl);
+    padding-block: var(--space-sm) var(--space-2xl);
   }
 
   .field {

@@ -52,7 +52,7 @@ export async function generateMetadata({
 /**
  * /checkout — a dispatcher, not a page.
  *
- * WHY THE FLOW IS SIX ROUTES AND THIS IS A SWITCHBOARD. Each step is a real
+ * WHY THE FLOW IS SEVERAL ROUTES AND THIS IS A SWITCHBOARD. Each step is a real
  * URL, so browser back and forward behave, a step can be reloaded, and every
  * validation a customer meets runs on the server in the same code that
  * decides whether the order may be created. A single page holding step state
@@ -62,7 +62,7 @@ export async function generateMetadata({
  *
  * So this route answers one question — which step is next — and sends them
  * there. `firstIncomplete` derives it from the draft, so a customer who
- * closed the tab after entering their address returns to delivery rather
+ * closed the tab after entering their address returns to the review rather
  * than to the beginning.
  *
  * The two cases it does NOT redirect are the two that would be a lie: with
@@ -85,7 +85,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
     return <Notice copy={dict.checkout.expired} path={path} />;
   }
 
-  if (draft.orderId) redirect(path(routes.orderConfirmation(draft.orderId)));
+  if (draft.orderId) redirect(path(routes.orderPayment(draft.orderId)));
 
   redirect(path(routes.checkoutStep(firstIncomplete(draft))));
 }

@@ -1,26 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { ValueRoll } from "@/components/motion/ValueRoll";
 import { formatPrice } from "@/data/commerce/format";
 import { ORDER_LIMITS } from "@/data/commerce/limits";
 import { useBag, type BagLine } from "@/domain/bag";
+import { bagDelivery } from "@/domain/bag/facts";
 import { giftsFor } from "@/domain/gift";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
-import { beginCheckout } from "@/server/checkout/actions";
 
+import { BagChangesNote, type BagChangesCopy } from "./BagChangesNote";
 import { bayGrid, type Bay } from "./bayGrid";
 import { Ledge, Standing } from "./Ledge";
+import { useBagFacts } from "./useBagFacts";
+import { useCheckout } from "./useCheckout";
 
+import type { StockState } from "@/domain/bag/facts";
 import type { Locale } from "@/i18n/config";
 import type { CSSProperties, ReactNode } from "react";
 
 import styles from "./BagLines.module.css";
 
-export interface BagCopy {
+export interface BagCopy extends BagChangesCopy {
   heading: string;
   /** "{n} artículo" / "{n} artículos". */
   items: { one: string; many: string };
@@ -40,6 +44,12 @@ export interface BagCopy {
   summary: string;
   shipping: string;
   shippingFree: string;
+  /** When the whole of it arrives. */
+  delivery: string;
+  deliveryGeneral: string;
+  deliveryMadeToOrder: { title: string; body: string };
+  /** Instead of a time, when the shelf could not be read. */
+  unchecked: string;
   total: string;
   /** The free water. */
   gift: { name: string; price: string; count: string };
@@ -76,9 +86,10 @@ export function BagLines({
   pictures: Readonly<Record<string, string>>;
   /**
    * Presentations with nothing on the shelf, by variant id. A few minutes old at
-   * most; checkout asks again, for the quantity in the bag.
+   * most; checkout asks again, for the quantity in the bag. Null when the shelf
+   * could not be read, which is not the same as having everything on it.
    */
-  madeToOrder: readonly string[];
+  madeToOrder: readonly string[] | null;
   /** URL prefix for a product page — the slug is appended. */
   productBase: string;
   catalogHref: string;
@@ -93,7 +104,7 @@ export function BagLines({
   notes: ReactNode;
 }) {
   const { bag, totals, hydrated, add, setQuantity, remove } = useBag();
-  const [handingOff, startHandoff] = useTransition();
+  const { busy: handingOff, start } = useCheckout(locale);
   /** The last line whose count grew, and what it was: its new vials are set down. */
   const [grown, setGrown] = useState<{ id: string; from: number; gift: number } | null>(null);
   const [removed, setRemoved] = useState<BagLine | null>(null);
@@ -105,6 +116,8 @@ export function BagLines({
   const action = useRef<HTMLButtonElement>(null);
   const [actionInView, setActionInView] = useState(true);
   const filled = hydrated && bag.count > 0;
+  /* Today's prices and stock: fresher than this page, and the bag's own. */
+  const { facts, changes } = useBagFacts(filled);
   useEffect(() => {
     const el = action.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -113,31 +126,7 @@ export function BagLines({
     return () => observer.disconnect();
   }, [filled]);
 
-  /**
-   * THE BAG → CHECKOUT HANDOFF.
-   *
-   * The one moment client state becomes server state, and the only thing the
-   * browser is allowed to assert: variant ids, quantities, and the unit price
-   * it displayed. The server reprices every line from the registry — the
-   * claimed price is used ONLY to notice that a price has moved and tell the
-   * customer, never to charge — and stores the result under a cookie id.
-   *
-   * So the bag is not sent to checkout. It is a proposal that the server
-   * accepts, corrects or rejects, which is why a hand-edited `localStorage`
-   * cannot change what anyone pays.
-   */
-  const handoff = () => {
-    startHandoff(async () => {
-      await beginCheckout(
-        bag.lines.map((line) => ({
-          variantId: line.variantId,
-          quantity: line.quantity,
-          claimedUnitPrice: line.unitPrice.amount,
-        })),
-        locale,
-      );
-    });
-  };
+  const handoff = () => start(bag.lines);
 
   const undo = removed ? (
     <p className={styles.removed}>
@@ -197,6 +186,14 @@ export function BagLines({
   const bays = bayGrid(bag.lines.length + gifts.length);
   const money = (amount: number) => formatPrice({ amount, currency: "MXN" }, localeTag);
 
+  const stockOf = ({ variantId }: BagLine): StockState => {
+    const fact = facts[variantId];
+    if (fact) return fact.stock;
+    if (!madeToOrder) return "unchecked";
+    return madeToOrder.includes(variantId) ? "made-to-order" : null;
+  };
+  const delivery = bagDelivery(bag.lines.map(stockOf));
+
   const change = (line: BagLine, quantity: number) => {
     setGrown(
       quantity > line.quantity
@@ -220,6 +217,8 @@ export function BagLines({
           {undo}
         </div>
       </div>
+
+      <BagChangesNote changes={changes} copy={copy} money={money} />
 
       <div className={styles.layout}>
         <ul className={styles.bays}>
@@ -245,7 +244,7 @@ export function BagLines({
                   {line.name}
                 </Link>
                 <p className={styles.meta}>{line.presentation}</p>
-                {madeToOrder.includes(line.variantId) ? (
+                {stockOf(line) === "made-to-order" ? (
                   <p className={styles.meta}>{copy.madeToOrder}</p>
                 ) : null}
                 <p className={styles.price}>
@@ -338,6 +337,23 @@ export function BagLines({
               <dt>{copy.shipping}</dt>
               <dd>{copy.shippingFree}</dd>
             </div>
+            {/* One made-to-order line and all of it waits: that time is the
+                one said, never the general one (owner, January 2027). */}
+            {delivery ? (
+              <div className={styles.delivery}>
+                <dt>{copy.delivery}</dt>
+                <dd>
+                  {delivery === "made-to-order" ? (
+                    <>
+                      {copy.deliveryMadeToOrder.title}
+                      <span>{copy.deliveryMadeToOrder.body}</span>
+                    </>
+                  ) : (
+                    <span>{copy.deliveryGeneral}</span>
+                  )}
+                </dd>
+              </div>
+            ) : null}
             <div className={styles.grand}>
               <dt>{copy.total}</dt>
               <dd>
@@ -346,6 +362,7 @@ export function BagLines({
             </div>
           </dl>
 
+          {delivery ? null : <p className={styles.note}>{copy.unchecked}</p>}
           <button
             ref={action}
             type="button"

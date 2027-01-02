@@ -57,6 +57,63 @@ const line = (variantId, amount) => ({
   unitPrice: mxn(amount),
 });
 
+/* ---- when a bag arrives ------------------------------------------------- */
+{
+  const { bagDelivery } = await import("../src/domain/bag/facts.ts");
+  const { readAvailability, availabilityFor } = await import("../src/server/availability.ts");
+  const { bagFacts } = await import("../src/server/bagFacts.ts");
+  const { memoryInventoryStore } = await import("../src/domain/inventory/adapters/memory.ts");
+
+  eq(bagDelivery([null, null]), "general", "everything on the shelf: the general time");
+  eq(bagDelivery(["made-to-order"]), "made-to-order", "made to order: its own time");
+  eq(bagDelivery([null, "made-to-order"]), "made-to-order", "mixed: all of it waits");
+  eq(bagDelivery([null, "unchecked"]), null, "one line nobody could check: no time");
+  eq(bagDelivery(["made-to-order", "unchecked"]), null, "nor beside a made-to-order one");
+  eq(bagDelivery([null, undefined]), null, "nor while the answer is on its way");
+
+  const [counted, uncounted] = ["reta-10mg", "glow-70mg"];
+  const at = new Date().toISOString();
+  await memoryInventoryStore.adjust({
+    id: "check-commerce-count",
+    variantId: counted,
+    mode: "count",
+    quantity: 7,
+    reason: "check",
+    at,
+    by: "check",
+  });
+  const good = await readAvailability([counted, uncounted]);
+  eq(good.read, true, "the shelf was read");
+  eq(good.states.get(counted), null, "counted, with units");
+  eq(good.states.get(uncounted), "made-to-order", "nobody has counted it");
+  const facts = await bagFacts();
+  eq(facts[counted].stock, null, "the bag is told it is on the shelf");
+  ok(
+    Object.values(facts).every((f) => Object.keys(f).sort().join() === "image,price,stock"),
+    "a state, never a count",
+  );
+
+  const levels = memoryInventoryStore.levels;
+  memoryInventoryStore.levels = async () => {
+    throw new Error("unreachable");
+  };
+  try {
+    const lost = await readAvailability([counted, uncounted]);
+    eq(lost.read, false, "a failed read says so");
+    eq(
+      (await availabilityFor([counted])).get(counted) ?? null,
+      null,
+      "others keep the curated map",
+    );
+    const unknown = await bagFacts();
+    eq(unknown[counted].stock, "unchecked", "the bag is not told it is on the shelf");
+    eq(unknown[uncounted].stock, "unchecked", "nor that it is made to order");
+    ok(unknown[counted].price > 0, "and its price stands");
+  } finally {
+    memoryInventoryStore.levels = levels;
+  }
+}
+
 /* ---- quantity limits --------------------------------------------------- */
 
 eq(clampQuantity(0), ORDER_LIMITS.min, "clamp below minimum");

@@ -34,6 +34,7 @@ import { fulfilmentFacts, priorityZone, supports } from "@/domain/fulfilment";
 import { SHELF_GROUND } from "@/content/media/catalogueStills";
 import { standInFile } from "@/content/media/standIns";
 import { commerceStill, galleryImages, productMedia, resolveStageStill } from "@/content/media";
+import { ProductLead } from "@/components/product/ProductLead";
 import { ProductBench, type BenchSpecimen } from "@/components/product/bench/ProductBench";
 import { AssurancePlates } from "@/components/product/AssurancePlates";
 import { MoreInArea } from "@/components/product/MoreInArea";
@@ -275,6 +276,46 @@ export default async function ProductPage({
     ? { src: glowStage.src, width: glowStage.pixels.width, height: glowStage.pixels.height }
     : null;
 
+  /* Where this product is filed: Productos, then its area. */
+  const trail = [
+    { label: pdp.commerce.trail, href: path(routes.products) },
+    ...areas.slice(0, 1).map((area) => ({
+      label: dict.discovery.areas[area.id].short,
+      href: path(routes.area(area.slug)),
+    })),
+  ];
+  const madeToOrder = fill(dict.commerce.madeToOrder, { weeks: fulfilment.madeToOrderWeeks });
+
+  /* One column opens with these lines, before the gallery. */
+  const lead = (
+    <ProductLead
+      name={product.name}
+      trail={trail}
+      trailLabel={pdp.commerce.trailLabel}
+      presentations={product.variants.map((v) => {
+        const price = commerce.get(v.id);
+        const stock = availability.get(v.id);
+        return {
+          id: v.id,
+          strength: formatStrength(v.strength),
+          pack: v.vials ? dict.products.card.pack.replace("{n}", String(v.vials)) : null,
+          price: price ? formatPrice(price, localeTags[locale]) : pdp.commerce.noPrice,
+          priced: Boolean(price),
+          availability: stock
+            ? stock === "made-to-order"
+              ? madeToOrder
+              : dict.commerce.availability[stock]
+            : null,
+        };
+      })}
+      copy={{
+        choose: pdp.commerce.variantLabel,
+        currency: pdp.commerce.currencyTax,
+        condition: dict.researchUse.label,
+      }}
+    />
+  );
+
   const commercePanel = (
     <CommercePanel
       /* "What is this?" in plain words, before any science (`StudiedFor`). The
@@ -313,13 +354,7 @@ export default async function ProductPage({
          every other product's area. */
       worldLabel={product.world ? dict.home.products.worldLabels[product.world] : ""}
       trailLabel={pdp.commerce.trailLabel}
-      trail={[
-        { label: pdp.commerce.trail, href: path(routes.products) },
-        ...areas.slice(0, 1).map((area) => ({
-          label: dict.discovery.areas[area.id].short,
-          href: path(routes.area(area.slug)),
-        })),
-      ]}
+      trail={trail}
       copy={{
         name: product.name,
         subtitle: product.subtitle,
@@ -364,11 +399,7 @@ export default async function ProductPage({
           decrease: dict.commerceUi.decrease,
           increase: dict.commerceUi.increase,
           availability: dict.commerce.availability,
-          madeToOrder: fill(dict.commerce.madeToOrder, { weeks: fulfilment.madeToOrderWeeks }),
-          confirmation: {
-            ...dict.commerceUi.confirmation,
-            href: localizePath(routes.cart, locale),
-          },
+          madeToOrder,
         }}
         /* The BAG gate, not the payment gate: adding to a bag needs prices
            and a business decision, not a processor. Decided on the server so
@@ -428,6 +459,7 @@ export default async function ProductPage({
           className="overflow-x-clip"
         >
           <ProductStage
+            lead={lead}
             world={world.id}
             /* Assets come from the media layer, keyed by this product's slug —
                the same lookup the card and the social card make. */
@@ -464,6 +496,7 @@ export default async function ProductPage({
            bright field (`components/product/bench`). */
         <Section mode="quiet" padded={false} aria-label={product.name}>
           <ProductBench
+            lead={lead}
             slug={product.slug}
             areaId={areas[0]?.id ?? null}
             specimen={bench}

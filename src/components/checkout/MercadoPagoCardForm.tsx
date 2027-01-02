@@ -24,6 +24,11 @@ import type { DeclineReason } from "@/payments/types";
  * initialised with, and its `formData.transaction_amount` is ignored — the
  * server charges the order's own total, whatever a tampered page claims.
  *
+ * THE EMAIL IS NOT ASKED TWICE. The Brick asks for one unless it is given one,
+ * and hides its field when it is. It is given the order's own, the address the
+ * server sends with the charge (`adapters/mercadopago`): whatever was typed
+ * there was never read.
+ *
  * WHAT IT DOES NOT DECIDE: the outcome. It shows what the server reports, and
  * the server reports what the provider answered. A decline remounts a fresh
  * Brick (a token is single-use) with the reason above it, brought into view:
@@ -119,6 +124,7 @@ export function MercadoPagoCardForm({
   locale,
   publicKey,
   amount,
+  email,
   sdkLocale,
   copy,
   retry,
@@ -131,6 +137,8 @@ export function MercadoPagoCardForm({
   publicKey: string;
   /** Display only — see the component note. */
   amount: number;
+  /** The order's, so the Brick does not ask for it again. */
+  email: string;
   /** The Brick's own locale: `es-MX` or `en-US`. */
   sdkLocale: "es-MX" | "en-US";
   copy: CardFormCopy;
@@ -177,7 +185,7 @@ export function MercadoPagoCardForm({
         if (cancelled) return;
         const mp = new MercadoPago(publicKey, { locale: sdkLocale });
         const brick = await mp.bricks().create("cardPayment", containerId, {
-          initialization: { amount },
+          initialization: { amount, payer: { email } },
           locale: sdkLocale,
           customization: {
             /* One payment. Instalments are a business decision not yet made. */
@@ -301,7 +309,18 @@ export function MercadoPagoCardForm({
       controller.current = null;
     };
     /* `generation` remounts after a decline. The rest are fixed for the page. */
-  }, [generation, publicKey, sdkLocale, amount, containerId, orderId, locale, submitLabel, router]);
+  }, [
+    generation,
+    publicKey,
+    sdkLocale,
+    amount,
+    email,
+    containerId,
+    orderId,
+    locale,
+    submitLabel,
+    router,
+  ]);
 
   const problem =
     status.kind === "declined"

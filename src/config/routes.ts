@@ -9,11 +9,9 @@ import type { CheckoutStepId } from "@/domain/checkout/types";
  * domain owns the ORDER of the steps, this owns what they are called in a URL.
  */
 export const checkoutSegments: Record<CheckoutStepId, string> = {
-  contact: "contacto",
-  shipping: "envio",
-  delivery: "entrega",
-  payment: "pago",
+  details: "datos",
   review: "revision",
+  payment: "pago",
   confirmation: "confirmacion",
 };
 

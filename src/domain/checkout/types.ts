@@ -34,9 +34,8 @@ export interface Contact {
  * and `colonia` has no equivalent in the generic "address line 2" model — a
  * package addressed without one routinely does not arrive.
  *
- * NO POSTAL-CODE LOOKUP. SEPOMEX data would fill colonia, municipio and state
- * from the CP, and it is the right thing to do later — but there is no
- * verified source wired up, so the fields are typed rather than guessed.
+ * The postal code proposes the state (`./postal`). Colonia and municipality
+ * need a verified list nobody has approved yet, so they are typed, not guessed.
  */
 export interface MxAddress {
   recipient: string;
@@ -191,15 +190,11 @@ export interface DeliverySelection {
  * charging an amount that could still change, or tokenizing a card and
  * holding it across steps — so the customer confirms the order, the order is
  * created, and the card is charged for exactly that order.
+ *
+ * ONE STEP FOR EVERYTHING THE CUSTOMER WRITES (owner, 2027-01-02). Contact,
+ * address and delivery were three screens; they are one form now.
  */
-export const CHECKOUT_STEPS = [
-  "contact",
-  "shipping",
-  "delivery",
-  "review",
-  "payment",
-  "confirmation",
-] as const;
+export const CHECKOUT_STEPS = ["details", "review", "payment", "confirmation"] as const;
 
 export type CheckoutStepId = (typeof CHECKOUT_STEPS)[number];
 
@@ -303,6 +298,8 @@ export interface CheckoutDraft {
   snapshot: PriceSnapshot;
   adjustments: readonly LineAdjustment[];
   attempted: Partial<Record<CheckoutStepId, boolean>>;
+  /** The details came from this browser's last order, and the customer is told. */
+  prefilled?: boolean;
   /** Set once an order has been created from this draft, so it cannot be twice. */
   orderId: string | null;
 }

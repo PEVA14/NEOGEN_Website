@@ -44,6 +44,8 @@ export {
   normaliseContact,
   validateAddress,
   validateContact,
+  validateDetails,
+  withRecipient,
 } from "./validate";
 
 export {
@@ -56,6 +58,8 @@ export {
 } from "./delivery";
 
 export {
+  addressRefused,
+  deliveryAnswer,
   destinationKey,
   QUOTE_FRESH_MS,
   quotedMethods,
@@ -67,6 +71,7 @@ export {
   serviceTiers,
   shippingSplit,
   tierOf,
+  type DeliveryAnswer,
 } from "./shipping";
 
 export {
@@ -80,12 +85,15 @@ export {
   type StepState,
 } from "./steps";
 
+export { stateForPostalCode } from "./postal";
+
 export {
   createDraft,
   EMPTY_SNAPSHOT,
   markAttempted,
   newDraftId,
   snapshotMatches,
+  spent,
   touch,
   withSnapshot,
 } from "./draft";

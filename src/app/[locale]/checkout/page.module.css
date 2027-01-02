@@ -74,6 +74,47 @@
   gap: var(--space-md);
 }
 
+/* One part of "Tus datos": who, where, how. */
+.part {
+  display: grid;
+  gap: var(--space-3xs);
+  scroll-margin-block-start: var(--space-md);
+}
+
+.part:first-of-type {
+  margin-block-start: var(--space-2xs);
+}
+
+.part + .part {
+  border-block-start: 1px solid var(--border-default);
+  padding-block-start: var(--space-md);
+}
+
+.part:focus {
+  outline: none;
+}
+
+.part h3 {
+  color: var(--ink-primary);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.partNote {
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  margin: 0 0 var(--space-xs);
+  max-inline-size: 36rem;
+  text-wrap: pretty;
+}
+
+.delivery {
+  display: grid;
+  gap: var(--space-sm);
+}
+
 .step + .step,
 .retry {
   margin-block-start: var(--space-md);

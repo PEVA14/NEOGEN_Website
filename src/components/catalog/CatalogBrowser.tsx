@@ -34,10 +34,12 @@ import {
   type FacetOption,
   type FlagFacet,
   type ListFacet,
+  suggestNames,
   type Sort,
 } from "./filters";
 import { RegisterMatrix, type RegisterMatrixCopy } from "./RegisterMatrix";
-import { useUrlFilters } from "./useUrlFilters";
+import { leaveResults } from "./returnToResults";
+import { useUrlFilters, useUrlPages } from "./useUrlFilters";
 import styles from "./CatalogBrowser.module.css";
 
 export type { CatalogProduct } from "./filters";
@@ -65,6 +67,8 @@ export interface CatalogCopy {
   /** "Ningún compuesto coincide con «{q}»…" — a search with no other filter. */
   emptySearch: string;
   clearSearch: string;
+  /** Before the names close to a search that found nothing. */
+  closeTo: string;
   clear: string;
   matrix: RegisterMatrixCopy;
   facets: {
@@ -210,10 +214,8 @@ export function CatalogBrowser({
     () => (store ? spans(results, isSignature, columns) : []),
     [results, store, columns],
   );
-  const filterKey = JSON.stringify(filters);
-  const [paging, setPaging] = useState({ key: filterKey, pages: 1 });
   /* A new search or filter starts again at the first page. */
-  const pages = paging.key === filterKey ? paging.pages : 1;
+  const [pages, setPages] = useUrlPages();
   const wanted = pageSize ? pageSize * pages : Infinity;
   const visible = store && pageSize ? fullRows(widths, columns, wanted) : wanted;
   const active = activeFilterCount(filters);
@@ -332,6 +334,10 @@ export function CatalogBrowser({
       : copy.facets.showResults.replace("{n}", String(results.length));
   const clearAll = () => setFilters(clearFilters(filters));
   const searchOnly = filters.query.trim().length > 0 && chips.length === 1;
+  const close = useMemo(
+    () => (results.length === 0 ? suggestNames(products, filters.query) : []),
+    [results, products, filters.query],
+  );
 
   /* "/" focuses the search from anywhere on the page, unless the reader is typing. */
   useEffect(() => {
@@ -627,13 +633,30 @@ export function CatalogBrowser({
               ) : (
                 <Body tone="muted">{copy.empty}</Body>
               )}
+              {/* Names close to it, to try: never put in place of what was typed. */}
+              {close.length > 0 ? (
+                <p className={styles.suggest}>
+                  {copy.closeTo}{" "}
+                  {close.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      className={styles.suggestion}
+                      onClick={() => setFilters({ ...clearFilters(filters), query: name })}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </p>
+              ) : null}
               <button type="button" className={styles.reset} onClick={clearAll}>
                 {searchOnly ? copy.clearSearch : copy.clear}
               </button>
             </div>
           ) : filters.view === "grid" ? (
             <>
-              <div className={styles.grid}>
+              {/* Opening a card is remembered, so its page can come back here. */}
+              <div className={styles.grid} onClickCapture={leaveResults}>
                 {results.map((product, i) => (
                   <div
                     key={product.id}
@@ -688,7 +711,7 @@ export function CatalogBrowser({
                   <button
                     type="button"
                     className={styles.moreButton}
-                    onClick={() => setPaging({ key: filterKey, pages: pages + 1 })}
+                    onClick={() => setPages(pages + 1)}
                   >
                     {moreCopy.show.replace(
                       "{n}",
