@@ -35,7 +35,7 @@ export async function generateMetadata({
   };
 }
 
-/* Re-rendered at most every 5 minutes so "Agotado" follows the stock counts (B4). */
+/* Re-rendered at most every 5 minutes so "Sobre pedido" follows the stock counts (B4). */
 export const revalidate = 300;
 
 export default async function ProductsPage({ params }: { params: Promise<{ locale: string }> }) {

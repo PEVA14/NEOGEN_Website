@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 
 import { BlockNotice, DeliveryOptions, QuoteWait, SubmitButton } from "@/components/checkout";
+import { fillWeeks } from "@/components/checkout/days";
 import { routes } from "@/config/routes";
+import { hasMadeToOrder } from "@/domain/fulfilment";
 import { methodsFor, normaliseAddress, quotedMethods, validateAddress } from "@/domain/checkout";
 import { refreshShippingQuote, submitDelivery } from "@/server/checkout/actions";
 import { saveDraft } from "@/server/checkout/session";
@@ -100,11 +102,13 @@ async function DeliveryChoices({
   const { draft, stored } = quoting
     ? await quoteForDraft(ctx.draft, async (d) => void (await saveDraft(d)))
     : { draft: ctx.draft, stored: null };
+  /* It ships when the product arrives, so a faster parcel is not offered. */
+  const waits = hasMadeToOrder(draft.snapshot.lines);
   const methods = !address
     ? []
     : quoting
       ? stored
-        ? quotedMethods(stored, address)
+        ? quotedMethods(stored, address, waits)
         : []
       : methodsFor(address);
   const quoteError = quoting ? (stored?.error ?? null) : null;
@@ -131,11 +135,20 @@ async function DeliveryChoices({
             <BlockNotice title={quoted.unavailableTitle} body={quoted.unavailable} quiet />
           ) : null}
 
+          {waits ? (
+            <BlockNotice
+              title={fillWeeks(copy.options.madeToOrder.title)}
+              body={copy.options.madeToOrder.body}
+              quiet
+            />
+          ) : null}
+
           <DeliveryOptions
             methods={methods}
             selected={draft.delivery?.quote?.rateId ?? draft.delivery?.methodId ?? null}
             copy={copy.options}
             localeTag={tag}
+            madeToOrder={waits}
           />
 
           <SubmitButton busy={dict.checkout.saving} disabled={methods.length === 0}>

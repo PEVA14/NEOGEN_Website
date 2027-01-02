@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { isOrderView, oldestFirst } from "@/domain/order";
 import { requireOperator } from "@/server/ops/auth";
+import { missingFor } from "@/server/ops/data";
 import { orderRepository } from "@/server/persistence";
 
 import { AutoSelect } from "../client";
@@ -201,7 +202,12 @@ export default async function OrdersPage({
           <EmptyState title={OPS.viewEmpty[view]} />
         )
       ) : (
-        <OrderRows orders={orders} now={now} caption={`${OPS.views[view]}: ${orders.length}`} />
+        <OrderRows
+          orders={orders}
+          now={now}
+          caption={`${OPS.views[view]}: ${orders.length}`}
+          missing={await missingFor(orders)}
+        />
       )}
       {truncated ? (
         <p className={styles.hint}>

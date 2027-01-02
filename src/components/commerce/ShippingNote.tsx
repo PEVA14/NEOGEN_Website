@@ -11,6 +11,8 @@ export interface ShippingCopy {
   priority: string;
   /** "Resto del país: hasta {days} días hábiles." */
   standard: string;
+  /** "Sobre pedido: unas {weeks} semanas." */
+  madeToOrder: string;
   /** "Incluido en todos los pedidos, sin mínimo de compra." */
   free: string;
   /** The conjunction used to join the priority cities — "y" / "and". */
@@ -75,6 +77,8 @@ export function shippingLines(copy: ShippingCopy): readonly string[] {
     );
     lines.push(fill(copy.standard, { days: String(facts.nationalDays) }));
   }
+
+  lines.push(fill(copy.madeToOrder, { weeks: String(facts.madeToOrderWeeks) }));
 
   return lines;
 }

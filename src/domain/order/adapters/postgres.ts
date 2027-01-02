@@ -42,6 +42,9 @@ function toOrder(row: OrderRow): Order {
   return upgradeOrder({ ...row.data, version: Number(row.version) } as Order);
 }
 
+/** `hasMadeToOrder`, in SQL. */
+const MADE_TO_ORDER = `jsonb_path_exists(data, '$.lines[*] ? (@.madeToOrder == true)')`;
+
 /**
  * A view as a WHERE clause over the indexed columns, from the same predicate
  * table the memory store interprets. Parameters are appended to `params`;
@@ -65,10 +68,14 @@ function viewClause(view: OrderView, params: unknown[], now: string): string {
       `(attention
         or (state = 'payment_processing' and provider_ref is not null and updated_at < ${bind(payment)})
         or (state = 'paid'
-            and coalesce((data -> 'milestones' ->> 'paid')::timestamptz, updated_at) < ${bind(booking)}
+            and coalesce(
+              case when ${MADE_TO_ORDER} then (data -> 'milestones' ->> 'preparing')::timestamptz end,
+              (data -> 'milestones' ->> 'paid')::timestamptz,
+              updated_at) < ${bind(booking)}
             and jsonb_typeof(data -> 'cancellation') is distinct from 'object'
             and (
               (fulfilment_state in ('queued', 'preparing', 'ready_to_ship')
+                and not (fulfilment_state = 'queued' and ${MADE_TO_ORDER})
                 and shipment_state in ('not_shipped', 'returned')
                 and jsonb_typeof(data -> 'delivery' -> 'quote') = 'object')
               or (shipment_state = 'pending' and exists (

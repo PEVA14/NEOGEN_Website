@@ -31,6 +31,12 @@ export interface EmailCopy {
   estimate: (days: number) => string;
   /** A carrier's quoted day count — not promised as business days. */
   carrierEstimate: (days: number) => string;
+  /** Beside a line sold without stock. */
+  madeToOrder: string;
+  /** Instead of either estimate, when the order waits for product. */
+  madeToOrderEstimate: (weeks: number) => string;
+  /** To the operator: what not to do yet. */
+  madeToOrderInternal: string;
   carrier: string;
   service: string;
   tracking: string;
@@ -56,6 +62,11 @@ const es: EmailCopy = {
   footer: "Recibes este correo porque realizaste un pedido en NEOGEN.",
   estimate: (days) => `Estimado de entrega: ${days} ${days === 1 ? "día hábil" : "días hábiles"}.`,
   carrierEstimate: (days) => `Estimado de la paquetería: ${days} ${days === 1 ? "día" : "días"}.`,
+  madeToOrder: "sobre pedido",
+  madeToOrderEstimate: (weeks) =>
+    `Incluye producto sobre pedido. Estimado de entrega: unas ${weeks} semanas. Cuando lo recibimos, enviamos todo junto.`,
+  madeToOrderInternal:
+    "Incluye producto sobre pedido. Empieza a prepararlo cuando llegue: entonces se compra su guía.",
   carrier: "Paquetería",
   service: "Servicio",
   tracking: "Número de rastreo",
@@ -124,6 +135,11 @@ const en: EmailCopy = {
   footer: "You are receiving this email because you placed an order with NEOGEN.",
   estimate: (days) => `Delivery estimate: ${days} business ${days === 1 ? "day" : "days"}.`,
   carrierEstimate: (days) => `Carrier's estimate: ${days} ${days === 1 ? "day" : "days"}.`,
+  madeToOrder: "made to order",
+  madeToOrderEstimate: (weeks) =>
+    `It includes a made-to-order product. Delivery estimate: about ${weeks} weeks. Once we receive it, we ship everything together.`,
+  madeToOrderInternal:
+    "It includes a made-to-order product. Start preparing it when the product arrives: that is when its label is bought.",
   carrier: "Carrier",
   service: "Service",
   tracking: "Tracking number",

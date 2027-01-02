@@ -2,7 +2,7 @@ import { formatStrength, getProduct, isPublishable } from "@/data/catalog";
 import { getAvailability, getPrices } from "@/data/commerce";
 import { clampQuantity } from "@/domain/bag";
 
-import type { Money } from "@/data/commerce";
+import type { Availability, Money } from "@/data/commerce";
 import type { LineAdjustment, PricedLine, PriceSnapshot } from "./types";
 
 /**
@@ -30,6 +30,11 @@ export interface RequestedLine {
   quantity: number;
   /** Advisory only — used to DETECT a price change, never to set one. */
   claimedUnitPrice?: number;
+  /**
+   * What the server told the customer last time, from ITS OWN snapshot
+   * (`reprice`) and never from a browser. Absent when nothing was said yet.
+   */
+  wasMadeToOrder?: boolean;
 }
 
 export interface PricingResult {
@@ -40,14 +45,17 @@ export interface PricingResult {
 /**
  * A cheap equality key over what the customer agreed to.
  *
- * Covers variant, quantity and unit price and nothing else — those are the
- * three facts that determine the amount charged. The review step compares the
+ * Covers variant, quantity and unit price, which determine the amount charged,
+ * and whether the line is made to order, which decides when it arrives. The review step compares the
  * fingerprint it displayed against a freshly computed one before creating an
  * order, so a change between reading and confirming stops the flow.
  */
 export function fingerprint(lines: readonly PricedLine[]): string {
   return lines
-    .map((l) => `${l.variantId}:${l.quantity}:${l.unitPrice.amount}`)
+    .map(
+      (l) =>
+        `${l.variantId}:${l.quantity}:${l.unitPrice.amount}${l.madeToOrder ? ":made-to-order" : ""}`,
+    )
     .sort()
     .join("|");
 }
@@ -81,10 +89,14 @@ function merge(requested: readonly RequestedLine[]): RequestedLine[] {
  * Lines are DROPPED rather than corrected when the thing itself is gone —
  * an unknown variant, an unpublished product, no price, explicitly
  * unavailable — and every drop is reported so the customer is told what
- * happened instead of finding one fewer item at the end.
+ * happened instead of finding one fewer item at the end. A line with no stock
+ * is KEPT, and marked made-to-order (owner, 2027-01-01).
  */
 /** Where stock states come from. The server passes the count-aware source. */
-export type AvailabilitySource = typeof getAvailability;
+export type AvailabilitySource = (
+  variantIds: readonly string[],
+  quantities?: ReadonlyMap<string, number>,
+) => Promise<Map<string, Availability | null>>;
 
 export async function priceLines(
   requested: readonly RequestedLine[],
@@ -93,7 +105,11 @@ export async function priceLines(
 ): Promise<PricingResult> {
   const merged = merge(requested);
   const ids = merged.map((l) => l.variantId);
-  const [prices, availability] = await Promise.all([getPrices(ids), availabilityOf(ids)]);
+  const quantities = new Map(merged.map((l) => [l.variantId, clampQuantity(l.quantity)]));
+  const [prices, availability] = await Promise.all([
+    getPrices(ids),
+    availabilityOf(ids, quantities),
+  ]);
 
   const lines: PricedLine[] = [];
   const adjustments: LineAdjustment[] = [];
@@ -155,6 +171,15 @@ export async function priceLines(
       });
     }
 
+    const madeToOrder = availability.get(request.variantId) === "made-to-order";
+    if (request.wasMadeToOrder !== undefined && request.wasMadeToOrder !== madeToOrder) {
+      adjustments.push({
+        kind: madeToOrder ? "now_made_to_order" : "now_in_stock",
+        variantId: request.variantId,
+        name: product.name,
+      });
+    }
+
     lines.push({
       variantId: variant.id,
       slug: product.slug,
@@ -164,6 +189,7 @@ export async function priceLines(
       unitPrice: price,
       quantity,
       lineTotal: mxn(price.amount * quantity),
+      ...(madeToOrder ? { madeToOrder: true as const } : {}),
     });
   }
 
@@ -188,6 +214,7 @@ export async function reprice(
       variantId: l.variantId,
       quantity: l.quantity,
       claimedUnitPrice: l.unitPrice.amount,
+      wasMadeToOrder: l.madeToOrder === true,
     })),
     undefined,
     availabilityOf,

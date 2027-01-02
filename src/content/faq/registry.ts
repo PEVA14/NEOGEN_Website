@@ -160,8 +160,8 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
      * the real estimate for everywhere else.
      */
     answer: {
-      es: "En {priorityZone} la entrega estimada es de {priorityDays} día hábil. En el resto del país, hasta {nationalDays} días hábiles, y hasta {madeToOrderDays} días hábiles cuando la presentación se prepara por pedido. Son estimaciones de entrega, no plazos garantizados, y no ofrecemos entrega el mismo día.",
-      en: "In {priorityZone} the estimated delivery is {priorityDays} business day. Elsewhere in the country, up to {nationalDays} business days, and up to {madeToOrderDays} business days when the presentation is made to order. These are delivery estimates, not guaranteed windows, and we do not offer same-day delivery.",
+      es: "En {priorityZone} la entrega estimada es de {priorityDays} día hábil. En el resto del país, hasta {nationalDays} días hábiles. Un producto sin existencias se puede pedir igual: aparece como «Sobre pedido» y la entrega tarda unas {madeToOrderWeeks} semanas. Son estimaciones de entrega, no plazos garantizados, y no ofrecemos entrega el mismo día.",
+      en: "In {priorityZone} the estimated delivery is {priorityDays} business day. Elsewhere in the country, up to {nationalDays} business days. A product that is out of stock can still be ordered: it is marked “Made to order” and delivery takes about {madeToOrderWeeks} weeks. These are delivery estimates, not guaranteed windows, and we do not offer same-day delivery.",
     },
     question: {
       es: "¿Cuánto tarda el envío?",

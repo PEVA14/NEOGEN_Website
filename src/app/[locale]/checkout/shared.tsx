@@ -23,6 +23,7 @@ import {
   provisionalShipping,
   tierOf,
 } from "@/domain/checkout";
+import { hasMadeToOrder } from "@/domain/fulfilment";
 import { giftsFor } from "@/domain/gift";
 import { isLocale, localeTags, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
@@ -37,6 +38,7 @@ import type {
   CheckoutStepId,
   DeliverySelection,
   MxAddress,
+  PricedLine,
 } from "@/domain/checkout";
 import type { Order } from "@/domain/order";
 import type { Dictionary } from "@/i18n/types";
@@ -149,14 +151,15 @@ function answers(
     contact: Order["contact"];
     address: MxAddress;
     delivery: DeliverySelection | null;
+    lines: readonly PricedLine[];
   },
   dict: Dictionary,
   tag: string,
 ): Partial<Record<CheckoutStepId, readonly string[]>> {
-  const { contact, address, delivery } = given;
+  const { contact, address, delivery, lines } = given;
   const words = dict.checkout.progress.answers;
   const options = dict.checkout.steps.delivery.options;
-  const estimate = delivery ? deliveryEstimate(delivery, options) : null;
+  const estimate = deliveryEstimate(delivery, options, hasMadeToOrder(lines));
   return {
     contact: [contact.email, contact.name, formatPhoneDisplay(contact.phone)],
     shipping: [
@@ -264,6 +267,7 @@ export function CheckoutShell({
       contact: normaliseContact(draft.contact),
       address: normaliseAddress(draft.address),
       delivery: draft.delivery,
+      lines: draft.snapshot.lines,
     },
     dict,
     tag,
@@ -317,7 +321,12 @@ export function OrderShell({
   children: ReactNode;
 }) {
   const given = answers(
-    { contact: order.contact, address: order.shipping, delivery: order.delivery },
+    {
+      contact: order.contact,
+      address: order.shipping,
+      delivery: order.delivery,
+      lines: order.lines,
+    },
     dict,
     tag,
   );

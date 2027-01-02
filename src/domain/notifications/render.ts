@@ -1,3 +1,5 @@
+import { fulfilmentFacts, hasMadeToOrder } from "@/domain/fulfilment";
+
 import { EMAIL_COPY } from "./copy";
 
 import type { NotificationMessage } from "./types";
@@ -75,13 +77,18 @@ export function renderEmail(message: NotificationMessage, ctx: RenderContext): R
   const name = message.recipient.role === "customer" ? message.recipient.name : "";
   const subject = kind.subject(f.orderId);
   /* No estimate is stated when the provider gave none; a carrier's count is
-     labelled as the carrier's, not promised as business days. */
-  const estimate =
-    f.estimateDays === null
+     labelled as the carrier's, not promised as business days. An order that
+     waits for product says that wait instead of the days in transit. */
+  const waits = hasMadeToOrder(f.lines);
+  const estimate = waits
+    ? copy.madeToOrderEstimate(fulfilmentFacts().madeToOrderWeeks)
+    : f.estimateDays === null
       ? null
       : f.deliveryMethod === "quoted"
         ? copy.carrierEstimate(f.estimateDays)
         : copy.estimate(f.estimateDays);
+  const what = (l: (typeof f.lines)[number]) =>
+    `${l.presentation} × ${l.quantity}${l.madeToOrder ? `, ${copy.madeToOrder}` : ""}`;
 
   const showItems =
     message.kind === "order.placed.customer" || message.kind === "order.placed.internal";
@@ -96,9 +103,7 @@ export function renderEmail(message: NotificationMessage, ctx: RenderContext): R
   if (showItems) {
     text.push("", `${copy.itemsLabel}:`);
     for (const l of f.lines) {
-      text.push(
-        `- ${l.name} · ${l.presentation} × ${l.quantity} — ${money(l.lineTotal.amount, message.locale)}`,
-      );
+      text.push(`- ${l.name} · ${what(l)} — ${money(l.lineTotal.amount, message.locale)}`);
     }
     for (const g of f.gifts ?? []) {
       text.push(`- ${g.name} · ${g.presentation} × ${g.quantity} — ${copy.gift}`);
@@ -109,6 +114,7 @@ export function renderEmail(message: NotificationMessage, ctx: RenderContext): R
       `${copy.total}: ${money(f.total.amount, message.locale)}`,
     );
     if (!internal && estimate) text.push("", estimate);
+    if (internal && waits) text.push("", copy.madeToOrderInternal);
   }
   if (f.refunded) text.push("", `${copy.total}: ${money(f.refunded.amount, message.locale)}`);
   if (showShipment && f.shipment) {
@@ -133,6 +139,8 @@ export function renderEmail(message: NotificationMessage, ctx: RenderContext): R
     text.push("", `${copy.contactLine} ${ctx.phoneDisplay}`, "", copy.footer);
   }
 
+  const note = internal ? (waits ? copy.madeToOrderInternal : null) : estimate;
+
   /* ---- HTML ---------------------------------------------------------------- */
   const row = (label: string, value: string, strong = false) =>
     `<tr><td style="padding:6px 0;color:${MUTED};font-family:${SANS};font-size:14px;">${e(label)}</td>` +
@@ -144,7 +152,7 @@ export function renderEmail(message: NotificationMessage, ctx: RenderContext): R
       f.lines
         .map(
           (l) =>
-            `<tr><td style="padding:10px 0;border-bottom:1px solid ${RULE};font-family:${SANS};font-size:14px;">${e(l.name)}<br><span style="color:${MUTED};font-size:13px;">${e(l.presentation)} × ${l.quantity}</span></td>` +
+            `<tr><td style="padding:10px 0;border-bottom:1px solid ${RULE};font-family:${SANS};font-size:14px;">${e(l.name)}<br><span style="color:${MUTED};font-size:13px;">${e(what(l))}</span></td>` +
             `<td align="right" valign="top" style="padding:10px 0;border-bottom:1px solid ${RULE};font-family:${SANS};font-size:14px;">${e(money(l.lineTotal.amount, message.locale))}</td></tr>`,
         )
         .join("") +
@@ -162,9 +170,9 @@ export function renderEmail(message: NotificationMessage, ctx: RenderContext): R
       ) +
       row(copy.total, money(f.total.amount, message.locale), true) +
       `</table>` +
-      (internal || !estimate
-        ? ""
-        : `<p style="margin:16px 0 0;font-family:${SANS};font-size:13px;color:${MUTED};">${e(estimate)}</p>`)
+      (note
+        ? `<p style="margin:16px 0 0;font-family:${SANS};font-size:13px;color:${MUTED};">${e(note)}</p>`
+        : "")
     : "";
 
   const refunded = f.refunded

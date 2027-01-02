@@ -1,9 +1,11 @@
 import Link from "next/link";
 
+import { siteConfig } from "@/config/site";
 import { available } from "@/domain/inventory";
+import { waitsForProduct } from "@/domain/order";
 import { activeChannel } from "@/server/notifications";
 import { requireOperator } from "@/server/ops/auth";
-import { isLow, skuLabel, skuOptions } from "@/server/ops/data";
+import { isLow, missingFor, skuLabel, skuOptions } from "@/server/ops/data";
 import { systemStatus } from "@/server/ops/status";
 import { inventoryStore, notificationOutbox, orderRepository } from "@/server/persistence";
 
@@ -61,6 +63,13 @@ export default async function OpsHome() {
   const late = transit.filter((o) => lateSince(o, now) !== null).length;
   const list = first ? (await orders.list({ view: first, limit: 5, now })).orders : [];
 
+  /* Paid orders that wait for product: how many, and how many can start now. */
+  const queued =
+    counts.to_fulfil > 0 ? (await orders.list({ view: "to_fulfil", limit: 100, now })).orders : [];
+  const missing = await missingFor([...queued, ...list]);
+  const waiting = queued.filter(waitsForProduct).length;
+  const arrived = queued.filter((o) => missing.get(o.id)?.size === 0).length;
+
   const soldOut = levels.filter((l) => available(l) <= 0);
   const low = levels.filter(isLow);
   const counted = new Set(levels.map((l) => l.variantId));
@@ -79,12 +88,24 @@ export default async function OpsHome() {
       link: "Ver los que van en camino",
     });
   }
+  if (waiting > 0) {
+    notices.push({
+      key: "waiting",
+      text: `${waiting === 1 ? "Un pedido pagado espera" : `${waiting} pedidos pagados esperan`} producto.${
+        arrived > 0
+          ? ` ${arrived === waiting ? "Ya llegó: empieza a prepararlo" : `${arrived === 1 ? "Uno ya lo tiene" : `${arrived} ya lo tienen`}: empieza por ahí`}.`
+          : ""
+      }`,
+      href: "/ops/pedidos?vista=to_fulfil",
+      link: "Ver por preparar",
+    });
+  }
   if (soldOut.length > 0) {
     const names = soldOut.slice(0, 3).map((l) => skuLabel(l.variantId));
     const more = soldOut.length - names.length;
     notices.push({
       key: "stock",
-      text: `${soldOut.length === 1 ? "Un producto se agotó" : `${soldOut.length} productos se agotaron`}: ${names.join(", ")}${more > 0 ? ` y ${more} más` : ""}. La tienda no ${soldOut.length === 1 ? "lo" : "los"} vende hasta que sumes unidades.`,
+      text: `${soldOut.length === 1 ? "Un producto se agotó" : `${soldOut.length} productos se agotaron`}: ${names.join(", ")}${more > 0 ? ` y ${more} más` : ""}. La tienda ${soldOut.length === 1 ? "lo" : "los"} vende sobre pedido, con entrega en unas ${siteConfig.fulfilment.madeToOrderWeeks} semanas.`,
       href: "/ops/inventario?ver=agotados",
       link: "Ver agotados",
     });
@@ -102,7 +123,7 @@ export default async function OpsHome() {
   if (uncounted > 0) {
     notices.push({
       key: "uncounted",
-      text: `${uncounted === 1 ? "Falta contar un producto" : `Falta contar ${uncounted} productos`}. Mientras tanto, la tienda vende ${uncounted === 1 ? "ese producto" : "esos productos"} sin límite, aunque no haya.`,
+      text: `${uncounted === 1 ? "Falta contar un producto" : `Falta contar ${uncounted} productos`}. Mientras tanto, la tienda ${uncounted === 1 ? "lo" : "los"} ofrece con envío normal, aunque no haya. Si no tienes, ${uncounted === 1 ? "cuéntalo" : "cuéntalos"} en cero.`,
       href: "/ops/inventario?ver=sin-contar",
       link: "Contar productos",
     });
@@ -189,7 +210,7 @@ export default async function OpsHome() {
                 </Link>
               ) : null}
             </div>
-            <OrderRows orders={list} now={now} caption={OPS.views[first]} />
+            <OrderRows orders={list} now={now} caption={OPS.views[first]} missing={missing} />
           </section>
         ) : (
           <EmptyState
@@ -275,7 +296,7 @@ export default async function OpsHome() {
               <dt>Disponible</dt>
               <dd>Lo que la tienda todavía puede vender: lo que hay menos lo apartado.</dd>
               <dt>Sin contar</dt>
-              <dd>Un producto que nadie ha contado. La tienda lo vende sin límite.</dd>
+              <dd>Un producto que nadie ha contado. La tienda lo ofrece con envío normal.</dd>
               <dt>Lote</dt>
               <dd>El grupo de fabricación del que salió un producto. Es opcional.</dd>
               <dt>Disputa o contracargo</dt>

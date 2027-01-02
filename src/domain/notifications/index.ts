@@ -38,6 +38,7 @@ function factsFor(order: Order): OrderFacts {
       presentation: l.presentation,
       quantity: l.quantity,
       lineTotal: l.lineTotal,
+      ...(l.madeToOrder ? { madeToOrder: true as const } : {}),
     })),
     gifts: order.gifts?.map((g) => ({
       name: g.name,

@@ -255,6 +255,9 @@ export function MercadoPagoCardForm({
                 router.refresh();
                 return;
               }
+              /* The order itself changed: a line is now made to order, and the
+                 summary beside the form must say so before they pay again. */
+              if (result.kind === "declined" && result.reason === "out_of_stock") router.refresh();
               if (result.kind === "error" && result.href) {
                 setStatus({ kind: "error", code: result.code });
                 router.push(result.href);

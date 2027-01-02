@@ -197,17 +197,61 @@ ok(
   "a price mismatch is disclosed as `repriced`",
 );
 
-/* B4: a sold-out variant (from a count-aware source) is removed at checkout. */
+/* No stock is not a refusal (owner, 2027-01-01): the line stays, marked. */
+{
+  const asked = [];
+  const shelf = (units) => async (ids, quantities) => {
+    asked.push(quantities);
+    return new Map(ids.map((id) => [id, quantities.get(id) > units ? "made-to-order" : null]));
+  };
+  const line = { variantId: A.variant.id, quantity: 2 };
+  const late = await priceLines([line], undefined, shelf(1));
+  eq(late.snapshot.lines[0].madeToOrder, true, "two units with one on the shelf: made to order");
+  eq(late.snapshot.subtotal.amount, priceA * 2, "at the same price");
+  eq(late.adjustments.length, 0, "a first look is not a change");
+  await priceLines([{ ...line, quantity: 500 }], undefined, shelf(1));
+  eq(asked.at(-1).get(A.variant.id), 99, "the shelf is asked for the quantity that will be sold");
+  const normal = await priceLines([line], undefined, shelf(2));
+  ok(!("madeToOrder" in normal.snapshot.lines[0]), "exactly enough: nothing is said");
+  ok(
+    normal.snapshot.fingerprint !== late.snapshot.fingerprint,
+    "the fingerprint sees the difference, so placing an order stops to show it",
+  );
+  const emptied = await reprice(normal.snapshot, shelf(0));
+  eq(emptied.adjustments[0]?.kind, "now_made_to_order", "a shelf that empties is disclosed");
+  const filled = await reprice(late.snapshot, shelf(9));
+  eq(filled.adjustments[0]?.kind, "now_in_stock", "and so is one that fills");
+
+  const chosen = (amount) => ({
+    ...createDraft("wait"),
+    delivery: {
+      methodId: "quoted",
+      route: "national",
+      estimateDays: 1,
+      price: { amount, currency: "MXN" },
+    },
+  });
+  const dropped = withSnapshot(chosen(270), late.snapshot, []);
+  eq(
+    [dropped.delivery, dropped.deliveryNotice].join(),
+    ",unavailable",
+    "paid priority is dropped from an order that waits, and the customer is told",
+  );
+  ok(withSnapshot(chosen(0), late.snapshot, []).delivery !== null, "included shipping stays");
+  ok(withSnapshot(chosen(270), normal.snapshot, []).delivery !== null, "priority stays from stock");
+}
+
+/* B4: a variant the owner withdrew is removed at checkout. */
 {
   const soldOut = async (ids) => new Map(ids.map((id) => [id, "unavailable"]));
   const out = await priceLines([{ variantId: A.variant.id, quantity: 1 }], undefined, soldOut);
-  eq(out.snapshot.lines.length, 0, "a sold-out variant cannot be bought");
+  eq(out.snapshot.lines.length, 0, "a withdrawn variant cannot be bought");
   ok(
     out.adjustments.some((a) => a.kind === "removed_unavailable"),
     "and the customer is told it was removed",
   );
   const again = await reprice(one.snapshot, soldOut);
-  eq(again.snapshot.lines.length, 0, "a bag repriced after the shelf empties loses the line");
+  eq(again.snapshot.lines.length, 0, "a bag repriced after the withdrawal loses the line");
 }
 
 /* An honest claim produces no noise. */

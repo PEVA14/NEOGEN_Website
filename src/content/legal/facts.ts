@@ -14,7 +14,7 @@ export type LegalFactId =
   | "phone"
   | "email"
   | "nationalDays"
-  | "madeToOrderDays"
+  | "madeToOrderWeeks"
   | "sellerName"
   | "sellerAddress"
   | "returnsTerms"
@@ -26,7 +26,7 @@ export function legalFacts(locale: Locale): Record<LegalFactId, string | null> {
     phone: contact.phoneDisplay,
     email: contact.email,
     nationalDays: String(fulfilment.estimateDays.national),
-    madeToOrderDays: String(fulfilment.estimateDays.madeToOrder),
+    madeToOrderWeeks: String(fulfilment.madeToOrderWeeks),
     sellerName: legal.sellerName,
     sellerAddress: legal.sellerAddress,
     returnsTerms: legal.returnsTerms?.[locale] ?? null,

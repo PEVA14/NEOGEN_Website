@@ -1,3 +1,7 @@
+import { hasMadeToOrder } from "@/domain/fulfilment";
+
+import { tierOf } from "./shipping";
+
 import type { CheckoutDraft, PriceSnapshot } from "./types";
 
 /**
@@ -70,7 +74,24 @@ export function withSnapshot(
   adjustments: CheckoutDraft["adjustments"],
   at?: string,
 ): CheckoutDraft {
-  return touch(draft, { snapshot, adjustments }, at);
+  /*
+   * No paid priority on an order that waits about two weeks for its product:
+   * a day less in transit is not worth what it costs. A choice made before is
+   * dropped, and the delivery step says so.
+   */
+  const dropped =
+    draft.delivery !== null &&
+    tierOf(draft.delivery) === "priority" &&
+    hasMadeToOrder(snapshot.lines);
+  return touch(
+    draft,
+    {
+      snapshot,
+      adjustments,
+      ...(dropped ? { delivery: null, deliveryNotice: "unavailable" as const } : {}),
+    },
+    at,
+  );
 }
 
 export function markAttempted(

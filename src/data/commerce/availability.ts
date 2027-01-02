@@ -3,10 +3,11 @@ import type { Availability } from "./types";
 /**
  * AVAILABILITY — owner-maintained, not generated.
  *
- * There is no inventory system. Stock is judged against what the supplier can
- * currently provide, which is a person's knowledge rather than a feed, so this
- * file is edited by hand and deliberately kept separate from
- * `prices.ts`: a price changes with a list, stock changes with a call.
+ * What the warehouse holds is counted in `/ops/inventario` and corrects this
+ * map (`server/availability.ts`): a counted product with no units left is sold
+ * as "made-to-order" without anything being written here. This file is for
+ * what a count cannot say. `unavailable` is the one way to STOP a sale: a
+ * product the supplier no longer provides.
  *
  * KEYED BY VARIANT, not by product. A 5 mg vial being available says nothing
  * about the 60 mg one.

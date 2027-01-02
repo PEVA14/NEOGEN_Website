@@ -56,6 +56,8 @@ export interface AddToBagCopy {
   decrease: string;
   increase: string;
   availability: Record<Availability, string>;
+  /** "Sobre pedido: llega en unas 2 semanas", said before adding it. */
+  madeToOrder: string;
   soldOut: string;
   /** The confirmation beside the bag. */
   confirmation: AddedCopy;
@@ -177,6 +179,7 @@ export function AddToBag({
     : null;
   const priced = variants.some((variant) => variant.price);
   const soldOut = selected?.availability === "unavailable";
+  const madeToOrder = selected?.availability === "made-to-order";
   const canAdd = enabled && Boolean(selected?.price) && !soldOut;
 
   const step = (delta: number) =>
@@ -289,7 +292,7 @@ export function AddToBag({
         )}
         {selected?.availability ? (
           <span className={styles.availability} data-availability={selected.availability}>
-            {copy.availability[selected.availability]}
+            {madeToOrder ? copy.madeToOrder : copy.availability[selected.availability]}
           </span>
         ) : null}
       </div>
@@ -344,7 +347,8 @@ export function AddToBag({
           quantity={quantity}
           gift={gift}
           giftQuantity={giftUnits([{ slug, quantity }])}
-          copy={contents}
+          /* The days to each city are for what is on the shelf. */
+          copy={madeToOrder ? { ...contents, estimate: copy.madeToOrder } : contents}
         />
       ) : null}
 

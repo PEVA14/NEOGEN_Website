@@ -27,8 +27,8 @@ export const SHIPPING: PolicyBody = {
     {
       heading: "Cuánto tarda",
       paragraphs: [
-        "Como referencia, la entrega tarda hasta {nationalDays} días hábiles, o hasta {madeToOrderDays} cuando la presentación se prepara por pedido. Son estimaciones, no plazos garantizados.",
-        "Preparamos el pedido cuando el pago queda aprobado.",
+        "Como referencia, la entrega tarda hasta {nationalDays} días hábiles. Si un producto no está en existencia puedes pedirlo igual: aparece como sobre pedido y la entrega tarda unas {madeToOrderWeeks} semanas. Lo ves antes de pagar. Son estimaciones, no plazos garantizados.",
+        "Preparamos el pedido cuando el pago queda aprobado o, si incluye producto sobre pedido, cuando lo recibimos. Todo el pedido viaja junto.",
       ],
     },
     {
@@ -73,8 +73,8 @@ export const SHIPPING: PolicyBody = {
     {
       heading: "How long it takes",
       paragraphs: [
-        "As a guide, delivery takes up to {nationalDays} business days, or up to {madeToOrderDays} when the presentation is made to order. These are estimates, not guaranteed windows.",
-        "We prepare the order once the payment is approved.",
+        "As a guide, delivery takes up to {nationalDays} business days. If a product is not in stock you can still order it: it is shown as made to order and delivery takes about {madeToOrderWeeks} weeks. You see this before paying. These are estimates, not guaranteed windows.",
+        "We prepare the order once the payment is approved or, if it includes a made-to-order product, once we receive it. The whole order travels together.",
       ],
     },
     {

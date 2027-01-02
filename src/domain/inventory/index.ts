@@ -4,7 +4,7 @@ import { available } from "./types";
 
 import type { Availability } from "@/data/commerce/types";
 import type { Order } from "@/domain/order/types";
-import type { HoldRequest, StockLevel } from "./types";
+import type { HoldLine, HoldRequest, StockLevel } from "./types";
 
 export * from "./types";
 
@@ -43,16 +43,40 @@ export function desiredHold(order: Order): DesiredHold {
 
 /**
  * One request per SKU, quantities summed. The free waters count: they leave the
- * same shelf as the ones sold.
+ * same shelf as the ones sold. A line sold as made-to-order may take more than
+ * the shelf has.
  */
 export function holdLines(order: Pick<Order, "lines" | "gifts">): HoldRequest[] {
   const by = new Map<string, number>();
   for (const line of [...order.lines, ...(order.gifts ?? [])]) {
     by.set(line.variantId, (by.get(line.variantId) ?? 0) + line.quantity);
   }
+  const owed = new Set(order.lines.filter((l) => l.madeToOrder).map((l) => l.variantId));
   return [...by.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([variantId, quantity]) => ({ variantId, quantity }));
+    .map(([variantId, quantity]) => ({
+      variantId,
+      quantity,
+      ...(owed.has(variantId) ? { madeToOrder: true } : {}),
+    }));
+}
+
+/**
+ * HOW MANY UNITS ONE ORDER STILL LACKS of one product. What is on the shelf
+ * goes to whoever ordered first, so `holds` comes oldest first, as `heldBy`
+ * returns it. Zero means the product for this order is here.
+ */
+export function unitsMissing(
+  level: StockLevel,
+  holds: readonly Pick<HoldLine, "orderId" | "quantity">[],
+  orderId: string,
+): number {
+  let left = Math.max(0, level.onHand);
+  for (const hold of holds) {
+    if (hold.orderId === orderId) return Math.max(0, hold.quantity - left);
+    left = Math.max(0, left - hold.quantity);
+  }
+  return 0;
 }
 
 /** Pure validation shared by both stores. */
@@ -65,19 +89,28 @@ export function validAdjustment(mode: "count" | "adjustment", quantity: number):
  * WHAT A CUSTOMER IS TOLD ABOUT ONE VARIANT'S STOCK (owner, 2026-10-15; B4).
  *
  * A state, never a number: customers never see quantities. The curated map
- * (`data/commerce/availability.ts`) is the base; a COUNTED variant with
- * nothing left to sell becomes "unavailable" (shown as "Agotado") — unless
- * the owner marked it made-to-order, which can be sold with an empty shelf.
- * An uncounted variant (no stock level) is never called sold out: absence of
- * a count is not absence of stock.
+ * (`data/commerce/availability.ts`) is the base; a COUNTED variant with fewer
+ * units left than `quantity` becomes "made-to-order": it can always be
+ * ordered, and arrives later (owner, 2027-01-01). Only the owner's curated
+ * "unavailable" stops a sale. An uncounted variant (no stock level) is never
+ * called made-to-order: absence of a count is not absence of stock.
  */
 export function customerAvailability(
   curated: Availability | null,
   level: StockLevel | null,
+  quantity = 1,
 ): Availability | null {
   if (curated === "unavailable") return "unavailable";
-  if (level !== null && available(level) <= 0 && curated !== "made-to-order") {
-    return "unavailable";
-  }
+  if (level !== null && available(level) < quantity) return "made-to-order";
   return curated;
+}
+
+/**
+ * May an operator's change leave this many units? Fewer than the orders have
+ * set aside is fine: that is product still on its way. Fewer than none is not,
+ * unless the count was already below (a parcel left before its product was
+ * recorded) and this change brings it back up.
+ */
+export function canLeave(onHand: number, before: number): boolean {
+  return onHand >= 0 || onHand > before;
 }

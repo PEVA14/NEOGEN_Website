@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { formatPrice } from "@/data/commerce/format";
 
 import { chooseShipping } from "./chosenShipping";
-import { formatDays, type DayCount } from "./days";
+import { deliveryEstimate, type DayCount } from "./days";
 
 import styles from "./DeliveryOptions.module.css";
 
@@ -18,6 +18,8 @@ export interface DeliveryCopy {
   estimateDays: DayCount;
   /** A carrier's own day count — not promised as business days. */
   carrierDays: DayCount;
+  /** "unas {n} semanas": the whole wait, when a line is made to order. */
+  madeToOrderEstimate: string;
   free: string;
   handlingPending: string;
   none: string;
@@ -41,11 +43,14 @@ export function DeliveryOptions({
   selected,
   copy,
   localeTag,
+  madeToOrder,
 }: {
   methods: readonly DeliveryMethod[];
   selected: string | null;
   copy: DeliveryCopy;
   localeTag: string;
+  /** The order waits for product: the estimate is that wait. */
+  madeToOrder: boolean;
 }) {
   /* A choice from an older quote may no longer be on the list. The included
      service is the default: it costs nothing, so it is never a guess at what
@@ -66,6 +71,11 @@ export function DeliveryOptions({
 
       {methods.map((method) => {
         const name = copy.tiers[method.tier];
+        const estimate = deliveryEstimate(
+          { methodId: method.kind, estimateDays: method.estimateDays },
+          copy,
+          madeToOrder,
+        );
         return (
           <label key={method.id} className={styles.option}>
             <input
@@ -78,14 +88,7 @@ export function DeliveryOptions({
             />
             <span className={styles.body}>
               <span className={styles.title}>{name.title}</span>
-              {method.estimateDays !== null ? (
-                <span className={styles.days}>
-                  {formatDays(
-                    method.estimateDays,
-                    method.kind === "quoted" ? copy.carrierDays : copy.estimateDays,
-                  )}
-                </span>
-              ) : null}
+              {estimate ? <span className={styles.days}>{estimate}</span> : null}
               <span className={styles.detail}>{name.detail}</span>
             </span>
             <span className={styles.price}>

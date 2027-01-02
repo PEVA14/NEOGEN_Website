@@ -360,6 +360,12 @@ export interface OrderLine {
   quantity: number;
   /** unitPrice × quantity, stored so a total never depends on re-multiplying. */
   lineTotal: Money;
+  /**
+   * Sold without the units on the shelf, and the customer was told it takes
+   * longer (owner, 2027-01-01). Frozen with the line: product arriving later
+   * does not rewrite what was promised. Absent means normal shipping.
+   */
+  madeToOrder?: true;
 }
 
 export interface OrderTotals {

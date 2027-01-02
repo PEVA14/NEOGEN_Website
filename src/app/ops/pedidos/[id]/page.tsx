@@ -17,6 +17,7 @@ import {
   needsBooking,
   REQUOTE_UNANSWERED,
   SHIPMENT_TRANSITIONS,
+  waitsForProduct,
 } from "@/domain/order";
 import { isOrderId } from "@/payments/instrument";
 import { providerById } from "@/payments";
@@ -43,7 +44,7 @@ import {
   unassignLotAction,
 } from "@/server/ops/actions";
 import { requireOperator } from "@/server/ops/auth";
-import { skuLabel } from "@/server/ops/data";
+import { missingFor, skuLabel } from "@/server/ops/data";
 import { lotsFor } from "@/server/orders";
 import { refundsSwitchedOn } from "@/server/payments";
 import { inventoryStore, notificationOutbox, orderRepository } from "@/server/persistence";
@@ -514,7 +515,9 @@ export default async function OrderPage({
   const cancellable =
     f !== "cancelled" && !order.cancellation && !dispatched && order.state !== "payment_processing";
   const units = order.lines.reduce((n, l) => n + l.quantity, 0);
-  const step = nextStep(order, now);
+  /* What the inventory says this order still lacks, while it waits for product. */
+  const missing = (await missingFor([order])).get(order.id) ?? null;
+  const step = nextStep(order, now, missing?.size === 0);
   const exception = exceptionLabel(order);
   const parcel = shippingState(order);
   const inFlight = order.state === "payment_processing" || order.state === "pending_payment";
@@ -661,7 +664,10 @@ export default async function OrderPage({
               {exception.label}
             </State>
           ) : null}
-          <Progress steps={lifecycle(order, now)} date={(iso) => dateTime.format(new Date(iso))} />
+          <Progress
+            steps={lifecycle(order, now, missing?.size === 0)}
+            date={(iso) => dateTime.format(new Date(iso))}
+          />
         </div>
         <div className={`${styles.nextRow} ${styles.noPrint}`}>
           <div className={styles.nextText}>
@@ -752,6 +758,13 @@ export default async function OrderPage({
                         <span className={styles.itemName}>
                           {line.name} · {line.presentation}
                         </span>
+                        {line.madeToOrder ? (
+                          <State tone={missing?.has(line.variantId) ? "warn" : "quiet"}>
+                            {missing?.has(line.variantId)
+                              ? `Sobre pedido · ${missing.get(line.variantId) === 1 ? "falta 1" : `faltan ${missing.get(line.variantId)}`}`
+                              : "Sobre pedido"}
+                          </State>
+                        ) : null}
                       </span>
                       <span className={styles.itemPrice}>
                         {money(line.lineTotal.amount)}
@@ -873,7 +886,7 @@ export default async function OrderPage({
                 {f === "cancelled"
                   ? "No se envió: el pedido está cancelado."
                   : order.delivery.quote
-                    ? `${tierOf(order.delivery) === "priority" ? "Envío prioritario: el cliente pagó la diferencia" : "Envío incluido"}. Sale por ${order.delivery.quote.carrier} · ${order.delivery.quote.service}.${labelsOff ? "" : " La guía se compra sola al confirmarse el pago."}`
+                    ? `${tierOf(order.delivery) === "priority" ? "Envío prioritario: el cliente pagó la diferencia" : "Envío incluido"}. Sale por ${order.delivery.quote.carrier} · ${order.delivery.quote.service}.${labelsOff ? "" : waitsForProduct(order) ? " La guía se compra sola cuando empieces a prepararlo." : " La guía se compra sola al confirmarse el pago."}`
                     : "Aquí registrarás el envío cuando el pedido esté empacado."}
               </p>
             ) : null}
@@ -1775,8 +1788,8 @@ export default async function OrderPage({
               >
                 {holds.length === 0 ? (
                   <p className={styles.hint}>
-                    Estos productos no se han contado en Inventario, así que se venden sin límite y
-                    no se apartan.
+                    Estos productos no se han contado en Inventario, así que la tienda los ofrece
+                    con envío normal y no se apartan.
                   </p>
                 ) : (
                   <ul className={styles.plainList}>

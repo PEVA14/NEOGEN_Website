@@ -4,12 +4,15 @@ import { notFound } from "next/navigation";
 import { BagLines, shippingLines } from "@/components/commerce";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
+import { publishedProducts } from "@/data/catalog";
+import { fulfilmentFacts } from "@/domain/fulfilment";
 import { bagPictures } from "@/content/media/bagPictures";
 import { isLocale, localeTags } from "@/i18n/config";
 import { getDictionary } from "@/i18n/getDictionary";
 import { localizePath } from "@/i18n/routing";
 import { alternates } from "@/lib/alternates";
 import { bagEnabled } from "@/payments";
+import { availabilityFor } from "@/server/availability";
 
 import styles from "./page.module.css";
 
@@ -31,6 +34,9 @@ export async function generateMetadata({
     robots: { index: false, follow: true },
   };
 }
+
+/* Re-rendered at most every 5 minutes so "Sobre pedido" follows the stock counts. */
+export const revalidate = 300;
 
 /**
  * THE BAG.
@@ -54,6 +60,8 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
   const bagUi = dict.bagUi;
   const tag = localeTags[locale];
   const commerce = bagEnabled();
+  const variantIds = publishedProducts.flatMap((p) => p.variants.map((v) => v.id));
+  const availability = await availabilityFor(variantIds);
 
   return (
     <Section mode="quiet" padded={false} className={styles.page} aria-labelledby="bag-title">
@@ -73,6 +81,10 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
             emptyNote: commerce ? cart.emptyNoteEnabled : cart.emptyNote,
             browse: cart.browse,
             each: bagUi.each,
+            madeToOrder: dict.commerce.madeToOrder.replace(
+              "{weeks}",
+              String(fulfilmentFacts().madeToOrderWeeks),
+            ),
             remove: bagUi.remove,
             removed: bagUi.removed,
             undo: bagUi.undo,
@@ -89,6 +101,7 @@ export default async function CartPage({ params }: { params: Promise<{ locale: s
             totalsNote: bagUi.totalsNote,
           }}
           pictures={bagPictures()}
+          madeToOrder={variantIds.filter((id) => availability.get(id) === "made-to-order")}
           productBase={localizePath(routes.products, locale)}
           catalogHref={localizePath(routes.products, locale)}
           /*

@@ -249,8 +249,7 @@ export const OPS = {
       "Mercado Pago falló o no respondió. Puedes enviar el reembolso otra vez: repetirlo no lo duplica.",
     confirm_required: "No se hizo nada: faltó confirmarlo. Vuelve a pulsar el botón y confirma.",
     untracked: "Ese producto aún no se ha contado. Registra primero cuántas unidades hay.",
-    below_reserved:
-      "No se guardó: quedarían menos unidades que las ya apartadas. Abajo ves qué pedidos las tienen.",
+    below_zero: "No se guardó: no hay tantas unidades para restar.",
     invalid: "Escribe una cantidad válida, en unidades enteras.",
     announcement_gone: "Ese anuncio ya no existe. Puede que alguien lo haya eliminado.",
     announcement_conflict:

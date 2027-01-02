@@ -372,6 +372,8 @@ const {
   labelUnknown,
   retryBooking,
   updateShipment,
+  markMadeToOrder,
+  advanceFulfilment,
 } = await import("../src/domain/order/index.ts");
 const { desiredHold } = await import("../src/domain/inventory/index.ts");
 const { memoryOrderRepository, __resetOrderStore } =
@@ -382,7 +384,7 @@ const { messagesOwed } = await import("../src/domain/notifications/index.ts");
 const { bookShipment, cancelLabel } = await import("../src/server/shipping/booking.ts");
 const { refreshOrderShipment, reconcileShipments } =
   await import("../src/server/shipping/tracking.ts");
-const { afterOrderChange, correctOrder } = await import("../src/server/orders.ts");
+const { afterOrderChange, correctOrder, operate } = await import("../src/server/orders.ts");
 const { accessToken } = await import("../src/server/orderAccess.ts");
 const { POST: shippingWebhook } = await import("../src/app/api/shipping/webhook/route.ts");
 const es = (await import("../src/i18n/dictionaries/es.ts")).default;
@@ -1154,6 +1156,12 @@ function stored(at = NOW, options) {
     [shipping.tierOf(standard), shipping.tierOf(priority)],
     ["standard", "priority"],
     "a selection knows which service it is",
+  );
+
+  eq(
+    shipping.quotedMethods(stored(NOW, MANY), ADDRESS, true).map((m) => m.tier),
+    ["standard"],
+    "an order that waits for product is not offered the paid service",
   );
 
   /* "Faster" is only ever what the carriers' own estimates say. */
@@ -1961,6 +1969,27 @@ const packageEvent = (shipmentId, status, extra = {}) => ({
    * Skydropx answers with the shipment just cancelled.
    */
   const ana = { source: "operator", name: "ana" };
+  {
+    /* MADE TO ORDER: no label until an operator starts preparing it. */
+    const plain = await order("paid");
+    const w = { ...markMadeToOrder(plain, ["v1"]), fulfilment: { ...plain.fulfilment } };
+    const put = await memoryOrderRepository.save(w);
+    ok(put.ok, "a waiting order is stored");
+    eq(put.order.fulfilment.state, "queued", "it waits in the queue");
+    await afterOrderChange(await load(w.id));
+    await reconcileShipments();
+    eq((await load(w.id)).shipments.length, 0, "neither the payment nor the reconcile books it");
+    const started = await operate(w.id, (x, at) => advanceFulfilment(x, "preparing", ana, at));
+    ok(started.ok, "the product arrives and an operator starts");
+    const label = (await load(w.id)).shipments[0];
+    ok(label?.providerRef, "which buys the label");
+    /* By rate: the reconcile also serves the other fixtures. */
+    eq(
+      sky.creates.filter((c) => c.rate_id === label.booking.rateId).length,
+      1,
+      "the only time Skydropx is asked for it",
+    );
+  }
   const o = await order("paid");
   await afterOrderChange(o);
   const first = (await load(o.id)).shipments[0];

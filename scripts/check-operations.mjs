@@ -68,6 +68,7 @@ const {
   carrierCancelled,
   correctDelivery,
   needsBooking,
+  markMadeToOrder,
   labelUnknown,
   markRefundSubmitted,
   markRefundFailed,
@@ -84,7 +85,7 @@ const {
   ORDER_VIEWS,
 } = order$;
 const { applyPaymentEvent } = await import("../src/domain/order/events.ts");
-const { desiredHold, holdLines, customerAvailability } =
+const { desiredHold, holdLines, customerAvailability, unitsMissing } =
   await import("../src/domain/inventory/index.ts");
 const { memoryInventoryStore, __resetInventory } =
   await import("../src/domain/inventory/adapters/memory.ts");
@@ -866,16 +867,79 @@ async function inventorySuite(store, label) {
       id: "adj-dmg",
       variantId: "reta-10mg",
       mode: "adjustment",
-      quantity: -1,
+      quantity: -6,
       reason: "damaged",
       lotId: null,
       actor: "ana",
       note: null,
       at: T0,
     }),
-    "below_reserved",
-    `${label}: stock promised to orders cannot be written off`,
+    "below_zero",
+    `${label}: more units than there are cannot be written off`,
   );
+
+  /* MADE TO ORDER: sold past the shelf, and only when the line says so. */
+  {
+    const sku = "glow-70mg";
+    const change = (id, quantity, reason = "receipt") =>
+      store.adjust({
+        id,
+        variantId: sku,
+        mode: "adjustment",
+        quantity,
+        reason,
+        lotId: null,
+        actor: "ana",
+        note: null,
+        at: T0,
+      });
+    await count(sku, 1, "mto-count");
+    eq(
+      (await store.hold("O-PLAIN", [{ variantId: sku, quantity: 3 }], T0)).ok,
+      false,
+      `${label}: a line promised from stock is still short`,
+    );
+    eq(
+      (await store.hold("O-MTO-1", [{ variantId: sku, quantity: 3, madeToOrder: true }], T0)).ok,
+      true,
+      `${label}: a made-to-order line is held with too few units`,
+    );
+    await store.hold("O-MTO-2", [{ variantId: sku, quantity: 2, madeToOrder: true }], at(1));
+    const owed = await store.level(sku);
+    eq([owed.onHand, owed.reserved], [1, 5], `${label}: and what is owed is on record`);
+    const lacks = async (id) => unitsMissing(await store.level(sku), await store.heldBy(sku), id);
+    eq(
+      [await lacks("O-MTO-1"), await lacks("O-MTO-2")],
+      [2, 2],
+      `${label}: the shelf goes to the oldest order first`,
+    );
+    eq((await change("mto-in", 2)).ok, true, `${label}: a receipt smaller than the debt is saved`);
+    eq(
+      [await lacks("O-MTO-1"), await lacks("O-MTO-2")],
+      [0, 2],
+      `${label}: and completes the oldest order`,
+    );
+    eq(
+      (await change("mto-broken", -1, "damaged")).ok,
+      true,
+      `${label}: damage is recorded even when orders need the unit`,
+    );
+    await store.release("O-MTO-2", at(2));
+    await store.consume("O-MTO-1", [{ variantId: sku, quantity: 3 }], at(3));
+    const gone = await store.level(sku);
+    eq(
+      [gone.onHand, gone.reserved],
+      [-1, 0],
+      `${label}: a parcel that left before its product was recorded leaves the count below zero`,
+    );
+    refused(
+      await change("mto-worse", -1, "damaged"),
+      "below_zero",
+      `${label}: which cannot be pushed further down`,
+    );
+    eq((await change("mto-late", 1)).ok, true, `${label}: and the late receipt settles`);
+    eq((await store.level(sku)).onHand, 0, `${label}: back to zero`);
+  }
 
   await store.release("O-RACE-0", at(1));
   await store.release("O-RACE-0", at(2));
@@ -1644,6 +1708,28 @@ const client = {
   const [esCustomer, esInternal] = messagesOwed(esOrder, () => "Calle 1");
   const [enCustomer, enInternal] = messagesOwed(enOrder, () => "Street 1");
 
+  /* --- an order that waits for product ------------------------------------ */
+  {
+    const late = pay(markMadeToOrder(fresh(), [fresh().lines[0].variantId]));
+    const render = { statusUrl: null, phoneDisplay: "+52 33", phoneHref: "tel:+5233" };
+    const { renderEmail } = await import("../src/domain/notifications/render.ts");
+    const [toCustomer, toOps] = messagesOwed(late, () => "Calle 1");
+    const mail = renderEmail(toCustomer, render);
+    for (const body of [mail.text, mail.html]) {
+      ok(body.includes("unas 2 semanas"), "the customer's email says the whole wait");
+      ok(body.includes("sobre pedido"), "and which line it is for");
+      ok(!/Estimado de la paquetería|días? hábil/.test(body), "and never the days in transit");
+    }
+    ok(
+      renderEmail(toOps, render).text.includes("sobre pedido"),
+      "operations is told to wait for the product",
+    );
+    ok(
+      !renderEmail(esCustomer, render).text.includes("sobre pedido"),
+      "an order from stock says nothing about it",
+    );
+  }
+
   /* --- locale ------------------------------------------------------------ */
   eq(esCustomer.locale, "es", "a Spanish order's customer email is Spanish");
   eq(enCustomer.locale, "en", "an English order's customer email is English");
@@ -2211,9 +2297,19 @@ const failing = (o, code, retryable) =>
     const o = labelled();
     return must(carrierCancelled(o, o.shipments[0].id, OP, at(6)), "label cancelled, order kept");
   })();
+  const waiting = (o) => markMadeToOrder(o, [o.lines[0].variantId]);
   const cases = {
     "paid, never booked": [quoted(), true],
     "paid, without a quote": [pay(fresh()), false],
+    "paid, waiting for product": [waiting(quoted()), false],
+    "product arrived just now, no label": [
+      must(advanceFulfilment(waiting(quoted()), "preparing", OP, at(1490)), "start"),
+      false,
+    ],
+    "product arrived long ago, no label": [
+      must(advanceFulfilment(waiting(quoted()), "preparing", OP, at(20)), "start"),
+      true,
+    ],
     "asked, no answer": [asked(), true],
     "asked, lost answer": [failing(asked(), "timeout", true), true],
     "refused by the carrier": [failing(asked(), "carta_porte", false), true],
@@ -2371,9 +2467,11 @@ const failing = (o, code, retryable) =>
   const level = (onHand, reserved = 0) => ({ variantId: "v", onHand, reserved, updatedAt: "" });
   eq(customerAvailability(null, null), null, "uncounted and uncurated: nothing is claimed");
   eq(customerAvailability(null, level(3)), null, "stock left: no line, and never a number");
-  eq(customerAvailability(null, level(0)), "unavailable", "counted and empty: sold out");
-  eq(customerAvailability(null, level(2, 2)), "unavailable", "everything reserved: sold out");
-  eq(customerAvailability(null, level(-1)), "unavailable", "below zero: sold out");
+  eq(customerAvailability(null, level(0)), "made-to-order", "counted and empty: still sold");
+  eq(customerAvailability(null, level(2, 2)), "made-to-order", "everything reserved: still sold");
+  eq(customerAvailability(null, level(0, 3)), "made-to-order", "already owed: still sold");
+  eq(customerAvailability(null, level(3), 3), null, "exactly enough ships as normal");
+  eq(customerAvailability(null, level(3), 4), "made-to-order", "one more than there are waits");
   eq(
     customerAvailability("made-to-order", level(0)),
     "made-to-order",

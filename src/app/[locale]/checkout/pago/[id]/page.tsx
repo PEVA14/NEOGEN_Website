@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
 import { FlowNotice, MercadoPagoCardForm, PaymentSlot } from "@/components/checkout";
+import { fillWeeks } from "@/components/checkout/days";
 import { Container, Section } from "@/components/primitives";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -139,7 +140,10 @@ export default async function OrderPaymentPage({
               sdkLocale={locale === "en" ? "en-US" : "es-MX"}
               copy={copy.card}
               retry={copy.retry}
-              declines={copy.declines}
+              declines={{
+                ...copy.declines,
+                out_of_stock: fillWeeks(copy.declines.out_of_stock),
+              }}
               initialDecline={decline}
             />
           </PaymentSlot>

@@ -927,6 +927,7 @@ const es = {
       time: {
         term: "Tiempo estimado",
         priority: "{zone}: {days} día hábil.",
+        madeToOrder: "Sobre pedido: unas {weeks} semanas.",
         standard: "Resto del país: hasta {days} días hábiles.",
       },
       faster: {
@@ -2486,6 +2487,11 @@ const es = {
             one: "{n} día, estimado de la paquetería",
             many: "{n} días, estimado de la paquetería",
           },
+          madeToOrderEstimate: "Unas {n} semanas",
+          madeToOrder: {
+            title: "Tu pedido llega en unas {n} semanas",
+            body: "Incluye producto sobre pedido. Cuando lo recibimos, enviamos todo junto.",
+          },
           free: "Incluido",
           handlingPending: "Los envíos no incluyen cadena de frío.",
           none: "No hay servicio disponible para esta dirección.",
@@ -2662,7 +2668,7 @@ const es = {
           unconfirmed:
             "No recibimos respuesta del intento anterior y no hay ningún pago registrado. Puedes intentarlo de nuevo.",
           out_of_stock:
-            "Una de las presentaciones de tu pedido ya no tiene existencias suficientes. No se realizó ningún cargo.",
+            "Un producto de tu pedido se acaba de agotar y ahora es sobre pedido: la entrega tarda unas {n} semanas. No se realizó ningún cargo. Si estás de acuerdo, vuelve a pagar.",
           generic: "El pago fue rechazado. Prueba de nuevo o usa otra tarjeta.",
         },
         back: "Ir a mi bag",
@@ -2680,6 +2686,8 @@ const es = {
       estimate: "Entrega estimada",
       estimateDays: { one: "{n} día hábil", many: "{n} días hábiles" },
       carrierDays: { one: "{n} día", many: "{n} días" },
+      madeToOrderEstimate: "Unas {n} semanas",
+      madeToOrder: "Sobre pedido",
       note: "Precios en MXN con IVA incluido.",
       editBag: "Editar la bag",
     },
@@ -2691,6 +2699,9 @@ const es = {
       removedUnknown: "Se retiró un artículo que ya no está en el catálogo ({id}).",
       removedUnpriced: "{name} se retiró: no tiene precio confirmado.",
       removedUnavailable: "{name} se retiró: no está disponible.",
+      nowMadeToOrder:
+        "{name} se agotó y ahora es sobre pedido: tu pedido llega en unas {n} semanas.",
+      nowInStock: "{name} ya está en existencia: no tienes que esperarlo.",
       repriced: "{name} cambió de precio: antes {was}, ahora {now}.",
       quantityClamped: "{name}: la cantidad se ajustó de {from} a {to}.",
     },
@@ -2775,6 +2786,8 @@ const es = {
       nextSteps: {
         title: "Qué sigue",
         prepare: "Preparamos tu pedido.",
+        prepareMadeToOrder:
+          "Esperamos el producto sobre pedido. Cuando llegue, preparamos todo junto.",
         ship: "Cuando salga, verás la paquetería y el número de rastreo en la página de tu pedido.",
         arrive: "Entrega estimada: {estimate}.",
       },
@@ -2841,6 +2854,10 @@ const es = {
         done: "Completado",
         current: "Ahora",
         upcoming: "Pendiente",
+      },
+      madeToOrder: {
+        tag: "Sobre pedido",
+        note: "Incluye producto sobre pedido: la entrega tarda unas {n} semanas desde tu compra.",
       },
       refund: {
         open: "El reembolso está registrado y aún no se confirma.",
@@ -2923,6 +2940,8 @@ const es = {
       "made-to-order": "Sobre pedido",
       unavailable: "Agotado",
     },
+    /* Se puede pedir sin existencias (dueño, 2027-01-01): solo tarda más. */
+    madeToOrder: "Sobre pedido: llega en unas {weeks} semanas",
   },
 
   /**
@@ -2999,6 +3018,7 @@ const es = {
     national: "Envíos a todo México.",
     priority: "{zone}: entrega estimada en {days} día hábil.",
     standard: "Resto del país: hasta {days} días hábiles.",
+    madeToOrder: "Productos sobre pedido: unas {weeks} semanas.",
     free: "Incluido en todos los pedidos, sin mínimo de compra.",
     and: "y",
   },

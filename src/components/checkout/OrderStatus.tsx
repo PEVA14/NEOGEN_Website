@@ -1,6 +1,8 @@
 import { siteConfig } from "@/config/site";
 import { formatPrice } from "@/data/commerce/format";
+import { hasMadeToOrder } from "@/domain/fulfilment";
 
+import { fillWeeks } from "./days";
 import { OrderScene, SceneActions } from "./OrderScene";
 import { OrderLines } from "./OrderSummary";
 
@@ -15,6 +17,8 @@ export interface OrderStatusCopy {
   body: Record<CustomerView["headline"], string>;
   steps: Record<StepId | "label" | "done" | "current" | "upcoming", string>;
   refund: { open: string; confirmed: string };
+  /** A line sold without stock: its tag, and what it means until it ships. */
+  madeToOrder: { tag: string; note: string };
   tracking: {
     title: string;
     carrier: string;
@@ -41,6 +45,8 @@ const PACKED: readonly CustomerView["headline"][] = [
   "exception",
   "returned",
 ];
+/** Paid and not yet packed: when "why so long?" is a fair question. */
+const WAITING: readonly CustomerView["headline"][] = ["unpaid", "confirmed", "preparing"];
 const WITH_CARTON: readonly CustomerView["headline"][] = [...PACKED, "preparing", "delivered"];
 
 /**
@@ -100,6 +106,9 @@ export function OrderStatus({
         carton={WITH_CARTON.includes(headline)}
       >
         <p>{body}</p>
+        {WAITING.includes(headline) && hasMadeToOrder(order.lines) ? (
+          <p>{fillWeeks(copy.madeToOrder.note)}</p>
+        ) : null}
         {view.refund ? (
           <p>
             {view.refund.status === "confirmed"
@@ -183,7 +192,12 @@ export function OrderStatus({
 
         <section className={styles.order} aria-labelledby="status-items">
           <h2 id="status-items">{copy.items}</h2>
-          <OrderLines lines={order.lines} gifts={order.gifts ?? []} giftCopy={giftCopy} />
+          <OrderLines
+            lines={order.lines}
+            gifts={order.gifts ?? []}
+            giftCopy={giftCopy}
+            madeToOrder={copy.madeToOrder.tag}
+          />
           <dl className={styles.facts}>
             <div>
               <dt>{copy.total}</dt>

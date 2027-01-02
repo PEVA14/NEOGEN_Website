@@ -245,6 +245,9 @@ export type LineAdjustment =
   | { kind: "removed_unknown"; variantId: string }
   | { kind: "removed_unpriced"; variantId: string; name: string }
   | { kind: "removed_unavailable"; variantId: string; name: string }
+  /** The shelf emptied, or filled, since the customer was last told. */
+  | { kind: "now_made_to_order"; variantId: string; name: string }
+  | { kind: "now_in_stock"; variantId: string; name: string }
   | { kind: "repriced"; variantId: string; name: string; was: Money; now: Money }
   | { kind: "quantity_clamped"; variantId: string; name: string; from: number; to: number };
 
@@ -262,7 +265,7 @@ export interface PriceSnapshot {
   lines: readonly PricedLine[];
   subtotal: Money;
   pricedAt: string;
-  /** A cheap equality key over (variantId, quantity, unitPrice) — see `pricing.ts`. */
+  /** A cheap equality key over (variantId, quantity, unitPrice, madeToOrder) — see `pricing.ts`. */
   fingerprint: string;
 }
 

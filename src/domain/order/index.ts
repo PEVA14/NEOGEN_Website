@@ -237,6 +237,7 @@ function freeze(line: PricedLine): OrderLine {
     unitPrice: { ...line.unitPrice },
     quantity: line.quantity,
     lineTotal: { ...line.lineTotal },
+    ...(line.madeToOrder ? { madeToOrder: true as const } : {}),
   };
 }
 

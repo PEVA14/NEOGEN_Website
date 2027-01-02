@@ -115,7 +115,9 @@ export function StockForm({
     (choice.sign === 0 ? typed !== 0 : choice.mode === "count" ? typed >= 0 : typed > 0);
   const quantity = choice.sign === -1 ? -typed : typed;
   const after = choice.mode === "count" ? quantity : (level?.onHand ?? 0) + quantity;
-  const short = valid && after < (level?.reserved ?? 0);
+  /* The server's own rule (`canLeave`): below zero only on the way back up. */
+  const short = valid && after < 0 && after <= (level?.onHand ?? 0);
+  const free = after - (level?.reserved ?? 0);
   const reason = choice.mode === "count" && !level ? "initial_count" : choice.reason;
 
   return (
@@ -146,8 +148,8 @@ export function StockForm({
         </fieldset>
       ) : (
         <p className={styles.sentence}>
-          Nadie ha contado este producto, así que la tienda lo vende sin límite. Cuéntalo una vez y
-          la tienda dejará de venderlo cuando se acabe.
+          Nadie ha contado este producto, así que la tienda lo ofrece con envío normal aunque no
+          haya. Cuéntalo, aunque sea cero: sin unidades, se vende sobre pedido.
         </p>
       )}
 
@@ -174,17 +176,15 @@ export function StockForm({
             "Todavía no hay un conteo."
           )
         ) : short ? (
-          after < 0 ? (
-            `No se puede: solo hay ${units(level?.onHand ?? 0)}.`
-          ) : (
-            `No se puede: ${units(level?.reserved ?? 0)} ya ${level?.reserved === 1 ? "pertenece" : "pertenecen"} a pedidos pagados.`
-          )
+          `No se puede: solo hay ${units(level?.onHand ?? 0)}.`
         ) : (
           <>
             {level ? `Hay ${level.onHand} → quedarán ` : "Quedarán "}
             <strong>{units(after)}</strong>
             {level && level.reserved > 0
-              ? `, ${after - level.reserved} para vender (${level.reserved} ${level.reserved === 1 ? "apartada" : "apartadas"}).`
+              ? free < 0
+                ? `. Los pedidos necesitan ${level.reserved}: ${free === -1 ? "falta 1" : `faltan ${-free}`}.`
+                : `, ${free} para vender (${level.reserved} ${level.reserved === 1 ? "apartada" : "apartadas"}).`
               : "."}
           </>
         )}

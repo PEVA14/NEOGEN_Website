@@ -1,4 +1,13 @@
-import { activeShipment, needsBooking, openRefund, record, shipmentSummary } from "./operations";
+import { hasMadeToOrder } from "@/domain/fulfilment";
+
+import {
+  activeShipment,
+  needsBooking,
+  openRefund,
+  record,
+  shipmentSummary,
+  waitsForProduct,
+} from "./operations";
 
 import type { Actor, OpResult } from "./operations";
 
@@ -32,7 +41,7 @@ export type AttentionReason =
   | "stock_short"
   /** D1: the label could not be bought (refused, or keeps failing). */
   | "shipping_failed"
-  /** D1: a paid, quoted order with no label after `STALLED_BOOKING_MS`. */
+  /** D1: a paid, quoted order with no label after `STALLED_BOOKING_MS`. Not while it waits for product. */
   | "shipping_unbooked"
   /** D1: the order was cancelled but its label still exists at the provider. */
   | "carrier_cancel_pending";
@@ -49,6 +58,12 @@ export const STALLED_PAYMENT_MS = 30 * 60 * 1000;
 
 /** A paid order still without a label after this long needs a look (D1). */
 export const STALLED_BOOKING_MS = 30 * 60 * 1000;
+
+/** Since when a label is owed: the payment, or for a made-to-order order its product's arrival. */
+function labelDueFrom(order: Order): string {
+  const arrived = hasMadeToOrder(order.lines) ? order.milestones.preparing : undefined;
+  return arrived ?? order.milestones.paid ?? order.updatedAt;
+}
 
 function lastAck(order: Order, reason: string): string | null {
   const acks = order.acks.filter((a) => a.reason === reason).map((a) => a.at);
@@ -119,11 +134,11 @@ export function attentionReasons(order: Order, now?: string): AttentionReason[] 
     now &&
     order.state === "paid" &&
     !order.cancellation &&
-    (needsBooking(order) ||
+    ((needsBooking(order) && !waitsForProduct(order)) ||
       (booked?.booking?.status === "requested" &&
         booked.state === "pending" &&
         !booked.providerRef)) &&
-    Date.parse(now) - Date.parse(order.milestones.paid ?? order.updatedAt) > STALLED_BOOKING_MS
+    Date.parse(now) - Date.parse(labelDueFrom(order)) > STALLED_BOOKING_MS
   ) {
     reasons.push("shipping_unbooked");
   }

@@ -957,6 +957,15 @@ __resetOutbox();
   const afterRefusal = await load(empty.id);
   eq(afterRefusal.state, "payment_failed", "the order stays payable once stock returns");
   eq(lastDecline(afterRefusal), "out_of_stock", "and says why");
+  eq(afterRefusal.lines[0].madeToOrder, true, "its line is now made to order, for them to read");
+  eq(
+    (await submitPayment(empty.id, card("APRO"))).kind,
+    "paid",
+    "paying again, knowing it, goes through with no units",
+  );
+  const owed = await inv.level("v1");
+  eq([owed.onHand, owed.reserved].join(), "0,1", "and the unit owed is on record");
+  await inv.release(empty.id, "2026-09-19T09:30:00.000Z");
 
   await count(1, "c-one");
   const declined = await placed(12000);
@@ -972,7 +981,7 @@ __resetOutbox();
   eq(
     (await submitPayment(next.id, card("APRO"))).reason,
     "out_of_stock",
-    "the next customer is refused",
+    "the next customer is told before paying",
   );
   eq(mp.posts.length, p2, "before any charge");
   __resetInventory();

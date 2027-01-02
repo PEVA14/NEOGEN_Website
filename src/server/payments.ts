@@ -4,6 +4,7 @@ import {
   answerAttempt,
   beginAttempt,
   followPayment,
+  markMadeToOrder,
   markRefundFailed,
   markRefundSubmitted,
   mutate,
@@ -159,24 +160,27 @@ export async function submitPayment(
 
   /*
    * HOLD THE STOCK before any money moves. Tracked SKUs are reserved, all or
-   * none; if a unit is not there, the attempt is closed as refused and the
-   * provider is never called — nothing can be charged for goods NEOGEN does
-   * not have. Untracked SKUs are never limited (see `domain/inventory`). If
-   * the store cannot be asked at all, the payment fails closed.
+   * none. A made-to-order line is held past the shelf. If a line promised
+   * from stock ran out meanwhile, the attempt is closed as refused, the
+   * provider is never called, and the line becomes made-to-order: the
+   * customer reads that it now takes longer, and paying again accepts it.
+   * Untracked SKUs are never limited (see `domain/inventory`). If the store
+   * cannot be asked at all, the payment fails closed.
    */
   trackServer({ name: "payment_attempted", value: claimed.order.totals.total.amount });
   const held = await holdForPayment(claimed.order);
-  if (held !== "ok") {
+  if (held.kind !== "ok") {
+    const short = held.kind === "short" ? held.variantIds : [];
     const closed = await mutate(repository, orderId, (current) =>
-      answerAttempt(current, {
+      answerAttempt(markMadeToOrder(current, short), {
         at: new Date().toISOString(),
         outcome: "refused",
         errorCode: "unavailable",
-        detail: held === "short" ? "out_of_stock" : "generic",
+        detail: held.kind === "short" ? "out_of_stock" : "generic",
       }),
     );
     if (closed.ok) await afterOrderChange(closed.order);
-    return held === "short"
+    return held.kind === "short"
       ? { kind: "declined", orderId, reason: "out_of_stock" }
       : { kind: "error", code: "unavailable" };
   }

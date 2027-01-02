@@ -1,4 +1,4 @@
-import { validAdjustment } from "../index";
+import { canLeave, validAdjustment } from "../index";
 
 import type { HoldLine, HoldRequest, InventoryStore, StockLevel, StockMovement } from "../types";
 
@@ -56,7 +56,7 @@ export const memoryInventoryStore: InventoryStore = {
 
     const onHand = input.mode === "count" ? input.quantity : current!.onHand + input.quantity;
     const reserved = current?.reserved ?? 0;
-    if (onHand < reserved) return { ok: false, reason: "below_reserved" };
+    if (!canLeave(onHand, current?.onHand ?? 0)) return { ok: false, reason: "below_zero" };
 
     const level: StockLevel = { variantId: input.variantId, onHand, reserved, updatedAt: input.at };
     s.levels.set(input.variantId, level);
@@ -86,7 +86,10 @@ export const memoryInventoryStore: InventoryStore = {
     /* Check EVERY line before writing ANY — all or nothing. */
     const short = todo
       .map((line) => ({ line, level: s.levels.get(line.variantId) }))
-      .filter(({ line, level }) => level && level.onHand - level.reserved < line.quantity)
+      .filter(
+        ({ line, level }) =>
+          level && !line.madeToOrder && level.onHand - level.reserved < line.quantity,
+      )
       .map(({ line, level }) => ({
         variantId: line.variantId,
         requested: line.quantity,

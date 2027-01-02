@@ -51,19 +51,23 @@ async function holdOrder(order: Order, at: string): Promise<HoldResult & { giftS
 /**
  * HOLD STOCK FOR A PAYMENT — before the provider is called.
  *
- * All tracked lines or none. `short` means a tracked SKU has fewer units
- * available than the order needs, and the payment must not be attempted.
- * `error` means the store could not be asked; the caller fails closed.
+ * All tracked lines or none. `short` names the SKUs that ran out since the
+ * customer was told they were in stock: the payment must not be attempted
+ * until they know it takes longer. A line sold as made-to-order is never
+ * short. `error` means the store could not be asked; the caller fails closed.
  */
-export async function holdForPayment(order: Order): Promise<"ok" | "short" | "error"> {
+export type PaymentHold =
+  { kind: "ok" } | { kind: "short"; variantIds: readonly string[] } | { kind: "error" };
+
+export async function holdForPayment(order: Order): Promise<PaymentHold> {
   try {
     const result = await holdOrder(order, new Date().toISOString());
-    if (result.ok) return "ok";
+    if (result.ok) return { kind: "ok" };
     signal("inventory.short", "info", { orderId: order.id, count: result.short.length });
-    return "short";
+    return { kind: "short", variantIds: result.short.map((s) => s.variantId) };
   } catch {
     signal("inventory.hold_failed", "error", { orderId: order.id });
-    return "error";
+    return { kind: "error" };
   }
 }
 

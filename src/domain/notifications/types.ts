@@ -73,7 +73,14 @@ export interface OrderFacts {
   placedAt: string;
   /** Stated plainly in both messages. With no processor this is `created`. */
   paymentState: PaymentState;
-  lines: readonly { name: string; presentation: string; quantity: number; lineTotal: Money }[];
+  lines: readonly {
+    name: string;
+    presentation: string;
+    quantity: number;
+    lineTotal: Money;
+    /** Sold without stock. The whole order waits for it. */
+    madeToOrder?: true;
+  }[];
   /** What goes in the box for free. Absent on messages queued before 2026-12-30. */
   gifts?: readonly { name: string; presentation: string; quantity: number }[];
   subtotal: Money;

@@ -284,10 +284,14 @@ as before, until an operator records a physical count. No count is seeded.
 **Holds:**
 
 - Stock is held **before the payment provider is called**, all lines or none.
-  If a tracked SKU is short, the attempt is closed as refused (`out_of_stock`)
-  and Mercado Pago is never called.
+- **A line sold as made to order is held past the shelf**, so available units can
+  be negative: that is what NEOGEN owes. Units that arrive belong to the oldest
+  order first (`unitsMissing`).
+- If a SKU runs out between the review and the payment, the attempt is closed as
+  refused (`out_of_stock`), Mercado Pago is never called, and the line becomes
+  made to order. Paying again accepts the wait of about 2 weeks.
 - In Postgres a hold is a conditional `UPDATE … WHERE on_hand - reserved >= q`
-  in one transaction, in SKU order. The concurrency test puts 12 checkouts on
+  in one transaction, in SKU order (a made-to-order line skips the condition). The concurrency test puts 12 checkouts on
   5 units and exactly 5 win, on both stores.
 
 **After each order change**, the shelf is re-derived from the order
@@ -305,7 +309,8 @@ operator (`return_restock`).
 - warehouse locations
 - multiple warehouses
 - stock by lot, since lots live in the quality registry, not in stock rows
-- backorders
+- a date for each arrival: the customer is told "unas 2 semanas", nothing finer
+- two parcels for one order: it ships whole when the product arrives
 
 ## 5. Lots
 
@@ -379,6 +384,10 @@ can repeat it safely:
 
 What a refusal named (its `error_code`, its fields, or `http_<status>`) stays in
 the order's history and in the log as `reason`, never its message.
+
+**An order that waits for product has no label yet.** Paying does not buy it, nor
+does the daily job; "Empezar a preparar" does, when the product arrives. Until
+then it is not flagged "Sin guía".
 
 A refusal marks the booking `failed`: the order stays **paid**, its stock
 stays **held**, and "Requiere atención" shows "Guía no comprada". A paid

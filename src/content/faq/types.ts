@@ -40,8 +40,8 @@ export type FaqValueId =
   | "priorityDays"
   /** Business days elsewhere in Mexico. */
   | "nationalDays"
-  /** Business days for a made-to-order presentation. */
-  | "madeToOrderDays"
+  /** About how many weeks a made-to-order presentation takes. */
+  | "madeToOrderWeeks"
   /** What the free water costs on its own, formatted as currency. */
   | "giftPrice"
   /** The one contact number, formatted for reading. */

@@ -12,9 +12,10 @@ import type { StockLevel } from "@/domain/inventory";
  * STOCK STATE FOR CUSTOMERS — the curated map, corrected by the real counts.
  *
  * Every customer-facing read of availability (catalogue, product page,
- * checkout) comes through here, so "Agotado" means the same everywhere and
- * checkout can never sell what the shelf no longer has. Quantities never
- * leave this function: callers get a state.
+ * checkout) comes through here, so "Sobre pedido" means the same everywhere
+ * and checkout never promises the normal shipping time for what the shelf no
+ * longer has. Quantities never leave this function: callers get a state.
+ * `quantities` is what a bag asks for; without it the question is one unit.
  *
  * If the inventory store cannot be read, the curated map is returned alone —
  * a page must not fail because stock could not be counted, and the payment
@@ -22,6 +23,7 @@ import type { StockLevel } from "@/domain/inventory";
  */
 export async function availabilityFor(
   variantIds: readonly string[],
+  quantities?: ReadonlyMap<string, number>,
 ): Promise<Map<string, Availability | null>> {
   const curated = await getAvailability(variantIds);
   let levels: readonly StockLevel[];
@@ -35,7 +37,7 @@ export async function availabilityFor(
   return new Map(
     variantIds.map((id) => [
       id,
-      customerAvailability(curated.get(id) ?? null, byId.get(id) ?? null),
+      customerAvailability(curated.get(id) ?? null, byId.get(id) ?? null, quantities?.get(id)),
     ]),
   );
 }

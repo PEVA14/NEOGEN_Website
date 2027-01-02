@@ -20,7 +20,7 @@ import { siteConfig } from "@/config/site";
  *   Guadalajara / Durango       1 business day  — and the owner was explicit
  *                               that this is NEXT-day, not same-day
  *   everywhere else in Mexico   up to 7 business days
- *   made to order               up to 14 business days
+ *   made to order (no stock)    about 2 weeks; the order is always accepted
  *   same-day service            does not exist
  *   dispatch window             never stated by anyone
  *   national courier            not chosen
@@ -90,7 +90,8 @@ export function supports(claim: ShippingClaimId): boolean {
       /* Would need EVERY route inside one business day. The national estimate
          is seven, so this is false until a different courier arrangement makes
          it true — and then it becomes true here on its own. */
-      return fulfilment.estimateDays.national <= 1 && fulfilment.estimateDays.madeToOrder <= 1;
+      /* Nor can it be true while a product with no stock is sold at all. */
+      return fulfilment.estimateDays.national <= 1 && Number(fulfilment.madeToOrderWeeks) === 0;
     case "dispatch-window":
       /* Nobody has stated how quickly an order leaves. Dispatch is the honest
          way to phrase a fast promise the courier does not control — but only
@@ -119,7 +120,8 @@ export interface FulfilmentFacts {
   priorityCities: readonly string[];
   priorityDays: number;
   nationalDays: number;
-  madeToOrderDays: number;
+  /** About how long an order with a made-to-order line takes. */
+  madeToOrderWeeks: number;
 }
 
 export function fulfilmentFacts(): FulfilmentFacts {
@@ -129,8 +131,16 @@ export function fulfilmentFacts(): FulfilmentFacts {
     priorityCities: fulfilment.priorityCities,
     priorityDays: fulfilment.estimateDays.priority,
     nationalDays: fulfilment.estimateDays.national,
-    madeToOrderDays: fulfilment.estimateDays.madeToOrder,
+    madeToOrderWeeks: fulfilment.madeToOrderWeeks,
   };
+}
+
+/**
+ * Does any of these lines wait for product? One is enough: an order ships
+ * whole, so the slowest line sets when it arrives.
+ */
+export function hasMadeToOrder(lines: readonly { madeToOrder?: boolean }[]): boolean {
+  return lines.some((line) => line.madeToOrder === true);
 }
 
 /**

@@ -51,6 +51,7 @@ export function AssurancePlates({
           .replace("{zone}", priorityZone(shipping.and))
           .replace("{days}", String(facts.priorityDays)),
         copy.time.standard.replace("{days}", String(facts.nationalDays)),
+        copy.time.madeToOrder.replace("{weeks}", String(facts.madeToOrderWeeks)),
       ]
     : [];
   const included = supports("shipping-included");

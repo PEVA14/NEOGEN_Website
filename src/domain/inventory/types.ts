@@ -10,12 +10,15 @@
  *   on_hand    units physically held, from counts, receipts and adjustments
  *   reserved   units promised to orders whose payment is in flight or taken,
  *              not yet handed to a carrier
- *   available  on_hand − reserved — what a new order may take
+ *   available  on_hand − reserved — what a new order gets from the shelf.
+ *              BELOW ZERO it is what NEOGEN owes: units sold as made-to-order
+ *              that have not arrived yet
  *
  * THE LIFECYCLE OF A UNIT ON AN ORDER:
  *
  *   hold      at payment, before the provider is called, all lines or none —
- *             the step that makes a double sale impossible
+ *             the step that makes a double sale impossible. A line the
+ *             customer bought as made-to-order is held past the shelf
  *   release   the payment failed, or the order was cancelled before dispatch
  *   consume   the parcel left (fulfilment `fulfilled`): on_hand and reserved
  *             both fall
@@ -104,11 +107,13 @@ export interface AdjustInput {
 
 export type AdjustResult =
   | { ok: true; level: StockLevel; duplicate: boolean }
-  | { ok: false; reason: "untracked" | "below_reserved" | "invalid" };
+  | { ok: false; reason: "untracked" | "below_zero" | "invalid" };
 
 export interface HoldRequest {
   variantId: string;
   quantity: number;
+  /** The customer was told it is made to order: held even with no stock. */
+  madeToOrder?: boolean;
 }
 
 export type HoldResult =
@@ -129,8 +134,9 @@ export interface InventoryStore {
   level(variantId: string): Promise<StockLevel | null>;
   adjust(input: AdjustInput): Promise<AdjustResult>;
   /**
-   * Reserve every TRACKED line, or none. Untracked lines are skipped. Safe
-   * under concurrency: two orders racing for the last unit cannot both win.
+   * Reserve every TRACKED line, or none. Untracked lines are skipped, and a
+   * made-to-order line is never short. Safe under concurrency: two orders
+   * racing for the last unit cannot both take it from the shelf.
    */
   hold(orderId: string, lines: readonly HoldRequest[], at: string): Promise<HoldResult>;
   release(orderId: string, at: string): Promise<void>;

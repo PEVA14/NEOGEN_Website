@@ -9,6 +9,7 @@ import styles from "./ops.module.css";
 import { MiniProgress, State } from "./ui";
 
 import type { Order } from "@/domain/order";
+import type { Missing } from "@/server/ops/data";
 
 const stateName = (code: string) => MX_STATES.find((s) => s.code === code)?.name ?? code;
 
@@ -29,10 +30,13 @@ export function OrderRows({
   orders,
   now,
   caption,
+  missing,
 }: {
   orders: readonly Order[];
   now: string;
   caption: string;
+  /** `missingFor(orders)`: which waiting orders already have their product. */
+  missing: ReadonlyMap<string, Missing>;
 }) {
   const nowMs = Date.parse(now);
   return (
@@ -52,7 +56,8 @@ export function OrderRows({
         <tbody>
           {orders.map((o) => {
             const reason = firstAttention(o, now);
-            const step = nextStep(o, now);
+            const arrived = missing.get(o.id)?.size === 0;
+            const step = nextStep(o, now, arrived);
             const stage = stageOf(o, now);
             return (
               <tr key={o.id} data-attention={reason ? "true" : undefined}>
@@ -70,7 +75,7 @@ export function OrderRows({
                   </span>
                 </td>
                 <td data-cell="stage">
-                  <MiniProgress steps={lifecycle(o, now)} />
+                  <MiniProgress steps={lifecycle(o, now, arrived)} />
                   <span className={styles.stageLabel} data-tone={stage.tone}>
                     {stage.label}
                   </span>

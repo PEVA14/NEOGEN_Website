@@ -6,7 +6,10 @@ import {
   needsBooking,
   openRefund,
   shipmentSummary,
+  waitsForProduct,
 } from "@/domain/order";
+
+import { siteConfig } from "@/config/site";
 
 import { dateOnly, money, OPS, refundError } from "./copy";
 
@@ -106,8 +109,11 @@ export const DELIVERED_CONFIRM = {
  * The one thing this order most likely needs. The branches and their order
  * are the console's original "next step" rules; the words now say what each
  * action does and what follows it.
+ *
+ * `arrived`: for an order that waits for product, whether the inventory says
+ * it is all here (`missingFor`). Unknown counts as not yet.
  */
-export function nextStep(order: Order, now: string): NextStep {
+export function nextStep(order: Order, now: string, arrived = false): NextStep {
   const f = order.fulfilment.state;
   const paid = order.state === "paid";
   const active = activeShipment(order);
@@ -212,6 +218,24 @@ export function nextStep(order: Order, now: string): NextStep {
       action: { type: "resume", label: "Reanudar el pedido" },
       covers: ["fulfilment_on_hold"],
     };
+  }
+  if (waitsForProduct(order)) {
+    const label = order.delivery.quote ? " Entonces se compra su guía." : "";
+    return arrived
+      ? {
+          kind: "act",
+          short: "Ya llegó: empezar a preparar",
+          title: "Ya llegó el producto. Empieza a prepararlo",
+          detail: `Imprime la hoja de empaque y junta los productos.${label} El cliente no recibe ningún aviso.`,
+          action: { type: "advance", to: "preparing", label: "Empezar a preparar" },
+        }
+      : {
+          kind: "wait",
+          short: "Esperando producto",
+          title: "Espera: a este pedido le falta producto",
+          detail: `El cliente compró sabiendo que tarda unas ${siteConfig.fulfilment.madeToOrderWeeks} semanas. Cuando llegue, súmalo en Inventario y empieza a prepararlo.${label}`,
+          action: { type: "advance", to: "preparing", label: "Ya tengo el producto: empezar" },
+        };
   }
   if (f === "queued") {
     return {
@@ -345,7 +369,7 @@ export interface LifecycleStep {
  * Payment → Preparation → Shipping → Delivery, with exceptions marked where
  * they happened. Read from the three axes and the milestones; nothing new.
  */
-export function lifecycle(order: Order, now: string): LifecycleStep[] {
+export function lifecycle(order: Order, now: string, arrived = false): LifecycleStep[] {
   const parcel = shippingState(order);
   const m = order.milestones;
   const f = order.fulfilment.state;
@@ -389,7 +413,7 @@ export function lifecycle(order: Order, now: string): LifecycleStep[] {
       key: "preparation",
       label: "Preparación",
       status: "current",
-      caption: OPS.fulfilment[f],
+      caption: waitsForProduct(order) && !arrived ? "Espera producto" : OPS.fulfilment[f],
       at: f === "preparing" ? (m.preparing ?? null) : (m.queued ?? null),
     };
   } else if (f === "ready_to_ship" || f === "fulfilled") {

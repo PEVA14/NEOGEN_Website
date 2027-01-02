@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { formatPhoneDisplay, tierOf } from "@/domain/checkout";
+import { hasMadeToOrder } from "@/domain/fulfilment";
 
 import { deliveryEstimate } from "./days";
 import { OrderLines, OrderTotals, type SummaryCopy } from "./OrderSummary";
@@ -13,7 +14,14 @@ export interface ReceiptCopy {
   referenceNote: string;
   /** "Registrado el {date}". */
   placedLabel: string;
-  nextSteps: { title: string; prepare: string; ship: string; arrive: string };
+  nextSteps: {
+    title: string;
+    prepare: string;
+    /** Instead of `prepare`, while a line waits for product. */
+    prepareMadeToOrder: string;
+    ship: string;
+    arrive: string;
+  };
   order: string;
   contact: string;
   shipping: string;
@@ -61,7 +69,8 @@ export function OrderReceipt({
       timeStyle: "short",
       timeZone: siteConfig.market.timeZone,
     }).format(new Date(iso));
-  const estimate = deliveryEstimate(order.delivery, summaryCopy);
+  const waits = hasMadeToOrder(order.lines);
+  const estimate = deliveryEstimate(order.delivery, summaryCopy, waits);
 
   return (
     <div className={styles.record}>
@@ -79,9 +88,12 @@ export function OrderReceipt({
           <section aria-labelledby="receipt-next">
             <h2 id="receipt-next">{copy.nextSteps.title}</h2>
             <ol className={styles.next}>
-              <li>{copy.nextSteps.prepare}</li>
+              <li>{waits ? copy.nextSteps.prepareMadeToOrder : copy.nextSteps.prepare}</li>
               <li>{copy.nextSteps.ship}</li>
-              {estimate ? <li>{copy.nextSteps.arrive.replace("{estimate}", estimate)}</li> : null}
+              {estimate ? (
+                /* Mid-sentence here; everywhere else the estimate stands alone. */
+                <li>{copy.nextSteps.arrive.replace("{estimate}", estimate.toLowerCase())}</li>
+              ) : null}
             </ol>
           </section>
         ) : null}
@@ -127,12 +139,14 @@ export function OrderReceipt({
           lines={order.lines}
           gifts={order.gifts ?? []}
           giftCopy={giftCopy}
+          madeToOrder={summaryCopy.madeToOrder}
           localeTag={localeTag}
         />
         <OrderTotals
           subtotal={order.totals.subtotal}
           shipping={order.totals.shipping}
           delivery={order.delivery}
+          waits={waits}
           copy={summaryCopy}
           localeTag={localeTag}
         />

@@ -1,3 +1,5 @@
+import { fulfilmentFacts } from "@/domain/fulfilment";
+
 /**
  * "1 día hábil" and "7 días hábiles".
  *
@@ -24,14 +26,24 @@ export function formatDays(days: number, copy: DayCount): string {
  * A selection's estimate as words, or null when there is none to state. A
  * quoted rate carries the CARRIER's day count, which is not promised as
  * business days — so it reads "días (estimado de la paquetería)".
+ *
+ * With a made-to-order line the days in transit are not the answer: the order
+ * ships when the product arrives, so the estimate is the whole wait.
  */
 export function deliveryEstimate(
-  selection: { methodId: string; estimateDays: number | null },
-  copy: { estimateDays: DayCount; carrierDays: DayCount },
+  selection: { methodId: string; estimateDays: number | null } | null,
+  copy: { estimateDays: DayCount; carrierDays: DayCount; madeToOrderEstimate: string },
+  madeToOrder: boolean,
 ): string | null {
-  if (selection.estimateDays === null) return null;
+  if (madeToOrder) return fillWeeks(copy.madeToOrderEstimate);
+  if (!selection || selection.estimateDays === null) return null;
   return formatDays(
     selection.estimateDays,
     selection.methodId === "quoted" ? copy.carrierDays : copy.estimateDays,
   );
+}
+
+/** "Unas {n} semanas", with the owner's figure. */
+export function fillWeeks(template: string): string {
+  return template.replace("{n}", String(fulfilmentFacts().madeToOrderWeeks));
 }

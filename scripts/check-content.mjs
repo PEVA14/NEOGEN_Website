@@ -1236,7 +1236,7 @@ const FAQ_TOKENS = [
   "priorityZone",
   "priorityDays",
   "nationalDays",
-  "madeToOrderDays",
+  "madeToOrderWeeks",
   "giftPrice",
   "phone",
   "catalogueCount",

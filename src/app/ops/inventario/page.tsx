@@ -111,7 +111,7 @@ export default async function InventoryPage({
   const shown = groups[filter].filter((p) => plain(`${p.label} ${p.id}`).includes(plain(search)));
 
   const selected = known.has(producto ?? "") ? products.find((p) => p.id === producto) : undefined;
-  /* Who has this product set aside: what explains a count that is refused. */
+  /* Who has this product set aside, oldest first: who gets what arrives. */
   const holders = selected?.level?.reserved
     ? await Promise.all(
         (await store.heldBy(selected.id)).slice(0, 10).map(async (h) => ({
@@ -202,13 +202,13 @@ export default async function InventoryPage({
               {search
                 ? `${shown.length} ${shown.length === 1 ? "resultado" : "resultados"} de «${search}».`
                 : filter === "sin-contar"
-                  ? "La tienda los vende sin límite hasta que los cuentes."
+                  ? "La tienda los ofrece con envío normal, aunque no haya. Si no tienes, cuéntalos en cero."
                   : filter === "agotados"
-                    ? "La tienda no los vende hasta que sumes unidades."
+                    ? "La tienda los vende sobre pedido. «Faltan» es lo que ya se vendió y aún no llega."
                     : filter === "pocos"
                       ? `Les quedan ${LOW_STOCK} unidades para vender, o menos.`
                       : levels.length === 0
-                        ? "Todavía no cuentas ningún producto, así que la tienda los vende sin límite. Es normal antes de recibir mercancía."
+                        ? "Todavía no cuentas ningún producto, así que la tienda los ofrece con envío normal. Cuenta también los que no tienes: en cero, se venden sobre pedido."
                         : "«Para vender» es lo que hay menos lo que ya pertenece a un pedido."}
             </p>
             <form className={styles.search} role="search" action="/ops/inventario">
@@ -296,7 +296,11 @@ export default async function InventoryPage({
                             <td className={styles.num} data-label="Para vender">
                               {free <= 0 ? (
                                 <State tone="bad" strong>
-                                  {free} · agotado
+                                  {free < 0
+                                    ? free === -1
+                                      ? "Falta 1"
+                                      : `Faltan ${-free}`
+                                    : "0 · agotado"}
                                 </State>
                               ) : isLow(level) ? (
                                 <State tone="warn" strong>
@@ -312,7 +316,7 @@ export default async function InventoryPage({
                           </>
                         ) : (
                           <td colSpan={4} className={styles.muted} data-cell="uncounted">
-                            Sin contar: se vende sin límite
+                            Sin contar: se ofrece con envío normal
                           </td>
                         )}
                         <td className={styles.num} data-cell="go">

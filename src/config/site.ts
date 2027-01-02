@@ -50,8 +50,13 @@ export const siteConfig = {
     estimateDays: {
       priority: 1,
       national: 7,
-      madeToOrder: 14,
     },
+    /**
+     * A presentation that is not on the shelf can still be ordered, and the
+     * order takes ABOUT this many weeks to arrive (owner, 2027-01-01). It
+     * replaces "up to 14 business days".
+     */
+    madeToOrderWeeks: 2,
     /**
      * Shipping is ALWAYS included (owner, 2026-12-30): NEOGEN pays the standard
      * service on every order, whatever its size. A customer in a hurry can pay

@@ -25,9 +25,11 @@ import {
   requoteSelection,
   selectionCurrent,
   selectQuoted,
+  tierOf,
 } from "@/domain/checkout/shipping";
 import { quoteForDraft, shippingQuotesEnabled } from "@/server/shipping/quote";
 import { availabilityFor } from "@/server/availability";
+import { hasMadeToOrder } from "@/domain/fulfilment";
 import { createOrder } from "@/domain/order";
 import { isLocale, type Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
@@ -234,9 +236,14 @@ export async function submitDelivery(form: FormData): Promise<void> {
    */
   if (shippingQuotesEnabled()) {
     const rateId = field(form, "method").slice(0, 100);
-    const selection = /^[A-Za-z0-9_-]{1,100}$/.test(rateId)
+    const picked = /^[A-Za-z0-9_-]{1,100}$/.test(rateId)
       ? selectQuoted(draft.shippingQuote, rateId, address, Date.now())
       : null;
+    /* An order that waits for product is not offered the paid service. */
+    const selection =
+      picked && tierOf(picked) === "priority" && hasMadeToOrder(draft.snapshot.lines)
+        ? null
+        : picked;
     const quoted = markAttempted(
       touch(draft, { delivery: selection, deliveryNotice: null }),
       "delivery",

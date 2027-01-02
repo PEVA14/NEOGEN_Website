@@ -103,10 +103,14 @@ export function quoteUsable(
   return Date.parse(stored.quote.expiresAt) > now;
 }
 
-/** The options a customer sees: the included service, and the faster one if there is one. */
+/**
+ * The options a customer sees: the included service, and the faster one if
+ * there is one. `standardOnly` for an order that waits for product.
+ */
 export function quotedMethods(
   stored: StoredQuote,
   address: Pick<MxAddress, "city" | "state">,
+  standardOnly = false,
 ): DeliveryMethod[] {
   const { standard, priority } = serviceTiers(stored);
   if (!standard) return [];
@@ -120,7 +124,10 @@ export function quotedMethods(
     price: shippingSplit(o.cost, standard.cost).charge,
     handling: null,
   });
-  return [method(standard, "standard"), ...(priority ? [method(priority, "priority")] : [])];
+  return [
+    method(standard, "standard"),
+    ...(priority && !standardOnly ? [method(priority, "priority")] : []),
+  ];
 }
 
 /**

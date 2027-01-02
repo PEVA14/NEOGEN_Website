@@ -887,6 +887,7 @@ const en: Dictionary = {
       time: {
         term: "Estimated time",
         priority: "{zone}: {days} business day.",
+        madeToOrder: "Made to order: about {weeks} weeks.",
         standard: "Rest of the country: up to {days} business days.",
       },
       faster: {
@@ -2321,6 +2322,11 @@ const en: Dictionary = {
             one: "{n} day, carrier's estimate",
             many: "{n} days, carrier's estimate",
           },
+          madeToOrderEstimate: "About {n} weeks",
+          madeToOrder: {
+            title: "Your order arrives in about {n} weeks",
+            body: "It includes a made-to-order product. Once we receive it, we ship everything together.",
+          },
           free: "Included",
           handlingPending: "Shipments do not include a cold chain.",
           none: "No service is available for this address.",
@@ -2478,7 +2484,7 @@ const en: Dictionary = {
           unconfirmed:
             "We received no answer to the previous attempt and no payment is recorded. You can try again.",
           out_of_stock:
-            "One of the presentations in your order no longer has enough stock. Nothing was charged.",
+            "A product in your order just ran out and is now made to order: delivery takes about {n} weeks. Nothing was charged. If you agree, pay again.",
           generic: "The payment was declined. Try again or use another card.",
         },
         back: "Go to my bag",
@@ -2495,6 +2501,8 @@ const en: Dictionary = {
       estimate: "Estimated delivery",
       estimateDays: { one: "{n} business day", many: "{n} business days" },
       carrierDays: { one: "{n} day", many: "{n} days" },
+      madeToOrderEstimate: "About {n} weeks",
+      madeToOrder: "Made to order",
       note: "Prices in MXN, IVA included.",
       editBag: "Edit the bag",
     },
@@ -2505,6 +2513,9 @@ const en: Dictionary = {
       removedUnknown: "An item that is no longer in the catalogue was removed ({id}).",
       removedUnpriced: "{name} was removed: it has no confirmed price.",
       removedUnavailable: "{name} was removed: it is not available.",
+      nowMadeToOrder:
+        "{name} ran out and is now made to order: your order arrives in about {n} weeks.",
+      nowInStock: "{name} is now in stock: you do not have to wait for it.",
       repriced: "{name} changed price: it was {was}, it is now {now}.",
       quantityClamped: "{name}: the quantity was adjusted from {from} to {to}.",
     },
@@ -2583,6 +2594,8 @@ const en: Dictionary = {
       nextSteps: {
         title: "What happens next",
         prepare: "We prepare your order.",
+        prepareMadeToOrder:
+          "We wait for the made-to-order product. When it arrives, we prepare everything together.",
         ship: "When it leaves, you will see the carrier and tracking number on your order's page.",
         arrive: "Estimated delivery: {estimate}.",
       },
@@ -2648,6 +2661,10 @@ const en: Dictionary = {
         done: "Done",
         current: "Now",
         upcoming: "Upcoming",
+      },
+      madeToOrder: {
+        tag: "Made to order",
+        note: "It includes a made-to-order product: delivery takes about {n} weeks from your purchase.",
       },
       refund: {
         open: "The refund is recorded and not yet confirmed.",
@@ -2729,6 +2746,7 @@ const en: Dictionary = {
       "made-to-order": "Made to order",
       unavailable: "Sold out",
     },
+    madeToOrder: "Made to order: arrives in about {weeks} weeks",
   },
 
   /** The research-use condition — one wording for the whole site. See `es.ts`. */
@@ -2783,6 +2801,7 @@ const en: Dictionary = {
     national: "We ship anywhere in Mexico.",
     priority: "{zone}: estimated delivery in {days} business day.",
     standard: "Rest of the country: up to {days} business days.",
+    madeToOrder: "Made-to-order products: about {weeks} weeks.",
     free: "Included in every order, with no minimum.",
     and: "and",
   },

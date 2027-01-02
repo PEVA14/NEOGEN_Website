@@ -74,7 +74,7 @@ export const TERMS: PolicyBody = {
       heading: "Envío y entrega",
       paragraphs: [
         "Enviamos solo a direcciones dentro de México. El envío está incluido en todos los pedidos.",
-        "Los tiempos son estimaciones, no plazos garantizados. Como referencia, la entrega tarda hasta {nationalDays} días hábiles, o hasta {madeToOrderDays} cuando la presentación se prepara por pedido.",
+        "Los tiempos son estimaciones, no plazos garantizados. Como referencia, la entrega tarda hasta {nationalDays} días hábiles, o unas {madeToOrderWeeks} semanas cuando el pedido incluye producto sobre pedido, es decir, sin existencias al comprarlo.",
         "Elegimos la paquetería y cubrimos su costo. Si hay un servicio más rápido para tu dirección, puedes elegir el envío prioritario y pagar la diferencia, que ves antes de pagar.",
         "Revisa el paquete al recibirlo. Si llega dañado, incompleto o equivocado, llámanos al {phone}.",
       ],
@@ -179,7 +179,7 @@ export const TERMS: PolicyBody = {
       heading: "Shipping and delivery",
       paragraphs: [
         "We ship only to addresses in Mexico. Shipping is included in every order.",
-        "Times are estimates, not guaranteed windows. As a guide, delivery takes up to {nationalDays} business days, or up to {madeToOrderDays} when the presentation is made to order.",
+        "Times are estimates, not guaranteed windows. As a guide, delivery takes up to {nationalDays} business days, or about {madeToOrderWeeks} weeks when the order includes a made-to-order product, meaning one that was not in stock when you bought it.",
         "We choose the carrier and cover its cost. If there is a faster service for your address, you can choose priority shipping and pay the difference, which you see before paying.",
         "Check the package when you receive it. If it arrives damaged, incomplete or wrong, call us on {phone}.",
       ],

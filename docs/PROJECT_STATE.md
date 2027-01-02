@@ -445,8 +445,9 @@ also encoded in `src/config/site.ts`; anything undecided there is `null`.
 - **Tax:** IVA is included in the displayed price (owner, 2026-12-30);
   no tax line at checkout.
 - **Fulfilment:** ships nationally. Guadalajara and Durango are next-day
-  (explicitly **not** same-day). National within 7 business days; made-to-order
-  within 14. Shipping is always included, with no minimum (owner, 2026-12-30;
+  (explicitly **not** same-day). National within 7 business days. **Anything can
+  be ordered without stock (owner, 2027-01-01):** it then takes about 2 weeks
+  (§8cu; before that, "made-to-order within 14 business days"). Shipping is always included, with no minimum (owner, 2026-12-30;
   before that, only from MX$10,000). No pickup.
 - **Quantity:** capped at 99 per line.
 - **Contact:** one phone number only (in `site.ts`), rendered as `tel:`. Do
@@ -4903,6 +4904,10 @@ Runtime logs: the Vercel MCP now has the team scope; Hobby keeps one hour.
 
 ## 8bn. B4/D4 — stock shown as a state, never a number (2026-10-15)
 
+**Replaced in part on 2027-01-01 (§8cu):** no stock no longer stops a sale, and
+"Agotado" is only for a product the owner withdraws by hand. Quantities are still
+never shown.
+
 Owner: "Customers should NOT see exact inventory quantities. Only show
 availability state such as Agotado / Sold out." Built:
 
@@ -5724,3 +5729,29 @@ expired rate has not been met again at Skydropx.
 - **A voided shipment** no longer offers, nor accepts, another retry.
 - No migration: `rateExpiresAt` is optional on a booking. What the customer
   pays does not change; a dearer new rate is NEOGEN's cost, as before.
+
+## 8cu. Ordering without stock (2027-01-01)
+
+Owner: "Las personas sí pueden pedir lo que sea cuando sea, aunque no haya
+inventario. Lo que cambia es el envío." In stock: normal shipping. Without
+stock: the order is taken and arrives in about 2 weeks.
+
+- **One state, reused:** a counted product with fewer units than asked for is
+  `made-to-order` ("Sobre pedido"). Only `unavailable`, set by hand in
+  `data/commerce/availability.ts`, stops a sale. The figure is
+  `siteConfig.fulfilment.madeToOrderWeeks`.
+- **Uncounted products claim nothing** and ship as normal. What is not in the
+  warehouse must be counted as zero to say "unas 2 semanas".
+- **Said before paying:** product page, bag, every checkout step, the order page
+  and the email. If it runs out while someone pays, nothing is charged, the page
+  says so, and paying again accepts the wait.
+- **The order ships whole**, when the product arrives (Claude's choice; the owner
+  may prefer two parcels). Priority shipping is not offered on it.
+- **The label is not bought on payment** for these orders: its rate would
+  expire. "Empezar a preparar" buys it.
+- **Inventory may owe units** ("Faltan 2"). What arrives goes to the oldest order
+  first, and `/ops` says which orders already have their product.
+- **The policy drafts and the FAQ** say "unas 2 semanas". Still drafts.
+- No migration. Order lines carry `madeToOrder`.
+- Tests in `check:checkout`, `check:payments`, `check:operations` and
+  `check:shipping`; walked in a local copy of the shop, except a card payment.

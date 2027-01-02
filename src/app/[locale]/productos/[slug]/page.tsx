@@ -144,9 +144,9 @@ export async function generateMetadata({
 export const dynamicParams = false;
 
 /*
- * Re-rendered at most every 5 minutes, so "Agotado" follows the stock counts
- * without a rebuild (B4). Checkout reads live stock regardless, so a page a
- * few minutes old can show a variant as available, never sell one that isn't.
+ * Re-rendered at most every 5 minutes, so "Sobre pedido" follows the stock
+ * counts without a rebuild (B4). Checkout reads live stock regardless, so a
+ * page a few minutes old is corrected before anyone pays.
  */
 export const revalidate = 300;
 
@@ -364,6 +364,7 @@ export default async function ProductPage({
           decrease: dict.commerceUi.decrease,
           increase: dict.commerceUi.increase,
           availability: dict.commerce.availability,
+          madeToOrder: fill(dict.commerce.madeToOrder, { weeks: fulfilment.madeToOrderWeeks }),
           confirmation: {
             ...dict.commerceUi.confirmation,
             href: localizePath(routes.cart, locale),

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Ledge, Standing } from "@/components/commerce/Ledge";
 import { frontFile } from "@/content/media/presentationStills";
 import { formatPrice } from "@/data/commerce/format";
+import { hasMadeToOrder } from "@/domain/fulfilment";
 
 import { deliveryEstimate } from "./days";
 import { ShippingFigure, TotalFigure } from "./SummaryFigures";
@@ -25,6 +26,10 @@ export interface SummaryCopy {
   /** "{n} día hábil" / "{n} días hábiles". */
   estimateDays: { one: string; many: string };
   carrierDays: { one: string; many: string };
+  /** "Unas {n} semanas". */
+  madeToOrderEstimate: string;
+  /** "Sobre pedido", beside the line that waits for product. */
+  madeToOrder: string;
   note: string;
   editBag: string;
 }
@@ -58,15 +63,18 @@ export function OrderLines({
   lines,
   gifts,
   giftCopy,
+  madeToOrder,
   localeTag,
 }: {
   lines: readonly Pick<
     PricedLine,
-    "variantId" | "name" | "presentation" | "quantity" | "lineTotal"
+    "variantId" | "name" | "presentation" | "quantity" | "lineTotal" | "madeToOrder"
   >[];
   gifts: readonly OrderGift[];
   /** `dict.offer.line`. */
   giftCopy: { tag: string; price: string };
+  /** "Sobre pedido". */
+  madeToOrder: string;
   localeTag?: string;
 }) {
   return (
@@ -77,6 +85,7 @@ export function OrderLines({
             <strong>{line.name}</strong>
             <span>
               {line.presentation} × {line.quantity}
+              {line.madeToOrder ? ` · ${madeToOrder}` : null}
             </span>
           </p>
           {localeTag ? <p>{formatPrice(line.lineTotal, localeTag)}</p> : null}
@@ -102,6 +111,7 @@ export function OrderTotals({
   subtotal,
   shipping,
   delivery,
+  waits,
   copy,
   localeTag,
 }: {
@@ -109,10 +119,12 @@ export function OrderTotals({
   shipping: Money;
   /** The chosen method, once there is one — for the estimate row. */
   delivery: DeliverySelection | null;
+  /** A line is made to order: the estimate is known before a method is chosen. */
+  waits: boolean;
   copy: SummaryCopy;
   localeTag: string;
 }) {
-  const estimate = delivery ? deliveryEstimate(delivery, copy) : null;
+  const estimate = deliveryEstimate(delivery, copy, waits);
   return (
     <dl className={styles.totals}>
       <div>
@@ -206,11 +218,18 @@ export function OrderSummary({
         <OrderVials lines={lines} gifts={gifts} sizes="4rem" />
       </Ledge>
 
-      <OrderLines lines={lines} gifts={gifts} giftCopy={giftCopy} localeTag={localeTag} />
+      <OrderLines
+        lines={lines}
+        gifts={gifts}
+        giftCopy={giftCopy}
+        madeToOrder={copy.madeToOrder}
+        localeTag={localeTag}
+      />
       <OrderTotals
         subtotal={subtotal}
         shipping={shipping}
         delivery={delivery}
+        waits={hasMadeToOrder(lines)}
         copy={copy}
         localeTag={localeTag}
       />

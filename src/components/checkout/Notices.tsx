@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { formatPrice } from "@/data/commerce/format";
 
+import { fillWeeks } from "./days";
 import { OrderScene, SceneActions } from "./OrderScene";
 
 import styles from "./Notices.module.css";
@@ -16,6 +17,9 @@ export interface AdjustmentCopy {
   removedUnavailable: string;
   /** "{name}: {was} → {now}" */
   repriced: string;
+  /** The shelf emptied, or filled, since they were last told. */
+  nowMadeToOrder: string;
+  nowInStock: string;
   /** "{name}: {from} → {to}" */
   quantityClamped: string;
 }
@@ -77,6 +81,10 @@ function describe(adjustment: LineAdjustment, copy: AdjustmentCopy, localeTag: s
       return copy.removedUnpriced.replace("{name}", adjustment.name);
     case "removed_unavailable":
       return copy.removedUnavailable.replace("{name}", adjustment.name);
+    case "now_made_to_order":
+      return fillWeeks(copy.nowMadeToOrder.replace("{name}", adjustment.name));
+    case "now_in_stock":
+      return copy.nowInStock.replace("{name}", adjustment.name);
     case "repriced":
       return copy.repriced
         .replace("{name}", adjustment.name)

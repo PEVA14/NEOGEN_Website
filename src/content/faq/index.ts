@@ -48,7 +48,7 @@ function values(locale: Locale, and: string): Record<FaqValueId, string> {
     priorityZone: priorityZone(and),
     priorityDays: String(facts.priorityDays),
     nationalDays: String(facts.nationalDays),
-    madeToOrderDays: String(facts.madeToOrderDays),
+    madeToOrderWeeks: String(facts.madeToOrderWeeks),
     giftPrice: giftPrice ? formatPrice(giftPrice, tag) : "",
     phone: siteConfig.contact.phoneDisplay,
     catalogueCount: String(publishedProducts.length),

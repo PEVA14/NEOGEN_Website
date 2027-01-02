@@ -1,4 +1,4 @@
-import { validAdjustment } from "../index";
+import { canLeave, validAdjustment } from "../index";
 
 import type { SqlClient } from "@/lib/sql";
 import type { HoldLine, InventoryStore, StockLevel, StockMovement } from "../types";
@@ -16,7 +16,8 @@ import type { HoldLine, InventoryStore, StockLevel, StockMovement } from "../typ
  * of two checkouts racing for the last unit, one updates a row and the other
  * updates none — and "none" is the refusal. All lines of an order run in one
  * transaction, in SKU order (so two multi-line orders cannot deadlock), and
- * any short line rolls the whole hold back.
+ * any short line rolls the whole hold back. A line sold as made-to-order skips
+ * the condition: the customer agreed to wait for it.
  */
 interface LevelRow {
   variant_id: string;
@@ -149,7 +150,9 @@ export function createPostgresInventoryStore(sql: SqlClient): InventoryStore {
         }
         const onHand = input.mode === "count" ? input.quantity : row!.onHand + input.quantity;
         const reserved = row?.reserved ?? 0;
-        if (onHand < reserved) return { ok: false as const, reason: "below_reserved" as const };
+        if (!canLeave(onHand, row?.onHand ?? 0)) {
+          return { ok: false as const, reason: "below_zero" as const };
+        }
 
         await tx.query(
           `insert into neogen_inventory (variant_id, on_hand, reserved, version, updated_at)
@@ -198,9 +201,9 @@ export function createPostgresInventoryStore(sql: SqlClient): InventoryStore {
             const updated = await tx.query(
               `update neogen_inventory
                   set reserved = reserved + $2, version = version + 1, updated_at = $3
-                where variant_id = $1 and on_hand - reserved >= $2
+                where variant_id = $1 and (on_hand - reserved >= $2 or $4)
               returning variant_id`,
-              [line.variantId, line.quantity, at],
+              [line.variantId, line.quantity, at, line.madeToOrder === true],
             );
             if (updated.rows.length === 0) {
               const level = await tx.query<LevelRow>(

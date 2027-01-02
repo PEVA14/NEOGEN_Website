@@ -5,6 +5,7 @@ import {
   validateAddress,
   validateContact,
 } from "@/domain/checkout/validate";
+import { hasMadeToOrder } from "@/domain/fulfilment";
 
 import { canTransition } from "./types";
 
@@ -796,9 +797,35 @@ export function needsBooking(order: Order): boolean {
  * order has had a booking, a missing label means someone (an operator, or the
  * carrier) cancelled it, and buying another is a decision: the console offers
  * it and flags the order, and nothing buys it on its own.
+ *
+ * Nor while the order waits for product: a label bought two weeks early
+ * expires, and tells the customer a parcel exists.
  */
 export function owesFirstBooking(order: Order): boolean {
-  return needsBooking(order) && !order.shipments.some((s) => s.booking);
+  return needsBooking(order) && !waitsForProduct(order) && !order.shipments.some((s) => s.booking);
+}
+
+/**
+ * IS THIS ORDER WAITING FOR PRODUCT? It has a made-to-order line and nobody
+ * has started to prepare it. Starting is how an operator says the product is
+ * here, and that is when its label is bought.
+ */
+export function waitsForProduct(order: Order): boolean {
+  return order.fulfilment.state === "queued" && hasMadeToOrder(order.lines);
+}
+
+/**
+ * The shelf emptied between the review and the payment. These lines are now
+ * made to order: the customer is told before any charge, and paying again is
+ * how they accept it (`submitPayment`).
+ */
+export function markMadeToOrder(order: Order, variantIds: readonly string[]): Order {
+  return {
+    ...order,
+    lines: order.lines.map((line) =>
+      variantIds.includes(line.variantId) ? { ...line, madeToOrder: true as const } : line,
+    ),
+  };
 }
 
 /**

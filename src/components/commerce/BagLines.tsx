@@ -29,6 +29,8 @@ export interface BagCopy {
   browse: string;
   /** "cada uno". */
   each: string;
+  /** "Sobre pedido: llega en unas 2 semanas". */
+  madeToOrder: string;
   remove: string;
   /** "Quitaste {name}." */
   removed: string;
@@ -61,6 +63,7 @@ export interface BagCopy {
 export function BagLines({
   copy,
   pictures,
+  madeToOrder,
   productBase,
   catalogHref,
   checkoutEnabled,
@@ -71,6 +74,11 @@ export function BagLines({
   copy: BagCopy;
   /** Each presentation's cut-out, by variant id (`frontFile`). */
   pictures: Readonly<Record<string, string>>;
+  /**
+   * Presentations with nothing on the shelf, by variant id. A few minutes old at
+   * most; checkout asks again, for the quantity in the bag.
+   */
+  madeToOrder: readonly string[];
   /** URL prefix for a product page — the slug is appended. */
   productBase: string;
   catalogHref: string;
@@ -237,6 +245,9 @@ export function BagLines({
                   {line.name}
                 </Link>
                 <p className={styles.meta}>{line.presentation}</p>
+                {madeToOrder.includes(line.variantId) ? (
+                  <p className={styles.meta}>{copy.madeToOrder}</p>
+                ) : null}
                 <p className={styles.price}>
                   <ValueRoll value={money(line.unitPrice.amount * line.quantity)} />
                 </p>

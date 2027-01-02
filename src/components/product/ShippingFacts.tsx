@@ -6,7 +6,7 @@ import styles from "./ShippingFacts.module.css";
 export interface ShippingFactsCopy {
   coverage: { term: string; value: string };
   cost: { term: string; value: string };
-  time: { term: string; priority: string; standard: string };
+  time: { term: string; priority: string; standard: string; madeToOrder: string };
   faster: { term: string; value: string };
   and: string;
   track: string;
@@ -37,6 +37,7 @@ export function ShippingFacts({
               .replace("{zone}", priorityZone(copy.and))
               .replace("{days}", String(facts.priorityDays)),
             copy.time.standard.replace("{days}", String(facts.nationalDays)),
+            copy.time.madeToOrder.replace("{weeks}", String(facts.madeToOrderWeeks)),
           ],
         }
       : null,
