@@ -5925,8 +5925,22 @@ document asks to measure first.
   review settles the included delivery by itself. Prices and stock are checked
   again on the server, and a change has to be confirmed. A double press, a second
   tab or a lost answer gives one order.
-- **Postal code (PED-04), partly.** It proposes the state. **Municipality and
-  colonias wait for the owner:** they need a list the site does not have.
+- **Postal code (PED-04).** It proposes the state, the municipality and the
+  colonias: one is filled in, several are chosen from, and "No está en la lista"
+  lets any other be written. What the customer wrote is never changed, only
+  questioned when it is in another place. An unknown code or a failed lookup says
+  so and leaves the form to be written by hand.
+  - **The list is GeoNames'** (`MX.txt`, 2 January 2027, 32,448 postal codes; the
+    owner approved the download). Its licence, CC BY 4.0, asks for credit, which is
+    the last line of the address. It comes "as is": some names lack an accent, and
+    they are left as they came.
+  - It is 96 static files in `public/postal`, one per first two digits. Only those
+    two digits are asked for. To update it: download
+    `https://download.geonames.org/export/zip/MX.zip` and run
+    `scripts/import-postal-codes.mjs`, which refuses a file it does not recognise.
+  - It proposes the **municipality**, so in Cancún it says Benito Juárez. "Cancún"
+    is accepted as well. Whether the carrier prefers one of the two is to be seen
+    in the sandbox.
 - **A customer who bought in the last 24 hours** finds their details filled in and
   lands on the review. The 24 hours are the life of the cookie that already
   existed; longer is a privacy decision.

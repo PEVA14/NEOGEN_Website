@@ -3,10 +3,11 @@ import Link from "next/link";
 import {
   Acknowledgements,
   BlockNotice,
+  ColoniaField,
   DeliveryChoice,
   ErrorSummary,
   Field,
-  PostalState,
+  PostalFill,
   SelectField,
   StepForm,
   SubmitButton,
@@ -90,7 +91,8 @@ export async function generateMetadata({
  * its own field, as on every label, and without a colonia a parcel routinely
  * does not arrive. It asks where it goes first, then the door. Those four facts
  * are all a carrier needs, so the delivery is looked up while the rest is
- * written (`DeliveryChoice`). The postal code proposes the state (`PostalState`).
+ * written (`DeliveryChoice`). The postal code proposes the state and municipality
+ * (`PostalFill`) and the colonias to choose from (`ColoniaField`).
  *
  * A form that comes back with an error comes back whole: whatever was written is
  * in the draft, right or wrong, and errors are DERIVED from it on every render.
@@ -106,6 +108,8 @@ export default async function DetailsStep({ params }: { params: Promise<{ locale
   const copy = dict.checkout.steps;
   const { optional, errors: messages } = dict.checkout;
   const waits = hasMadeToOrder(draft.snapshot.lines);
+  /* The credit the list's licence asks for, around its two links. */
+  const [before, between, after] = copy.shipping.source.split(/\{\w+\}/);
 
   const errors = messagesFor(
     errorsFor(validateDetails({ ...contact, ...address }), draft.attempted.details === true),
@@ -214,7 +218,7 @@ export default async function DetailsStep({ params }: { params: Promise<{ locale
               placeholder={copy.shipping.statePlaceholder}
               options={MX_STATES.map((state) => ({ value: state.code, label: state.name }))}
             />
-            <PostalState copy={copy.shipping} />
+            <PostalFill copy={copy.shipping} />
             <Field
               name="city"
               autoComplete="shipping address-level2"
@@ -225,15 +229,15 @@ export default async function DetailsStep({ params }: { params: Promise<{ locale
               required
               span="half"
             />
-            <Field
-              name="colonia"
-              autoComplete="shipping address-level3"
-              maxLength={120}
-              copy={{ label: copy.shipping.colonia }}
+            <ColoniaField
+              copy={{
+                label: copy.shipping.colonia,
+                choose: copy.shipping.coloniaChoose,
+                other: copy.shipping.coloniaOther,
+                back: copy.shipping.coloniaBack,
+              }}
               error={errors.colonia}
               defaultValue={address.colonia}
-              required
-              span="half"
             />
             <Field
               name="street"
@@ -281,6 +285,21 @@ export default async function DetailsStep({ params }: { params: Promise<{ locale
               error={errors.notes}
               defaultValue={address.notes ?? ""}
             />
+            <p className={styles.source}>
+              {before}
+              <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">
+                GeoNames
+              </a>
+              {between}
+              <a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                CC BY 4.0
+              </a>
+              {after}
+            </p>
           </div>,
         )}
 

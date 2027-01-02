@@ -1,7 +1,8 @@
 export { ErrorSummary, Field, SelectField, TextareaField, type FieldCopy } from "./Field";
 export { errorsFor, type FieldErrors } from "./errors";
 export { DeliveryChoice, type DeliveryChoiceCopy } from "./DeliveryChoice";
-export { PostalState } from "./PostalState";
+export { ColoniaField } from "./ColoniaField";
+export { PostalFill } from "./PostalFill";
 export { StepForm } from "./StepForm";
 export { SubmitButton } from "./SubmitButton";
 export {

@@ -54,6 +54,13 @@ import {
   withSnapshot,
   MX_STATES,
 } from "../src/domain/checkout/index.ts";
+import {
+  cityFits,
+  coloniaAfter,
+  placeIn,
+  postalRegion,
+  sameName,
+} from "../src/domain/checkout/postal.ts";
 import { priceLines, reprice, fingerprint } from "../src/domain/checkout/pricing.ts";
 import { memoryDraftStore, __resetDraftStore } from "../src/domain/checkout/adapters/memory.ts";
 import { answerAttempt, applyPaymentEvent, beginAttempt } from "../src/domain/order/events.ts";
@@ -462,6 +469,119 @@ ok(!canEnter(cleared, "review"), "and closes the steps after it");
     [...proposed].every((code) => isMxState(code)),
     "and only states on the list",
   );
+}
+
+/* ---- municipality and colonia ------------------------------------------- */
+
+/* The list as it is published: whole, and agreeing with the state. */
+const regionFile = (start) =>
+  JSON.parse(readFileSync(new URL(`../public/postal/${start}.json`, import.meta.url), "utf8"));
+{
+  const files = readdirSync(new URL("../public/postal", import.meta.url));
+  let codes = 0;
+  const wrong = [];
+  for (const file of files) {
+    const start = file.replace(".json", "");
+    for (const [cp, row] of Object.entries(regionFile(start))) {
+      codes += 1;
+      const [city, town, ...colonias] = row;
+      const names = [city, ...colonias];
+      if (
+        !isMxPostalCode(cp) ||
+        postalRegion(cp) !== start ||
+        typeof town !== "string" ||
+        colonias.length === 0 ||
+        new Set(colonias).size !== colonias.length ||
+        names.some((name) => !name || name !== name.trim() || name.length > 120 || name === "*")
+      )
+        wrong.push(cp);
+    }
+  }
+  eq(wrong.join(), "", "every postal code on the list can be used in the form");
+  ok(codes > 30_000, `the list is whole (${codes} postal codes)`);
+  for (let n = 0; n < 100; n += 1) {
+    const start = String(n).padStart(2, "0");
+    eq(
+      files.includes(`${start}.json`),
+      postalRegion(start) !== null,
+      `region ${start} has its file`,
+    );
+  }
+}
+{
+  eq(postalRegion("4"), null, "one digit asks for nothing");
+  eq(postalRegion("44"), "44", "two digits are enough to ask");
+  const one = placeIn(regionFile("44"), "44100");
+  eq(one.city, "Guadalajara", "44100 is in Guadalajara");
+  eq(one.colonias.length, 1, "and has one colonia");
+  ok(placeIn(regionFile("45"), "45019").colonias.length > 1, "45019 has several");
+  eq(placeIn(regionFile("44"), "44999"), null, "a code that is not on the list has no place");
+  eq(placeIn(regionFile("44"), "toString"), null, "and neither has a word");
+
+  const cancun = placeIn(regionFile("77"), "77500");
+  eq(cancun.city, "Benito Juárez", "the municipality is what is proposed");
+  for (const said of ["Cancún", "cancun", "benito juarez", "", "Cancún, Quintana Roo"])
+    ok(cityFits(said, cancun), `"${said}" is where 77500 is`);
+  ok(!cityFits("Mérida", cancun), "and Mérida is not");
+  const roma = placeIn(regionFile("06"), "06700");
+  for (const said of ["CDMX", "Ciudad de México", "Cuauhtémoc", "Roma Norte"])
+    ok(cityFits(said, roma), `"${said}" is where 06700 is`);
+  ok(!cityFits("Zapopan", roma), "and Zapopan is not");
+  ok(sameName("San Ángel", "san angel") && !sameName("", ""), "a name is its letters");
+}
+{
+  const written = { value: "Mi colonia", list: null, writing: true };
+  const empty = { value: "", list: null, writing: true };
+  const place = (colonias) => ({ type: "place", colonias });
+  const same = (a, b, what) => eq(JSON.stringify(a), JSON.stringify(b), what);
+  const several = ["Centro", "San Ángel"];
+  same(
+    coloniaAfter(empty, place(["Centro"])),
+    { value: "Centro", list: ["Centro"], writing: false },
+    "a single colonia is proposed",
+  );
+  const open = coloniaAfter(empty, place(several));
+  same(open, { value: "", list: several, writing: false }, "several are asked, never guessed");
+  eq(coloniaAfter(written, place(several)).value, "Mi colonia", "what was written stays");
+  eq(coloniaAfter(written, place(several)).writing, true, "and can still be written");
+  same(
+    coloniaAfter({ ...written, value: "san angel" }, place(several)),
+    { value: "San Ángel", list: several, writing: false },
+    "one that is on the list is recognised in it",
+  );
+  const chosen = coloniaAfter(open, { type: "set", value: "Centro" });
+  eq(coloniaAfter(chosen, place(["Otra", "Más"])).value, "", "a choice belongs to its postal code");
+  for (const state of [written, chosen]) {
+    const after = coloniaAfter(state, place(null));
+    same(
+      after,
+      { value: state.value, list: null, writing: true },
+      "with no answer nothing is lost",
+    );
+  }
+  const other = coloniaAfter(open, { type: "write" });
+  same(other, { value: "", list: several, writing: true }, "what is not on the list is written");
+  same(coloniaAfter(other, { type: "choose" }), open, "and the list can be taken again");
+}
+{
+  /* The list's licence asks for credit: a link to it, one to the licence, and
+     that it was changed (CC BY 4.0). */
+  const form = readFileSync(
+    new URL("../src/app/[locale]/checkout/datos/page.tsx", import.meta.url),
+    "utf8",
+  );
+  for (const link of ["https://www.geonames.org", "https://creativecommons.org/licenses/by/4.0/"])
+    ok(form.includes(link), `the form links to ${link}`);
+  for (const locale of ["es", "en"]) {
+    const words = readFileSync(
+      new URL(`../src/i18n/dictionaries/${locale}.ts`, import.meta.url),
+      "utf8",
+    );
+    ok(
+      /source:\s*"[^"]*\{source\}, adap[^"]*\{license\}/.test(words),
+      `and says it was adapted, in ${locale}`,
+    );
+  }
 }
 
 /* Shipping does not depend on the subtotal, so the choice outlives a change. */

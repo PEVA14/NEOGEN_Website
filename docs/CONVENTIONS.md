@@ -776,8 +776,11 @@ browser never says what is in its bag. `useBagFacts` corrects the bag and
 (`unchecked`): it never becomes "in stock" and never gives a date.
 
 **A postal code proposes, the customer decides** (`domain/checkout/postal.ts`).
-Two digits give the state. A state the customer chose is never changed for them,
-only offered. Municipality and colonia are typed: the site holds no list of them.
+Two digits give the state; `public/postal` gives the municipality and the
+colonias (GeoNames, CC BY 4.0, credited in the form; `scripts/import-postal-codes.mjs`
+rebuilds it). What the customer chose or wrote is never changed for them, only
+offered, and anything that is not on the list can be written. The list takes no
+part in validating an order, so an old list can never stop one.
 
 **Shipping is included; priority costs the difference** (owner, 2026-12-30).
 `provisionalShipping` is zero. With a carrier configured, `serviceTiers` turns

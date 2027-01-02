@@ -87,6 +87,13 @@ const nextConfig: NextConfig = {
         source: "/models/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      /* Postal codes: they change a few times a year, under the same address. */
+      {
+        source: "/postal/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
     ];
   },
 };

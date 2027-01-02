@@ -143,6 +143,21 @@
   text-underline-offset: 0.25em;
 }
 
+/* Whose list the municipalities and colonias are. */
+.source {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  grid-column: 1 / -1;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 /* Six columns; each field says how many it takes (Field.module.css), by how
    wide the form is: on a small laptop it is half the page. */
 .fields {

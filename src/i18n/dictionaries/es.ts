@@ -2496,10 +2496,18 @@ const es = {
         numeroExterior: "Núm. exterior",
         numeroInterior: "Núm. interior",
         postalCode: "Código postal",
-        /* The postal code proposes the state, and never changes one written
-           by hand: when the two disagree, both are said. */
-        postalState: "El código postal {cp} es de {state}.",
-        postalUse: "Cambiar a {state}",
+        /* The postal code proposes the state, municipality and colonias, and never
+           changes one written by hand: when the two disagree, both are said. */
+        postalPlace: "El código postal {cp} es de {place}.",
+        postalUse: "Cambiar a {place}",
+        postalUnknown:
+          "No encontramos el código postal {cp}. Revísalo; si es correcto, escribe tu municipio y colonia.",
+        postalFailed: "No pudimos consultar el código postal. Escribe tu municipio y colonia.",
+        coloniaChoose: "Elige tu colonia",
+        coloniaOther: "No está en la lista",
+        coloniaBack: "Elegir de la lista",
+        /* The credit its licence asks for. {source} and {license} are links. */
+        source: "Municipios y colonias: datos de {source}, adaptados. Licencia {license}.",
         colonia: "Colonia",
         city: "Ciudad o municipio",
         state: "Estado",

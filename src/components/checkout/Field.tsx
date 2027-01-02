@@ -58,7 +58,7 @@ const ids = (name: string) => ({
   error: `f-${name}-error`,
 });
 
-function Frame({
+export function Frame({
   name,
   copy,
   error,

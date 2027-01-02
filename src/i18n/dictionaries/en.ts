@@ -2331,8 +2331,17 @@ const en: Dictionary = {
         numeroExterior: "Exterior no.",
         numeroInterior: "Interior no.",
         postalCode: "Postal code",
-        postalState: "Postal code {cp} is in {state}.",
-        postalUse: "Change to {state}",
+        postalPlace: "Postal code {cp} is in {place}.",
+        postalUse: "Change to {place}",
+        postalUnknown:
+          "We could not find postal code {cp}. Check it; if it is right, write your municipality and neighbourhood.",
+        postalFailed:
+          "We could not look up the postal code. Write your municipality and neighbourhood.",
+        coloniaChoose: "Choose your neighbourhood",
+        coloniaOther: "Not on the list",
+        coloniaBack: "Choose from the list",
+        source:
+          "Municipalities and neighbourhoods: data from {source}, adapted. Licence {license}.",
         colonia: "Neighbourhood (colonia)",
         city: "City or municipality",
         state: "State",

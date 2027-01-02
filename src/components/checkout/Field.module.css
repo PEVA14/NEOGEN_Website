@@ -121,6 +121,21 @@
   translate: 0 -50%;
 }
 
+/* Under a box: back to the list it can also be chosen from. */
+.swap {
+  align-self: start;
+  background: none;
+  border: 0;
+  color: var(--ink-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  min-block-size: 2.75rem;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 .hint,
 .error {
   font-size: var(--text-sm);
