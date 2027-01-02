@@ -40,16 +40,24 @@ export function productsInCategory(category: CategoryId): readonly Product[] {
 }
 
 /**
+ * KEPT OFF THE SITE BY THE OWNER, by slug, and why. Everything about the
+ * product stays in the registry: taking its line out brings it all back.
+ *
+ *   dermorphin   no price yet (owner, 2027-01-01)
+ */
+export const HIDDEN: ReadonlySet<string> = new Set(["dermorphin"]);
+
+/**
  * Whether a product gets a page.
  *
- * DERIVED, never a hand-set flag. A product is publishable when it has at least
+ * DERIVED, except for the few the owner hides (`HIDDEN`). A product is publishable when it has at least
  * one variant with a stated presentation — that is the minimum needed to say
  * what the thing actually is. Price is deliberately not part of this test:
  * publishable and purchasable are different questions, and a product page that
  * presents a compound honestly without a price is better than a 404.
  */
 export function isPublishable(product: Product): boolean {
-  return product.variants.some((v) => v.vials !== null);
+  return !HIDDEN.has(product.slug) && product.variants.some((v) => v.vials !== null);
 }
 
 export const publishedProducts: readonly Product[] = products.filter(isPublishable);

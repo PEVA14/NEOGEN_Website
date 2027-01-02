@@ -92,7 +92,7 @@ import {
   researchLine,
 } from "../src/content/compendium.ts";
 import { IDENTITIES, publicIdentity } from "../src/content/identity.ts";
-import { publishedProducts } from "../src/data/catalog/index.ts";
+import { HIDDEN, publishedProducts } from "../src/data/catalog/index.ts";
 import { AREAS, publicAreas } from "../src/data/discovery/index.ts";
 import { ATLAS_QUESTIONNAIRE } from "../src/content/atlas/questionnaire.ts";
 import { fieldOf, fieldSpecOf } from "../src/domain/atlas/fields.ts";
@@ -856,7 +856,7 @@ for (const r of REFERENCES) {
     fail("invalid reference in the registry", `${r.id}: ${problems.map((p) => p.code).join(", ")}`);
 }
 for (const slug of Object.keys(OVERVIEWS)) {
-  if (!publishedProducts.some((p) => p.slug === slug))
+  if (!HIDDEN.has(slug) && !publishedProducts.some((p) => p.slug === slug))
     fail("an overview is keyed to a slug that is not a published product", slug);
   if (OVERVIEWS[slug].slug !== slug) fail("an overview's slug does not match its key", slug);
 }
@@ -1069,7 +1069,10 @@ eq(auditOverviews().length, 0, "the declared overviews audit clean");
   const published = new Set(publishedProducts.map((p) => p.slug));
   const counts = { specific: 0, general: 0 };
   for (const [slug, e] of Object.entries(STUDIED_FOR)) {
-    ok(published.has(slug), `summary \`${slug}\` belongs to a published product`);
+    ok(
+      published.has(slug) || HIDDEN.has(slug),
+      `summary \`${slug}\` belongs to a published product`,
+    );
     ok(e.id === `${slug}-studied-for`, `summary \`${slug}\` has its canonical id`);
     ok(OVERVIEWS[slug] !== undefined, `summary \`${slug}\` has an overview to restate`);
     const es = publicStudiedFor(slug, "es");
@@ -1803,7 +1806,10 @@ assertions += 1;
     en: compoundRecord(slug, "en"),
   }));
   eq(
-    evidenceIssues(records).join("\n"),
+    evidenceIssues(records)
+      /* A hidden product keeps its marks, and has no public statement to mark. */
+      .filter((i) => ![...HIDDEN].some((slug) => i.startsWith(`${slug}-`)))
+      .join("\n"),
     "",
     "every public statement is marked, and every quote and figure is in its own text",
   );

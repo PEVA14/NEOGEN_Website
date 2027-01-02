@@ -22,6 +22,7 @@ import {
   productType,
   productTypes,
   products,
+  HIDDEN,
   publishedProducts,
 } from "../src/data/catalog/index.ts";
 import { namesStrength } from "../src/lib/search.ts";
@@ -121,8 +122,11 @@ for (const p of publishedProducts) {
   if (!isPublishable(p)) fail("publishedProducts contains an unpublishable product", p.slug);
 }
 for (const p of products.filter((p) => !isPublishable(p))) {
-  if (p.variants.some((v) => v.vials !== null)) fail("publishability is inconsistent", p.slug);
+  if (!HIDDEN.has(p.slug) && p.variants.some((v) => v.vials !== null))
+    fail("publishability is inconsistent", p.slug);
 }
+for (const slug of HIDDEN)
+  if (!products.some((p) => p.slug === slug)) fail("a hidden product is unknown", slug);
 
 /* ---- the free water ---------------------------------------------------- */
 
@@ -140,7 +144,7 @@ for (const p of products.filter((p) => !isPublishable(p))) {
 
 /* ---- prices ------------------------------------------------------------ */
 
-/** Shown and not sold: missing from the owner's price list of 2026-12-30. */
+/** Not sold, and hidden for it: missing from the owner's price list of 2026-12-30. */
 const UNPRICED = new Set(["dermorphin-10mg"]);
 
 const prices = await getPrices(products.flatMap((p) => p.variants.map((v) => v.id)));

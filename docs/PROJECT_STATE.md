@@ -5836,3 +5836,17 @@ strengths, and all of them promised the normal shipping time.
 - Deployed, "Textos" can be read and not edited, as designed (`server/effects/store.ts`).
 - **Asked by the owner:** changing prices from the panel. Not built; proposed for
   after the first real order, because it touches what is charged.
+
+## 8cz. Dermorphin is hidden until it has a price (2027-01-01)
+
+Owner: "Ocúltalo por ahora". It was the only one of 147 strengths without a
+price, and since §8cx its page also said "Sobre pedido".
+
+- `HIDDEN` in `src/data/catalog/index.ts` takes a product off the whole site:
+  shop, search, Research, sitemap, Atlas and the panel's lists. Its address
+  answers 404. The site now has 84 products and 414 sitemap addresses.
+- Nothing was deleted: texts, references and pictures stay. To bring it back,
+  take its line out of `HIDDEN`, give it a price in `prices.ts` and take it off
+  `UNPRICED` in `check-catalog`.
+- `check:catalog` and `check:content` accept stored texts only for the products
+  named there.
