@@ -214,26 +214,32 @@ for (const file of walk(path.join(OUT, "static"), /\.js$/)) {
 
 /* ------------------------------------------- 5. checkout & policy surfaces
  *
- * Two assertions about pages that must NOT be public, both checked against
- * what the build emitted rather than against the source.
+ * Both checked against what the build emitted rather than against the source.
  *
- * POLICIES. Seven policy slots are declared and none is approved, so
- * `generateStaticParams` yields nothing and no policy HTML may exist. A file
- * here would mean a legal document had been published without clearing owner
- * and counsel review — the exact failure `content/policies.ts` is shaped to
- * prevent.
+ * POLICIES. The four approved texts exist in both languages, and no other
+ * policy does. A missing one would leave the checkout asking for consent to a
+ * page that 404s; an extra one would be a legal document published without
+ * approval — the failure `content/policies.ts` is shaped to prevent. None may
+ * carry the draft notice's `noindex`.
  *
  * CHECKOUT. The flow is `force-dynamic`, so no HTML should be emitted for it
  * either. If a future change reintroduces prerendering, the page must at
  * least carry `noindex` — a cached checkout step is a customer's address
  * served to whoever asks next.
  */
+const POLICY_PAGES = ["es", "en"].flatMap((locale) =>
+  ["terminos", "privacidad", "envios", "devoluciones"].map((slug) => `${locale}/${slug}`),
+);
+const publishedPolicies = new Set();
 for (const file of htmlFiles) {
-  if (/[\\/]politicas[\\/]/.test(file)) {
-    fail(
-      "a policy page was published",
-      `${file} — no policy is approved, so none may render publicly`,
-    );
+  const policyPage = /[\\/](es|en)[\\/]politicas[\\/]([^\\/]+)\.html$/.exec(file);
+  if (policyPage) {
+    const page = `${policyPage[1]}/${policyPage[2]}`;
+    publishedPolicies.add(page);
+    if (!POLICY_PAGES.includes(page)) fail("an unapproved policy page was published", file);
+    if (/<meta name="robots" content="[^"]*noindex/.test(readFileSync(file, "utf8"))) {
+      fail("an approved policy page is still marked as a draft", file);
+    }
   }
   if (/[\\/]checkout[\\/]/.test(file)) {
     const html = readFileSync(file, "utf8");
@@ -241,6 +247,9 @@ for (const file of htmlFiles) {
       fail("a checkout page was prerendered without noindex", file);
     }
   }
+}
+for (const page of POLICY_PAGES) {
+  if (!publishedPolicies.has(page)) fail("an approved policy page is missing", page);
 }
 
 /* ------------------------------ 6. the payment SDK loads in one place only

@@ -1,11 +1,11 @@
 import type { PolicyBody } from "@/content/policies";
 
 /**
- * AVISO DE PRIVACIDAD — draft for the owner's review (2026-12-31).
+ * AVISO DE PRIVACIDAD — approved by counsel as written (owner, 2027-01-01).
  *
  * Written by Claude at the owner's request, from what the code actually
  * collects and sends, against the LFPDPPP of 20 March 2025 (arts. 7, 10, 15,
- * 16, 28, 31, 35 and 36). Not legal advice, and counsel has not read it.
+ * 16, 28, 31, 35 and 36).
  *
  * KEEP IT TRUE. It describes behaviour, so a change to any of these is a
  * change to this text: the checkout's fields, who receives an order's data

@@ -1,7 +1,7 @@
 import type { PolicyBody } from "@/content/policies";
 
 /**
- * SHIPPING POLICY — draft for the owner's review (2026-12-31).
+ * SHIPPING POLICY — approved by counsel as written (owner, 2027-01-01).
  *
  * Written by Claude from the facts in `config/site.ts` and what checkout does.
  * Counsel has not read it. No carrier is named and no time is guaranteed.

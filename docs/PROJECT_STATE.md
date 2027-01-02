@@ -5787,3 +5787,20 @@ actions, form fields, views and anchors.
 - Found, not changed: without JavaScript the panel cannot be used, not even to
   sign in. Its pages send `Referrer-Policy: no-referrer`, so the browser posts
   forms with a null origin and the server refuses them.
+
+## 8cw. The four policies are approved (2027-01-01)
+
+Owner: counsel approved the current policies, refunds only before dispatch. On
+`lanzamiento/politicas`. The repository has no copy of counsel's answer.
+
+- `terms`, `privacy`, `shipping` and `returns` are `approved`, dated 2027-01-01
+  (the day the owner reported it). No word of the texts changed.
+- **Production now shows them**, links them in the footer and checkout, and lists
+  them in the sitemap. The Terms box (with 18+) is required to buy and to open an
+  order; the promotions box is optional and unticked. Orders record `terms@1` and
+  `marketing@1`; version 0 was the draft.
+- **Nothing in the code stops sales while a policy is unapproved:** the box and
+  the links would simply be absent. Check them before commerce goes on.
+- The approval date prints in UTC, so it cannot show the day before.
+- `check:output` now requires exactly these eight pages (four texts, two
+  languages). Walked in a local copy up to review; payment was not connected.

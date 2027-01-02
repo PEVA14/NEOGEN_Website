@@ -92,9 +92,11 @@ export default async function PolicyPage({
     copy.draft.blank.replace("{fact}", facts[key] ?? key),
   );
   const approved = policy.approvedOn
-    ? new Intl.DateTimeFormat(localeTags[locale], { dateStyle: "long" }).format(
-        new Date(policy.approvedOn),
-      )
+    ? new Intl.DateTimeFormat(localeTags[locale], {
+        dateStyle: "long",
+        // A bare date is read as UTC; west of it, it would print the day before.
+        timeZone: "UTC",
+      }).format(new Date(policy.approvedOn))
     : null;
 
   return (

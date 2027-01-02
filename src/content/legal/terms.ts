@@ -1,12 +1,11 @@
 import type { PolicyBody } from "@/content/policies";
 
 /**
- * TERMS AND CONDITIONS — draft for the owner's review (2026-12-21).
+ * TERMS AND CONDITIONS — approved by counsel as written (owner, 2027-01-01).
  *
  * Written by Claude at the owner's request, from what the site actually does
- * and the facts the owner has confirmed. It is not legal advice and counsel has
- * not read it. `content/policies.ts` holds its status; nothing here reaches
- * Production until that says `approved`.
+ * and the facts the owner has confirmed. `content/policies.ts` holds its status;
+ * nothing here reaches Production unless that says `approved`.
  *
  * `{tokens}` are facts from `config/site.ts` (see `./facts`). All have a
  * value since 2026-12-31. If one is ever null it prints as a blank, on purpose:

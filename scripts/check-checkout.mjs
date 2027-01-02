@@ -438,31 +438,38 @@ ready = touch(ready, { delivery: select(methodsFor(ADDRESS)[0]) });
 ready = markAttempted(ready, "payment");
 
 /*
- * THE RESEARCH-USE DECLARATION NOW BLOCKS PLACEMENT, and that is the point of
- * it: a draft that is complete in every other respect still cannot become an
- * order until the condition is accepted. The order of these three assertions
- * is the proof — blocked, then accepted, then clear.
+ * THE REQUIRED DECLARATIONS BLOCK PLACEMENT: a draft that is complete in every
+ * other respect still cannot become an order until the Terms and the
+ * research-use condition are both accepted. The order of these assertions is
+ * the proof — blocked, half accepted and still blocked, accepted, then clear.
  */
 eq(
   placementBlock(ready),
   "acknowledgements_missing",
-  "a complete draft is still blocked until the research-use condition is accepted",
+  "a complete draft is still blocked until the declarations are accepted",
 );
 deepEq(
   missingAcknowledgements(ready).map((id) => id.split("@")[0]),
-  ["research-use"],
-  "and it is the research-use declaration that is missing",
+  ["terms", "research-use"],
+  "and it is the Terms and the research-use declaration that are missing",
 );
+for (const only of ["terms", "research-use"]) {
+  eq(
+    placementBlock(touch(ready, { acknowledged: accept([only]) })),
+    "acknowledgements_missing",
+    `accepting only \`${only}\` is not enough to order`,
+  );
+}
 
-/* Accepting it the way the server action does — through `accept`, never by
+/* Accepting them the way the server action does — through `accept`, never by
    trusting the posted ids. */
-ready = touch(ready, { acknowledged: accept(["research-use"]) });
+ready = touch(ready, { acknowledged: accept(["terms", "research-use"]) });
 eq(
   placementBlock(ready),
   null,
-  "a complete quotable draft with the declaration can place an order",
+  "a complete quotable draft with both declarations can place an order",
 );
-eq(missingAcknowledgements(ready).length, 0, "nothing is outstanding once it is accepted");
+eq(missingAcknowledgements(ready).length, 0, "nothing is outstanding once they are accepted");
 
 /* ---- order creation ----------------------------------------------------- */
 
@@ -678,23 +685,23 @@ eq(await memoryDraftStore.get(ready.id), null, "a deleted draft is gone");
 
 deepEq(
   publicAcknowledgements().map((a) => a.id),
-  ["research-use"],
-  "outside Preview, exactly one declaration shows: the research-use condition",
+  ["terms", "marketing", "research-use"],
+  "Production shows the approved declarations: Terms, promotions and the research-use condition",
 );
 deepEq(
   requiredAcknowledgements().map((a) => `${a.id}@${a.version}`),
-  ["research-use@1"],
-  "it is required, and its accepted version is pinned",
+  ["terms@1", "research-use@1"],
+  "the Terms and the research-use condition are required, and their accepted versions are pinned",
 );
 eq(
-  publicAcknowledgements()[0].kind,
+  publicAcknowledgements().find((a) => a.id === "research-use").kind,
   "condition-of-sale",
-  "it publishes as a CONDITION OF SALE — a statement about the buyer, not consent to a document",
+  "research-use publishes as a CONDITION OF SALE — a statement about the buyer, not consent to a document",
 );
 
 /*
- * THE TERMS, WHERE THE DRAFT CAN BE READ (Preview and `next dev`). Required at
- * purchase and before a lookup, and nowhere while the document is unreadable.
+ * THE TERMS. Required at purchase and before a lookup, on every deployment now
+ * that the document is approved (2027-01-01).
  */
 deepEq(
   requiredAcknowledgements(true).map((a) => a.id),
@@ -714,9 +721,13 @@ deepEq(
   [["marketing:false"], ["terms", "research-use"]],
   "promotions are asked beside the contact details, as an option; review asks the two required ones",
 );
-eq(acknowledgementsAt("contact", false).length, 0, "no promotions box without a readable notice");
+deepEq(
+  acknowledgementsAt("contact", false).map((a) => `${a.id}:${a.required}`),
+  ["marketing:false"],
+  "Production asks about promotions as an option, beside an approved notice",
+);
 
-/* With drafts showing: the promotions consent survives review, can be taken
+/* The promotions consent survives review, can be taken
    back at contact, never stands in for a required box, and review cannot add it. */
 const wasEnv = process.env.VERCEL_ENV;
 process.env.VERCEL_ENV = "preview";
@@ -749,7 +760,11 @@ eq(
 );
 if (wasEnv === undefined) delete process.env.VERCEL_ENV;
 else process.env.VERCEL_ENV = wasEnv;
-eq(lookupAcknowledgements(false).length, 0, "without a readable document, a lookup asks nothing");
+deepEq(
+  lookupAcknowledgements(false).map((a) => a.id),
+  ["terms"],
+  "in Production, opening an order requires the Terms",
+);
 eq(draftsVisible({ VERCEL_ENV: "preview", NODE_ENV: "production" }), true, "Preview shows drafts");
 eq(draftsVisible({ NODE_ENV: "development" }), true, "`next dev` shows drafts");
 for (const env of [
@@ -779,25 +794,30 @@ for (const locale of ["es", "en"]) {
   }
 }
 
-/* An unapproved declaration cannot be recorded even if its id is posted. */
+/* Only declared ids are recorded, whatever is posted. */
 deepEq(
   accept(acknowledgements.map((a) => a.id)).map((a) => a.id),
-  ["research-use"],
-  "posting every id records only the publishable one",
+  ["terms", "marketing", "research-use"],
+  "posting every id records the published ones",
 );
-eq(accept(["terms", "made-up-id"]).length, 0, "an unknown or unapproved id records nothing");
+eq(accept(["quality", "made-up-id"]).length, 0, "an unknown id records nothing");
 eq(accept(["research-use"])[0].version, "1", "what is recorded is the id AND the version");
 for (const ack of acknowledgements) {
   if (ack.kind === "agreement") {
+    ok(ack.policy !== null, `\`${ack.id}\` is an agreement and names its document`);
     ok(
-      !isPublishable(ack),
-      `\`${ack.id}\` is an agreement and cannot publish while its policy is unapproved`,
+      !isPublishable({ ...ack, status: "owner-review" }),
+      `\`${ack.id}\` cannot publish with unapproved wording`,
+    );
+    ok(
+      !isPublishable({ ...ack, policy: "quality" }),
+      `\`${ack.id}\` cannot publish while its document is unapproved`,
     );
   }
   if (ack.policy) {
     const policy = policies.find((p) => p.id === ack.policy);
     ok(policy !== undefined, `\`${ack.id}\` points at a declared policy`);
-    ok(!isApproved(policy), `\`${ack.id}\` cannot be published while its policy is unapproved`);
+    eq(isPublishable(ack), isApproved(policy), `\`${ack.id}\` is published with its document`);
   }
 }
 
@@ -812,7 +832,7 @@ ok(
     kind: "condition-of-sale",
     version: "1",
     required: true,
-    policy: "terms",
+    policy: "quality",
     status: "approved",
   }),
   "a condition of sale naming an unapproved policy is still unpublishable",
@@ -842,12 +862,26 @@ ok(
 
 /* ---- policies ---------------------------------------------------------- */
 
-eq(publicPolicies().length, 0, "NO policy is published outside Preview — none is approved");
 ok(policies.length === 7, "all seven policy slots are declared");
 const WRITTEN = ["terms", "privacy", "shipping", "returns"];
+deepEq(
+  publicPolicies(false).map((p) => p.id),
+  WRITTEN,
+  "Production publishes the four approved texts and nothing else",
+);
 for (const policy of policies) {
-  eq(publicPolicyBySlug(policy.slug), undefined, `\`${policy.slug}\` does not resolve publicly`);
-  ok(!isApproved(policy), `\`${policy.id}\` is not approved`);
+  const written = WRITTEN.includes(policy.id);
+  eq(isApproved(policy), written, `\`${policy.id}\` is approved only if it was written`);
+  eq(
+    publicPolicyBySlug(policy.slug)?.id,
+    written ? policy.id : undefined,
+    `\`${policy.slug}\` resolves publicly only once approved`,
+  );
+  ok(
+    !isApproved({ ...policy, status: "owner-review" }) &&
+      !isApproved({ ...policy, approvedOn: null }),
+    `\`${policy.id}\` is not published without both an approval and its date`,
+  );
   if (!WRITTEN.includes(policy.id)) eq(policy.body, null, `\`${policy.id}\` has no text yet`);
 }
 deepEq(
@@ -989,7 +1023,7 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `checkout check passed — 6 steps, ${policies.length} policy slots (0 approved), ` +
+  `checkout check passed — 6 steps, ${policies.length} policy slots (${policies.filter(isApproved).length} approved), ` +
     `${acknowledgements.length} declarations (${publicAcknowledgements().length} publishable), ` +
     `${DOCUMENTS.length} documents declared, payment ${paymentAvailable() ? "ENABLED" : "disabled"}`,
 );

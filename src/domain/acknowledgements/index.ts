@@ -17,9 +17,9 @@ import type { AcceptedAcknowledgement } from "@/domain/checkout/types";
  * is approved. A checkbox reading "I accept the Terms" beside a link that 404s
  * collects a consent to a document the customer could not read and NEOGEN
  * cannot produce — worse than no checkbox, both as an experience and as
- * evidence. The Terms are under review, so their checkbox shows only where
- * the draft itself can be read: `next dev` and Vercel Preview, never
- * Production (`draftsVisible` in `content/policies.ts`).
+ * evidence. While a document is under review its checkbox shows only where the
+ * draft itself can be read: `next dev` and Vercel Preview, never Production
+ * (`draftsVisible` in `content/policies.ts`).
  *
  * A CONDITION OF SALE is different in kind. It is not consent to NEOGEN's
  * text; it is the customer stating what they are doing. "I am acquiring this
@@ -86,16 +86,16 @@ const ACKNOWLEDGEMENTS: readonly AcknowledgementDefinition[] = [
      * One box covers both the Terms and being 18 or older: the owner wanted a
      * simple age line inside the Terms, so it is not a separate declaration.
      *
-     * Version "0" is the draft, ticked only on Preview. The first approved
-     * text is version "1", set together with the policy's approval.
+     * Version "0" was the draft, ticked only on Preview. Version "1" is the
+     * first approved text (2027-01-01).
      */
     id: "terms",
     kind: "agreement",
-    version: "0",
+    version: "1",
     required: true,
     step: "review",
     policy: "terms",
-    status: "owner-review",
+    status: "approved",
   },
   {
     /*
@@ -107,19 +107,19 @@ const ACKNOWLEDGEMENTS: readonly AcknowledgementDefinition[] = [
      * customer must be able to refuse. So it is never pre-ticked, and buying
      * without it changes nothing.
      *
-     * It points at the privacy notice, so it cannot show in Production before
-     * that notice is approved. Version "0" is the draft; approve it as "1".
+     * It points at the privacy notice, so it shows in Production only while
+     * that notice is approved. Version "0" was the draft.
      *
      * ONLY THE CONSENT IS KEPT, on the order. Nothing sends promotions, and
      * there is no list of who withdrew: both have to exist before a first send.
      */
     id: "marketing",
     kind: "agreement",
-    version: "0",
+    version: "1",
     required: false,
     step: "contact",
     policy: "privacy",
-    status: "owner-review",
+    status: "approved",
   },
   {
     /*

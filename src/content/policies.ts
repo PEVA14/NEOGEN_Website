@@ -62,15 +62,29 @@ export interface Policy {
 
 const POLICIES: readonly Policy[] = [
   /*
-   * TO APPROVE: fill `siteConfig.legal`, set `status: "approved"` and the
-   * approval date here, and approve `terms` in `domain/acknowledgements` with
-   * version "1". The page, the footer link and both checkboxes follow. The
-   * same goes for `privacy` and the `marketing` declaration.
+   * APPROVED (owner, 2027-01-01): counsel approved the four texts as written,
+   * with refunds only before dispatch.
+   *
+   * CHANGING A WORD means a new approval: its date here and, for `terms` and
+   * `privacy`, the next version of the declaration that points at it in
+   * `domain/acknowledgements`.
    */
-  { id: "terms", slug: "terminos", status: "owner-review", approvedOn: null, body: TERMS },
-  { id: "privacy", slug: "privacidad", status: "owner-review", approvedOn: null, body: PRIVACY },
-  { id: "shipping", slug: "envios", status: "owner-review", approvedOn: null, body: SHIPPING },
-  { id: "returns", slug: "devoluciones", status: "owner-review", approvedOn: null, body: RETURNS },
+  { id: "terms", slug: "terminos", status: "approved", approvedOn: "2027-01-01", body: TERMS },
+  {
+    id: "privacy",
+    slug: "privacidad",
+    status: "approved",
+    approvedOn: "2027-01-01",
+    body: PRIVACY,
+  },
+  { id: "shipping", slug: "envios", status: "approved", approvedOn: "2027-01-01", body: SHIPPING },
+  {
+    id: "returns",
+    slug: "devoluciones",
+    status: "approved",
+    approvedOn: "2027-01-01",
+    body: RETURNS,
+  },
   { id: "quality", slug: "calidad", status: "draft", approvedOn: null, body: null },
   {
     /*

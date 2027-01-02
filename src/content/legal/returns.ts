@@ -1,7 +1,7 @@
 import type { PolicyBody } from "@/content/policies";
 
 /**
- * RETURNS AND REFUNDS — draft for the owner's review (2026-12-31).
+ * RETURNS AND REFUNDS — approved by counsel as written (owner, 2027-01-01).
  *
  * THE OWNER'S RULE (2026-12-31): "once shipped no refunds". An order can be
  * cancelled until it leaves; after that there is no change of mind.
@@ -11,10 +11,8 @@ import type { PolicyBody } from "@/content/policies";
  * al Consumidor (arts. 92 and 92 Ter) gives the customer replacement or refund
  * there, whatever the shop's policy.
  *
- * FOR COUNSEL, the main question: art. 56 lets a customer revoke a purchase
- * within five business days of delivery, price refunded. Whether it reaches
- * online sales was not settled here. If it does, "If you change your mind" is
- * not enforceable as written.
+ * Counsel was asked to approve the rule itself, no refunds for a change of mind
+ * once shipped, and the owner reports it approved (2027-01-01).
  *
  * The same rule in one paragraph is `siteConfig.legal.returnsTerms`, which the
  * Terms print. Change both together.
