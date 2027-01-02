@@ -86,6 +86,17 @@
     scroll-padding-block-start: calc(var(--header-height) + var(--space-lg));
   }
 
+  /* A TELEVISION, OR A VERY LARGE MONITOR. Everything is sized in rem, so past
+     1920px the whole site grows with the window instead of staying a narrow
+     strip of small type: 16px at 1920, 20 at 2560, 28 at 3840. The height
+     bounds it, so a wide, short monitor does not get oversized type, and the
+     percentage keeps the reader's own text size. */
+  @media (min-width: 120.0625rem) {
+    html {
+      font-size: max(100%, calc(100% + (min(100vw, 177.78vh) - 120rem) * 0.00625));
+    }
+  }
+
   body {
     margin: 0;
     min-block-size: 100dvh;

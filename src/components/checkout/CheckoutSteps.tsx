@@ -100,3 +100,31 @@ export function CheckoutSteps({
     </ol>
   );
 }
+
+/**
+ * THE STEPS AT THE SIDE, on a computer: all five in order, which one is open
+ * and which are answered. An answered one goes back to itself, by the same rule
+ * as "Editar"; one still to come is not a link. Where there is no room for a
+ * third column, the sheet itself names them (`upcoming`).
+ */
+export function CheckoutStepsMenu({ rows, copy }: { rows: readonly StepRow[]; copy: StepsCopy }) {
+  return (
+    <nav className={styles.menu} aria-label={copy.label}>
+      <ol>
+        {rows.map((row) => {
+          const name = copy.steps[row.id];
+          return (
+            <li
+              key={row.id}
+              data-state={row.state}
+              aria-current={row.state === "current" ? "step" : undefined}
+            >
+              {row.state === "done" && row.href ? <Link href={row.href}>{name}</Link> : name}
+              {row.state === "done" ? <span className="sr-only"> ({copy.completed})</span> : null}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

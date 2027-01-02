@@ -3,7 +3,7 @@ export { errorsFor, type FieldErrors } from "./errors";
 export { EarlyQuote } from "./EarlyQuote";
 export { StepForm } from "./StepForm";
 export { SubmitButton } from "./SubmitButton";
-export { CheckoutSteps, type StepRow, type StepsCopy } from "./CheckoutSteps";
+export { CheckoutSteps, CheckoutStepsMenu, type StepRow, type StepsCopy } from "./CheckoutSteps";
 export {
   OrderLines,
   OrderSummary,

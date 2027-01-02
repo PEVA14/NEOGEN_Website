@@ -77,7 +77,14 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(5 6 8 / 0.94), rgb(5 6 8 / 0.74) 27%, transparent 50%);
+  /* The words start further in on a wide window, and the dark goes with them. */
+  --in: max(0px, (100vw - var(--container-max)) / 2);
+  background: linear-gradient(
+    90deg,
+    rgb(5 6 8 / 0.94) var(--in),
+    rgb(5 6 8 / 0.74) calc(27% + var(--in)),
+    transparent calc(50% + var(--in))
+  );
 }
 
 .names {
@@ -89,7 +96,10 @@
   inline-size: 100%;
   max-inline-size: var(--container-max);
   margin-inline: auto;
-  padding: 2rem max(var(--gutter), calc(100% - var(--gutter) - 33rem)) 2rem var(--gutter);
+  /* `100%` here is the window, not this box: without the `min`, past 90rem the
+     words were squeezed to one letter a line. */
+  padding: 2rem max(var(--gutter), calc(min(100%, var(--container-max)) - var(--gutter) - 33rem))
+    2rem var(--gutter);
 }
 
 .names h1 {

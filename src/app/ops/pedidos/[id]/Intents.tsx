@@ -418,6 +418,7 @@ export function Intents({
       {cancellable ? (
         <Sheet
           id="cancelar-pedido"
+          wide
           icon="cancel"
           tone="danger"
           title={`¿Cancelar el pedido de ${who}?`}
@@ -486,7 +487,7 @@ export function Intents({
       ) : null}
 
       {refundable ? (
-        <Sheet id="devolver" icon="money" title={`Devolver ${total} a ${who}`}>
+        <Sheet wide id="devolver" icon="money" title={`Devolver ${total} a ${who}`}>
           <ol className={styles.twoSteps}>
             <li data-now>
               <strong>Ahora: lo registras</strong>

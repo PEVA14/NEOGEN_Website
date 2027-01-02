@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import {
   CheckoutSteps,
+  CheckoutStepsMenu,
   deliveryEstimate,
   FlowNotice,
   OrderSummary,
@@ -181,7 +182,8 @@ function answers(
 /**
  * THE SHEET — the steps, and the order beside them.
  *
- * On a computer the order stands at the right and stays in view. On a phone it
+ * On a computer the order stands at the right and stays in view, and from 75rem
+ * the steps stand at the left (`CheckoutStepsMenu`). On a phone it
  * is a bar at the top that always shows the total and opens in place, so the
  * amount is never below a form. Both are the same component with the same
  * server figures; CSS shows one or the other.
@@ -225,6 +227,10 @@ function Sheet({
           </h1>
 
           <OrderSummary form="bar" open={full} {...shared} />
+
+          <div className={styles.menu}>
+            <CheckoutStepsMenu rows={rows} copy={checkout.progress} />
+          </div>
 
           <div className={styles.flow}>
             <CheckoutSteps rows={rows} copy={checkout.progress} full={full}>

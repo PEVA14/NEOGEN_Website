@@ -81,6 +81,13 @@
   }
 }
 
+/* Past 1920px type grows a little faster than the room left of the vial. */
+@media (min-width: 120.0625rem) {
+  .intro .title {
+    font-size: calc(var(--text-5xl) * 0.94);
+  }
+}
+
 /* A phone reads the name and the field, then sees the row. */
 @media (max-width: 63.999rem) {
   .mastheadCopy {

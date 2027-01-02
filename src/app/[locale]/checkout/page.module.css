@@ -30,6 +30,25 @@
   }
 }
 
+/* Under this there is no room for a third column. */
+.menu {
+  display: none;
+}
+
+@media (min-width: 75rem) {
+  .sheet {
+    column-gap: clamp(2.5rem, 4.5vw, 5rem);
+    grid-template-columns: 10rem minmax(0, 44rem) clamp(20rem, 26vw, 26rem);
+  }
+
+  .menu {
+    align-self: start;
+    display: block;
+    inset-block-start: var(--space-lg);
+    position: sticky;
+  }
+}
+
 .help {
   border-block-start: 1px solid var(--border-default);
   color: var(--ink-muted);

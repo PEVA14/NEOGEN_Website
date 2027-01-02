@@ -3335,6 +3335,17 @@ html:not([data-js]) .sheetActions button[data-close] {
   position: sticky;
 }
 
+/* What is still below fades into the buttons, so it reads as more to scroll and
+   not as a window cut short. At the end it lies over the empty gap. */
+.sheetActions::before {
+  background: linear-gradient(to top, var(--surface-base), transparent);
+  block-size: var(--space-md);
+  content: "";
+  inset: auto 0 calc(100% + 1px);
+  pointer-events: none;
+  position: absolute;
+}
+
 .sheetActions .button {
   min-block-size: 3rem;
 }
@@ -3386,6 +3397,11 @@ html:not([data-js]) .sheetActions button[data-close] {
 
   .sheetBody .form {
     gap: var(--space-sm);
+  }
+
+  /* Two by two, so that the whole window fits most phones. */
+  .sheetBody .reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .sheetActions {

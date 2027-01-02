@@ -142,3 +142,87 @@
   color: var(--ink-muted);
   padding-block: var(--space-sm);
 }
+
+/* --- at the side, on a computer -------------------------------------------- */
+
+.menu {
+  display: none;
+}
+
+@media (min-width: 75rem) {
+  .menu {
+    display: block;
+  }
+
+  /* The menu already names them. */
+  .upcoming {
+    display: none;
+  }
+}
+
+.menu li {
+  --mark: 1.25rem;
+
+  color: var(--ink-muted);
+  line-height: 1.25rem;
+  padding-block: 0.75rem;
+  padding-inline-start: 2.125rem;
+  position: relative;
+}
+
+/* The line from one step to the next, solid as far as the customer has come. */
+.menu li:not(:last-child)::after {
+  background: var(--border-default);
+  content: "";
+  inline-size: 1px;
+  inset-block: 2.25rem -0.5rem;
+  inset-inline-start: calc(var(--mark) / 2 - 0.5px);
+  position: absolute;
+}
+
+.menu li[data-state="done"]:not(:last-child)::after {
+  background: var(--ink-primary);
+}
+
+.menu li::before {
+  block-size: var(--mark);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  content: "";
+  inline-size: var(--mark);
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0;
+  position: absolute;
+}
+
+.menu li[data-state="current"] {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.menu li[data-state="current"]::before {
+  border: 0.375rem solid var(--ink-primary);
+}
+
+.menu li[data-state="done"] {
+  color: var(--ink-primary);
+}
+
+.menu li[data-state="done"]::before {
+  background: var(--ink-primary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='m5.5 10.5 3 3 6-7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  border-color: var(--ink-primary);
+}
+
+.menu a {
+  color: inherit;
+  display: block;
+  margin-block: -0.75rem;
+  padding-block: 0.75rem;
+}
+
+.menu a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

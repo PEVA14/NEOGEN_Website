@@ -5850,3 +5850,33 @@ price, and since §8cx its page also said "Sobre pedido".
   `UNPRICED` in `check-catalog`.
 - `check:catalog` and `check:content` accept stored texts only for the products
   named there.
+
+## 8da. The shop is open (2027-01-01)
+
+- The owner turned on sales, then real labels and real refunds once both
+  webhooks had answered 200 in production.
+- The first real order, `NG-MYDVX4R5-LIA`, was paid and refunded. Results and
+  what is still to confirm: `REHEARSAL.md`, last section.
+- **Agreed for after opening:** discount codes with prices from the panel, then
+  customer accounts, then referrals (`LAUNCH_PLAN.md`, F).
+
+## 8db. Large screens, the cancel window and the checkout's steps (2027-01-01)
+
+Three notes from the owner after the opening.
+
+- **A compound's Research page broke on wide windows,** not only on a television:
+  past 90rem the words over the picture were squeezed to one letter a line
+  (`record.module.css`, a `100%` that meant the window). It had been live since
+  the redesign; the earlier checks stopped at 1440px.
+- **Past 1920px the site grows with the window** (`globals.css`, `html`): 16px at
+  1920, 20 at 2560, 28 at 3840, bounded by the height. Before, a 4K screen
+  showed a narrow strip of small type. Nothing changes at 1920px or less.
+- **"¿Cancelar el pedido?" looked cut** on a laptop: the last reasons sat under
+  the buttons. That window and "Devolver el dinero" are wider, with the reasons
+  in three columns, and what is still below fades into the buttons.
+- **The checkout's five steps stand at the left** from 75rem
+  (`CheckoutStepsMenu`): answered, open and to come. Answered ones are links until
+  the order is registered. Narrower screens keep the steps inside the sheet.
+- **Checked** in Chrome: ten pages at 1920 and 3840, the record also at 1440 and
+  2560, the checkout at 390, 1100, 1200, 1440 and 3840 with simulated payments.
+  **Not tested:** a real television, Safari.

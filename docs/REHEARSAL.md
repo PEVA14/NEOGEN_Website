@@ -117,3 +117,21 @@ came 5.0 s after the request began to use the database, which is the
 connection limit in `server/db/postgres.ts`. Likely cause, not proved: Neon was
 waking from its pause. Sign-in worked; only that attempt went uncounted. To
 settle before launch with Neon's plan (`LAUNCH_PLAN.md` C6).
+
+## The first real order, on the live site (2027-01-01)
+
+`NG-MYDVX4R5-LIA`: one 3 ml Bac. Water, counted first so it sold with normal
+shipping, $150, paid by the owner with a real card and refunded from `/ops`.
+
+- **Reported by the owner:** the charge went through and the refund arrived.
+- **Seen in the logs:** one label booked (03:53 UTC), two payment notices and two
+  shipping notices, all answered 200, three actions on the order's panel page,
+  no server errors and no email failures.
+- **Not confirmed yet:** that both emails arrived, and that the label is
+  cancelled in Skydropx.
+- **Small, found here:** the browser blocked one image from
+  `www.mercadopago.com.mx` on the payment step. The payment was not affected.
+  `securityHeaders.ts` allows `*.mercadopago.com` only.
+- **Before it, 03:30 UTC:** one page could not read the inventory
+  (`inventory.sync_failed`) after about 5 seconds, which fits Neon waking from a
+  pause. Scale to zero off on `main` is not confirmed.
