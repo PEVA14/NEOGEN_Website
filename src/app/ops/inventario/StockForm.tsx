@@ -148,8 +148,8 @@ export function StockForm({
         </fieldset>
       ) : (
         <p className={styles.sentence}>
-          Nadie ha contado este producto, así que la tienda lo ofrece con envío normal aunque no
-          haya. Cuéntalo, aunque sea cero: sin unidades, se vende sobre pedido.
+          Nadie ha contado este producto, así que la tienda lo vende sobre pedido. Si lo tienes,
+          cuéntalo y se ofrece con envío normal.
         </p>
       )}
 

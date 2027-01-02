@@ -158,7 +158,7 @@ export default async function HelpPage() {
             <dt>Puedes vender</dt>
             <dd>Lo que hay en almacén menos lo apartado.</dd>
             <dt>Sin contar</dt>
-            <dd>Un producto que nadie ha contado. La tienda lo ofrece con envío normal.</dd>
+            <dd>Un producto que nadie ha contado. La tienda lo vende sobre pedido.</dd>
             <dt>Sobre pedido</dt>
             <dd>Se vendió sin tenerlo en almacén. El cliente sabe que tarda más.</dd>
             <dt>Lote</dt>

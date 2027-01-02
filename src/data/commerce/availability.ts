@@ -12,10 +12,9 @@ import type { Availability } from "./types";
  * KEYED BY VARIANT, not by product. A 5 mg vial being available says nothing
  * about the 60 mg one.
  *
- * ABSENT MEANS NOT DETERMINED, and is the state of every variant today. An
- * absent entry renders no availability line at all — the honest reading, since
- * we cannot claim stock we have not checked. It does NOT mean "out of stock",
- * which is a claim of its own.
+ * ABSENT MEANS THE COUNT DECIDES, and is the state of every variant today. With
+ * units in `/ops/inventario` no line is shown and it ships as normal; without
+ * units, or never counted, it is sold as made to order.
  *
  *   "reta-5mg": "in-stock",
  *   "reta-60mg": "made-to-order",

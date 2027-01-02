@@ -59,8 +59,8 @@ const plain = (s: string) =>
  * INVENTORY — every product, how many there are, and one button to change it.
  *
  * Choose a product, say what happened, see the result before saving. An
- * uncounted product is untracked: it sells without limit, and its row says so
- * rather than showing a zero that would read as "sold out". Every change is a
+ * uncounted product is sold as made to order, and its row says so rather than
+ * showing a zero nobody has checked. Every change is a
  * ledger movement with a reason and a name.
  *
  * Lots are listed from the quality registry (`data/quality/lots.ts`), which is
@@ -313,7 +313,7 @@ export default async function InventoryPage({
                           </>
                         ) : (
                           <td colSpan={4} className={styles.muted} data-cell="uncounted">
-                            Sin contar: se ofrece con envío normal
+                            Sin contar: se vende sobre pedido
                           </td>
                         )}
                         <td className={styles.num} data-cell="go">

@@ -198,6 +198,15 @@ export function createPostgresInventoryStore(sql: SqlClient): InventoryStore {
             const status = existing.rows[0]?.status;
             if (status === "held" || status === "consumed") continue;
 
+            /* Never counted, and sold as made to order: it starts at zero, so
+               what this order is owed is on record. */
+            if (line.madeToOrder) {
+              await tx.query(
+                `insert into neogen_inventory (variant_id, on_hand, reserved, version, updated_at)
+                 values ($1, 0, 0, 1, $2) on conflict (variant_id) do nothing`,
+                [line.variantId, at],
+              );
+            }
             const updated = await tx.query(
               `update neogen_inventory
                   set reserved = reserved + $2, version = version + 1, updated_at = $3

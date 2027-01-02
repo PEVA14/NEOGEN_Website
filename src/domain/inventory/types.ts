@@ -1,11 +1,11 @@
 /**
  * INVENTORY — what NEOGEN can count, and nothing it cannot.
  *
- * TRACKING IS OPT-IN, PER VARIANT. A variant has a stock level only after an
- * operator records a physical count of it. Until then it is UNTRACKED: never
- * limited, never reserved — exactly how the shop behaved before inventory
- * existed. Nothing seeds a number: a stock count nobody took is a claim about
- * a shelf nobody looked at.
+ * A variant has a stock level after an operator records a physical count of it,
+ * or after someone buys it uncounted. Until then it is UNTRACKED, and the shop
+ * sells it as made to order (`customerAvailability`): a promise of stock nobody
+ * counted is a claim about a shelf nobody looked at. Bought that way, its level
+ * starts at zero units with the order's set aside.
  *
  *   on_hand    units physically held, from counts, receipts and adjustments
  *   reserved   units promised to orders whose payment is in flight or taken,
@@ -112,7 +112,11 @@ export type AdjustResult =
 export interface HoldRequest {
   variantId: string;
   quantity: number;
-  /** The customer was told it is made to order: held even with no stock. */
+  /**
+   * The customer was told it is made to order: held even with no stock. If
+   * nobody has counted the product, its stock level starts here, at zero units
+   * with these set aside, so what arrives goes to this order first.
+   */
   madeToOrder?: boolean;
 }
 
@@ -134,8 +138,9 @@ export interface InventoryStore {
   level(variantId: string): Promise<StockLevel | null>;
   adjust(input: AdjustInput): Promise<AdjustResult>;
   /**
-   * Reserve every TRACKED line, or none. Untracked lines are skipped, and a
-   * made-to-order line is never short. Safe under concurrency: two orders
+   * Reserve every TRACKED line, or none. A made-to-order line is never short,
+   * and starts the level of a product nobody has counted. Any other untracked
+   * line (a gift) is skipped. Safe under concurrency: two orders
    * racing for the last unit cannot both take it from the shelf.
    */
   hold(orderId: string, lines: readonly HoldRequest[], at: string): Promise<HoldResult>;

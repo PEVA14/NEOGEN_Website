@@ -284,8 +284,11 @@ City's. To take it down: "Desactivar", immediate.
 
 ## 4. Inventory
 
-Tracking is **opt-in per SKU**. A SKU is untracked, and sells without limit
-as before, until an operator records a physical count. No count is seeded.
+**What nobody has counted is sold as made to order**, about 2 weeks (owner,
+2027-01-01). Count what is on the shelf and it ships as normal; there is no need
+to count the rest as zero. When someone buys an uncounted product, its level
+starts at zero with those units set aside, so the first that arrive are theirs.
+The gift water is not promised from a count: uncounted, it never raises a flag.
 
 **Holds:**
 

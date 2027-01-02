@@ -98,7 +98,11 @@ export const memoryInventoryStore: InventoryStore = {
     if (short.length) return { ok: false, short };
 
     for (const line of todo) {
-      const level = s.levels.get(line.variantId);
+      const level =
+        s.levels.get(line.variantId) ??
+        (line.madeToOrder
+          ? { variantId: line.variantId, onHand: 0, reserved: 0, updatedAt: at }
+          : null);
       if (!level) continue; /* untracked: never limited, never reserved */
       s.levels.set(line.variantId, {
         ...level,

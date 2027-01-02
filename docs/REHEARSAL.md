@@ -103,6 +103,14 @@ the log has no errors of ours. While Vercel's login protects the site, the shop
 cannot show an announcement: it asks for it without cookies, on purpose, and the
 login page answers instead. It can be checked once the site is public.
 
+**Order 7 and the approved policies, on staging (`025daa7`): passed.**
+`NG-MYDSEM4S-5J1`, two vials of `5-amino-1mq-10mg` with one in stock, $2,598,
+`APRO`. The owner saw the two weeks said before paying, both boxes required, and
+both emails. The panel showed "Espera producto", "falta 1" and no label. With one
+vial added in Inventario, "Empezar a preparar" bought exactly one label
+(`794933841424`) and the stock read 2, all set aside. The order records
+`terms` and `research-use` in version 1. No errors of ours in the log.
+
 **Seen on the way, 2027-01-01.** One `security.rate_limit_unavailable` (rule
 `ops-login`) on Preview at 03:54, the panel's first sign-in after a pause. It
 came 5.0 s after the request began to use the database, which is the

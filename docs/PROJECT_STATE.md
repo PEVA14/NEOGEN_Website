@@ -5740,8 +5740,8 @@ stock: the order is taken and arrives in about 2 weeks.
   `made-to-order` ("Sobre pedido"). Only `unavailable`, set by hand in
   `data/commerce/availability.ts`, stops a sale. The figure is
   `siteConfig.fulfilment.madeToOrderWeeks`.
-- **Uncounted products claim nothing** and ship as normal. What is not in the
-  warehouse must be counted as zero to say "unas 2 semanas".
+- ~~Uncounted products claim nothing and ship as normal.~~ Replaced the same
+  day: they are sold as made to order (§8cx).
 - **Said before paying:** product page, bag, every checkout step, the order page
   and the email. If it runs out while someone pays, nothing is charged, the page
   says so, and paying again accepts the wait.
@@ -5803,4 +5803,25 @@ Owner: counsel approved the current policies, refunds only before dispatch. On
   the links would simply be absent. Check them before commerce goes on.
 - The approval date prints in UTC, so it cannot show the day before.
 - `check:output` now requires exactly these eight pages (four texts, two
-  languages). Walked in a local copy up to review; payment was not connected.
+  languages). Walked in a local copy up to review, then on staging with a paid test
+  order (`REHEARSAL.md`, `NG-MYDSEM4S-5J1`).
+
+## 8cx. What nobody has counted is sold as made to order (2027-01-01)
+
+Owner: yes to selling uncounted products as "Sobre pedido, unas 2 semanas", so
+only what is on the shelf has to be counted. Production had 147 uncounted
+strengths, and all of them promised the normal shipping time.
+
+- **The rule** is in `customerAvailability`: no count means `made-to-order`. A
+  curated `unavailable` or `in-stock` still wins.
+- **Buying one starts its level at zero** with those units set aside, in both
+  stores. Without that the panel would have said "Ya llegó" for a product
+  nobody had. Its first count goes to the oldest order waiting for it.
+- **The gift water is not affected:** uncounted, it blocks nothing and raises
+  no flag. Counted and used up, a paid order is flagged, as before.
+- **The panel** says "sin contar: se vende sobre pedido" and asks only for what
+  there is. After a count, the shop's pages follow within 5 minutes; the bag and
+  checkout at once.
+- If the stock cannot be read, pages fall back to the curated map, as before.
+- No migration. Tests in `check:operations` (both stores). Walked in a local
+  copy from the product page to delivery; payment was not connected there.

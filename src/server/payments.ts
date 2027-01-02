@@ -164,7 +164,7 @@ export async function submitPayment(
    * from stock ran out meanwhile, the attempt is closed as refused, the
    * provider is never called, and the line becomes made-to-order: the
    * customer reads that it now takes longer, and paying again accepts it.
-   * Untracked SKUs are never limited (see `domain/inventory`). If the store
+   * Only a gift can still be untracked (see `domain/inventory`). If the store
    * cannot be asked at all, the payment fails closed.
    */
   trackServer({ name: "payment_attempted", value: claimed.order.totals.total.amount });

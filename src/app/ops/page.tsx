@@ -155,8 +155,8 @@ export default async function OpsHome() {
   if (uncounted > 0) {
     notices.push({
       key: "uncounted",
-      title: uncounted === 1 ? "Falta contar un producto" : `Falta contar ${uncounted} productos`,
-      text: `Mientras tanto, la tienda ${uncounted === 1 ? "lo" : "los"} ofrece con envío normal, aunque no haya. Si no tienes, ${uncounted === 1 ? "cuéntalo" : "cuéntalos"} en cero.`,
+      title: uncounted === 1 ? "Un producto sin contar" : `${uncounted} productos sin contar`,
+      text: `La tienda ${uncounted === 1 ? "lo" : "los"} vende sobre pedido, con entrega en unas ${siteConfig.fulfilment.madeToOrderWeeks} semanas. Cuenta ${uncounted === 1 ? "el que tengas" : "los que tengas"} para ofrecer el envío normal.`,
       href: "/ops/inventario?ver=sin-contar",
       link: "Contar productos",
     });

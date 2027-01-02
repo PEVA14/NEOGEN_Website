@@ -941,6 +941,33 @@ async function inventorySuite(store, label) {
     eq((await store.level(sku)).onHand, 0, `${label}: back to zero`);
   }
 
+  /* NEVER COUNTED: sold as made to order, so what it is owed is on record. */
+  {
+    const sku = "ghk-cu-50mg";
+    const wants = (quantity) => [{ variantId: sku, quantity, madeToOrder: true }];
+    await store.hold("O-GIFT", [{ variantId: sku, quantity: 1 }], T0);
+    eq(await store.level(sku), null, `${label}: a line that says nothing does not start a count`);
+    eq((await store.hold("O-NEW-1", wants(2), T0)).ok, true, `${label}: an uncounted one is held`);
+    await store.hold("O-NEW-1", wants(2), T0);
+    await store.hold("O-NEW-2", wants(1), at(1));
+    const owed = await store.level(sku);
+    eq([owed.onHand, owed.reserved], [0, 3], `${label}: from zero, once per order`);
+    await count(sku, 2, "new-count");
+    const lacks = async (id) => unitsMissing(await store.level(sku), await store.heldBy(sku), id);
+    eq(
+      [await lacks("O-NEW-1"), await lacks("O-NEW-2")],
+      [0, 1],
+      `${label}: its first count goes to whoever was waiting, oldest first`,
+    );
+    eq(
+      customerAvailability(null, await store.level(sku)),
+      "made-to-order",
+      `${label}: and the next customer is not promised those units`,
+    );
+    await store.release("O-NEW-1", at(2));
+    eq((await store.level(sku)).reserved, 1, `${label}: a cancelled order gives its units back`);
+  }
+
   await store.release("O-RACE-0", at(1));
   await store.release("O-RACE-0", at(2));
   eq(
@@ -2465,7 +2492,12 @@ const failing = (o, code, retryable) =>
 /* ---- B4: what a customer is told about stock ----------------------------- */
 {
   const level = (onHand, reserved = 0) => ({ variantId: "v", onHand, reserved, updatedAt: "" });
-  eq(customerAvailability(null, null), null, "uncounted and uncurated: nothing is claimed");
+  eq(
+    customerAvailability(null, null),
+    "made-to-order",
+    "never counted: sold, and never promised from stock",
+  );
+  eq(customerAvailability("unavailable", null), "unavailable", "unless the owner stopped it");
   eq(customerAvailability(null, level(3)), null, "stock left: no line, and never a number");
   eq(customerAvailability(null, level(0)), "made-to-order", "counted and empty: still sold");
   eq(customerAvailability(null, level(2, 2)), "made-to-order", "everything reserved: still sold");

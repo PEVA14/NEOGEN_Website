@@ -92,8 +92,12 @@ export function validAdjustment(mode: "count" | "adjustment", quantity: number):
  * (`data/commerce/availability.ts`) is the base; a COUNTED variant with fewer
  * units left than `quantity` becomes "made-to-order": it can always be
  * ordered, and arrives later (owner, 2027-01-01). Only the owner's curated
- * "unavailable" stops a sale. An uncounted variant (no stock level) is never
- * called made-to-order: absence of a count is not absence of stock.
+ * "unavailable" stops a sale.
+ *
+ * An UNCOUNTED variant (no stock level) is made to order too (owner,
+ * 2027-01-01): only what someone has counted is promised with the normal
+ * shipping time. Before, 147 products nobody had counted were. A curated
+ * "in-stock" is the owner saying otherwise by hand.
  */
 export function customerAvailability(
   curated: Availability | null,
@@ -101,8 +105,8 @@ export function customerAvailability(
   quantity = 1,
 ): Availability | null {
   if (curated === "unavailable") return "unavailable";
-  if (level !== null && available(level) < quantity) return "made-to-order";
-  return curated;
+  if (level === null) return curated === "in-stock" ? "in-stock" : "made-to-order";
+  return available(level) < quantity ? "made-to-order" : curated;
 }
 
 /**

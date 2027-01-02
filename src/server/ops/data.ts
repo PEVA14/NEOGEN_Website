@@ -39,9 +39,11 @@ export async function missingFor(orders: readonly Order[]): Promise<ReadonlyMap<
     for (const id of ids) if (levels.has(id)) holds.set(id, await store.heldBy(id));
     for (const order of waiting) {
       const missing = new Map<string, number>();
-      for (const { variantId } of order.lines) {
+      for (const { variantId, quantity, madeToOrder } of order.lines) {
         const level = levels.get(variantId);
-        const units = level ? unitsMissing(level, holds.get(variantId) ?? [], order.id) : 0;
+        /* Made to order and never counted: nobody has said it is here. */
+        const uncounted = madeToOrder ? quantity : 0;
+        const units = level ? unitsMissing(level, holds.get(variantId) ?? [], order.id) : uncounted;
         if (units > 0) missing.set(variantId, units);
       }
       answer.set(order.id, missing);
