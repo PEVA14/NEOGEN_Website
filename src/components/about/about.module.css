@@ -1,0 +1,685 @@
+/*
+ * "UNA SILLA MÁS" (2027-01-02): one day, from the morning sun to the late one.
+ * Colours are the Design Bible's: ink, cobalt, and the one navy band. The two
+ * walls are the pictures' own colours at their top edge.
+ */
+.page {
+  --ink: #17191c;
+  --quiet: #5b5f66;
+  --blue: #1d3fbf;
+  --navy: #14213f;
+  --day: #ead1a8;
+  --late: #c99d6d;
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.page p {
+  text-wrap: pretty;
+}
+
+.margin {
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.huge,
+.large {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.huge {
+  font-size: clamp(2.5rem, 1.3rem + 5vw, 6rem);
+}
+
+.large {
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 4.25rem);
+  line-height: 1.04;
+}
+
+/* ---- the two scenes ------------------------------------------------------ */
+
+.scene {
+  --scene: max(34rem, calc(100svh - var(--header-height)));
+  position: relative;
+  overflow: hidden;
+  block-size: var(--scene);
+  background: var(--wall);
+}
+
+.scene[data-light="day"] {
+  --wall: var(--day);
+}
+
+.scene[data-light="late"] {
+  --wall: var(--late);
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+}
+
+.still,
+.canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+.canvas:not([data-drawn]) {
+  visibility: hidden;
+}
+
+.words {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: max(var(--gutter), calc((100% - var(--container-max)) / 2 + var(--gutter)));
+  display: grid;
+  align-content: center;
+  /* Short of where the chair waits. */
+  inline-size: min(30rem, 30vw);
+  pointer-events: none;
+}
+
+.words a,
+.words button {
+  pointer-events: auto;
+}
+
+.beat {
+  display: grid;
+  justify-items: start;
+  gap: 1.1rem;
+}
+
+.beat p,
+.words > p {
+  margin: 0;
+}
+
+.beat h1 {
+  margin: 0;
+  font-size: clamp(3.25rem, min(8vw, 15svh), 8.25rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.88;
+  text-wrap: balance;
+}
+
+.eyebrow {
+  font-weight: 500;
+}
+
+.quote {
+  font-size: clamp(2.5rem, min(5.6vw, 11svh), 5.75rem);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.ask {
+  min-block-size: 3.25rem;
+  padding: 0.5rem 1.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-base);
+}
+
+.ask:hover {
+  background: var(--blue);
+}
+
+/* ---- the opening --------------------------------------------------------- */
+
+.opening .words {
+  gap: 2.5rem;
+}
+
+/* Nothing to ask for where the chair is already there. */
+.opening .ask {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .opening {
+    block-size: calc(max(34rem, 100svh) + 80svh);
+  }
+
+  .opening .scene {
+    position: sticky;
+    inset-block-start: var(--header-height);
+  }
+
+  .opening .ask {
+    display: block;
+  }
+
+  .opening .beat {
+    grid-area: 1 / 1;
+    align-content: center;
+    transition:
+      opacity 0.5s,
+      translate 0.9s var(--ease-out);
+  }
+
+  .opening:not([data-asked]) .beat + .beat,
+  .opening[data-asked] .beat:first-child {
+    opacity: 0;
+  }
+
+  .opening[data-asked] .beat:first-child {
+    translate: 0 -1.5rem;
+    transition-duration: 0.3s, 0.5s;
+  }
+
+  .opening[data-asked] .beat:first-child .ask {
+    pointer-events: none;
+  }
+
+  .opening[data-asked] .beat + .beat {
+    transition-delay: 0.35s;
+  }
+
+  .opening:not([data-asked]) .beat + .beat {
+    translate: 0 1.5rem;
+  }
+
+  /* Said once the chair is there and the screen has turned. */
+  .opening .quote {
+    opacity: 0;
+    translate: 0 1rem;
+    transition:
+      opacity 0.3s,
+      translate 0.3s;
+  }
+
+  .opening[data-asked] .quote {
+    opacity: 1;
+    translate: none;
+    transition:
+      opacity 0.7s 2.1s,
+      translate 1s 2.1s var(--ease-out);
+  }
+}
+
+/* Both texts at once, in flow, so neither is cut in a low window. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .opening .scene {
+    block-size: auto;
+  }
+
+  .opening .words {
+    position: relative;
+    inset: auto;
+    margin-inline-start: max(
+      var(--gutter),
+      calc((100% - var(--container-max)) / 2 + var(--gutter))
+    );
+    min-block-size: var(--scene);
+    padding-block: 3rem;
+  }
+}
+
+@media ((prefers-reduced-motion: reduce) or (scripting: none)) and (max-width: 59.999rem) {
+  .opening .words {
+    margin-inline: var(--gutter);
+    padding-block: 2rem 92vw;
+  }
+}
+
+/* ---- three letters ------------------------------------------------------- */
+
+.white {
+  background: #fff;
+}
+
+.memory {
+  padding-block: clamp(4rem, 9vw, 9rem);
+}
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.letter {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  color: var(--blue);
+  cursor: pointer;
+  text-align: start;
+  transition:
+    opacity 0.5s,
+    filter 0.5s;
+}
+
+.letter span {
+  margin-inline-start: -0.06em;
+  font-size: clamp(7.5rem, 31vw, 31rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+}
+
+.letter small {
+  color: var(--ink);
+  font-size: clamp(1rem, 0.9rem + 0.6vw, 1.5rem);
+  font-weight: 500;
+}
+
+.letter[data-faded] {
+  opacity: 0.07;
+  filter: blur(6px);
+  transition:
+    opacity 2.6s,
+    filter 2.6s;
+}
+
+.letter[data-faded]:nth-child(2) {
+  transition-delay: 0.9s;
+}
+
+.letter[data-faded]:nth-child(3) {
+  transition-delay: 0.4s;
+}
+
+.letter[data-faded]:focus-visible,
+.letter:active {
+  opacity: 1;
+  filter: none;
+  transition-duration: 0.3s;
+  transition-delay: 0s;
+}
+
+@media (hover: hover) {
+  .letter[data-faded]:hover {
+    opacity: 1;
+    filter: none;
+    transition-duration: 0.3s;
+    transition-delay: 0s;
+  }
+}
+
+.forgotten {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-items: start;
+  margin-block-start: clamp(3rem, 7vw, 7rem);
+}
+
+.forgotten p {
+  margin: 0;
+}
+
+.forgotten > p:first-child {
+  max-inline-size: 17rem;
+  color: var(--quiet);
+}
+
+/* ---- the idea ------------------------------------------------------------ */
+
+.navy {
+  background: var(--navy);
+  color: #fff;
+}
+
+.idea {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-items: center;
+  padding-block: clamp(5rem, 11vw, 11rem);
+}
+
+.idea p {
+  max-inline-size: 36rem;
+  margin: 1.5rem 0 0;
+  color: #dfe4f0;
+}
+
+.idea h2 + p {
+  margin-block-start: clamp(1.75rem, 3vw, 3rem);
+}
+
+.mark svg {
+  display: block;
+  inline-size: min(70%, 20rem);
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .mark:not([data-seen]) {
+    visibility: hidden;
+  }
+}
+
+/* ---- the library --------------------------------------------------------- */
+
+.library {
+  padding-block: clamp(5rem, 10vw, 10rem) 0;
+}
+
+.library > h2 {
+  max-inline-size: 17ch;
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  align-items: stretch;
+  gap: clamp(2rem, 5vw, 6rem);
+  margin-block-start: clamp(2.5rem, 6vw, 6rem);
+}
+
+.told {
+  align-self: center;
+  max-inline-size: 32rem;
+  font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+}
+
+.told p {
+  margin: 0;
+}
+
+.told .lead {
+  margin-block-end: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.told a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness var(--motion-duration-fast);
+}
+
+.told a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Three pictures of the library. The one being read about opens. */
+.doors {
+  display: flex;
+  gap: 0.5rem;
+  block-size: clamp(22rem, 38vw, 36rem);
+}
+
+.doors a {
+  position: relative;
+  flex: 1 1 0;
+  overflow: hidden;
+  background: #050608;
+  transition: flex-grow var(--cinematic-duration-sm) var(--ease-out);
+}
+
+.doors img {
+  object-fit: cover;
+}
+
+.doors a:first-child {
+  flex-grow: 2.6;
+}
+
+@media (hover: hover) {
+  .doors:hover a {
+    flex-grow: 1;
+  }
+
+  .doors a:hover {
+    flex-grow: 2.6;
+  }
+}
+
+.told:has([data-door="studies"]:is(:hover, :focus-visible)) + .doors a,
+.told:has([data-door="unknown"]:is(:hover, :focus-visible)) + .doors a {
+  flex-grow: 1;
+}
+
+.told:has([data-door="studies"]:is(:hover, :focus-visible)) + .doors [data-door="studies"],
+.told:has([data-door="unknown"]:is(:hover, :focus-visible)) + .doors [data-door="unknown"] {
+  flex-grow: 2.6;
+}
+
+/* ---- what we believe ----------------------------------------------------- */
+
+.beliefs {
+  padding-block: clamp(6rem, 13vw, 13rem);
+}
+
+.beliefs .huge {
+  font-size: clamp(2.25rem, 1.2rem + 4vw, 5rem);
+}
+
+.belief {
+  display: block;
+  margin-block-start: 0.28em;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .belief {
+    color: #85898f;
+    transition: color 0.9s;
+  }
+
+  .belief[data-seen] {
+    color: var(--blue);
+  }
+}
+
+/* ---- the close ----------------------------------------------------------- */
+
+.closing h2 {
+  margin: 0;
+  font-size: clamp(2.25rem, min(4.4vw, 8.5svh), 4.75rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.closing .words {
+  gap: 1.5rem;
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+
+.signature svg {
+  block-size: 1.5rem;
+  inline-size: auto;
+}
+
+@media (scripting: enabled) {
+  .pull {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .pull:active {
+    cursor: grabbing;
+  }
+}
+
+.bring {
+  position: absolute;
+  inset-block-end: clamp(1rem, 3svh, 2rem);
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  margin-inline: auto;
+  inline-size: min(22rem, calc(100% - 2 * var(--gutter)));
+}
+
+@media (scripting: none) {
+  .bring {
+    display: none;
+  }
+}
+
+.bring label,
+.said {
+  grid-area: 1 / 1;
+  align-self: center;
+  z-index: 1;
+  margin: 0;
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-slow);
+}
+
+.bring label {
+  padding-inline-start: 2.5rem;
+}
+
+.said {
+  padding-inline-end: 2.5rem;
+}
+
+.bring input {
+  grid-area: 1 / 1;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 3.75rem;
+  margin: 0;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: rgb(23 25 28 / 0.86);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.bring input:active {
+  cursor: grabbing;
+}
+
+.bring input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")
+    center / 1.5rem no-repeat;
+}
+
+.bring input::-moz-range-thumb {
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")
+    center / 1.5rem no-repeat;
+}
+
+/* ---- phones and upright tablets (`TALL` in chairFrames.ts) ---------------- */
+
+@media (max-width: 59.999rem) {
+  .shot {
+    inset-block-start: auto;
+    aspect-ratio: var(--cut);
+    mask-image: linear-gradient(transparent, #000 24%);
+  }
+
+  .scene[data-light="day"] {
+    --cut: 888 / 995;
+  }
+
+  /* The chair stands above its slider, and the floor goes on under both. */
+  .scene[data-light="late"] {
+    --cut: 1190 / 1075;
+    background: linear-gradient(var(--late) 60%, #8a6c48 88%);
+  }
+
+  .scene[data-light="late"] .shot {
+    inset-block-end: 4.5rem;
+    mask-image: linear-gradient(transparent, #000 24% 94%, transparent);
+  }
+
+  .words {
+    inset-block: clamp(1.25rem, 4svh, 3rem) auto;
+    inset-inline: var(--gutter);
+    align-content: start;
+    inline-size: auto;
+    max-inline-size: 34rem;
+  }
+
+  .opening .beat {
+    align-content: start;
+    gap: 0.85rem;
+  }
+
+  .beat h1 {
+    font-size: clamp(2.75rem, 13.6vw, 6.5rem);
+  }
+
+  .quote {
+    font-size: clamp(2.5rem, 12vw, 5.5rem);
+  }
+
+  .closing h2 {
+    font-size: clamp(2.125rem, 9vw, 4.5rem);
+  }
+
+  .closing .words {
+    gap: 1rem;
+  }
+
+  .forgotten,
+  .idea,
+  .shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .forgotten {
+    gap: 1.5rem;
+  }
+
+  .idea {
+    gap: 3rem;
+  }
+
+  .mark svg {
+    inline-size: 9rem;
+  }
+
+  .doors {
+    flex-direction: column;
+    block-size: auto;
+  }
+
+  .doors a {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  .doors a:first-child {
+    flex-grow: 0;
+  }
+}
