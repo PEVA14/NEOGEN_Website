@@ -1782,7 +1782,9 @@
   padding: 0;
 }
 
-.todo li {
+/* Only the steps themselves (`>`): a step's button carries its window inside
+   it, and the window's own list and buttons are not steps. */
+.todo > li {
   align-items: center;
   border-block-start: 1px solid var(--border-subtle);
   display: flex;
@@ -1806,14 +1808,14 @@
   padding-inline-start: calc(1.75rem + var(--space-sm));
 }
 
-.todo li[data-done] .todoNumber {
+.todo > li[data-done] .todoNumber {
   background: var(--ink-primary);
   color: var(--neogen-paper);
   display: grid;
   place-items: center;
 }
 
-.todo li[data-done] .todoText {
+.todo > li[data-done] .todoText {
   color: var(--ink-muted);
 }
 
@@ -1833,6 +1835,7 @@
 }
 
 .packing li {
+  align-items: center;
   align-items: center;
   background: var(--surface-raised);
   border: 0;
@@ -1902,7 +1905,7 @@
   overflow-wrap: anywhere;
 }
 
-.todo .button,
+.todo > li > .button,
 .todo .mainButton {
   min-inline-size: 15rem;
 }
@@ -3101,6 +3104,8 @@ ul.hint li {
   overflow: auto;
   overscroll-behavior: contain;
   padding: 0;
+  text-align: start;
+  white-space: normal;
 }
 
 .dialog::backdrop {
@@ -3110,6 +3115,7 @@ ul.hint li {
 .dialogBody {
   display: grid;
   gap: var(--space-sm);
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-md);
 }
 
@@ -3148,6 +3154,7 @@ ul.hint li {
 
 .dialogActions .button {
   min-block-size: 3rem;
+  min-inline-size: 0;
 }
 
 /* The safe way out first for the keyboard, last for the eye on a phone. */
@@ -3159,7 +3166,7 @@ ul.hint li {
 
 @media (min-width: 36rem) {
   .dialogActions {
-    grid-template-columns: auto auto;
+    grid-template-columns: repeat(2, minmax(0, auto));
     justify-content: end;
   }
 }

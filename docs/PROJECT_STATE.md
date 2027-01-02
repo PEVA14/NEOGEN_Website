@@ -5891,3 +5891,16 @@ email stay. The name is gone from `siteConfig`, so no file of the site carries i
 - **For counsel:** they approved the texts with the name in them. Whether a
   trade name alone is enough to identify the seller and who answers for the
   data has not been confirmed.
+
+## 8dd. Questions in the panel were cut on the right (2027-01-02)
+
+The owner's screenshot: "¿Devolver … al cliente?" with its button and its lines
+cut. That window sits inside the order's list of steps and took the list's rules
+(15rem buttons, tall ruled lines). "¿El cliente ya recibió el paquete?" and "¿El
+paquete ya está de vuelta en NEOGEN?" had the same fault.
+
+- The list's rules now reach its own steps only (`.todo > li`), and a question's
+  window no longer depends on where its button is.
+- **Measured** in the real panel with invented orders in 22 states, at five sizes
+  from 320px to 3840px: every window open, none wider than itself. The fix in 8db
+  had been checked on a page apart, which is why it missed this one.
