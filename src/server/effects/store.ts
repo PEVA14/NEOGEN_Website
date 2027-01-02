@@ -1,7 +1,8 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { parseEffectsFile, serializeEffectsFile } from "@/content/effects/rules";
@@ -70,6 +71,19 @@ export async function readEffects(): Promise<SimpleEffectsFile> {
 /* One write at a time in this process: two saves in the same instant must
    not interleave a read and a write. (Revisions catch the cross-tab case.) */
 let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Whether a save can work here at all. Asked only to say so before somebody
+ * writes: the save itself still answers for what happened.
+ */
+export async function effectsWritable(): Promise<boolean> {
+  try {
+    await access(/* turbopackIgnore: true */ path.dirname(effectsFilePath()), constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Read, change, write — atomically (a temporary file renamed over the real

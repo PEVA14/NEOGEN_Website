@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import { Icon } from "./Icon";
 import styles from "./ops.module.css";
 
+import type { IconName } from "./Icon";
 import type { LifecycleStep, Tone } from "./lifecycle";
 
 /**
@@ -19,9 +21,12 @@ export function PageHeader({
   description,
   back,
   actions,
+  help,
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
+  /** How the page is used, behind "¿Cómo se usa?" (`help.tsx`). */
+  help?: readonly string[];
   back?: { href: string; label: string };
   actions?: React.ReactNode;
 }) {
@@ -35,6 +40,16 @@ export function PageHeader({
         ) : null}
         <h1 className={styles.title}>{title}</h1>
         {description ? <div className={styles.pageDescription}>{description}</div> : null}
+        {help ? (
+          <details className={`${styles.help} ${styles.noPrint}`}>
+            <summary>¿Cómo se usa?</summary>
+            <ol className={styles.steps}>
+              {help.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ol>
+          </details>
+        ) : null}
       </div>
       {actions ? <div className={`${styles.actions} ${styles.noPrint}`}>{actions}</div> : null}
     </header>
@@ -127,6 +142,92 @@ export function Fold({
   );
 }
 
+/**
+ * A WINDOW FOR ONE INTENTION: what will happen, what is asked, and the button.
+ * A native dialog; `SheetLink` opens it (or any `href="#id"`), see
+ * `RevealTarget`. What it holds is ordinary server-rendered content.
+ */
+export function Sheet({
+  id,
+  title,
+  icon,
+  tone,
+  wide = false,
+  children,
+}: {
+  id: string;
+  title: React.ReactNode;
+  icon: IconName;
+  tone?: "danger";
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <dialog
+      id={id}
+      className={styles.sheet}
+      data-sheet
+      data-wide={wide || undefined}
+      aria-labelledby={`${id}-title`}
+    >
+      <div className={styles.sheetBody}>
+        <header className={styles.sheetHead}>
+          <span className={styles.badge} data-tone={tone}>
+            <Icon name={icon} />
+          </span>
+          <h2 id={`${id}-title`} className={styles.dialogTitle} tabIndex={-1}>
+            {title}
+          </h2>
+          <a href="#preparacion" role="button" className={styles.sheetClose} data-close>
+            <span aria-hidden="true">×</span>
+            <span className="sr-only">Cerrar</span>
+          </a>
+        </header>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+/** What opens a window. A link, so that it still works without JavaScript. */
+export function SheetLink({
+  to,
+  className,
+  children,
+  ...rest
+}: { to: string } & Omit<React.ComponentProps<"a">, "href" | "role">) {
+  return (
+    <a href={`#${to}`} role="button" aria-haspopup="dialog" className={className} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+export interface Consequence {
+  icon: "money" | "mail" | "box" | "label" | "lock" | "undo" | "clock";
+  text: React.ReactNode;
+}
+
+/**
+ * "QUÉ VA A PASAR" — always the same rows with the same icons: the money, the
+ * customer, the product, and whether it can be undone. Read at a glance.
+ */
+export function Consequences({ items }: { items: readonly Consequence[] }) {
+  return (
+    <div className={styles.consequences}>
+      <h3 className={styles.consequencesTitle}>Qué va a pasar</h3>
+      <ul>
+        {items.map((c, i) => (
+          <li key={i} data-strong={c.icon === "lock" || undefined}>
+            <Icon name={c.icon} />
+            <span>{c.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 const STEP_WORD: Record<LifecycleStep["status"], string> = {
   done: "hecho",
   current: "en curso",
@@ -155,6 +256,13 @@ export function MiniProgress({ steps }: { steps: readonly LifecycleStep[] }) {
   );
 }
 
+const STEP_ICON: Record<LifecycleStep["key"], IconName> = {
+  payment: "money",
+  preparation: "box",
+  shipping: "truck",
+  delivery: "home",
+};
+
 /** The same four steps, full size, at the top of an order. */
 export function Progress({
   steps,
@@ -167,7 +275,13 @@ export function Progress({
     <ol className={styles.lifecycle} aria-label="Avance del pedido">
       {steps.map((s) => (
         <li key={s.key} className={styles.lifeStep} data-status={s.status}>
-          <span className={styles.lifeMarker} aria-hidden="true" />
+          <span className={styles.lifeMarker} aria-hidden="true">
+            <Icon
+              name={
+                s.status === "done" ? "check" : s.status === "problem" ? "alert" : STEP_ICON[s.key]
+              }
+            />
+          </span>
           <span className={styles.lifeLabel}>{s.label}</span>
           <span className={styles.lifeCaption}>
             <span className="sr-only">{STEP_WORD[s.status]}: </span>

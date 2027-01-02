@@ -7,6 +7,7 @@ import { orderRepository } from "@/server/persistence";
 
 import { AutoSelect } from "../client";
 import { OPS } from "../copy";
+import { HELP } from "../help";
 import styles from "../ops.module.css";
 import { OrderRows } from "../OrderRows";
 import { Flash, Shell } from "../Shell";
@@ -32,6 +33,9 @@ const DAILY: readonly OrderView[] = [
   "delivered",
 ];
 const MORE: readonly OrderView[] = ["all", "awaiting_payment", "disputed", "refunded", "cancelled"];
+
+/* The four stages an order goes through, numbered on the screen. */
+const STAGES: readonly OrderView[] = ["to_fulfil", "preparing", "ready_to_ship", "in_transit"];
 
 /**
  * THE ORDER LIST — what needs a person, then the work, longest wait first.
@@ -79,24 +83,42 @@ export default async function OrdersPage({
       <Count n={counts[v]} alert={v === "attention"} />
     </Link>
   );
+  /* The same views as boxes: how many, and for the four stages, in what order. */
+  const box = (v: OrderView) => (
+    <Link
+      href={href(v)}
+      className={styles.viewBox}
+      aria-current={v === view ? "page" : undefined}
+      data-alert={v === "attention" && counts.attention > 0 ? "true" : undefined}
+      data-zero={counts[v] === 0 || undefined}
+    >
+      <span className={styles.viewCount}>{counts[v]}</span>
+      <span>
+        {STAGES.includes(v) ? `${STAGES.indexOf(v) + 1}. ` : ""}
+        {OPS.views[v]}
+      </span>
+    </Link>
+  );
 
   return (
     <Shell current="orders" operator={operator}>
-      <PageHeader title="Pedidos" description={OPS.pages.orders} />
+      <PageHeader title="Pedidos" description={OPS.pages.orders} help={HELP.orders} />
 
       <Flash error={error} />
 
       {/* ---- views on a wide screen ---------------------------------------- */}
       <nav aria-label="Vistas de pedidos" className={styles.viewNav}>
-        <ul className={styles.tabs}>
+        <ul className={styles.viewBoxes}>
           {daily.map((v) => (
-            <li key={v}>{tab(v)}</li>
+            <li key={v} data-stage={STAGES.includes(v) || undefined}>
+              {box(v)}
+            </li>
           ))}
           {/* The current view is never hidden inside the menu. */}
-          {inMore ? <li>{tab(view)}</li> : null}
+          {inMore ? <li>{box(view)}</li> : null}
           <li>
             <details className={styles.menu}>
-              <summary className={styles.tab}>Más</summary>
+              <summary className={styles.viewBox}>Otros</summary>
               <ul className={styles.menuList}>
                 {more.map((v) => (
                   <li key={v}>{tab(v)}</li>

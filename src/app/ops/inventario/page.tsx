@@ -12,6 +12,7 @@ import { inventoryStore, orderRepository } from "@/server/persistence";
 
 import { Submit } from "../client";
 import { dateTime, OPS } from "../copy";
+import { HELP } from "../help";
 import styles from "../ops.module.css";
 import { Flash, Shell } from "../Shell";
 import { Count, EmptyState, Fold, PageHeader, Section, State } from "../ui";
@@ -129,7 +130,7 @@ export default async function InventoryPage({
 
   return (
     <Shell current="inventory" operator={operator}>
-      <PageHeader title="Inventario" description={OPS.pages.inventory} />
+      <PageHeader title="Inventario" description={OPS.pages.inventory} help={HELP.inventory} />
       <Flash ok={ok} error={error} />
 
       <div className={styles.column}>
@@ -170,12 +171,32 @@ export default async function InventoryPage({
               </div>
             ) : null}
           </Section>
-        ) : (
-          <p className={styles.sentence}>
-            <strong>Para cambiar una cantidad,</strong> busca el producto y pulsa «Actualizar». Los
-            pedidos apartan y descuentan sus unidades solos.
-          </p>
-        )}
+        ) : null}
+
+        <form className={styles.finder} role="search" action="/ops/inventario">
+          <label className={styles.finderLabel} htmlFor="q">
+            {selected ? "¿Quieres cambiar otro producto?" : "¿Qué producto quieres cambiar?"}
+          </label>
+          <input
+            key={search}
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={search}
+            className={styles.input}
+            placeholder="Escribe su nombre"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <button type="submit" className={styles.button} data-variant="quiet">
+            Buscar
+          </button>
+          {search ? (
+            <Link href="/ops/inventario" className={styles.button} data-variant="quiet">
+              Limpiar
+            </Link>
+          ) : null}
+        </form>
 
         <section id="existencias" aria-labelledby="existencias-title">
           <h2 id="existencias-title" className="sr-only">
@@ -209,32 +230,8 @@ export default async function InventoryPage({
                       ? `Les quedan ${LOW_STOCK} unidades para vender, o menos.`
                       : levels.length === 0
                         ? "Todavía no cuentas ningún producto, así que la tienda los ofrece con envío normal. Cuenta también los que no tienes: en cero, se venden sobre pedido."
-                        : "«Para vender» es lo que hay menos lo que ya pertenece a un pedido."}
+                        : "«Puedes vender» es lo que hay en almacén menos lo apartado para pedidos ya pagados."}
             </p>
-            <form className={styles.search} role="search" action="/ops/inventario">
-              <label className="sr-only" htmlFor="q">
-                Buscar producto
-              </label>
-              <input
-                key={search}
-                id="q"
-                name="q"
-                type="search"
-                defaultValue={search}
-                className={styles.input}
-                placeholder="Nombre del producto"
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <button type="submit" className={styles.button} data-variant="quiet">
-                Buscar
-              </button>
-              {search ? (
-                <Link href="/ops/inventario" className={styles.button} data-variant="quiet">
-                  Limpiar
-                </Link>
-              ) : null}
-            </form>
           </div>
 
           {shown.length === 0 ? (
@@ -269,7 +266,7 @@ export default async function InventoryPage({
                       Apartadas
                     </th>
                     <th scope="col" className={styles.num}>
-                      Para vender
+                      Puedes vender
                     </th>
                     <th scope="col">Último cambio</th>
                     <th scope="col">
@@ -293,7 +290,7 @@ export default async function InventoryPage({
                             <td className={styles.num} data-label="Apartadas">
                               {level.reserved}
                             </td>
-                            <td className={styles.num} data-label="Para vender">
+                            <td className={styles.num} data-label="Puedes vender">
                               {free <= 0 ? (
                                 <State tone="bad" strong>
                                   {free < 0
@@ -325,9 +322,9 @@ export default async function InventoryPage({
                               href={rowHref(id)}
                               className={styles.button}
                               data-variant="quiet"
-                              aria-label={`${level ? "Actualizar" : "Contar"}: ${label}`}
+                              aria-label={`${level ? "Cambiar" : "Contar"}: ${label}`}
                             >
-                              {level ? "Actualizar" : "Contar"}
+                              {level ? "Cambiar" : "Contar"}
                             </Link>
                           ) : null}
                         </td>
@@ -460,8 +457,8 @@ export default async function InventoryPage({
 
           <Fold
             id="avanzado"
-            title="Formulario completo"
-            hint="Para elegir tú el tipo de registro y el motivo exacto."
+            title="Registro manual"
+            hint="Casi nunca hace falta: para elegir tú el tipo de cambio y el motivo exacto."
           >
             <form action={stockAction} className={styles.form}>
               <input type="hidden" name="key" value={newKey()} />

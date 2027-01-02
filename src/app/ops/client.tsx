@@ -72,7 +72,7 @@ export function ConfirmSubmit({
   size,
 }: {
   /** The button on the page. */
-  label: string;
+  label: React.ReactNode;
   /** The question. */
   title: string;
   /** What will happen. */
@@ -163,6 +163,61 @@ export function ConfirmSubmit({
   );
 }
 
+/**
+ * THE END OF A WINDOW'S FORM: go back, or do it. The window has already said
+ * what will happen, so this button is the confirmation the server asks for
+ * (`confirm=yes`). The disabled button before it is the form's default one:
+ * pressing Enter on a choice must not do the thing by itself.
+ */
+export function SheetActions({
+  label,
+  variant,
+  back = "Volver",
+}: {
+  /** The act itself, never "Aceptar". */
+  label: string;
+  variant?: "danger";
+  back?: string;
+}) {
+  const { pending } = useFormStatus();
+  const row = useRef<HTMLDivElement>(null);
+  const sent = useRef(false);
+
+  /* The page that answers is this same one: close when the act is done. */
+  useEffect(() => {
+    if (pending) sent.current = true;
+    else if (sent.current) {
+      sent.current = false;
+      row.current?.closest("dialog")?.close();
+    }
+  }, [pending]);
+
+  return (
+    <div ref={row} className={styles.sheetActions}>
+      <button type="submit" disabled hidden aria-hidden="true" tabIndex={-1} />
+      <button
+        type="button"
+        className={styles.button}
+        data-variant="quiet"
+        data-close
+        disabled={pending}
+      >
+        {back}
+      </button>
+      <button
+        type="submit"
+        name="confirm"
+        value="yes"
+        className={styles.button}
+        data-variant={variant}
+        disabled={pending}
+      >
+        {pending ? "Un momento…" : label}
+      </button>
+    </div>
+  );
+}
+
 /** Inside a section's link: says the page is on its way, from the first moment. */
 export function NavLabel({ children }: { children: React.ReactNode }) {
   const { pending } = useLinkStatus();
@@ -179,18 +234,66 @@ export function AutoSelect(props: React.ComponentProps<"select">) {
 }
 
 /**
- * OPEN WHAT A LINK POINTS AT. Rare actions live in closed folds, and an
- * action returns to its section by `#anchor`: if the anchor is a fold, or is
- * inside one, open it and bring it into view.
+ * OPEN WHAT A LINK POINTS AT. Rare actions live in windows (`Sheet`) and in
+ * closed folds: a link to a window opens it, and if an anchor is a fold, or is
+ * inside one, it is opened and brought into view. One listener for the page, so
+ * the windows themselves need no code. Without JavaScript the browser shows a
+ * window by its own anchor (`:target`, in the stylesheet).
  */
 export function RevealTarget() {
   const pathname = usePathname();
   const search = useSearchParams();
   useEffect(() => {
+    document.documentElement.dataset.js = "true";
+    const show = (dialog: HTMLDialogElement) => {
+      if (dialog.open) return;
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      dialog.querySelector<HTMLElement>("h2")?.focus();
+    };
+    const click = (event: MouseEvent) => {
+      const from = event.target;
+      if (!(from instanceof Element)) return;
+      if (from instanceof HTMLDialogElement && from.matches("[data-sheet]")) {
+        from.close();
+        return;
+      }
+      const closes = from.closest("[data-close]");
+      if (closes) {
+        event.preventDefault();
+        closes.closest("dialog")?.close();
+        return;
+      }
+      const link = from.closest<HTMLAnchorElement>('a[href^="#"]');
+      const target = link && document.getElementById(link.hash.slice(1));
+      if (target instanceof HTMLDialogElement) {
+        event.preventDefault();
+        show(target);
+      }
+    };
+    /* These links act as buttons, so the space bar works on them too. */
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== " " || !(event.target instanceof HTMLAnchorElement)) return;
+      if (event.target.getAttribute("role") !== "button") return;
+      event.preventDefault();
+      event.target.click();
+    };
+    document.addEventListener("click", click);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("click", click);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+  useEffect(() => {
     const reveal = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
+      if (target instanceof HTMLDialogElement) {
+        if (!target.open) target.showModal();
+        return;
+      }
       let opened = false;
       for (let el: Element | null = target; el; el = el.parentElement) {
         if (el instanceof HTMLDetailsElement && !el.open) {

@@ -31,6 +31,8 @@ export function BulkBar({
 }) {
   const [selected, setSelected] = useState(0);
   const [total, setTotal] = useState(0);
+  /* Without JavaScript the count never arrives, so the buttons stay. */
+  const [ready, setReady] = useState(false);
   const all = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export function BulkBar({
       const on = list.filter((b) => b.checked).length;
       setSelected(on);
       setTotal(list.length);
+      setReady(true);
       if (all.current) {
         all.current.checked = list.length > 0 && on === list.length;
         all.current.indeterminate = on > 0 && on < list.length;
@@ -68,9 +71,11 @@ export function BulkBar({
         Seleccionar todos los de esta vista ({total})
       </label>
       <span className={styles.muted} role="status">
-        {selected} seleccionado{selected === 1 ? "" : "s"}
+        {ready && selected === 0
+          ? "Marca uno o varios para aprobarlos juntos."
+          : `${selected} seleccionado${selected === 1 ? "" : "s"}`}
       </span>
-      <span className={local.bulkActions}>
+      <span className={local.bulkActions} hidden={ready && selected === 0}>
         <button type="submit" name="status" value="approved" className={styles.button}>
           Aprobar seleccionados
         </button>

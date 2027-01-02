@@ -35,6 +35,16 @@ export const OPS = {
     messages: "Correos",
     announcements: "Anuncios",
     content: "Textos",
+    help: "Ayuda",
+  },
+  /* What each section is for, under its name. */
+  navHint: {
+    home: "Qué hacer hoy",
+    orders: "Preparar y enviar",
+    inventory: "Cuánto producto hay",
+    messages: "Avisos a los clientes",
+    announcements: "Mensaje en la tienda",
+    content: "Qué dice cada producto",
   },
   signOut: "Cerrar sesión",
   signedInAs: "Sesión de",
@@ -164,9 +174,8 @@ export const OPS = {
     stock_short: "No había suficiente producto para apartar este pedido. Revisa el inventario.",
     shipping_failed:
       "No se pudo comprar la guía. El pedido sigue pagado y su producto apartado. Intenta de nuevo, o envíalo por tu cuenta y regístralo.",
-    shipping_unbooked: "Se pagó hace más de 30 minutos y aún no tiene guía. Cómprala desde Envío.",
-    carrier_cancel_pending:
-      "El pedido ya no se envía, pero su guía puede seguir activa. Resuélvela desde Envío.",
+    shipping_unbooked: "Se pagó hace más de 30 minutos y aún no tiene guía.",
+    carrier_cancel_pending: "El pedido ya no se envía, pero su guía puede seguir activa.",
   } satisfies Record<AttentionReason, string>,
 
   refusals: {
@@ -220,7 +229,7 @@ export const OPS = {
     label_unknown:
       "No se guardó. Se pidió una guía y la paquetería aún no dice si la hizo. Pulsa «Volver a pedir la guía» hasta tener respuesta y después corrige la dirección.",
     manual_active:
-      "No se guardó. Ya registraste un envío con la dirección anterior. Anúlalo en Envío y vuelve a corregirla.",
+      "No se guardó. Ya registraste un envío con la dirección anterior. Usa «Anular el envío» y vuelve a corregirla.",
     correction_closed:
       "El paquete ya salió, así que aquí ya no se puede corregir. Pide el cambio a la paquetería.",
     no_changes: "No cambiaste ningún dato.",
@@ -244,7 +253,7 @@ export const OPS = {
     live_refunds_disabled:
       "No se devolvió nada: los reembolsos reales están apagados en este sitio. Hazlo desde Mercado Pago y el pedido se actualizará solo.",
     provider_refused:
-      "Mercado Pago no aceptó el reembolso y no se devolvió nada. El motivo está en Pago.",
+      "Mercado Pago no aceptó el reembolso y no se devolvió nada. Abajo está el motivo.",
     provider_unavailable:
       "Mercado Pago falló o no respondió. Puedes enviar el reembolso otra vez: repetirlo no lo duplica.",
     confirm_required: "No se hizo nada: faltó confirmarlo. Vuelve a pulsar el botón y confirma.",
@@ -373,15 +382,15 @@ export const OPS = {
   } satisfies Record<EventSource, string>,
 
   messages: {
-    "order.placed.customer": "Cliente · pedido confirmado",
-    "order.placed.internal": "Equipo · nuevo pedido",
-    "order.shipped.customer": "Cliente · pedido enviado",
-    "order.tracking.customer": "Cliente · rastreo disponible",
-    "order.delivered.customer": "Cliente · pedido entregado",
-    "order.delivery_issue.customer": "Cliente · problema de entrega",
-    "order.cancelled.customer": "Cliente · pedido cancelado",
-    "order.refunded.customer": "Cliente · reembolso confirmado",
-    "order.disputed.internal": "Equipo · disputa",
+    "order.placed.customer": "Pedido confirmado",
+    "order.placed.internal": "Aviso al equipo: nuevo pedido",
+    "order.shipped.customer": "Pedido enviado",
+    "order.tracking.customer": "Número de rastreo",
+    "order.delivered.customer": "Pedido entregado",
+    "order.delivery_issue.customer": "Problema con la entrega",
+    "order.cancelled.customer": "Pedido cancelado",
+    "order.refunded.customer": "Reembolso confirmado",
+    "order.disputed.internal": "Aviso al equipo: disputa",
   } satisfies Record<NotificationKind, string>,
 
   /*
@@ -405,7 +414,7 @@ export const OPS = {
   outboxError: {
     unconfigured: "El servicio de correo no está bien configurado. Se intentará otra vez.",
     rejected:
-      "El servicio de correo rechazó este mensaje y no se intentará otra vez. Revisa la dirección del cliente.",
+      "La dirección no recibió el correo y no se intentará otra vez. Revisa en el pedido que el correo esté bien escrito.",
     provider_error: "El servicio de correo no respondió. Se intentará otra vez.",
   } as Record<string, string>,
 
@@ -415,7 +424,7 @@ export const OPS = {
 
   /* ---- orientation: what each screen is for ------------------------------ */
   pages: {
-    orders: "Abre un pedido y sigue el paso que te indica.",
+    orders: "Abre uno: adentro te dice qué hacer, paso a paso.",
     inventory: "Cuánto producto hay y cuánto puedes vender.",
     messages: "Los avisos que salen solos a los clientes y al equipo.",
     announcements:
@@ -545,20 +554,20 @@ export const OPS = {
     carrier: "incidencia de la paquetería",
   } as Record<string, string>,
 
-  /* The attention reasons, short enough for a list row. */
+  /* What each attention reason asks for: an act, short enough for a list row. */
   attentionShort: {
-    payment_disputed: "Disputa abierta",
-    payment_stalled: "Revisar el pago",
-    paid_on_earlier_attempt: "Posible cobro doble",
-    amount_mismatch: "El monto no coincide",
+    payment_disputed: "No enviar: hay una disputa",
+    payment_stalled: "Preguntar por el pago",
+    paid_on_earlier_attempt: "Revisar si se cobró dos veces",
+    amount_mismatch: "Revisar el monto cobrado",
     refund_open: "Enviar el reembolso",
-    refund_unconfirmed: "Reembolso por confirmarse",
-    fulfilment_on_hold: "En pausa",
-    shipment_exception: "Problema con la entrega",
-    refunded_after_dispatch: "Reembolsado después de enviarse",
-    stock_short: "Faltó producto",
-    shipping_failed: "No se pudo comprar la guía",
-    shipping_unbooked: "Falta la guía",
+    refund_unconfirmed: "Revisar el reembolso",
+    fulfilment_on_hold: "Reanudar el pedido",
+    shipment_exception: "Llamar a la paquetería",
+    refunded_after_dispatch: "Ver si debe regresar",
+    stock_short: "Revisar el inventario",
+    shipping_failed: "Comprar la guía otra vez",
+    shipping_unbooked: "Comprar la guía",
     carrier_cancel_pending: "Cancelar la guía",
   } satisfies Record<AttentionReason, string>,
 
@@ -704,9 +713,13 @@ export const money = (amount: number) =>
  */
 export const EFFECTS = {
   title: "Textos de producto",
-  intro:
-    "Etiquetas y una frase sencilla para cada producto de la tienda. Los clientes solo ven los aprobados.",
+  intro: "La frase sencilla y las etiquetas de cada producto. Los clientes solo ven los aprobados.",
   status: { draft: "Borrador", review: "En revisión", approved: "Aprobado" },
+  statusHelp: {
+    draft: "Solo lo ve el equipo.",
+    review: "Falta que alguien lo revise.",
+    approved: "Se verá en la tienda al publicar el sitio.",
+  },
   filters: {
     all: "Todos",
     empty: "Sin texto",

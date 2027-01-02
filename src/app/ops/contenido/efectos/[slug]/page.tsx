@@ -95,7 +95,8 @@ export default async function EffectEditPage({
         title={product.name}
         description={
           <span className={styles.muted}>
-            Producto {at + 1} de {order.length}
+            Producto {at + 1} de {order.length} · identificador{" "}
+            <span className={styles.mono}>{slug}</span>
             {entry.updatedAt
               ? ` · editado ${dateTime.format(new Date(entry.updatedAt))} por ${entry.updatedBy} (versión ${entry.revision}) · ${EFFECTS.source[entry.source]}`
               : " · todavía sin texto"}

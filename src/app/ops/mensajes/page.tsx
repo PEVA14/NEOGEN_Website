@@ -11,6 +11,7 @@ import { notificationOutbox } from "@/server/persistence";
 
 import { Submit } from "../client";
 import { dateTime, OPS } from "../copy";
+import { HELP } from "../help";
 import styles from "../ops.module.css";
 import { Shell } from "../Shell";
 import { Count, EmptyState, PageHeader, Section, State } from "../ui";
@@ -28,9 +29,9 @@ const OUTBOX_TONE: Record<OutboxStatus, Tone> = {
   failed: "bad",
 };
 
-/** "ana@example.test" or "El equipo": who a message is for. */
+/** "ana@example.test" or "el equipo": who a message is for. */
 const recipientOf = (e: OutboxEntry) =>
-  e.message.recipient.role === "customer" ? e.message.recipient.email : "El equipo";
+  e.message.recipient.role === "customer" ? e.message.recipient.email : "el equipo";
 
 /**
  * EMAILS — every message an order is owed, and whether it went.
@@ -85,6 +86,7 @@ export default async function MessagesPage({
       <PageHeader
         title="Correos"
         description={OPS.pages.messages}
+        help={HELP.messages}
         actions={
           configured && retryable > 0 ? (
             <form action={retryEmailsAction}>
@@ -280,7 +282,7 @@ export default async function MessagesPage({
                         >
                           {OPS.messages[e.message.kind]}
                         </Link>
-                        <span className={styles.rowMeta}>{recipientOf(e)}</span>
+                        <span className={styles.rowMeta}>Para: {recipientOf(e)}</span>
                         {e.status !== "sent" && e.lastError ? (
                           <span className={styles.rowMeta}>{reasonOf(e)}</span>
                         ) : null}
@@ -288,7 +290,7 @@ export default async function MessagesPage({
                       <td className={styles.nowrap} data-cell="state">
                         <State tone={OUTBOX_TONE[e.status]}>{OPS.outboxShort[e.status]}</State>
                       </td>
-                      <td data-cell="order">
+                      <td className={styles.nowrap} data-cell="order">
                         <Link href={`/ops/pedidos/${e.message.orderId}`} className={styles.mono}>
                           {e.message.orderId}
                         </Link>

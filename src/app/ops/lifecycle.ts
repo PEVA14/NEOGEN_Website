@@ -67,7 +67,11 @@ export type NextAction =
       confirm: Question;
     }
   | { type: "reconcile"; label: string }
-  | { type: "jump"; href: string; label: string };
+  /** More than one button, or a form: the order page draws what this names, right there. */
+  | {
+      type: "here";
+      what: "refund" | "cancel_label" | "void_shipment" | "outcome" | "ship" | "label";
+    };
 
 export interface NextStep {
   /** act = there is work for NEOGEN; wait = nothing to do yet; problem = a person must look; done = finished. */
@@ -80,11 +84,32 @@ export interface NextStep {
   detail: string;
   action: NextAction | null;
   /**
+   * The step taken apart, when it is more than one button: what to do with the
+   * hands, in order. `paper` and `action` say which line holds which button.
+   */
+  todo?: readonly Todo[];
+  /**
    * The attention reasons this step already explains, so the page says each
    * thing once instead of repeating it as a separate warning.
    */
   covers?: readonly AttentionReason[];
 }
+
+export interface Todo {
+  text: string;
+  /**
+   * `paper`: the slip, label or tracking page this line needs. `action`: the
+   * step's own button. `items`: what goes in the box, with its picture.
+   */
+  button?: "paper" | "action" | "items";
+  /** Already behind: shown ticked, so the rest is read as what is left. */
+  done?: boolean;
+}
+
+const PRINT_SLIP: Todo = {
+  text: "Imprime la hoja de empaque: dice qué lleva y a dónde va.",
+  button: "paper",
+};
 
 export const DISPATCH_CONFIRM = {
   title: "¿La paquetería ya tiene el paquete?",
@@ -130,8 +155,12 @@ export function nextStep(order: Order, now: string, arrived = false): NextStep {
           ? refund.error === null || refund.error === "provider_error"
             ? "Mercado Pago falló o no respondió al intento anterior. Puedes enviarlo otra vez."
             : `No se devolvió nada: ${refundError(refund.error)}. Si se repite, devuélvelo desde la cuenta de Mercado Pago y el pedido se actualizará solo.`
-          : "El reembolso está registrado, pero el dinero no se mueve hasta que lo envíes a Mercado Pago.",
-      action: { type: "jump", href: "#pago", label: "Ir al reembolso" },
+          : "",
+      action: { type: "here", what: "refund" },
+      todo: [
+        { text: "El reembolso ya quedó registrado.", done: true },
+        { text: "Devuelve el dinero. Hasta que lo hagas, no se mueve nada.", button: "action" },
+      ],
       covers: ["refund_open"],
     };
   }
@@ -146,9 +175,21 @@ export function nextStep(order: Order, now: string, arrived = false): NextStep {
         ? "No envíes este pedido y revisa si su guía existe"
         : "No envíes este pedido y cancela su guía",
       detail: unknown
-        ? "Se pidió una guía y la paquetería nunca respondió. Búscala en Skydropx: si existe, cancélala ahí."
+        ? "Se pidió una guía y la paquetería nunca respondió."
         : "El pedido ya no va a salir, pero la guía sigue activa en la paquetería.",
-      action: { type: "jump", href: "#envio", label: "Ir a la guía" },
+      action: { type: "here", what: unknown ? "void_shipment" : "cancel_label" },
+      todo: unknown
+        ? [
+            { text: "Busca la guía en Skydropx. Si existe, cancélala ahí." },
+            {
+              text: "Cuando estés seguro de que no hay una guía activa, anula este envío.",
+              button: "action",
+            },
+          ]
+        : [
+            { text: "No entregues el paquete ni uses su etiqueta." },
+            { text: "Cancela la guía en la paquetería.", button: "action" },
+          ],
       covers: ["carrier_cancel_pending"],
     };
   }
@@ -226,15 +267,24 @@ export function nextStep(order: Order, now: string, arrived = false): NextStep {
           kind: "act",
           short: "Ya llegó: empezar a preparar",
           title: "Ya llegó el producto. Empieza a prepararlo",
-          detail: `Imprime la hoja de empaque y junta los productos.${label} El cliente no recibe ningún aviso.`,
+          detail: `${label.trimStart()} El cliente no recibe ningún aviso.`.trimStart(),
           action: { type: "advance", to: "preparing", label: "Empezar a preparar" },
+          todo: [
+            PRINT_SLIP,
+            { text: "Avisa al equipo que ya lo estás preparando.", button: "action" },
+          ],
         }
       : {
           kind: "wait",
           short: "Esperando producto",
           title: "Espera: a este pedido le falta producto",
-          detail: `El cliente compró sabiendo que tarda unas ${siteConfig.fulfilment.madeToOrderWeeks} semanas. Cuando llegue, súmalo en Inventario y empieza a prepararlo.${label}`,
+          detail: `El cliente compró sabiendo que tarda unas ${siteConfig.fulfilment.madeToOrderWeeks} semanas.`,
           action: { type: "advance", to: "preparing", label: "Ya tengo el producto: empezar" },
+          todo: [
+            { text: "Cuando llegue el producto, súmalo en Inventario." },
+            PRINT_SLIP,
+            { text: `Empieza a prepararlo.${label}`, button: "action" },
+          ],
         };
   }
   if (f === "queued") {
@@ -242,36 +292,39 @@ export function nextStep(order: Order, now: string, arrived = false): NextStep {
       kind: "act",
       short: "Empezar a preparar",
       title: "Ya está pagado. Empieza a prepararlo",
-      detail:
-        "Imprime la hoja de empaque y junta los productos. El cliente no recibe ningún aviso y puedes regresarlo.",
+      detail: "El cliente no recibe ningún aviso. Si te equivocas, lo puedes regresar.",
       action: { type: "advance", to: "preparing", label: "Empezar a preparar" },
+      todo: [PRINT_SLIP, { text: "Avisa al equipo que ya lo estás preparando.", button: "action" }],
     };
   }
   if (f === "preparing") {
     return {
       kind: "act",
       short: "Terminar de empacar",
-      title: "Empaca los productos y avisa cuando termines",
-      detail: "El cliente no recibe ningún aviso y puedes regresarlo.",
+      title: "Empácalo y avisa cuando termines",
+      detail: "El cliente no recibe ningún aviso. Si te equivocas, lo puedes regresar.",
       action: { type: "advance", to: "ready_to_ship", label: "Ya está empacado" },
+      todo: [
+        {
+          text: order.gifts?.length ? "Junta esto, con el regalo:" : "Junta esto:",
+          button: "items",
+        },
+        { text: "Mételos en el paquete y ciérralo." },
+        { text: "Avisa que ya terminaste.", button: "action" },
+      ],
     };
   }
   if (f === "ready_to_ship" && (!active || active.state === "returned")) {
     /* A quoted order whose label was never bought has two ways forward; the
-       shipping section offers both. The words follow which one applies. */
+       order page offers both right there. The words follow which one applies. */
     const label = needsBooking(order);
     return {
       kind: "act",
       short: label ? "Comprar la guía" : "Registrar el envío",
       title: label ? "Ya está empacado. Falta su guía" : "Ya está empacado. Registra el envío",
-      detail: label
-        ? "Compra la guía con la paquetería que eligió el cliente, o registra un envío que contrataste por tu cuenta."
-        : "Anota la paquetería y el número de rastreo.",
-      action: {
-        type: "jump",
-        href: "#envio",
-        label: label ? "Ir a la guía" : "Registrar el envío",
-      },
+      detail: label ? "Elige cómo lo vas a enviar." : "Anota la paquetería y el número de rastreo.",
+      action: { type: "here", what: "ship" },
+      covers: label ? ["shipping_unbooked"] : [],
     };
   }
   if (f === "ready_to_ship" && active?.booking && !active.providerRef) {
@@ -284,8 +337,8 @@ export function nextStep(order: Order, now: string, arrived = false): NextStep {
         : "Ya está empacado, pero no se pudo comprar su guía",
       detail: waiting
         ? "No lo entregues todavía: sin guía no puede viajar."
-        : "No lo entregues sin guía. En Envío está el motivo y puedes intentarlo otra vez.",
-      action: { type: "jump", href: "#envio", label: "Ir a la guía" },
+        : "No lo entregues sin guía.",
+      action: { type: "here", what: "label" },
       covers: waiting ? [] : ["shipping_failed", "shipping_unbooked"],
     };
   }
@@ -294,7 +347,19 @@ export function nextStep(order: Order, now: string, arrived = false): NextStep {
       kind: "act",
       short: "Entregar a la paquetería",
       title: "Pega la guía y entrega el paquete",
-      detail: "Cuando la paquetería ya lo tenga, confírmalo aquí.",
+      detail: "Al confirmarlo, el cliente recibe un correo: su pedido va en camino.",
+      todo: [
+        ...(active.booking && active.providerRef && active.labelRef
+          ? [
+              { text: "Descarga la guía e imprímela.", button: "paper" } as const,
+              { text: "Pégala en el paquete." },
+            ]
+          : [{ text: "Pega la guía en el paquete." }]),
+        {
+          text: "Entrégalo. Cuando la paquetería ya lo tenga, confírmalo.",
+          button: "action",
+        },
+      ],
       action: {
         type: "shipment",
         shipmentId: active.id,
@@ -309,8 +374,14 @@ export function nextStep(order: Order, now: string, arrived = false): NextStep {
       kind: "problem",
       short: "Resolver la entrega",
       title: "Hay un problema con la entrega",
-      detail: "Llama a la paquetería. Cuando sepas qué pasó, dinos cómo quedó en Envío.",
-      action: { type: "jump", href: "#envio", label: "Ir al envío" },
+      detail: "",
+      action: { type: "here", what: "outcome" },
+      todo: [
+        {
+          text: `Llama a ${active.carrier ?? "la paquetería"}${active.trackingNumber ? ` y diles este número de rastreo: ${active.trackingNumber}` : ""}.`,
+        },
+        { text: "Cuando sepas qué pasó, elige cómo quedó:", button: "action" },
+      ],
       covers: ["shipment_exception"],
     };
   }
@@ -321,8 +392,13 @@ export function nextStep(order: Order, now: string, arrived = false): NextStep {
       short: late ? "Revisar el retraso" : "Confirmar la entrega",
       title: late ? "El paquete va con retraso" : "Va en camino. Confirma cuando llegue",
       detail: late
-        ? `Se esperaba alrededor del ${dateOnly.format(new Date(late))}. Revisa el rastreo; si no avanza, llama a la paquetería. Si ya llegó, confírmalo.`
-        : "El rastreo suele confirmarlo solo. Si sabes que ya llegó, confírmalo aquí.",
+        ? `Se esperaba alrededor del ${dateOnly.format(new Date(late))}.`
+        : "El rastreo suele confirmarlo solo.",
+      todo: [
+        ...(active.trackingUrl ? [{ text: "Mira dónde va.", button: "paper" } as const] : []),
+        ...(late ? [{ text: "Si no avanza, llama a la paquetería." }] : []),
+        { text: "Si sabes que ya llegó, confírmalo.", button: "action" },
+      ],
       action: {
         type: "shipment",
         shipmentId: active.id,
@@ -630,7 +706,11 @@ export function stageOf(order: Order, now: string): { label: string; tone: Tone 
     steps.findLast((s) => s.status !== "upcoming") ??
     steps[0];
   return {
-    label: at.caption,
+    /* On its own, "Con un problema" does not say with what. */
+    label:
+      at.key === "delivery" && shipmentSummary(order) === "exception"
+        ? "Problema con la entrega"
+        : at.caption,
     tone: at.status === "problem" ? "bad" : at.status === "done" ? "good" : "active",
   };
 }

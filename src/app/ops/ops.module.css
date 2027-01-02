@@ -51,8 +51,8 @@
   background: var(--neogen-charcoal);
   color: var(--neogen-paper);
   display: grid;
-  gap: 0 var(--space-sm);
-  grid-template-columns: 1fr auto;
+  gap: 0;
+  grid-template-columns: 1fr auto auto;
   padding-block-start: var(--space-3xs);
 }
 
@@ -112,6 +112,34 @@
 .navLabel[data-pending] {
   opacity: 0.5;
   transition: opacity 0.1s linear 0.12s;
+}
+
+.navText {
+  display: grid;
+}
+
+/* What the section is for: only where there is room beside it. */
+.navHint {
+  display: none;
+}
+
+.helpLink {
+  align-items: center;
+  color: color-mix(in srgb, var(--neogen-paper) 75%, transparent);
+  display: inline-flex;
+  font-size: var(--text-sm);
+  gap: var(--space-2xs);
+  min-block-size: 2.75rem;
+  text-decoration: none;
+}
+
+.helpLink:hover,
+.helpLink[aria-current="page"] {
+  color: var(--neogen-paper);
+}
+
+.helpLink[aria-current="page"] {
+  font-weight: 600;
 }
 
 .navIcon {
@@ -200,7 +228,7 @@
 /* From a small laptop up, the six sections stand at the side. */
 @media (min-width: 60rem) {
   .shell {
-    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-columns: 15rem minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
 
@@ -209,7 +237,7 @@
     align-self: start;
     block-size: 100dvh;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr auto auto;
     inset-block-start: 0;
     overflow-y: auto;
     padding-block: var(--space-sm);
@@ -229,7 +257,22 @@
     display: flex;
     font-size: var(--text-base);
     gap: var(--space-xs);
-    min-block-size: 3rem;
+    min-block-size: 3.75rem;
+    padding-inline: var(--space-md);
+  }
+
+  .navHint {
+    color: color-mix(in srgb, var(--neogen-paper) 62%, transparent);
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 400;
+  }
+
+  .helpLink {
+    border-block-start: 1px solid color-mix(in srgb, var(--neogen-paper) 18%, transparent);
+    font-size: var(--text-base);
+    gap: var(--space-xs);
+    min-block-size: 3.5rem;
     padding-inline: var(--space-md);
   }
 
@@ -247,7 +290,7 @@
     display: grid;
     inline-size: 100%;
     gap: var(--space-2xs);
-    padding: var(--space-md) var(--space-md) 0;
+    padding: var(--space-2xs) var(--space-md) 0;
   }
 
   .envNotice {
@@ -461,63 +504,122 @@
 }
 
 /* ======================================================================== */
-/* inicio: the work, in order                                                */
+/* inicio: what there is to do, in order                                     */
 /* ======================================================================== */
 
-.work {
-  display: grid;
-  gap: var(--space-xs);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.tasks {
+  background: var(--surface-base);
+  border: 1px solid var(--border-default);
   list-style: none;
   margin: 0 0 var(--space-lg);
   padding: 0;
 }
 
-@media (min-width: 75rem) {
-  .work {
-    gap: var(--space-sm);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.workCard {
-  align-content: start;
-  background: var(--surface-base);
-  border: 1px solid var(--border-default);
-  block-size: 100%;
-  color: var(--ink-primary);
+.task {
+  align-items: center;
   display: grid;
-  gap: var(--space-3xs);
-  padding: var(--space-sm);
-  text-decoration: none;
+  gap: var(--space-2xs) var(--space-md);
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  min-block-size: 5rem;
+  padding: var(--space-xs) var(--space-md);
 }
 
-.workCard:hover {
+.task + .task {
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.task[data-first] {
+  box-shadow: inset 4px 0 0 var(--ink-primary);
+}
+
+.task[data-alert] {
+  box-shadow: inset 4px 0 0 var(--status-error);
+}
+
+/* Its turn, in the same circle that numbers an order's steps. */
+.taskMark {
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  block-size: 2.25rem;
+  display: grid;
+  font-weight: 600;
+  inline-size: 2.25rem;
+  place-items: center;
+}
+
+.task:not([data-clear], [data-rest]) .taskMark {
   border-color: var(--ink-primary);
 }
 
-.workStep {
+.task[data-first] .taskMark {
+  background: var(--ink-primary);
+  color: var(--neogen-paper);
+}
+
+.task[data-alert] .taskMark {
+  background: var(--status-error);
+  border-color: var(--status-error);
+}
+
+.taskText {
+  color: var(--ink-secondary);
+  display: grid;
   font-size: var(--text-sm);
+  gap: 0.1rem;
+  line-height: 1.4;
+}
+
+.taskText strong {
+  color: var(--ink-primary);
+  font-size: var(--text-lg);
   font-weight: 600;
+  line-height: 1.3;
 }
 
-.workCount {
-  font-size: var(--text-3xl);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.1;
+.task .button {
+  min-inline-size: 7.5rem;
 }
 
-.workCount[data-zero] {
+/* Nothing left here: said, and out of the way. */
+.task[data-clear] {
+  min-block-size: 3.25rem;
+}
+
+.task[data-clear] .taskMark {
+  color: var(--status-verified);
+}
+
+.task[data-clear] strong {
   color: var(--ink-muted);
+  font-size: var(--text-base);
   font-weight: 400;
 }
 
-.workTodo {
+@media (max-width: 35.99rem) {
+  .task {
+    gap: var(--space-2xs) var(--space-xs);
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    padding-inline: var(--space-sm);
+  }
+
+  .taskText strong {
+    font-size: var(--text-base);
+  }
+
+  .task .button {
+    min-inline-size: 0;
+  }
+}
+
+.firstTime {
   color: var(--ink-secondary);
   font-size: var(--text-sm);
-  line-height: 1.35;
+  line-height: var(--leading-normal);
+  margin: 0;
+}
+
+.firstTime strong {
+  color: var(--ink-primary);
 }
 
 .notices {
@@ -542,8 +644,20 @@
 }
 
 .notices li > span {
-  flex: 1 1 18rem;
-  padding-block: var(--space-2xs);
+  color: var(--ink-secondary);
+  flex: 1 1 16rem;
+  padding-block: var(--space-xs);
+}
+
+.notices strong {
+  color: var(--ink-primary);
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.notices .button {
+  margin-block: var(--space-2xs);
 }
 
 /* What the site can really do: the part, its state, and what that means. */
@@ -583,17 +697,92 @@
   }
 }
 
-.guide {
+/* Steps to follow: numbered in a circle, one idea each. */
+.steps {
+  counter-reset: paso;
   display: grid;
+  font-size: var(--text-sm);
   gap: var(--space-xs);
   line-height: var(--leading-normal);
+  list-style: none;
   margin: 0;
   max-inline-size: 46rem;
-  padding-inline-start: var(--space-md);
+  padding: 0;
 }
 
-.guide li {
-  list-style: decimal;
+.steps li {
+  counter-increment: paso;
+  min-block-size: 1.5rem;
+  padding-inline-start: 2.25rem;
+  position: relative;
+}
+
+.steps li::before {
+  background: var(--surface-sunken);
+  block-size: 1.5rem;
+  border-radius: var(--radius-pill);
+  color: var(--ink-primary);
+  content: counter(paso);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  inline-size: 1.5rem;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  line-height: 1.5rem;
+  position: absolute;
+  text-align: center;
+}
+
+/* "¿Cómo se usa?", under the title of each page. */
+.help > summary {
+  align-items: center;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--text-sm);
+  gap: var(--space-2xs);
+  list-style: none;
+  min-block-size: 2.75rem;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.help > summary::-webkit-details-marker {
+  display: none;
+}
+
+.help > summary::before {
+  block-size: 1.25rem;
+  border: 1.4px solid currentcolor;
+  border-radius: var(--radius-pill);
+  content: "?";
+  font-size: var(--text-xs);
+  font-weight: 600;
+  inline-size: 1.25rem;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+.help > summary:hover {
+  color: var(--ink-primary);
+}
+
+.help .steps {
+  background: var(--surface-base);
+  border: 1px solid var(--border-default);
+  padding: var(--space-sm) var(--space-md);
+}
+
+/* A fact about the whole page that changes what can be done on it. */
+.notice {
+  background: var(--surface-base);
+  border: 1px solid var(--border-default);
+  border-inline-start: 4px solid var(--ink-primary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm) var(--space-md);
 }
 
 .glossary {
@@ -726,6 +915,86 @@
   background: var(--surface-raised);
 }
 
+/* The order views as boxes: the four stages are numbered and lead into each other. */
+.viewNav {
+  border: 0;
+}
+
+.viewBoxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.viewBoxes > li {
+  flex: 1 1 6.5rem;
+}
+
+.viewBox {
+  align-content: center;
+  background: var(--surface-base);
+  block-size: 100%;
+  border: 1px solid var(--border-default);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  display: grid;
+  font-size: var(--text-sm);
+  gap: 0.15rem;
+  line-height: 1.25;
+  min-block-size: 4.75rem;
+  padding: var(--space-2xs) var(--space-xs);
+  text-decoration: none;
+}
+
+.viewBox:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.viewCount {
+  color: var(--ink-primary);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.viewBox[data-zero] .viewCount {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.viewBox[data-alert="true"],
+.viewBox[data-alert="true"] .viewCount {
+  color: var(--status-error-ink);
+}
+
+.viewBox[aria-current="page"],
+.viewBox[aria-current="page"] .viewCount {
+  background: var(--neogen-charcoal);
+  border-color: var(--neogen-charcoal);
+  color: var(--neogen-paper);
+}
+
+.viewBox[aria-current="page"][data-alert="true"],
+.viewBox[aria-current="page"][data-alert="true"] .viewCount {
+  background: var(--status-error-ink);
+  border-color: var(--status-error-ink);
+}
+
+.viewBoxes .menu {
+  block-size: 100%;
+}
+
+.viewBoxes .menu summary {
+  align-content: center;
+  grid-auto-flow: column;
+  justify-content: space-between;
+}
+
 /* On a phone: one selector, and attention when it matters, instead of tabs. */
 .viewSwitch {
   display: none;
@@ -801,6 +1070,24 @@
 
 .search .input {
   flex: 1 1 12rem;
+}
+
+/* The question the inventory page opens with. */
+.finder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.finderLabel {
+  flex: 1 1 100%;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.finder .input {
+  flex: 1 1 12rem;
+  max-inline-size: 28rem;
 }
 
 /* ======================================================================== */
@@ -1067,8 +1354,45 @@
   color: var(--ink-muted);
 }
 
-.nextCell {
+/* What to do with this order, as the button that opens it. Above the link that covers the row. */
+.rowAction {
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  display: inline-flex;
+  font-size: var(--text-sm);
   font-weight: 600;
+  gap: var(--space-2xs);
+  justify-content: space-between;
+  line-height: 1.25;
+  min-block-size: 2.75rem;
+  padding: var(--space-3xs) var(--space-xs);
+  position: relative;
+  text-decoration: none;
+  z-index: 1;
+}
+
+.rowAction:hover {
+  background: var(--neogen-charcoal);
+  border-color: var(--neogen-charcoal);
+  color: var(--neogen-paper);
+}
+
+.rowAction[data-tone="bad"] {
+  border-color: var(--status-error);
+  color: var(--status-error-ink);
+}
+
+.rowAction[data-tone="bad"]:hover {
+  background: var(--status-error);
+  color: var(--neogen-paper);
+}
+
+@media (min-width: 48rem) {
+  .rowAction {
+    inline-size: 100%;
+    max-inline-size: 15rem;
+  }
 }
 
 /* THE ORDER LIST ON A PHONE: each order becomes a block, not a table row. */
@@ -1115,9 +1439,12 @@
   }
 
   .orderTable [data-cell="next"] {
-    align-self: end;
-    order: 1;
-    text-align: end;
+    flex: 1 1 100%;
+    order: 2;
+  }
+
+  .rowAction {
+    inline-size: 100%;
   }
 
   .orderTable [data-cell="total"] {
@@ -1321,7 +1648,7 @@
   align-content: start;
   display: grid;
   gap: 0.1rem;
-  padding-block-start: var(--space-md);
+  padding-block-start: 3rem;
   padding-inline-end: var(--space-sm);
   position: relative;
 }
@@ -1331,7 +1658,7 @@
   background: var(--border-default);
   block-size: 2px;
   content: "";
-  inset-block-start: 0.45rem;
+  inset-block-start: 1.15rem;
   inset-inline: 0;
   position: absolute;
 }
@@ -1346,10 +1673,13 @@
 
 .lifeMarker {
   background: var(--surface-base);
-  block-size: 1rem;
-  border: 2px solid var(--border-strong);
+  block-size: 2.4rem;
+  border: 1.5px solid var(--border-default);
   border-radius: var(--radius-pill);
-  inline-size: 1rem;
+  color: var(--ink-muted);
+  display: grid;
+  inline-size: 2.4rem;
+  place-items: center;
   inset-block-start: 0;
   inset-inline-start: 0;
   position: absolute;
@@ -1359,18 +1689,19 @@
 .lifeStep[data-status="done"] .lifeMarker {
   background: var(--ink-primary);
   border-color: var(--ink-primary);
+  color: var(--neogen-paper);
 }
 
 .lifeStep[data-status="current"] .lifeMarker {
   border-color: var(--ink-primary);
-  box-shadow:
-    inset 0 0 0 2px var(--surface-base),
-    inset 0 0 0 6px var(--ink-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink-primary) 12%, transparent);
+  color: var(--ink-primary);
 }
 
 .lifeStep[data-status="problem"] .lifeMarker {
   background: var(--status-error);
   border-color: var(--status-error);
+  color: var(--neogen-paper);
 }
 
 .lifeStep[data-status="stopped"] .lifeMarker {
@@ -1440,6 +1771,154 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2xs);
+}
+
+/* The step taken apart: each line with the button it needs, if any. */
+.todo {
+  display: grid;
+  flex: 1 1 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.todo li {
+  align-items: center;
+  border-block-start: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-sm);
+  min-block-size: 4rem;
+  padding-block: var(--space-2xs);
+}
+
+/* Everything under the words: what to pack, or the cards to choose from. */
+.todoWide {
+  display: grid;
+  flex: 1 1 100%;
+  gap: var(--space-sm);
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+.todo .todoWide {
+  padding-block-end: var(--space-xs);
+  padding-inline-start: calc(1.75rem + var(--space-sm));
+}
+
+.todo li[data-done] .todoNumber {
+  background: var(--ink-primary);
+  color: var(--neogen-paper);
+  display: grid;
+  place-items: center;
+}
+
+.todo li[data-done] .todoText {
+  color: var(--ink-muted);
+}
+
+.todoNumber .navIcon {
+  block-size: 1rem;
+  inline-size: 1rem;
+}
+
+/* What goes in the box. */
+.packing {
+  display: grid;
+  gap: var(--space-2xs);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.packing li {
+  align-items: center;
+  background: var(--surface-raised);
+  border: 0;
+  display: grid;
+  gap: var(--space-xs);
+  grid-template-columns: auto auto minmax(0, 1fr);
+  min-block-size: 0;
+  padding: var(--space-2xs);
+}
+
+.packingQty {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.packingName {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.packingName > span {
+  color: var(--ink-secondary);
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.picture {
+  align-items: center;
+  background: var(--surface-base);
+  block-size: 4.5rem;
+  color: var(--ink-muted);
+  display: flex;
+  flex: none;
+  inline-size: 3.6rem;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.picture img {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: contain;
+}
+
+.todoNumber {
+  border: 1.5px solid var(--ink-primary);
+  border-radius: var(--radius-pill);
+  block-size: 1.75rem;
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  inline-size: 1.75rem;
+  line-height: 1.6rem;
+  text-align: center;
+}
+
+.todoText {
+  flex: 1 1 14rem;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.todo .button,
+.todo .mainButton {
+  min-inline-size: 15rem;
+}
+
+@media (max-width: 35.99rem) {
+  .todoText {
+    flex: 1 1 calc(100% - 3.5rem);
+  }
+
+  .todo .todoWide {
+    padding-inline-start: 0;
+  }
+
+  .todo li > .button {
+    inline-size: 100%;
+  }
 }
 
 .undo {
@@ -1539,6 +2018,330 @@
 
   .attentionList {
     padding-inline: var(--space-sm);
+  }
+}
+
+/* ======================================================================== */
+/* large options: a picture, its name, what it does                          */
+/* ======================================================================== */
+
+/* Where actions return: the block shows the result and what follows it. */
+.anchor {
+  block-size: 0;
+  scroll-margin-block-start: 5rem;
+}
+
+.intents {
+  margin-block: var(--space-lg);
+}
+
+.intentsTitle {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin: 0 0 var(--space-xs);
+}
+
+/* Always three across on a desk, so each one is found in the same spot. */
+@media (min-width: 62rem) {
+  .intents .options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.options {
+  display: grid;
+  gap: var(--space-2xs);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.options > li,
+.options > form {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.option {
+  align-items: center;
+  background: var(--surface-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-none);
+  box-sizing: border-box;
+  color: var(--ink-primary);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--space-sm);
+  inline-size: 100%;
+  min-block-size: 5.25rem;
+  padding: var(--space-sm);
+  text-align: start;
+  text-decoration: none;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+@media (hover: hover) {
+  .option:hover {
+    border-color: var(--ink-primary);
+  }
+}
+
+.option:disabled {
+  cursor: progress;
+  opacity: 0.5;
+}
+
+.badge {
+  background: var(--surface-raised);
+  block-size: 2.5rem;
+  color: var(--ink-primary);
+  display: grid;
+  flex: none;
+  inline-size: 2.5rem;
+  place-items: center;
+}
+
+.badge[data-tone="danger"] {
+  background: color-mix(in srgb, var(--status-error) 9%, var(--surface-base));
+  color: var(--status-error-ink);
+}
+
+.optionText {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+
+.optionTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.optionHint {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.optionGo {
+  color: var(--ink-muted);
+  display: grid;
+  flex: none;
+}
+
+.optionGo .navIcon {
+  block-size: 1rem;
+  inline-size: 1rem;
+}
+
+/* Not possible now: still in its place, saying why. */
+.option[data-off] {
+  background: none;
+  border-color: var(--border-subtle);
+  box-shadow: none;
+  cursor: default;
+}
+
+.option[data-off] .badge,
+.option[data-off] .optionTitle,
+.option[data-off] .optionHint {
+  color: var(--ink-muted);
+}
+
+.option[data-off] .badge {
+  background: none;
+}
+
+.option[data-off] .optionTitle {
+  font-weight: 500;
+}
+
+/* One of several: the whole card is the choice. */
+.pickOne {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.option input,
+.reason input {
+  accent-color: var(--ink-primary);
+  block-size: 1.25rem;
+  flex: none;
+  inline-size: 1.25rem;
+  margin: 0;
+}
+
+.option:has(input:checked),
+.reason:has(input:checked) {
+  border-color: var(--ink-primary);
+  box-shadow: inset 0 0 0 1px var(--ink-primary);
+}
+
+.reasons {
+  border: 0;
+  display: grid;
+  gap: var(--space-2xs);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+.reasons legend {
+  margin-block-end: var(--space-2xs);
+  padding: 0;
+}
+
+.reason {
+  align-items: center;
+  border: 1px solid var(--border-default);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--text-sm);
+  gap: var(--space-xs);
+  line-height: 1.3;
+  min-block-size: 3rem;
+  padding: var(--space-2xs) var(--space-xs);
+}
+
+@media (hover: hover) {
+  .reason:hover {
+    border-color: var(--border-strong);
+  }
+}
+
+/* ---- a fact with its picture, and the tools beside it --------------------- */
+
+.fact {
+  align-items: start;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.factText {
+  display: grid;
+  flex: 1 1 auto;
+  font-size: var(--text-sm);
+  gap: 0.15rem;
+  justify-items: start;
+  line-height: var(--leading-normal);
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+p.factText {
+  align-self: center;
+  display: block;
+}
+
+.factText strong {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.factLabel {
+  color: var(--ink-muted);
+}
+
+.factText .tracking {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.contact {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.contact a {
+  align-items: center;
+  border: 1px solid var(--border-default);
+  color: inherit;
+  display: flex;
+  font-size: var(--text-sm);
+  gap: var(--space-xs);
+  min-block-size: 2.75rem;
+  overflow-wrap: anywhere;
+  padding: var(--space-2xs) var(--space-xs);
+  text-decoration: none;
+}
+
+.contact a:hover {
+  border-color: var(--ink-primary);
+}
+
+/* What was charged, added up like a receipt. */
+.sums {
+  display: grid;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  gap: var(--space-2xs) var(--space-sm);
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+}
+
+.sums dt {
+  color: var(--ink-secondary);
+}
+
+.sums dd {
+  margin: 0;
+  text-align: end;
+}
+
+.sums dt:last-of-type,
+.sums dd:last-of-type {
+  border-block-start: 1px solid var(--border-default);
+  color: var(--ink-primary);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  padding-block-start: var(--space-2xs);
+}
+
+/* The rule runs unbroken under both columns. */
+.sums dd:last-of-type {
+  margin-inline-start: calc(-1 * var(--space-sm));
+  padding-inline-start: var(--space-sm);
+}
+
+@media (max-width: 35.99rem) {
+  .option {
+    min-block-size: 4.5rem;
+    padding: var(--space-xs);
+  }
+
+  /* One list with a rule between lines, not a pile of buttons. */
+  .tools {
+    display: grid;
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+  }
+
+  .tools .button {
+    border-color: var(--border-default);
+    inline-size: 100%;
+    justify-content: start;
+  }
+
+  .tools > * + * {
+    margin-block-start: -1px;
   }
 }
 
@@ -1759,12 +2562,14 @@
 
 /* Long labels ("Pagó NEOGEN (envío incluido)") need the room on a phone. */
 @media (max-width: 35.99rem) {
-  .foldBody .facts {
+  .foldBody .facts,
+  .sheetBody .facts {
     gap: 0;
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .foldBody .facts dd {
+  .foldBody .facts dd,
+  .sheetBody .facts dd {
     margin-block-end: var(--space-2xs);
   }
 }
@@ -1816,17 +2621,7 @@
   align-items: start;
   display: grid;
   gap: var(--space-sm);
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-}
-
-/* How many to pick: the number a packer looks for. */
-.itemQty {
-  background: var(--surface-raised);
-  font-size: var(--text-base);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 2.25rem;
-  text-align: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
 .itemName {
@@ -1836,11 +2631,18 @@
   line-height: 1.35;
 }
 
-.itemSku {
-  color: var(--ink-muted);
+.itemMain .picture {
+  background: var(--surface-raised);
+}
+
+.itemDetail {
+  color: var(--ink-secondary);
   display: block;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
+}
+
+.itemDetail strong {
+  color: var(--ink-primary);
 }
 
 .itemPrice {
@@ -1857,7 +2659,7 @@
   flex-wrap: wrap;
   font-size: var(--text-sm);
   gap: var(--space-3xs) var(--space-sm);
-  padding-inline-start: calc(2.25rem + var(--space-sm));
+  padding-inline-start: calc(3.6rem + var(--space-sm));
 }
 
 .lot {
@@ -1880,15 +2682,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2xs);
-}
-
-.actionList {
-  display: grid;
-  gap: var(--space-xs);
-}
-
-.actionList:empty {
-  display: none;
 }
 
 .actionRow {
@@ -1932,15 +2725,6 @@
   display: grid;
   gap: var(--space-sm);
   grid-template-columns: minmax(0, 1fr);
-}
-
-/* A form that is the work right now, set apart from the facts around it. */
-.callout {
-  background: var(--surface-raised);
-  border-inline-start: 4px solid var(--ink-primary);
-  display: grid;
-  gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-md);
 }
 
 .formRow {
@@ -2084,17 +2868,6 @@ ul.hint li {
 
 /* ---- shipments, refunds ------------------------------------------------------ */
 
-.address {
-  display: grid;
-  font-size: var(--text-sm);
-  gap: 0.1rem;
-  line-height: var(--leading-normal);
-}
-
-.address strong {
-  font-size: var(--text-base);
-}
-
 .shipment {
   border-block-start: 1px solid var(--border-subtle);
   display: grid;
@@ -2182,6 +2955,11 @@ ul.hint li {
   border-color: var(--status-error);
 }
 
+/* On its own an event says its day too, and needs the room. */
+.timeline[data-dated] .event {
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+}
+
 .eventTime {
   color: var(--ink-muted);
   font-size: var(--text-xs);
@@ -2221,12 +2999,13 @@ ul.hint li {
   display: none;
 }
 
-.foldBody:has(.techToggle:checked) .eventTech {
+.sheetBody:has(.techToggle:checked) .eventTech {
   display: block;
 }
 
 @media (max-width: 35.99rem) {
-  .event {
+  .event,
+  .timeline[data-dated] .event {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2386,6 +3165,243 @@ ul.hint li {
 }
 
 /* ======================================================================== */
+/* a window for one intention: what will happen, what is asked, the button   */
+/* ======================================================================== */
+
+.sheet {
+  background: var(--surface-base);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-none);
+  box-shadow: 0 1rem 3rem color-mix(in srgb, var(--neogen-charcoal) 25%, transparent);
+  color: var(--ink-primary);
+  inline-size: min(36rem, calc(100vw - 2 * var(--space-sm)));
+  margin: auto;
+  max-block-size: calc(100dvh - 2 * var(--space-sm));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+}
+
+.sheet[data-wide] {
+  inline-size: min(48rem, calc(100vw - 2 * var(--space-sm)));
+}
+
+.sheet::backdrop {
+  background: color-mix(in srgb, var(--neogen-charcoal) 55%, transparent);
+}
+
+/* Without JavaScript the browser shows the window its link points at. */
+html:not([data-js]) .sheet:target {
+  display: block;
+  inset: 0;
+  position: fixed;
+  z-index: 10;
+}
+
+/* Going back needs code there; the cross is a link and still closes it. */
+html:not([data-js]) .sheetActions button[data-close] {
+  display: none;
+}
+
+.sheetBody {
+  display: grid;
+  font-size: var(--text-sm);
+  gap: var(--space-md);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-md);
+}
+
+.sheetBody .form {
+  gap: var(--space-md);
+}
+
+.sheetHead {
+  align-items: center;
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.sheetHead .dialogTitle:focus {
+  outline: 0;
+}
+
+.sheetClose {
+  align-self: start;
+  block-size: 2.75rem;
+  color: var(--ink-secondary);
+  display: grid;
+  font-size: 1.75rem;
+  font-weight: 300;
+  inline-size: 2.75rem;
+  line-height: 1;
+  margin-block-start: -0.35rem;
+  margin-inline-end: -0.6rem;
+  place-items: center;
+  text-decoration: none;
+}
+
+.sheetClose:hover {
+  color: var(--ink-primary);
+}
+
+.sheetLead {
+  color: var(--ink-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  margin: 0;
+}
+
+/* "Qué va a pasar": the same rows, in the same order, in every window. */
+.consequences {
+  background: var(--surface-raised);
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+}
+
+.consequencesTitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin: 0;
+}
+
+.consequences ul {
+  display: grid;
+  gap: var(--space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.consequences li {
+  color: var(--ink-secondary);
+  display: grid;
+  font-size: var(--text-sm);
+  gap: var(--space-xs);
+  grid-template-columns: auto minmax(0, 1fr);
+  line-height: 1.45;
+}
+
+.consequences li strong,
+.consequences li[data-strong] {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* A thing done in two moments: which one this is. */
+.twoSteps {
+  display: grid;
+  gap: var(--space-2xs);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.twoSteps li {
+  border-block-start: 3px solid var(--border-default);
+  color: var(--ink-muted);
+  line-height: 1.45;
+  padding-block-start: var(--space-2xs);
+}
+
+.twoSteps li[data-now] {
+  border-block-start-color: var(--ink-primary);
+  color: var(--ink-secondary);
+}
+
+.twoSteps strong {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.twoSteps li[data-now] strong {
+  color: var(--ink-primary);
+}
+
+/* In sight while the form is read, however long it is. */
+.sheetActions {
+  background: var(--surface-base);
+  border-block-start: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  inset-block-end: 0;
+  justify-content: end;
+  margin: 0 calc(-1 * var(--space-md)) calc(-1 * var(--space-md));
+  padding: var(--space-sm) var(--space-md);
+  position: sticky;
+}
+
+.sheetActions .button {
+  min-block-size: 3rem;
+}
+
+/* Here the danger is already said: the button that does it is the solid one. */
+.sheetActions .button[data-variant="danger"] {
+  background: var(--status-error);
+  color: var(--neogen-paper);
+}
+
+.sheetActions .button[data-variant="danger"]:hover {
+  background: var(--status-error-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 140ms ease-out,
+      transform 180ms ease-out;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+}
+
+/* On a phone it comes from the bottom edge, within the thumb's reach. */
+@media (max-width: 35.99rem) {
+  .sheet,
+  .sheet[data-wide] {
+    border-inline: 0;
+    border-block-end: 0;
+    inline-size: 100%;
+    margin-block: auto 0;
+    margin-inline: 0;
+    max-block-size: calc(100dvh - 2.5rem);
+    max-inline-size: 100%;
+  }
+
+  .sheetBody {
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+  }
+
+  .sheetBody .form {
+    gap: var(--space-sm);
+  }
+
+  .sheetActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm));
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  /* The act first for the eye; going back stays first for the keyboard. */
+  .sheetActions [data-close] {
+    order: 2;
+  }
+}
+
+/* ======================================================================== */
 /* login                                                                     */
 /* ======================================================================== */
 
@@ -2415,7 +3431,10 @@ ul.hint li {
 .navLink:focus-visible,
 .signOut:focus-visible,
 .tab:focus-visible,
-.workCard:focus-visible,
+.helpLink:focus-visible,
+.help > summary:focus-visible,
+.viewBox:focus-visible,
+.rowAction:focus-visible,
 .attentionLink:focus-visible,
 .backLink:focus-visible,
 .textLink:focus-visible,
@@ -2424,6 +3443,12 @@ ul.hint li {
 .textarea:focus-visible,
 .button:focus-visible,
 .mainButton:focus-visible,
+a.option:focus-visible,
+button.option:focus-visible,
+.option:has(input:focus-visible),
+.reason:has(input:focus-visible),
+.contact a:focus-visible,
+.sheetClose:focus-visible,
 .rowLink:focus-visible,
 .fold > summary:focus-visible,
 .inlineFold > summary:focus-visible,

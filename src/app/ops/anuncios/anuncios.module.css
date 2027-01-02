@@ -149,6 +149,16 @@
   padding-block: var(--space-2xs);
 }
 
+/* The editor is filled from top to bottom: its parts are numbered as they are shown. */
+.fields {
+  counter-reset: parte;
+}
+
+.sectionTitle::before {
+  content: counter(parte) ". ";
+  counter-increment: parte;
+}
+
 .optional {
   color: var(--ink-muted);
   font-size: var(--text-sm);

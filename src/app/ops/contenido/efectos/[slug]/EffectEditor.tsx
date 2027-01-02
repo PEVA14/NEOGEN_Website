@@ -88,7 +88,7 @@ export function EffectEditor({
           <input key={id} type="hidden" name="tags" value={id} />
         ))}
         <header className={styles.panelHead}>
-          <h2 className={styles.panelTitle}>Contenido</h2>
+          <h2 className={styles.panelTitle}>Qué dice este producto</h2>
           <span className={styles.chip} data-tone={entry.status === "approved" ? "good" : "quiet"}>
             Guardado: {EFFECTS.status[entry.status]}
           </span>
@@ -96,7 +96,7 @@ export function EffectEditor({
         <div className={`${styles.panelBody} ${styles.form}`}>
           <fieldset className={local.tagGrid}>
             <legend className={styles.labelText}>
-              Etiquetas — en el orden en que las marques ({tags.length})
+              Etiquetas ({tags.length}). Se muestran en el orden en que las marques.
             </legend>
             {vocabulary.map((t) => (
               <label key={t.id} className={local.tagOption}>
@@ -119,7 +119,7 @@ export function EffectEditor({
             return (
               <label key={l} className={styles.label}>
                 <span className={styles.labelText}>
-                  Descripción ({l.toUpperCase()}){" "}
+                  {l === "es" ? "Frase en español" : "Frase en inglés"}{" "}
                   <span
                     className={`${local.counter} ${styles.muted}`}
                     data-over={value.trim().length > DESCRIPTION_SOFT_LIMIT ? "true" : undefined}
@@ -185,7 +185,10 @@ export function EffectEditor({
                     checked={status === s}
                     onChange={() => setStatus(s)}
                   />
-                  {EFFECTS.status[s]}
+                  <span>
+                    {EFFECTS.status[s]}
+                    <span className={styles.rowMeta}>{EFFECTS.statusHelp[s]}</span>
+                  </span>
                 </label>
               ))}
             </div>

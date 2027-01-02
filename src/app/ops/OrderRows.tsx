@@ -6,7 +6,7 @@ import { NavLabel } from "./client";
 import { age, dateTime, money, OPS } from "./copy";
 import { firstAttention, itemsSummary, lifecycle, nextStep, stageOf } from "./lifecycle";
 import styles from "./ops.module.css";
-import { MiniProgress, State } from "./ui";
+import { MiniProgress } from "./ui";
 
 import type { Order } from "@/domain/order";
 import type { Missing } from "@/server/ops/data";
@@ -24,6 +24,7 @@ function place(city: string, state: string): string {
  *
  * One phrase and one bar replace three state columns; the full detail of
  * payment, preparation and shipping is one click away on the order itself.
+ * "Qué hacer" is always an act, and a button that opens the order to do it.
  * Used by the order list and by Inicio, so an order reads the same in both.
  */
 export function OrderRows({
@@ -81,14 +82,16 @@ export function OrderRows({
                   </span>
                 </td>
                 <td data-cell="next">
-                  {reason ? (
-                    <State tone="bad" strong>
-                      {OPS.attentionShort[reason]}
-                    </State>
-                  ) : step.kind === "act" ? (
-                    <span className={styles.nextCell}>
-                      {step.short} <span aria-hidden="true">→</span>
-                    </span>
+                  {reason || step.kind === "act" ? (
+                    <Link
+                      href={`/ops/pedidos/${o.id}`}
+                      className={styles.rowAction}
+                      data-tone={reason ? "bad" : undefined}
+                      aria-label={`${reason ? OPS.attentionShort[reason] : step.short}: pedido de ${o.contact.name}`}
+                    >
+                      {reason ? OPS.attentionShort[reason] : step.short}
+                      <span aria-hidden="true">→</span>
+                    </Link>
                   ) : (
                     <span className={styles.muted}>{step.short}</span>
                   )}

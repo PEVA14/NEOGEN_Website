@@ -11,11 +11,12 @@ import {
   type EffectsRow,
 } from "@/content/effects/rules";
 import { publishedProducts } from "@/data/catalog";
-import { EffectsStoreError, readEffects } from "@/server/effects/store";
+import { EffectsStoreError, effectsWritable, readEffects } from "@/server/effects/store";
 import { requireOperator } from "@/server/ops/auth";
 import { bulkStatusAction } from "@/server/ops/effectsActions";
 
 import { dateTime, EFFECTS } from "../../copy";
+import { HELP } from "../../help";
 import styles from "../../ops.module.css";
 import { Flash, Shell } from "../../Shell";
 import { EmptyState, Fold, PageHeader, State } from "../../ui";
@@ -83,6 +84,7 @@ export default async function EffectsListPage({
       <PageHeader
         title={EFFECTS.title}
         description={EFFECTS.intro}
+        help={HELP.content}
         actions={
           <Link
             href="/ops/contenido/efectos/etiquetas"
@@ -110,6 +112,13 @@ export default async function EffectsListPage({
         />
       ) : (
         <Flash ok={ok} error={error} />
+      )}
+
+      {(await effectsWritable()) ? null : (
+        <p className={styles.notice}>
+          <strong>Aquí solo se pueden leer.</strong> Los textos se cambian en la copia del sitio de
+          quien lo administra, que después lo publica. Pídele el cambio.
+        </p>
       )}
 
       <nav aria-label="Estados" className={styles.tabGroups}>
@@ -163,7 +172,7 @@ export default async function EffectsListPage({
         </EmptyState>
       ) : (
         <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Productos">
-          <table className={styles.table}>
+          <table className={`${styles.table} ${local.list}`}>
             <caption className="sr-only">
               {EFFECTS.filters[filter]}: {shown.length} productos
             </caption>
@@ -185,7 +194,7 @@ export default async function EffectsListPage({
                 const warnings = findings.length - errors;
                 return (
                   <tr key={slug}>
-                    <td className={local.selectCell}>
+                    <td className={local.selectCell} data-cell="select">
                       <input
                         type="checkbox"
                         name="slug"
@@ -200,11 +209,10 @@ export default async function EffectsListPage({
                       <Link
                         href={`/ops/contenido/efectos/${encodeURIComponent(slug)}`}
                         className={styles.rowLink}
+                        title={slug}
                       >
                         {name}
                       </Link>
-                      <br />
-                      <span className={`${styles.mono} ${styles.muted}`}>{slug}</span>
                     </td>
                     <td>
                       {entry ? (
@@ -216,7 +224,7 @@ export default async function EffectsListPage({
                         <span className={styles.muted}>—</span>
                       )}
                     </td>
-                    <td className={local.textCell}>
+                    <td className={local.textCell} data-cell="text">
                       {entry?.description.es || (
                         <span className={styles.muted}>Todavía sin texto</span>
                       )}
@@ -249,7 +257,7 @@ export default async function EffectsListPage({
                         ) : null}
                       </span>
                     </td>
-                    <td className={local.nowrapSmall}>
+                    <td className={local.nowrapSmall} data-cell="when">
                       {entry?.updatedAt ? (
                         <>
                           {dateTime.format(new Date(entry.updatedAt))}

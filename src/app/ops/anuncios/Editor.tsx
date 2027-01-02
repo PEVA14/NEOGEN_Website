@@ -267,7 +267,7 @@ export function Editor({
         ) : null}
 
         <fieldset className={`${panel.choices} ${styles.layouts}`}>
-          <legend className={panel.labelText}>Cómo es</legend>
+          <legend className={`${panel.panelTitle} ${styles.sectionTitle}`}>Cómo es</legend>
           {LAYOUTS.map((l) => (
             <label key={l} className={panel.choice}>
               <input

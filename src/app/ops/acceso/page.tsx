@@ -68,6 +68,9 @@ export default async function LoginPage({
           />
         </label>
         <Submit className={styles.button}>Entrar</Submit>
+        <p className={styles.hint}>
+          ¿No tienes usuario u olvidaste tu contraseña? Pídela a quien administra el sitio.
+        </p>
       </form>
     </main>
   );

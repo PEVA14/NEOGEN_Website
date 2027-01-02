@@ -11,6 +11,7 @@ import { requireOperator } from "@/server/ops/auth";
 
 import { ConfirmSubmit, Submit } from "../client";
 import { ANNOUNCEMENTS, OPS } from "../copy";
+import { HELP } from "../help";
 import panel from "../ops.module.css";
 import { Flash, Shell } from "../Shell";
 import { EmptyState, PageHeader, State } from "../ui";
@@ -71,8 +72,9 @@ export default async function AnnouncementsPage({
       <PageHeader
         title="Anuncios"
         description={OPS.pages.announcements}
+        help={HELP.announcements}
         actions={
-          rows ? (
+          rows?.length ? (
             <Link href="/ops/anuncios/nuevo" className={panel.button}>
               Crear anuncio
             </Link>
@@ -89,7 +91,14 @@ export default async function AnnouncementsPage({
           </p>
         </EmptyState>
       ) : rows.length === 0 ? (
-        <EmptyState title="Todavía no hay anuncios.">
+        <EmptyState
+          title="Todavía no hay anuncios."
+          action={
+            <Link href="/ops/anuncios/nuevo" className={panel.button}>
+              Crear anuncio
+            </Link>
+          }
+        >
           <p>
             Sirven para una felicitación, los envíos en días festivos o una promoción. Puedes
             escribir uno con calma: nadie lo ve hasta que lo publiques.

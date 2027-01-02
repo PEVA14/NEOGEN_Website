@@ -24,18 +24,45 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Inicio" };
 
-/* The work, in the order an order moves through it. */
-const WORK: readonly { view: OrderView; todo: string; empty: string }[] = [
-  { view: "to_fulfil", todo: "Empieza por el que más ha esperado", empty: "Nada por preparar" },
-  { view: "preparing", todo: "Termina de empacarlos", empty: "Nada a medias" },
-  { view: "ready_to_ship", todo: "Entrégalos a la paquetería", empty: "Nada por entregar" },
-  { view: "in_transit", todo: "La paquetería ya los tiene", empty: "Nada en camino" },
+/*
+ * The day's work, nearest the door first, always in the same place: a stage
+ * with nothing in it says so instead of leaving the list.
+ */
+const WORK: readonly {
+  view: OrderView;
+  todo: (n: number) => string;
+  why: string;
+  button: string;
+  empty: string;
+}[] = [
+  {
+    view: "ready_to_ship",
+    todo: (n) => (n === 1 ? "Entrega 1 paquete" : `Entrega ${n} paquetes`),
+    why: "Ya están empacados. Pega su guía y dáselos a la paquetería.",
+    button: "Entregar",
+    empty: "No hay paquetes por entregar",
+  },
+  {
+    view: "preparing",
+    todo: (n) => (n === 1 ? "Termina de empacar 1 pedido" : `Termina de empacar ${n} pedidos`),
+    why: "Alguien del equipo ya los empezó.",
+    button: "Terminar",
+    empty: "No hay pedidos a medio empacar",
+  },
+  {
+    view: "to_fulfil",
+    todo: (n) => (n === 1 ? "Prepara 1 pedido nuevo" : `Prepara ${n} pedidos nuevos`),
+    why: "Ya están pagados. Empieza por el que más ha esperado.",
+    button: "Preparar",
+    empty: "No hay pedidos nuevos por preparar",
+  },
 ];
 
 const SYSTEM_TONE: Record<SystemStatus["level"], Tone> = { on: "good", test: "warn", off: "bad" };
 
 /**
- * INICIO — what there is to do today, for someone who has never used this.
+ * INICIO — what there is to do today, in order, for someone who has never used
+ * this: a list of things to do, each with the button that takes you there.
  *
  * Reads only what the other pages already read: the order counts and lists,
  * the stock levels and the outbox. It decides nothing and changes nothing.
@@ -79,25 +106,26 @@ export default async function OpsHome() {
   const emailOff = !activeChannel().isConfigured();
   const name = operator.charAt(0).toUpperCase() + operator.slice(1);
 
-  const notices: { key: string; text: string; href: string; link: string }[] = [];
+  const notices: { key: string; title: string; text: string; href: string; link: string }[] = [];
   if (late > 0) {
     notices.push({
       key: "late",
-      text: `${late === 1 ? "Un paquete va" : `${late} paquetes van`} con retraso. Revisa su rastreo y, si no avanza, llama a la paquetería.`,
+      title: `${late === 1 ? "Un paquete va" : `${late} paquetes van`} con retraso`,
+      text: "Revisa su rastreo y, si no avanza, llama a la paquetería.",
       href: "/ops/pedidos?vista=in_transit",
-      link: "Ver los que van en camino",
+      link: "Ver paquetes",
     });
   }
   if (waiting > 0) {
     notices.push({
       key: "waiting",
-      text: `${waiting === 1 ? "Un pedido pagado espera" : `${waiting} pedidos pagados esperan`} producto.${
+      title: `${waiting === 1 ? "Un pedido pagado espera" : `${waiting} pedidos pagados esperan`} producto`,
+      text:
         arrived > 0
-          ? ` ${arrived === waiting ? "Ya llegó: empieza a prepararlo" : `${arrived === 1 ? "Uno ya lo tiene" : `${arrived} ya lo tienen`}: empieza por ahí`}.`
-          : ""
-      }`,
+          ? `${arrived === waiting ? "Ya llegó: empieza a prepararlo" : `${arrived === 1 ? "Uno ya lo tiene" : `${arrived} ya lo tienen`}: empieza por ahí`}.`
+          : "Cuando llegue, súmalo en Inventario y prepáralo.",
       href: "/ops/pedidos?vista=to_fulfil",
-      link: "Ver por preparar",
+      link: "Ver pedidos",
     });
   }
   if (soldOut.length > 0) {
@@ -105,7 +133,9 @@ export default async function OpsHome() {
     const more = soldOut.length - names.length;
     notices.push({
       key: "stock",
-      text: `${soldOut.length === 1 ? "Un producto se agotó" : `${soldOut.length} productos se agotaron`}: ${names.join(", ")}${more > 0 ? ` y ${more} más` : ""}. La tienda ${soldOut.length === 1 ? "lo" : "los"} vende sobre pedido, con entrega en unas ${siteConfig.fulfilment.madeToOrderWeeks} semanas.`,
+      title:
+        soldOut.length === 1 ? "Un producto se agotó" : `${soldOut.length} productos se agotaron`,
+      text: `${names.join(", ")}${more > 0 ? ` y ${more} más` : ""}. La tienda ${soldOut.length === 1 ? "lo" : "los"} vende sobre pedido, con entrega en unas ${siteConfig.fulfilment.madeToOrderWeeks} semanas.`,
       href: "/ops/inventario?ver=agotados",
       link: "Ver agotados",
     });
@@ -115,15 +145,18 @@ export default async function OpsHome() {
     const more = low.length - names.length;
     notices.push({
       key: "low",
-      text: `${low.length === 1 ? "Queda poco de un producto" : `Queda poco de ${low.length} productos`}: ${names.join(", ")}${more > 0 ? ` y ${more} más` : ""}.`,
+      title:
+        low.length === 1 ? "Queda poco de un producto" : `Queda poco de ${low.length} productos`,
+      text: `${names.join(", ")}${more > 0 ? ` y ${more} más` : ""}.`,
       href: "/ops/inventario?ver=pocos",
-      link: "Ver los que se acaban",
+      link: "Ver productos",
     });
   }
   if (uncounted > 0) {
     notices.push({
       key: "uncounted",
-      text: `${uncounted === 1 ? "Falta contar un producto" : `Falta contar ${uncounted} productos`}. Mientras tanto, la tienda ${uncounted === 1 ? "lo" : "los"} ofrece con envío normal, aunque no haya. Si no tienes, ${uncounted === 1 ? "cuéntalo" : "cuéntalos"} en cero.`,
+      title: uncounted === 1 ? "Falta contar un producto" : `Falta contar ${uncounted} productos`,
+      text: `Mientras tanto, la tienda ${uncounted === 1 ? "lo" : "los"} ofrece con envío normal, aunque no haya. Si no tienes, ${uncounted === 1 ? "cuéntalo" : "cuéntalos"} en cero.`,
       href: "/ops/inventario?ver=sin-contar",
       link: "Contar productos",
     });
@@ -131,7 +164,9 @@ export default async function OpsHome() {
   if (failed > 0) {
     notices.push({
       key: "failed",
-      text: `${failed === 1 ? "Un correo no se pudo enviar" : `${failed} correos no se pudieron enviar`}.`,
+      title:
+        failed === 1 ? "Un correo no se pudo enviar" : `${failed} correos no se pudieron enviar`,
+      text: "Ahí está el motivo de cada uno y si se intentará otra vez.",
       href: "/ops/mensajes?ver=sin-enviar",
       link: "Ver correos",
     });
@@ -139,18 +174,24 @@ export default async function OpsHome() {
   if (emailOff && pending > 0) {
     notices.push({
       key: "email",
-      text: `El envío de correos está apagado: ${pending === 1 ? "hay un correo" : `hay ${pending} correos`} sin enviar.`,
+      title: "El envío de correos está apagado",
+      text: `${pending === 1 ? "Hay un correo" : `Hay ${pending} correos`} sin enviar. Saldrán cuando se active.`,
       href: "/ops/mensajes",
       link: "Ver correos",
     });
   }
 
+  /* What there is to do, in the order it is numbered on the page. */
+  const order = (["attention", ...WORK.map((w) => w.view)] as OrderView[]).filter(
+    (v) => counts[v] > 0,
+  );
+  const todo = order.length;
   const summary =
-    counts.attention > 0
-      ? `${counts.attention === 1 ? "Un pedido necesita" : `${counts.attention} pedidos necesitan`} tu ayuda. Empieza por ahí.`
-      : first
-        ? "Todo va en orden. Esto es lo que sigue."
-        : "Todo está al día. No hay pedidos por trabajar.";
+    todo === 0
+      ? "Todo está al día. No hay pedidos por trabajar."
+      : todo === 1
+        ? "Hoy hay una cosa por hacer."
+        : `Hoy hay ${todo} cosas por hacer. Ve en orden, de arriba abajo.`;
 
   /* Only what is switched off is worth reading every day; the rest waits in a fold. */
   const off = system.filter((s) => s.level === "off");
@@ -174,20 +215,50 @@ export default async function OpsHome() {
     <Shell current="home" operator={operator}>
       <PageHeader title={`Hola, ${name}`} description={summary} />
 
-      <ol className={styles.work} aria-label="Pedidos por etapa">
-        {WORK.map((w, i) => (
-          <li key={w.view}>
-            <Link href={`/ops/pedidos?vista=${w.view}`} className={styles.workCard}>
-              <span className={styles.workStep}>
-                {i + 1}. {OPS.views[w.view]}
-              </span>
-              <span className={styles.workCount} data-zero={counts[w.view] === 0 || undefined}>
-                {counts[w.view]}
-              </span>
-              <span className={styles.workTodo}>{counts[w.view] > 0 ? w.todo : w.empty}</span>
-            </Link>
-          </li>
+      <ol className={styles.tasks} aria-label="Pedidos por hacer">
+        {counts.attention > 0 ? (
+          <Task
+            mark={1}
+            title={
+              counts.attention === 1
+                ? "Resuelve 1 pedido detenido"
+                : `Resuelve ${counts.attention} pedidos detenidos`
+            }
+            text="Algo pasó con el pago, el envío o el reembolso. Cada uno te dice qué hacer."
+            href="/ops/pedidos?vista=attention"
+            button="Resolver"
+            first
+            alert
+          />
+        ) : null}
+        {WORK.map((w) => (
+          <Task
+            key={w.view}
+            mark={counts[w.view] > 0 ? order.indexOf(w.view) + 1 : "clear"}
+            title={counts[w.view] > 0 ? w.todo(counts[w.view]) : w.empty}
+            text={counts[w.view] > 0 ? w.why : null}
+            href={`/ops/pedidos?vista=${w.view}`}
+            button={w.button}
+            first={w.view === first}
+          />
         ))}
+        <Task
+          mark={counts.in_transit > 0 ? "rest" : "clear"}
+          title={
+            counts.in_transit === 0
+              ? "No hay paquetes en camino"
+              : counts.in_transit === 1
+                ? "1 paquete va en camino"
+                : `${counts.in_transit} paquetes van en camino`
+          }
+          text={
+            counts.in_transit > 0
+              ? "No tienes que hacer nada: el rastreo avisa cuando llegan."
+              : null
+          }
+          href="/ops/pedidos?vista=in_transit"
+          button="Ver"
+        />
       </ol>
 
       <div className={styles.column}>
@@ -196,7 +267,9 @@ export default async function OpsHome() {
             <div className={styles.listHead}>
               <div>
                 <h2 id="first-title" className={styles.listTitle}>
-                  {OPS.views[first]}
+                  {first === "attention"
+                    ? "Empieza por estos"
+                    : `Empieza por estos: ${OPS.views[first].toLowerCase()}`}
                 </h2>
                 <p className={styles.listHelp}>{OPS.viewHelp[first]}</p>
               </div>
@@ -226,12 +299,15 @@ export default async function OpsHome() {
         )}
 
         {notices.length > 0 ? (
-          <Section id="avisos" title="También conviene revisar">
+          <Section id="avisos" title="Cuando tengas un momento">
             <ul className={styles.notices}>
               {notices.map((n) => (
                 <li key={n.key}>
-                  <span>{n.text}</span>
-                  <Link href={n.href} className={styles.textLink}>
+                  <span>
+                    <strong>{n.title}</strong>
+                    {n.text}
+                  </span>
+                  <Link href={n.href} className={styles.button} data-variant="quiet">
                     {n.link}
                   </Link>
                 </li>
@@ -262,51 +338,78 @@ export default async function OpsHome() {
           >
             {systemRows(working)}
           </Fold>
-          <Fold
-            id="como-funciona"
-            title="¿Cómo funciona un pedido?"
-            hint="Los cuatro pasos, de la compra a la entrega."
-          >
-            <ol className={styles.guide}>
-              <li>
-                <strong>Pago.</strong> El cliente paga en la tienda. Mercado Pago lo confirma y el
-                pedido pasa solo a «Por preparar». Si no está pagado, no lo prepares.
-              </li>
-              <li>
-                <strong>Preparación.</strong> Abre el pedido, pulsa «Empezar a preparar», imprime la
-                hoja de empaque y junta los productos. Al terminar, pulsa «Ya está empacado».
-              </li>
-              <li>
-                <strong>Envío.</strong> Pega la guía y entrega el paquete a la paquetería. Cuando ya
-                lo tenga, confírmalo: el cliente recibe un aviso.
-              </li>
-              <li>
-                <strong>Entrega.</strong> El rastreo avisa cuando llega, o lo confirmas tú.
-              </li>
-            </ol>
-          </Fold>
-          <Fold id="palabras" title="Palabras que verás" hint="Qué significa cada término.">
-            <dl className={styles.glossary}>
-              <dt>Guía</dt>
-              <dd>
-                La etiqueta de la paquetería, con el número de rastreo. Se pega en el paquete.
-              </dd>
-              <dt>Apartado</dt>
-              <dd>Unidades que ya pertenecen a un pedido y aún no salen. No se pueden vender.</dd>
-              <dt>Disponible</dt>
-              <dd>Lo que la tienda todavía puede vender: lo que hay menos lo apartado.</dd>
-              <dt>Sin contar</dt>
-              <dd>Un producto que nadie ha contado. La tienda lo ofrece con envío normal.</dd>
-              <dt>Lote</dt>
-              <dd>El grupo de fabricación del que salió un producto. Es opcional.</dd>
-              <dt>Disputa o contracargo</dt>
-              <dd>El cliente le reclamó el cargo a su banco. Se resuelve en Mercado Pago.</dd>
-              <dt>Reembolso</dt>
-              <dd>Devolver el dinero. Son dos pasos: registrarlo y enviarlo a Mercado Pago.</dd>
-            </dl>
-          </Fold>
         </div>
+
+        <p className={styles.firstTime}>
+          <strong>¿Es tu primera vez aquí?</strong> Mira cómo funciona un pedido, cómo se hace cada
+          cosa y qué significa cada palabra.{" "}
+          <Link href="/ops/ayuda" className={styles.textLink}>
+            Abrir la ayuda
+          </Link>
+        </p>
       </div>
     </Shell>
+  );
+}
+
+/** One thing to do: its turn, what, why, and the button that takes you there. */
+function Task({
+  mark,
+  title,
+  text,
+  href,
+  button,
+  first = false,
+  alert = false,
+}: {
+  /** Its turn; `clear`: nothing left here; `rest`: under way, nothing to do. */
+  mark: number | "clear" | "rest";
+  title: string;
+  text: string | null;
+  href: string;
+  button: string;
+  /** Where to start: the only solid button. */
+  first?: boolean;
+  alert?: boolean;
+}) {
+  const clear = mark === "clear";
+  return (
+    <li
+      className={styles.task}
+      data-first={first || undefined}
+      data-alert={alert || undefined}
+      data-clear={clear || undefined}
+      data-rest={mark === "rest" || undefined}
+    >
+      <span className={styles.taskMark} aria-hidden="true">
+        {typeof mark === "number" ? (
+          mark
+        ) : (
+          <svg viewBox="0 0 20 20" className={styles.navIcon}>
+            <path
+              d={
+                mark === "clear"
+                  ? "m4.5 10.5 3.5 3.5 7.5-8"
+                  : "M1.5 5h10v9h-10zM11.5 8h3.5l3 3v3h-6.5M5 16.2a1.6 1.6 0 1 0 0-.1M13.6 16.2a1.6 1.6 0 1 0 0-.1"
+              }
+            />
+          </svg>
+        )}
+      </span>
+      <span className={styles.taskText}>
+        <strong>{title}</strong>
+        {text ? <span>{text}</span> : null}
+      </span>
+      {clear ? null : (
+        <Link
+          href={href}
+          className={styles.button}
+          data-variant={first ? undefined : "quiet"}
+          aria-label={`${button}: ${title}`}
+        >
+          {button}
+        </Link>
+      )}
+    </li>
   );
 }

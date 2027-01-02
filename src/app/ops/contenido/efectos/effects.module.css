@@ -12,6 +12,40 @@
   white-space: nowrap;
 }
 
+/* On a phone each product is a block: the box and its name, then what it says. */
+@media (max-width: 47.99rem) {
+  .list thead {
+    display: none;
+  }
+
+  .list,
+  .list tbody {
+    display: block;
+  }
+
+  .list tr {
+    border-block-end: 1px solid var(--border-default);
+    display: grid;
+    gap: var(--space-3xs) var(--space-xs);
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    padding: var(--space-sm);
+  }
+
+  .list tbody tr:last-child {
+    border-block-end: 0;
+  }
+
+  .list td {
+    border: 0;
+    padding: 0;
+  }
+
+  .list [data-cell="text"],
+  .list [data-cell="when"] {
+    grid-column: 2 / -1;
+  }
+}
+
 /* --- bulk status --------------------------------------------------------- */
 
 .bulkBar {

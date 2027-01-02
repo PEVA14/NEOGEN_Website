@@ -5755,3 +5755,35 @@ stock: the order is taken and arrives in about 2 weeks.
 - No migration. Order lines carry `madeToOrder`.
 - Tests in `check:checkout`, `check:payments`, `check:operations` and
   `check:shipping`; walked in a local copy of the shop, except a card payment.
+
+## 8cv. The panel, clearer still (2027-01-01)
+
+Owner: someone should be able to walk in with no training and know what to do,
+without losing or changing any function. Presentation only: the same server
+actions, form fields, views and anchors.
+
+- **Inicio is a numbered list** of what to do today, with one black button: the
+  first thing.
+- **The order page says each step in numbered lines**, with its button beside the
+  line that needs it (`todo` in `lifecycle.ts`).
+- **The order page was then rebuilt around what a person wants to do** (owner:
+  cancelling, refunding, cancelling a label and preparing were not obvious).
+  "Qué hacer ahora" holds every control of the step and never sends the reader
+  to another section. Six fixed cards below it (`pedidos/[id]/Intents.tsx`)
+  cover everything else, each with a window (`Sheet` in `ui.tsx`) that says what
+  will happen first. Product pictures come from the bag's own (`bagPictures`).
+- **The order list shows the four stages in order**, and "Qué hacer" is a button
+  that opens the order.
+- **The menu says what each section is for.** Each section has "¿Cómo se usa?",
+  and there is a new page, `/ops/ayuda`. The words are in `src/app/ops/help.tsx`.
+- **Inventario** opens by asking which product to change. **Anuncios** numbers
+  its parts. **Textos** reads as blocks on a phone, and warns at the top when this
+  copy of the site cannot save.
+- Checked with two short walks in a local copy, against simulated payments,
+  labels and emails; the 282 order actions offered across its 39 test orders are
+  the same before and after. Also the payment, content, announcement, operations
+  and effects checks, and a build. The full browser suites were not repeated, at
+  the owner's request.
+- Found, not changed: without JavaScript the panel cannot be used, not even to
+  sign in. Its pages send `Referrer-Policy: no-referrer`, so the browser posts
+  forms with a null origin and the server refuses them.
