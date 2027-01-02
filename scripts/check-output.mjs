@@ -198,6 +198,27 @@ for (const file of walk(path.join(OUT, "static"), /\.js$/)) {
   }
 }
 
+/*
+ * THE PANEL'S INVENTED NUMBERS. The preview of the small notices makes up
+ * orders and visitors to show the design. Its file belongs to the panel, and no
+ * page of the shop may so much as download it.
+ */
+{
+  const invented = walk(path.join(OUT, "static"), /\.js$/).filter((file) =>
+    readFileSync(file, "utf8").includes("sim.viewers"),
+  );
+  if (invented.length === 0) {
+    fail("simulated notices", "their file was not found: this check would prove nothing");
+  }
+  const names = invented.map((file) => path.basename(file));
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, "utf8");
+    for (const name of names) {
+      if (html.includes(name)) fail("simulated notices in the shop", `${file} loads ${name}`);
+    }
+  }
+}
+
 /* --------------------------------------------------- 4. environment leakage
  *
  * Only `NEXT_PUBLIC_*` is meant to reach the client. Anything else in a client

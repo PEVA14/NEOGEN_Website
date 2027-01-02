@@ -1,4 +1,5 @@
 import type { OrderView } from "./attention";
+import type { DemandQuery, ProductDemand } from "./demand";
 import type { SalesQuery, SalesReport } from "./sales";
 import type { Order, PaymentState } from "./types";
 
@@ -67,6 +68,8 @@ export interface OrderRepository {
    * order: never from `list`, which stops at its limit.
    */
   sales(query: SalesQuery): Promise<SalesReport>;
+  /** How often each product was ordered lately (`demand.ts`), over every order. */
+  demand(query: DemandQuery): Promise<ProductDemand[]>;
 }
 
 export interface OrderQuery {

@@ -289,7 +289,7 @@ export function AddToBag({
 
       {/* Listed without a price, nothing here can be bought: no controls. */}
       {priced ? (
-        <div className={styles.purchase}>
+        <div className={styles.purchase} data-keep-clear="">
           <div className={styles.stepper} role="group" aria-label={copy.quantityLabel}>
             <button
               type="button"

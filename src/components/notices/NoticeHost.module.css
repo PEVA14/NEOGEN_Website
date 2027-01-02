@@ -1,0 +1,28 @@
+/* Where it stands: bottom left, or under the header. Never over a buy bar. */
+.place {
+  inline-size: min(20.5rem, calc(100vw - 2 * var(--space-xs)));
+  inset-block-end: calc(var(--notice-lift, 0px) + var(--space-md) + env(safe-area-inset-bottom));
+  inset-inline-start: var(--space-md);
+  position: fixed;
+  z-index: var(--z-sticky);
+}
+
+/* Clear of the header, and of the vial that stands above the ledge. */
+.place[data-position="top"] {
+  --notice-from: -1rem;
+
+  inset-block: calc(var(--header-height) + 3.5rem) auto;
+}
+
+@media (max-width: 47.999rem) {
+  .place {
+    inset-block-end: calc(var(--notice-lift, 0px) + var(--space-xs) + env(safe-area-inset-bottom));
+    inset-inline-start: var(--space-xs);
+  }
+}
+
+@media print {
+  .place {
+    display: none;
+  }
+}

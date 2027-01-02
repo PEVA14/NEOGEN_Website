@@ -82,7 +82,9 @@ The palettes for the flagship openings:
     and goes into the regulatory review before purchasing is switched on.
 -   **Never:** fake badges, reviews, discounts, scarcity, popularity or
     availability; gradient calls to action; invented photography; or
-    "documentation: none" repeated on every card.
+    "documentation: none" repeated on every card. Real popularity may be told
+    only by the small notices (owner, 2027-01-02): paid orders, above a
+    minimum, rounded down (`OPERATIONS.md` §3.4).
 
 ## Homepage
 

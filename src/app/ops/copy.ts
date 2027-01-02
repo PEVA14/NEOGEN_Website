@@ -340,6 +340,9 @@ export const OPS = {
     announcement_disabled: "Desactivado. Ya no se ve en la tienda.",
     announcement_copied: "Esta es la copia. Cambia lo que necesites y publícala cuando quieras.",
     announcement_deleted: "Anuncio eliminado.",
+    notices_on: "Encendidas. La tienda ya muestra las notificaciones.",
+    notices_saved: "Cambios guardados. La tienda ya los usa.",
+    notices_off: "Guardado. La tienda no muestra notificaciones.",
   },
 
   /** A payment NEOGEN itself refused for lack of stock: the processor was never asked. */
@@ -429,6 +432,7 @@ export const OPS = {
     messages: "Los avisos que salen solos a los clientes y al equipo.",
     announcements:
       "Un mensaje que aparece al entrar a la tienda. Cada visitante lo ve hasta que lo cierra.",
+    notices: "Avisos pequeños que salen en una esquina de la portada y de los productos.",
   },
 
   /* What each view holds, said when it is empty — and whether that is normal. */

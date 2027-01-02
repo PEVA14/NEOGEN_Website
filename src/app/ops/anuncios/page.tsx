@@ -16,6 +16,7 @@ import panel from "../ops.module.css";
 import { Flash, Shell } from "../Shell";
 import { EmptyState, PageHeader, State } from "../ui";
 import styles from "./anuncios.module.css";
+import { AnnouncementTabs } from "./Tabs";
 import { moment, sentence } from "./words";
 
 import type { AnnouncementRow } from "@/server/ops/announcementData";
@@ -81,6 +82,7 @@ export default async function AnnouncementsPage({
           ) : null
         }
       />
+      <AnnouncementTabs current="announcements" />
       <Flash ok={ok} error={error} />
 
       {rows === null ? (

@@ -1,5 +1,6 @@
 import { matchesView, oldestFirst, ORDER_VIEWS, orderColumns } from "../attention";
 import { indexedRefs } from "../repository";
+import { productDemand } from "../demand";
 import { salesReport } from "../sales";
 import { matchesSearch } from "../search";
 import { upgradeOrder } from "../upgrade";
@@ -136,6 +137,10 @@ export const memoryOrderRepository: OrderRepository = {
 
   async sales(query) {
     return salesReport([...store().orders.values()].map(clone), query);
+  },
+
+  async demand(query) {
+    return productDemand([...store().orders.values()].map(clone), query);
   },
 };
 

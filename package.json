@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run typecheck && npm run check:catalog && npm run check:media && npm run check:commerce && npm run check:checkout && npm run check:payments && npm run check:operations && npm run check:shipping && npm run check:quality && npm run check:content && npm run check:effects && npm run check:atlas && npm run check:announcements && npm run build && npm run check:output",
+    "check": "npm run lint && npm run typecheck && npm run check:catalog && npm run check:media && npm run check:commerce && npm run check:checkout && npm run check:payments && npm run check:operations && npm run check:shipping && npm run check:quality && npm run check:content && npm run check:effects && npm run check:atlas && npm run check:announcements && npm run check:notices && npm run build && npm run check:output",
     "check:catalog": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-catalog.mjs",
     "check:commerce": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-commerce.mjs",
     "check:media": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-media.mjs",
@@ -31,6 +31,7 @@
     "check:content": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-content.mjs",
     "check:effects": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-effects.mjs",
     "check:announcements": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-announcements.mjs",
+    "check:notices": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-notices.mjs",
     "check:atlas": "node --experimental-strip-types --import ./scripts/lib/register-ts.mjs scripts/check-atlas.mjs"
   },
   "dependencies": {

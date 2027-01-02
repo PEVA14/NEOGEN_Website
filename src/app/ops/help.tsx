@@ -3,7 +3,8 @@
  * usa?" on the page itself, and together in Ayuda. Every button is named as it
  * is written on the screen; change one and change it here.
  */
-export type HelpTopic = "orders" | "inventory" | "messages" | "announcements" | "content";
+export type HelpTopic =
+  "orders" | "inventory" | "messages" | "announcements" | "notices" | "content";
 
 export const HELP: Record<HelpTopic, readonly string[]> = {
   orders: [
@@ -29,6 +30,12 @@ export const HELP: Record<HelpTopic, readonly string[]> = {
     "Llena lo que pide. Al lado, o al final en un teléfono, ves cómo queda.",
     "Elige cuándo se ve: desde ahora o en una fecha.",
     "Pulsa «Publicar ahora». Si aún no estás seguro, usa «Guardar borrador»: nadie lo ve.",
+  ],
+  notices: [
+    "Enciende las que quieras. Cada una se ve una sola vez por visita.",
+    "Las de pedidos salen solas cuando un producto llega al mínimo que pongas.",
+    "Con «Números simulados» pruebas cómo se verían. Esos números no se guardan ni llegan a la tienda.",
+    "Pulsa «Guardar». Si un cliente cierra una, no ve más en esa visita.",
   ],
   content: [
     "Pulsa un producto para escribir su frase y elegir sus etiquetas.",

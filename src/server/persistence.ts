@@ -6,6 +6,8 @@ import { createPostgresDraftStore } from "@/domain/checkout/adapters/postgres";
 import { memoryDraftStore } from "@/domain/checkout/adapters/memory";
 import { createPostgresInventoryStore } from "@/domain/inventory/adapters/postgres";
 import { memoryInventoryStore } from "@/domain/inventory/adapters/memory";
+import { createPostgresNoticeStore } from "@/domain/notices/adapters/postgres";
+import { memoryNoticeStore } from "@/domain/notices/adapters/memory";
 import { createPostgresOutbox } from "@/domain/notifications/adapters/postgresOutbox";
 import { memoryOutbox } from "@/domain/notifications/adapters/memoryOutbox";
 import { createPostgresOrderRepository } from "@/domain/order/adapters/postgres";
@@ -20,6 +22,7 @@ import {
 import type { AnnouncementStore } from "@/domain/announcement";
 import type { DraftStore } from "@/domain/checkout/store";
 import type { InventoryStore } from "@/domain/inventory";
+import type { NoticeStore } from "@/domain/notices";
 import type { NotificationOutbox } from "@/domain/notifications";
 import type { OrderRepository } from "@/domain/order/repository";
 
@@ -75,6 +78,12 @@ export function notificationOutbox(): NotificationOutbox {
 export function announcementStore(): AnnouncementStore {
   const url = databaseUrl();
   return url ? createPostgresAnnouncementStore(postgresClient(url)) : memoryAnnouncementStore;
+}
+
+/** What the storefront's small notices may say (migration 005). */
+export function noticeStore(): NoticeStore {
+  const url = databaseUrl();
+  return url ? createPostgresNoticeStore(postgresClient(url)) : memoryNoticeStore;
 }
 
 /**

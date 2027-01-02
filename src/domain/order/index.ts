@@ -101,6 +101,7 @@ export {
   type Period,
   type PeriodKind,
 } from "./periods";
+export { productDemand, type DemandQuery, type ProductDemand } from "./demand";
 export {
   confirmedRefunds,
   firstPaidAt,

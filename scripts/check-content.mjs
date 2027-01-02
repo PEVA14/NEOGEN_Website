@@ -260,8 +260,9 @@ for (const locale of ["es", "en"]) {
     /rutas de síntesis|synthesis routes/i,
     /por lote cuando el análisis|per lot once analysis/i,
     /*
-     * Phase 12.1: no ranking language. There is no sales, review or
-     * popularity data behind any product, so no string may imply one.
+     * Phase 12.1: no ranking language: no string may imply sales or reviews
+     * nobody counted. The small notices count paid orders, and say so in
+     * their own words (`domain/notices`, `check:notices`).
      */
     /más vendid|best.?sell|más popular|most popular|recomendad|recommended|favorit|top ventas|trending/i,
   ]) {

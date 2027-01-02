@@ -1,0 +1,112 @@
+/*
+ * THE LEDGE. Paper, square, with the label's navy band as its edge; the vial
+ * is taller than the piece, so it stands on it instead of sitting in a box.
+ * It arrives once, a short way, and says nothing by moving.
+ */
+.ledge {
+  align-items: center;
+  animation: arrive var(--motion-duration-slow) var(--ease-out) both;
+  background: var(--neogen-paper);
+  border-block-start: 5px solid #14213f;
+  box-shadow: var(--shadow-lg);
+  color: var(--neogen-charcoal);
+  display: grid;
+  gap: var(--space-2xs);
+  grid-template-columns: 5rem minmax(0, 1fr) 2.75rem;
+  min-block-size: 5rem;
+  padding-inline-end: var(--space-3xs);
+}
+
+.ledge[data-leaving] {
+  animation: leave var(--motion-duration-base) var(--ease-in) both;
+}
+
+.vial {
+  /* It stands over the page: what is behind it can still be pressed. */
+  pointer-events: none;
+  align-self: end;
+  block-size: 4.25rem;
+  justify-self: center;
+  position: relative;
+  inline-size: 3.05rem;
+}
+
+.vial img {
+  block-size: 7.5rem;
+  filter: drop-shadow(0 4px 5px rgb(17 17 17 / 22%));
+  inline-size: auto;
+  inset-block-end: 0.5rem;
+  inset-inline-start: 0;
+  max-inline-size: none;
+  position: absolute;
+}
+
+.words {
+  display: grid;
+  justify-items: start;
+  padding-block: var(--space-xs);
+}
+
+.title {
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.text {
+  color: var(--neogen-graphite);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.close {
+  background: none;
+  block-size: 2.75rem;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  inline-size: 2.75rem;
+  place-items: center;
+}
+
+.close svg {
+  block-size: 0.875rem;
+  fill: none;
+  inline-size: 0.875rem;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.close:hover {
+  background: var(--neogen-warm-stone);
+}
+
+.close:focus-visible {
+  outline: var(--focus-ring-width) solid var(--neogen-charcoal);
+  outline-offset: calc(var(--focus-ring-offset-width) * -1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--notice-from, 1rem));
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(var(--notice-from, 1rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledge,
+  .ledge[data-leaving] {
+    animation: none;
+  }
+}

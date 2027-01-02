@@ -382,6 +382,30 @@ const en: Dictionary = {
     effectsOn: "Show the effects",
   },
 
+  notices: {
+    label: "Shop notices",
+    close: "Close the notices",
+    shipping: { title: "Shipping included", text: "Anywhere in Mexico" },
+    gift: { title: "Free water", text: "Bacteriostatic, with every product" },
+    range: {
+      title: "{compounds} compounds",
+      text: "{presentations} presentations to choose from",
+    },
+    popular: { title: "Among the 5 most ordered", text: "{name}, last 30 days" },
+    month: {
+      exactly: "{n} orders",
+      more: "More than {n} orders",
+      text: "{name}, last 30 days",
+    },
+    recent: {
+      title: "Recent order",
+      now: "{name}, less than an hour ago",
+      hour: "{name}, 1 hour ago",
+      hours: "{name}, {n} hours ago",
+      day: "{name}, a day ago",
+    },
+  },
+
   nav: {
     home: "Home",
     products: "Products",

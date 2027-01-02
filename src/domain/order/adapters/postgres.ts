@@ -187,6 +187,33 @@ select null, (select count(*) from undated), 0, 0, 0, 0,
        array(select id from undated order by id collate "C" limit ${UNDATED_SHOWN})
  order by 1 nulls last`;
 
+/**
+ * `productDemand`, in SQL. $1 test prefixes, $2 unpaid states, $3 since,
+ * $4 the shorter count's start, $5 to.
+ */
+const DEMAND = `
+with sold as materialized (
+  select o.id, o.data -> 'lines' as lines,
+         (select ${instant("e.v ->> 'at'")}
+            from jsonb_array_elements(o.data -> 'events') with ordinality e(v, n)
+           where e.v ->> 'kind' = 'payment_event_applied'
+             and e.v ->> 'to' = 'paid' and e.v ->> 'from' = any($2::text[])
+           order by e.n limit 1) as paid_at
+    from neogen_orders o
+   where o.state = 'paid'
+     and not exists (select 1 from unnest($1::text[]) p where starts_with(o.provider_ref, p))
+     and coalesce(o.data -> 'fulfilment' ->> 'state', '') <> 'cancelled'
+     and coalesce(o.data -> 'refunds', '[]'::jsonb) = '[]'::jsonb
+), bought as (
+  select distinct s.id, s.paid_at, l ->> 'slug' as slug
+    from sold s cross join lateral jsonb_array_elements(s.lines) l
+   where s.paid_at >= $3::timestamptz and s.paid_at < $5::timestamptz
+)
+select slug, count(*) as orders,
+       count(*) filter (where paid_at >= $4::timestamptz) as recent,
+       max(paid_at) as last_paid_at
+  from bought group by slug order by slug collate "C"`;
+
 function columnValues(order: Order): [string, string, boolean] {
   const c = orderColumns(order);
   return [c.fulfilment, c.shipment, c.attention];
@@ -365,6 +392,21 @@ export function createPostgresOrderRepository(sql: SqlClient): OrderRepository {
         })),
         undated: { count: Number(undated?.orders ?? 0), ids: undated?.ids ?? [] },
       };
+    },
+
+    async demand({ since, recentSince, to, testRefPrefixes }) {
+      const { rows } = await sql.query<{
+        slug: string;
+        orders: string;
+        recent: string;
+        last_paid_at: string | Date;
+      }>(DEMAND, [[...testRefPrefixes], [...BEFORE_PAID], since, recentSince, to]);
+      return rows.map((r) => ({
+        slug: r.slug,
+        orders: Number(r.orders),
+        recent: Number(r.recent),
+        lastPaidAt: new Date(r.last_paid_at).toISOString(),
+      }));
     },
   };
 

@@ -43,7 +43,9 @@ export type Signal =
   | "security.csp_violation"
   | "announcement.unavailable"
   | "announcement.changed"
-  | "announcement.image_refused";
+  | "announcement.image_refused"
+  | "notices.unavailable"
+  | "notices.changed";
 
 export type Severity = "info" | "warn" | "error";
 

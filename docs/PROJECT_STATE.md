@@ -6022,3 +6022,20 @@ step and no longer only on pressing pay.
 - **Not verified:** the real Brick in Mercado Pago's sandbox, or a real phone.
 - **Undo it** if the real Brick still shows the field, rejects the email it is
   given, or the form fails to load: remove `payer` from `initialization`.
+
+## 8di. Small notices, "Repisa" (2027-01-02)
+
+Built on `tienda/notificaciones`. **Approved by the owner the same day** and merged
+into local `main` with their yes; they push. They had chosen the style from three.
+
+- **How it works** is in `OPERATIONS.md` §3.4: six notices, each with its switch in
+  the panel, and minimums for the three about orders.
+- **Owner's request for high invented numbers:** they are in the panel's preview,
+  marked «Simulado». The shop shows counted orders or says nothing. To show
+  invented ones to shoppers would be deceptive advertising.
+- **Files:** `src/domain/notices`, `src/domain/order/demand.ts`, `src/server/notices.ts`,
+  `src/components/notices`, `src/app/ops/anuncios/notificaciones`, migration 005.
+- **Not tested:** the real database, a real phone, a screen reader. With real orders
+  they have been seen only through the checks, not in a browser.
+- **For the owner:** push, run migration 005 (`LAUNCH_PLAN.md`, C13), turn it on.
+  Nothing measures yet whether it helps to sell.

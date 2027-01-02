@@ -393,6 +393,35 @@ const es = {
     effectsOn: "Mostrar los efectos",
   },
 
+  /**
+   * LOS AVISOS PEQUEÑOS DE LA TIENDA (`domain/notices`). Los que hablan de
+   * pedidos salen de pedidos pagados y solo cuando alcanzan el mínimo del
+   * panel. Dicen cuántos pedidos hubo; nunca para qué sirve un producto.
+   */
+  notices: {
+    label: "Avisos de la tienda",
+    close: "Cerrar los avisos",
+    shipping: { title: "Envío incluido", text: "A todo México" },
+    gift: { title: "Agua de regalo", text: "Bacteriostática, con cada producto" },
+    range: {
+      title: "{compounds} compuestos",
+      text: "{presentations} presentaciones para elegir",
+    },
+    popular: { title: "Entre los 5 más pedidos", text: "{name}, últimos 30 días" },
+    month: {
+      exactly: "{n} pedidos",
+      more: "Más de {n} pedidos",
+      text: "{name}, últimos 30 días",
+    },
+    recent: {
+      title: "Pedido reciente",
+      now: "{name}, hace menos de una hora",
+      hour: "{name}, hace 1 hora",
+      hours: "{name}, hace {n} horas",
+      day: "{name}, hace un día",
+    },
+  },
+
   nav: {
     home: "Inicio",
     products: "Productos",

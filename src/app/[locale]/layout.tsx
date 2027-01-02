@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { AnnouncementHost } from "@/components/announcement/AnnouncementHost";
 import { BenefitsStrip } from "@/components/commerce/Offer";
 import { FragmentLanding, SiteFooter, SiteHeader } from "@/components/layout";
+import { NoticeHost } from "@/components/notices/NoticeHost";
 import { SkipLink } from "@/components/primitives";
 import { siteConfig } from "@/config/site";
 import { isLocale, locales, localeTags, type Locale } from "@/i18n/config";
@@ -140,6 +141,10 @@ export default async function LocaleLayout({
         <SiteFooter locale={typedLocale} dict={dict} />
         {/* Nothing until the page has loaded, and then only if there is one. */}
         <AnnouncementHost locale={typedLocale} labels={dict.announcement} />
+        <NoticeHost
+          locale={typedLocale}
+          labels={{ label: dict.notices.label, close: dict.notices.close }}
+        />
       </body>
     </html>
   );

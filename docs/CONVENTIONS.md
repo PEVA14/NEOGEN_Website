@@ -1013,7 +1013,11 @@ separately from the product page's `data-evidence-state`.
 
 **No ranking language.** The vials stand "flagship first, then catalogue
 order", and nothing calls them featured. Popularity, recommendation and sales
-vocabulary is banned from the dictionaries by `check:content`.
+vocabulary is banned from the dictionaries by `check:content`. The one place that
+speaks of orders is the small notices (`domain/notices`, `OPERATIONS.md` §3.4):
+counted paid orders, silent below a minimum. **Invented numbers exist only in
+`app/ops/anuncios/notificaciones/`**, and `check:notices` and `check:output`
+fail if the shop can reach them.
 
 ## 15. Catalogue filtering and the design preview
 
